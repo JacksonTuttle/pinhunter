@@ -1,0 +1,85 @@
+import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
+import { ChartNoAxesColumn, House, Target, Trophy } from '@/ui/icons';
+import { View, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors as c } from '@/ui/theme';
+import { Tap, Txt } from '@/ui/components';
+import { Pin } from '@/ui/Brand';
+import { useReducedMotion } from '@/ui/useReducedMotion';
+
+const tabs = [
+  { name: 'index', label: 'Home', icon: House },
+  { name: 'stats', label: 'Stats', icon: ChartNoAxesColumn },
+  { name: 'play', label: 'Play', icon: Pin },
+  { name: 'events', label: 'Events', icon: Trophy },
+  { name: 'training', label: 'Training', icon: Target },
+];
+
+function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
+  const { bottom } = useSafeAreaInsets();
+  return (
+    <View style={[s.shell, { paddingBottom: Math.max(8, bottom) }]}>
+      <View style={s.bar}>
+        {state.routes.map((route, i) => {
+          const tab = tabs.find((t) => t.name === route.name);
+          if (!tab) return null;
+          const focused = state.index === i;
+          const Icon = tab.icon;
+          const color = focused ? c.gold : c.secondary;
+          return (
+            <Tap
+              key={route.key}
+              accessibilityRole="tab"
+              accessibilityLabel={tab.label}
+              accessibilityState={{ selected: focused }}
+              onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
+              onPress={() => {
+                const event = emitter.emit({
+                  type: 'tabPress',
+                  target: route.key,
+                  canPreventDefault: true,
+                });
+                if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+              }}
+              style={s.tab}
+            >
+              <Icon size={21} strokeWidth={focused ? 1.9 : 1.6} color={color} />
+              <Txt
+                maxFontSizeMultiplier={1.35}
+                color={color}
+                variant="caption"
+                style={{ fontSize: 11.5, fontFamily: focused ? 'Semi' : 'Medium' }}
+              >
+                {tab.label}
+              </Txt>
+            </Tap>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+export default function TabsLayout() {
+  const reduceMotion = useReducedMotion();
+  return (
+    <Tabs
+      tabBar={(props) => <TabBar {...props} />}
+      screenOptions={{
+        headerShown: false,
+        animation: reduceMotion ? 'none' : 'fade',
+        sceneStyle: { backgroundColor: c.navy },
+      }}
+    >
+      {tabs.map((t) => (
+        <Tabs.Screen key={t.name} name={t.name} options={{ title: t.label }} />
+      ))}
+    </Tabs>
+  );
+}
+
+const s = StyleSheet.create({
+  shell: { backgroundColor: 'rgba(7,19,29,0.98)', borderTopWidth: 1, borderTopColor: c.stroke },
+  bar: { width: '100%', maxWidth: 620, alignSelf: 'center', flexDirection: 'row' },
+  tab: { flex: 1, alignItems: 'center', gap: 4, minHeight: 55, paddingTop: 10, paddingBottom: 4 },
+});

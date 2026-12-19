@@ -1,0 +1,154 @@
+import { validBag, type Club } from '../features/play/bag.ts';
+import { validMiss } from '../features/play/accuracy.ts';
+import { holesFor, isCard, type Hole } from '../features/play/yardages.ts';
+import { validLook, type Appearance } from '../features/terrain/appearance.ts';
+import { validEvent, type Competition } from '../features/events/scheduleModel.ts';
+import { type InProgress, type Round, type Score, maxStrokes } from '../features/play/golf.ts';
+
+export interface Progress {
+  bag?: Club[];
+  appearance?: Appearance;
+  localEvents?: Competition[];
+  templates?: string[];
+  practiceLog?: { date: string; minutes: number; drill: string }[];
+  active: InProgress | null;
+  rounds: Round[];
+  attending: string[];
+  steps: string[];
+  seenEvents: boolean;
+}
+
+export const initialProgress: Progress = {
+  active: null,
+  rounds: [],
+  attending: [],
+  steps: [],
+  seenEvents: false,
+};
+
+export function toggle(values: string[], value: string) {
+  return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
+}
+
+function validScore(score: Score, { yards, par }: Hole) {
+  return (
+    score &&
+    Number.isInteger(score.strokes) &&
+    score.strokes >= 1 &&
+    score.strokes <= maxStrokes &&
+    Number.isInteger(score.putts) &&
+    score.putts >= 0 &&
+    score.putts <= score.strokes &&
+    (score.fairway === undefined || typeof score.fairway === 'boolean') &&
+    (score.gir === undefined || typeof score.gir === 'boolean') &&
+    validMiss(score.gir, score.girMiss) &&
+    validMiss(score.fairway, score.fairwayMiss) &&
+    (par !== 3 || score.fairwayMiss === undefined) &&
+    (score.shots === undefined ||
+      (Array.isArray(score.shots) &&
+        score.shots.every(
+          (shot) =>
+            shot &&
+            typeof shot.club === 'string' &&
+            shot.landing &&
+            Number.isFinite(shot.landing.x) &&
+            Math.abs(shot.landing.x) <= 60 &&
+            Number.isFinite(shot.landing.y) &&
+            shot.landing.y >= 0 &&
+            shot.landing.y <= yards,
+        )))
+  );
+}
+
+function validRound(round: Round) {
+  return (
+    round &&
+    typeof round.id === 'string' &&
+    typeof round.date === 'string' &&
+    Number.isFinite(Date.parse(round.date)) &&
+    Array.isArray(round.scores) &&
+    round.scores.length <= 18 &&
+    (round.card === undefined || isCard(round.card)) &&
+    round.scores.every((score, i) => validScore(score, holesFor(round.card)[i]!))
+  );
+}
+
+function validActive(round: InProgress) {
+  return (
+    validRound(round) &&
+    !(round.card?.short11 && round.length === 9) &&
+    (round.length === 9 || round.length === 18) &&
+    round.scores.length <= round.length &&
+    Number.isInteger(round.index) &&
+    round.index >= 0 &&
+    round.index < round.scores.length
+  );
+}
+
+function strings(value: unknown) {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+export function decode(raw: string | null): Progress {
+  if (raw === null) return initialProgress;
+  const data: Progress = JSON.parse(raw);
+  if (
+    !data ||
+    (data.bag !== undefined && !validBag(data.bag)) ||
+    (data.appearance !== undefined && !validLook(data.appearance)) ||
+    (data.localEvents !== undefined &&
+      (!Array.isArray(data.localEvents) || !data.localEvents.every(validEvent))) ||
+    (data.templates !== undefined && !strings(data.templates)) ||
+    (data.practiceLog !== undefined &&
+      (!Array.isArray(data.practiceLog) ||
+        !data.practiceLog.every(
+          (day) =>
+            day &&
+            typeof day.drill === 'string' &&
+            typeof day.date === 'string' &&
+            Number.isFinite(Date.parse(day.date)) &&
+            Number.isInteger(day.minutes) &&
+            day.minutes > 0,
+        ))) ||
+    !strings(data.attending) ||
+    !strings(data.steps) ||
+    typeof data.seenEvents !== 'boolean' ||
+    !Array.isArray(data.rounds) ||
+    !data.rounds.every(
+      (r) =>
+        validRound(r) &&
+        [9, 18].includes(r.scores.length) &&
+        !(r.card?.short11 && r.scores.length === 9),
+    ) ||
+    (data.active !== null && !validActive(data.active))
+  ) {
+    throw new Error('Invalid local progress');
+  }
+  return data;
+}
+
+export interface ProgressRepository {
+  read(): Promise<Progress>;
+  write(value: Progress): Promise<void>;
+}
+
+export function createRepository(storage: {
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<void>;
+}): ProgressRepository {
+  const key = 'pinhunter:progress:v1';
+  let pending = Promise.resolve();
+  return {
+    async read() {
+      await pending;
+      return decode(await storage.getItem(key));
+    },
+    write(value) {
+      const saved = pending.then(() => storage.setItem(key, JSON.stringify(value)));
+      pending = saved.catch(() => {
+        /* The caller handles errors. Later saves can still run. */
+      });
+      return saved;
+    },
+  };
+}

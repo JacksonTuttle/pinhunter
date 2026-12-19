@@ -1,0 +1,288 @@
+import { flightPath, type Traces } from './flightPath';
+import { Tracer } from './Tracer';
+import { Golfer } from '@/features/terrain/Golfer';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Circle, Ellipse, Path, Defs, RadialGradient, Stop } from 'react-native-svg';
+import { Tap, Txt, feedback, styles } from '@/ui/components';
+import { Crosshair, Globe } from '@/ui/icons';
+import { OverheadPhoto } from '@/features/terrain/OverheadPhoto';
+import { aimingMap } from '@/features/terrain/overhead';
+import type { MappedHole } from '@/features/terrain/land';
+import { colors as c } from '@/ui/theme';
+import { distance, type Point } from './geometry';
+
+export interface CourseViewProps {
+  traces: Traces;
+  yards: number;
+  ball: Point;
+  target: Point;
+  pin: Point;
+  carry: number;
+  hole: MappedHole;
+  top: number;
+  onTarget: (point: Point) => void;
+  onExplore: () => void;
+  onReset: () => void;
+}
+export function CourseView(props: CourseViewProps) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  return (
+    <View
+      style={{ flex: 1, overflow: 'hidden', backgroundColor: c.navy }}
+      onLayout={(e) => {
+        const { width, height } = e.nativeEvent.layout;
+        setSize({ width, height });
+      }}
+    >
+      {size.height > 0 && <HoleMap {...props} {...size} />}
+    </View>
+  );
+}
+
+function HoleMap({
+  traces,
+  width,
+  height,
+  top,
+  hole,
+  ball,
+  target,
+  pin,
+  yards,
+  carry,
+  onTarget,
+  onExplore,
+  onReset,
+}: CourseViewProps & { width: number; height: number }) {
+  const transform = useMemo(
+    () => aimingMap(hole, width, height, top, yards),
+    [width, height, top, yards, hole],
+  );
+  const start = transform.project(ball);
+  const aim = transform.project(target);
+  const end = transform.project(pin);
+  const offset = useRef({ x: 0, y: 0 });
+  const left = Math.round(distance(target, pin));
+  const shot = Math.round(distance(ball, target));
+
+  const rx = Math.max(26, Math.min(66, carry * 0.088 * transform.across));
+  const trace = (dir?: Traces['miss']) => flightPath(start, aim, (p) => p, dir);
+  const miss = traces.enabled && traces.miss ? trace(traces.miss) : null;
+  const putLeft = aim.x > width - 103 || (aim.x > 105 && (miss?.end?.x ?? 0) > aim.x + 8);
+  const labelX = putLeft ? aim.x - 103 : aim.x + 28;
+  const nearPin = distance(aim, end) < 85;
+  return (
+    <>
+      <OverheadPhoto frame={transform.frame} land={hole.land} />
+      <LinearGradient
+        pointerEvents="none"
+        colors={['#04101DFB', '#04101D7D', '#04101D12', '#04101D05', '#04101D44']}
+        locations={[0, 0.115, 0.31, 0.74, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Svg width={width} height={height} aria-hidden>
+          <Defs>
+            <RadialGradient id="ball" cx="30%" cy="20%" r="80%">
+              <Stop offset="0" stopColor="white" />
+              <Stop offset="0.6" stopColor="#F3F4F1" />
+              <Stop offset="1" stopColor="#849294" />
+            </RadialGradient>
+          </Defs>
+          {traces.enabled ? (
+            <>
+              <Tracer line={trace()} />
+            </>
+          ) : (
+            <Path
+              d={`M${start.x} ${start.y}L${aim.x} ${aim.y}`}
+              stroke="white"
+              strokeWidth={2}
+              fill="none"
+            />
+          )}
+          <Path
+            d={'M' + aim.x + ' ' + aim.y + ' L' + end.x + ' ' + end.y}
+            stroke="white"
+            strokeWidth={2.4}
+            strokeLinecap="round"
+            strokeDasharray="1 6"
+          />
+          <Path d={'M' + end.x + ' ' + end.y + ' v-29'} stroke="white" strokeWidth={1.6} />
+          <Path d={'M' + end.x + ' ' + (end.y - 29) + ' l17 6 -17 6 Z'} fill="#FFC849" />
+          <Ellipse
+            cx={aim.x}
+            cy={aim.y}
+            rx={rx}
+            ry={rx * 0.55}
+            fill="#1AB9AA"
+            fillOpacity={0.27}
+            stroke="#74E0BC"
+            strokeOpacity={0.86}
+          />
+          <Ellipse
+            cx={aim.x}
+            cy={aim.y}
+            rx={11}
+            ry={4.8}
+            fill="#08131D66"
+            stroke="white"
+            strokeWidth={3}
+          />
+          {miss && <Tracer line={miss} miss />}
+          <Ellipse cx={start.x + 4} cy={start.y + 5} rx={8} ry={3} fill="#07151099" />
+          <Circle cx={start.x} cy={start.y} r={5.5} fill="url(#ball)" />
+        </Svg>
+        <View style={{ position: 'absolute', left: Math.max(0, start.x - 53), top: start.y - 56 }}>
+          <Golfer size={59} />
+        </View>
+        <View
+          style={[
+            s.distance,
+            {
+              left: Math.max(4, Math.min(width - 78, labelX)),
+              top: Math.max(top + 60, aim.y - 16),
+            },
+          ]}
+        >
+          <Txt variant="strong" maxFontSizeMultiplier={1.15} style={{ fontSize: 14 }}>
+            ≈{shot} yd
+          </Txt>
+        </View>
+        {left > 0 && (
+          <View
+            style={[
+              s.distance,
+              {
+                minWidth: 94,
+                left: nearPin
+                  ? Math.max(3, Math.min(width - 98, end.x + (labelX < end.x ? 18 : -111)))
+                  : (aim.x + end.x) / 2 - 47,
+                top: nearPin ? end.y + 8 : (aim.y + end.y) / 2 - 13,
+              },
+            ]}
+          >
+            <Txt variant="caption" maxFontSizeMultiplier={1.1} style={{ fontSize: 12 }}>
+              ≈{left} yd left
+            </Txt>
+          </View>
+        )}
+      </View>
+      <Pressable
+        accessible={false}
+        style={StyleSheet.absoluteFill}
+        onPress={({ nativeEvent: e }) => {
+          feedback();
+          onTarget(transform.unproject({ x: e.locationX, y: e.locationY }));
+        }}
+      />
+      <View
+        onStartShouldSetResponder={() => true}
+        onResponderTerminationRequest={() => false}
+        onResponderGrant={({ nativeEvent: e }) => {
+          offset.current = { x: e.pageX - aim.x, y: e.pageY - aim.y };
+          feedback();
+        }}
+        onResponderMove={({ nativeEvent: e }) =>
+          onTarget(
+            transform.unproject({ x: e.pageX - offset.current.x, y: e.pageY - offset.current.y }),
+          )
+        }
+        onResponderRelease={feedback}
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel="Aiming target"
+        accessibilityHint="Drag across the course or adjust in five yard steps."
+        accessibilityValue={{ text: 'Simulated ' + shot + ' yards, ' + left + ' yards left' }}
+        accessibilityActions={[
+          { name: 'increment' },
+          { name: 'decrement' },
+          { name: 'left', label: 'Aim left' },
+          { name: 'right', label: 'Aim right' },
+        ]}
+        onAccessibilityAction={(e) => {
+          const action = e.nativeEvent.actionName;
+          onTarget({
+            x: Math.max(
+              -60,
+              Math.min(60, target.x + (action === 'left' ? -5 : action === 'right' ? 5 : 0)),
+            ),
+            y: Math.max(
+              0,
+              Math.min(
+                yards,
+                target.y + (action === 'increment' ? 5 : action === 'decrement' ? -5 : 0),
+              ),
+            ),
+          });
+        }}
+        style={{
+          position: 'absolute',
+          left: Math.max(0, Math.min(width - 64, aim.x - 32)),
+          top: aim.y - 32,
+          width: 64,
+          height: 64,
+          touchAction: 'none',
+        }}
+      />
+      <View
+        pointerEvents="box-none"
+        style={{ position: 'absolute', bottom: 3, left: 12, right: 12, gap: 5 }}
+      >
+        <View pointerEvents="box-none" style={[styles.row, { justifyContent: 'flex-end', gap: 9 }]}>
+          <Tap
+            accessibilityLabel="Explore hole in 3D"
+            style={[s.control, styles.row, { gap: 5, paddingHorizontal: 11 }]}
+            onPress={onExplore}
+          >
+            <Globe size={17} color={c.lightGold} />
+            <Txt variant="caption" color={c.lightGold}>
+              3D
+            </Txt>
+          </Tap>
+          <Tap accessibilityLabel="Reset aim" onPress={onReset} style={s.control}>
+            <Crosshair color={c.pearl} size={21} />
+          </Tap>
+        </View>
+        <View
+          pointerEvents="none"
+          style={{
+            alignSelf: 'flex-start',
+            backgroundColor: c.overlay,
+            padding: 5,
+            borderRadius: 8,
+          }}
+        >
+          <Txt variant="caption" maxFontSizeMultiplier={1.1} style={{ fontSize: 10 }}>
+            USDA NAIP · © OpenStreetMap contributors
+          </Txt>
+        </View>
+      </View>
+    </>
+  );
+}
+const s = StyleSheet.create({
+  distance: {
+    position: 'absolute',
+    minWidth: 74,
+    paddingHorizontal: 5,
+    minHeight: 27,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(5,17,19,0.78)',
+    borderColor: '#FFFFFF88',
+    borderWidth: 1,
+    paddingVertical: 4,
+  },
+  control: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 24,
+    backgroundColor: '#08131DAD',
+    borderWidth: 1,
+    borderColor: '#FFFFFF77',
+  },
+});

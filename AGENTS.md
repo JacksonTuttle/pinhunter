@@ -1,0 +1,30 @@
+# PinHunter contributor guide
+
+## Product intent
+
+Build an original iPhone-first golf companion. Prioritize outdoor readability, fast solo scoring and reliable recovery of a round on the course. The long-term vision includes realistic 3D holes, data-informed course management, multiplayer competitions, performance analysis, training and replay. Read [requirements](docs/PRODUCT_REQUIREMENTS.md) before changing product behavior.
+
+- Keep Home, Stats, Play, Events and Training in that order. Play stays in the center with the same icon size as the other tabs. Highlight only the current tab. Active play lives outside the tabs.
+- Start from Eagle Hills Golf Course in Papillion, Nebraska. Label all unverified course and sample data. Preserve the mock golfer’s 8.0 estimate, 290-yard driver and 185-yard 7-iron unless product requirements change.
+- Follow the [nine phases](docs/ROADMAP.md). Keep the local course renderer replaceable. All shot coordinates currently use demo yards and are unrelated to GPS.
+- Never present fictional positions, trajectories, weather or statistics as measured or live. Never simulate an AI response. Keep estimates visually distinct.
+
+## Working in this repository
+
+1. Check `git status --short --branch` and relevant existing files. Preserve user work. Use Node 24, npm, VS Code and PowerShell on Windows. Use `npm.cmd` and `npx.cmd` where script policy requires them.
+2. Use `npm.cmd ci` on a fresh checkout. Keep the npm lockfile. Check the installed SDK and iPhone Expo Go support before upgrades. Use `npx.cmd expo install` for Expo-compatible modules. Avoid unnecessary dependencies.
+3. Use `npm.cmd start` for Expo Go. Keep credentials in the official sign-in flow. Do not modify unrelated projects, machine policy or personal files.
+4. Run `npm.cmd run check` and relevant manual flows from [testing](docs/TESTING.md). Run Expo Doctor after dependency, config or native changes. Report any limits on physical testing.
+5. Review the diff and untracked files. Do not commit, push, deploy, enable paid services or configure production Firebase without explicit authorization.
+
+## Engineering conventions
+
+- Follow [architecture](docs/ARCHITECTURE.md). Keep routes thin, features under `src/features`, pure scoring and statistics separate, and reusable primitives in `src/ui`. Use strict TypeScript, named domain types and narrow unknown input. Respect the checked-in ESLint and Prettier settings.
+- Use `@/` for app imports. For pure modules that run directly under Node tests, use explicit relative `.ts` imports without Metro or React Native dependencies.
+- Follow [design tokens](docs/DESIGN_SYSTEM.md). Include safe areas, readable type, labeled touch targets, accessible selection state and reduced motion. Test small phones, large type and interrupted play.
+- Route persistence through a repository. Validate stored data before use. Preserve existing rounds during upgrades. Add tests for scoring, derived metrics, migrations and failure cases.
+- Introduce SDKs behind service interfaces when needed. Keep OpenAI calls and secrets on a backend. Never log credentials, commit local environment files or expose secrets through `EXPO_PUBLIC_`. Continue using fixtures until integrations are authorized.
+
+## Keep documentation current
+
+Update README for setup or user-visible changes, requirements and backlog for scope, architecture and decisions for structural changes, database for storage changes, design system for shared UI and testing for new verification steps. Keep roadmap milestones honest about shipped functionality. Record asset provenance and any mock-data limitations. Update this guide if conventions change.

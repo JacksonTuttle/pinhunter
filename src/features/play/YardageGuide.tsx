@@ -1,0 +1,244 @@
+import { Alert, Linking, StyleSheet, View } from 'react-native';
+import { Tap, Txt, styles, Options } from '@/ui/components';
+import { ExternalLink } from '@/ui/icons';
+import { colors as c } from '@/ui/theme';
+import { type Card, type Tee, teesFor, holesFor, layout, teeLabel } from './yardages';
+
+const swatch: Record<Tee, string> = {
+  Black: '#03090F',
+  Blue: '#58A6FF',
+  White: '#FFF',
+  Gold: '#E5B858',
+  Red: '#EE6359',
+};
+
+export function TeePicker({
+  card,
+  select,
+  count,
+}: {
+  card: Card;
+  select: (card: Card) => void;
+  count?: number;
+}) {
+  return (
+    <View style={[styles.row, { alignItems: 'stretch', gap: 6 }]}>
+      {teesFor(card).map((tee) => {
+        const active = tee === card.tee;
+        const next = { ...card, tee };
+        return (
+          <Tap
+            key={tee}
+            accessibilityLabel={tee + ' tees'}
+            accessibilityState={{ selected: active }}
+            accessibilityValue={count ? { text: layout(count, next).yards + ' yards' } : undefined}
+            style={[s.pill, active && s.selected]}
+            onPress={() => select(next)}
+          >
+            <View style={[styles.row, { gap: 4 }]}>
+              <View style={[s.dot, { backgroundColor: swatch[tee] }]} />
+              <Txt
+                variant="caption"
+                color={active ? c.lightGold : c.pearl}
+                maxFontSizeMultiplier={1.2}
+                style={{ flexShrink: 1 }}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
+                {tee}
+              </Txt>
+            </View>
+            {count && (
+              <Txt
+                variant="caption"
+                maxFontSizeMultiplier={1.25}
+                color={active ? c.lightGold : c.secondary}
+              >
+                {layout(count, next).yards.toLocaleString('en-US')}
+              </Txt>
+            )}
+          </Tap>
+        );
+      })}
+    </View>
+  );
+}
+
+export function Eleventh({ card, select }: { card: Card; select: (card: Card) => void }) {
+  if (card.version !== 'eagle-hills-2026') return null;
+  const standard = holesFor({ ...card, short11: false })[10]!.yards;
+  const short = holesFor({ ...card, short11: true })[10]!.yards;
+  return (
+    <View style={{ gap: 6 }}>
+      <Txt variant="strong">Hole 11 · Par 5</Txt>
+      <Options
+        options={[standard, short]}
+        selected={card.short11 ? short : standard}
+        label={(yard) => yard + ' yd · ' + (yard === short ? 'Short' : 'Standard')}
+        onSelect={(yard) => select({ ...card, short11: yard === short })}
+      />
+      <Txt variant="caption" color={c.secondary}>
+        Eagle Hills lists two lengths. Check the tee sign before choosing the shorter one.
+      </Txt>
+    </View>
+  );
+}
+
+export function TeeDistances({ card, index }: { card: Card; index: number }) {
+  return (
+    <View style={styles.row}>
+      {teesFor(card).map((tee) => {
+        const selected = tee === card.tee;
+        const yards = holesFor({ ...card, tee })[index]!.yards;
+        return (
+          <View
+            key={tee}
+            style={{ flex: 1, alignItems: 'center', gap: 3 }}
+            accessible
+            accessibilityLabel={tee + ' tees, ' + yards + ' yards'}
+            accessibilityState={{ selected }}
+          >
+            <Txt variant="strong" color={selected ? c.lightGold : c.pearl}>
+              {yards}
+            </Txt>
+            <Txt variant="caption" color={selected ? c.lightGold : c.secondary}>
+              {tee}
+            </Txt>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+export function YardageGuide({
+  card,
+  select,
+  chooseShort,
+  count = 18,
+}: {
+  card: Card;
+  chooseShort?: (short: boolean) => void;
+  select?: (card: Card) => void;
+  count?: number;
+}) {
+  const tees = teesFor(card);
+  const columns = tees.map((tee) => layout(count, { ...card, tee }));
+  const active = tees.indexOf(card.tee);
+  const line = (label: string, values: (number | string)[], summary = false) => (
+    <View key={label} style={s.line}>
+      <Txt style={{ flex: 1 }} variant="caption" maxFontSizeMultiplier={1.2} color={c.secondary}>
+        {label}
+      </Txt>
+      {values.map((v, i) => (
+        <Txt
+          key={i}
+          variant="caption"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          maxFontSizeMultiplier={1.2}
+          style={{
+            flex: i === 0 ? 0.7 : 1.2,
+            textAlign: 'right',
+            fontFamily: summary ? 'Semi' : 'Medium',
+          }}
+          color={i === active + 1 ? c.lightGold : i === 0 ? c.secondary : c.pearl}
+        >
+          {v}
+        </Txt>
+      ))}
+    </View>
+  );
+  return (
+    <>
+      <Txt variant="strong">
+        {teeLabel(card)} · {columns[active]!.yards.toLocaleString('en-US')} yd
+      </Txt>
+      <Txt variant="caption" color={c.secondary}>
+        Published lengths from each tee. Daily tee markers and pin positions can change. Check
+        today’s setup on the course.
+      </Txt>
+      {select && <TeePicker card={card} select={select} />}
+      {card.version === 'eagle-hills-2026' &&
+        count === 18 &&
+        (select || chooseShort ? (
+          <Eleventh card={card} select={select ?? ((c) => chooseShort?.(c.short11))} />
+        ) : (
+          <Txt variant="caption" color={c.lightGold}>
+            Hole 11 · {card.short11 ? 'Short' : 'Standard'} · {columns[active]!.holes[10]!.yards}{' '}
+            yd. Also listed at {holesFor({ ...card, short11: !card.short11 })[10]!.yards} yd.
+          </Txt>
+        ))}
+      {[0, 9]
+        .filter((start) => start < count)
+        .map((start) => (
+          <View key={start}>
+            {line('Hole', ['Par', ...tees], true)}
+            {columns[0]!.holes
+              .slice(start, start + 9)
+              .map((h, i) =>
+                line(String(i + start + 1), [
+                  h.par,
+                  ...columns.map((col) => col.holes[i + start]!.yards),
+                ]),
+              )}
+            {line(
+              start ? 'In' : 'Out',
+              [
+                columns[0]!.holes.slice(start, start + 9).reduce((sum, h) => sum + h.par, 0),
+                ...columns.map((col) =>
+                  col.holes.slice(start, start + 9).reduce((sum, h) => sum + h.yards, 0),
+                ),
+              ],
+              true,
+            )}
+          </View>
+        ))}
+      {count === 18 && line('Total', [columns[0]!.par, ...columns.map((col) => col.yards)], true)}
+      <Tap
+        style={styles.row}
+        onPress={() =>
+          void Linking.openURL(
+            card.version === 'johnny-goodman-2026'
+              ? 'https://www.nebgolf.org/course-directory/johnny-goodman-golf-course/'
+              : card.version === 'tara-hills-2026'
+                ? 'https://www.papillion.org/442/Course-Layout'
+                : 'https://www.papillion.org/364/Course-Layout',
+          ).catch(() => Alert.alert('Couldn’t open course layout'))
+        }
+      >
+        <Txt variant="caption" color={c.lightGold} style={{ flexShrink: 1 }}>
+          {card.version === 'johnny-goodman-2026'
+            ? 'Nebraska Golf Association · Johnny Goodman'
+            : 'City of Papillion · ' +
+              (card.version === 'tara-hills-2026' ? 'Tara Hills' : 'Eagle Hills') +
+              ' layout'}
+        </Txt>
+        <ExternalLink color={c.lightGold} size={15} />
+      </Tap>
+    </>
+  );
+}
+
+const s = StyleSheet.create({
+  pill: {
+    flex: 1,
+    backgroundColor: c.slate,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+    borderRadius: 8,
+    paddingVertical: 9,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  selected: { backgroundColor: '#282822', borderColor: c.gold },
+  dot: { width: 10, height: 10, borderWidth: 1, borderColor: '#FFFFFF77', borderRadius: 5 },
+  line: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 33,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: c.stroke,
+  },
+});

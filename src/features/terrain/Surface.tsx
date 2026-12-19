@@ -1,0 +1,91 @@
+import type { Ground } from './land';
+import {
+  Component,
+  useLayoutEffect,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
+import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
+import { colors } from '@/ui/theme';
+import { createRenderer, type Renderer } from './render';
+import type { Frame } from './camera';
+
+class GraphicsBoundary extends Component<
+  { children: ReactNode; onFail: () => void },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onFail();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+export function Surface({ frame, pin, onFail }: { pin: Ground; frame: Frame; onFail: () => void }) {
+  const [gl, setGl] = useState<ExpoWebGLRenderingContext | null>(null);
+  const renderer = useRef<Renderer>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!gl) return;
+    let cancelled = false;
+    void createRenderer(gl, () => cancelled, frame.land)
+      .then((scene) => {
+        if (cancelled || !scene) return;
+        renderer.current = scene;
+        setReady(true);
+      })
+      .catch(() => {
+        if (!cancelled) onFail();
+      });
+    return () => {
+      cancelled = true;
+      renderer.current?.dispose();
+      renderer.current = null;
+    };
+  }, [gl, onFail, frame.land]);
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(onFail, 18000);
+    return () => clearTimeout(timer);
+  }, [ready, onFail]);
+  const draw = useEffectEvent(() => {
+    try {
+      renderer.current?.draw(frame, pin);
+    } catch {
+      onFail();
+    }
+  });
+  useLayoutEffect(() => {
+    if (ready) draw();
+  }, [frame, ready, pin]);
+  useEffect(() => {
+    if (!ready) return;
+    const listener = AppState.addEventListener('change', (status) => {
+      if (status === 'active') draw();
+    });
+    return () => listener.remove();
+  }, [ready]);
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <GraphicsBoundary onFail={onFail}>
+        <GLView style={StyleSheet.absoluteFill} onContextCreate={setGl} msaaSamples={0} />
+      </GraphicsBoundary>
+      {!ready && (
+        <ActivityIndicator
+          color={colors.gold}
+          accessibilityLabel="Loading terrain"
+          style={StyleSheet.absoluteFill}
+        />
+      )}
+    </View>
+  );
+}

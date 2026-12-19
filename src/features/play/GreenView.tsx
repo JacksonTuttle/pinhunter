@@ -1,0 +1,287 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
+import Svg, { Circle, Path, Polygon } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Button, Txt, Tap, styles, Divider } from '@/ui/components';
+import { LocateFixed, RotateCcw } from '@/ui/icons';
+import { Sheet } from '@/ui/Sheet';
+import { colors as c } from '@/ui/theme';
+import { OverheadPhoto } from '../terrain/OverheadPhoto';
+import { overhead } from '../terrain/overhead';
+import type { MappedHole } from '../terrain/land';
+import { useGreenDistance, type GpsState } from './useGreenDistance';
+import { maxAgeMs, maxErrorMeters } from './greenDistance';
+
+const statusText = {
+  locating: 'Finding your position…',
+  weak: 'Low accuracy. Try a clear view of the sky.',
+  away: 'Outside this hole. Check your hole number.',
+  stale: 'Waiting for a fresh position…',
+  paused: 'GPS paused',
+  denied: 'Allow location in Settings to use GPS.',
+  unavailable: 'Location unavailable. Check GPS settings.',
+  unmapped: 'Green boundary unavailable.',
+};
+
+export function GreenInfo({
+  active,
+  close,
+  start,
+}: {
+  active: boolean;
+  close: () => void;
+  start: () => void;
+}) {
+  return (
+    <Sheet
+      title="Green distances"
+      close={close}
+      footer={
+        <Button
+          label={active ? 'Done' : 'Start GPS'}
+          icon={active ? undefined : LocateFixed}
+          onPress={active ? close : start}
+        />
+      }
+    >
+      <Txt>
+        Front, center and back are estimates to the mapped green along your line of play. The daily
+        pin can move.
+      </Txt>
+      <Txt color={c.secondary}>
+        Your position stays on this screen. GPS pauses when you leave it. No location history is
+        saved.
+      </Txt>
+      <Txt variant="caption" color={c.secondary}>
+        Readings need a fix under {maxAgeMs / 1000} seconds old with reported accuracy of{' '}
+        {maxErrorMeters} m or better. Check course markers when in doubt.
+      </Txt>
+    </Sheet>
+  );
+}
+
+function GreenMap({
+  hole,
+  reading,
+  width,
+  height,
+  top,
+}: {
+  hole: MappedHole;
+  reading: GpsState;
+  width: number;
+  height: number;
+  top: number;
+}) {
+  const live = reading.status === 'ready' ? reading : undefined;
+  const frame = overhead(
+    hole,
+    width,
+    height,
+    top,
+    live ? [...hole.boundary, live.position] : [...hole.path, ...hole.boundary],
+  );
+  const project = frame.project;
+  const center = project(hole.pin);
+  const player = live && project(live.position);
+  const line = hole.boundary
+    .map(project)
+    .map((p) => p.x + ',' + p.y)
+    .join(' ');
+  const route = live
+    ? 'M' +
+      project(live.position).x +
+      ' ' +
+      project(live.position).y +
+      'L' +
+      project(live.edges.back).x +
+      ' ' +
+      project(live.edges.back).y
+    : 'M' +
+      hole.path
+        .map(project)
+        .map((p) => p.x + ' ' + p.y)
+        .join('L');
+  return (
+    <>
+      <OverheadPhoto land={hole.land} frame={frame} />
+      <LinearGradient
+        pointerEvents="none"
+        colors={['#04101DFB', '#04101D96', '#04101D10', '#04101D06', '#06141DC4']}
+        locations={[0, 0.11, 0.31, 0.74, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Svg width={width} height={height} aria-hidden>
+          <Polygon points={line} fill="#17382A55" stroke="#0E271A" strokeWidth={4} />
+          <Polygon points={line} fill="#D4EEA535" stroke="#FFF1C6" strokeWidth={1.75} />
+          <Path d={route} fill="none" stroke="#05131D82" strokeWidth={3.5} />
+          <Path d={route} fill="none" stroke={c.pearl} strokeWidth={1.6} strokeDasharray="3 5" />
+          {live &&
+            [live.edges.front, live.edges.back].map((p, i) => (
+              <Circle
+                key={i}
+                cx={project(p).x}
+                cy={project(p).y}
+                r={4}
+                stroke={c.navy}
+                fill={c.lightGold}
+                strokeWidth={1.6}
+              />
+            ))}
+          <Circle
+            cx={center.x}
+            cy={center.y}
+            r={6}
+            fill={c.navy}
+            stroke={c.lightGold}
+            strokeWidth={2}
+          />
+          <Circle cx={center.x} cy={center.y} r={2.4} fill={c.lightGold} />
+          {player && live && (
+            <>
+              <Circle
+                cx={player.x}
+                cy={player.y}
+                r={live.accuracy * frame.scale}
+                fill="#338FFF38"
+                stroke="#9EDBFF"
+                strokeWidth={1}
+              />
+              <Circle
+                cx={player.x}
+                cy={player.y}
+                r={8}
+                fill="#2877CE"
+                stroke="#FFFFFF"
+                strokeWidth={3}
+              />
+            </>
+          )}
+        </Svg>
+      </View>
+      <View style={s.credits}>
+        <Txt variant="caption" style={{ fontSize: 10 }} maxFontSizeMultiplier={1.2}>
+          USDA NAIP · © OpenStreetMap contributors
+        </Txt>
+      </View>
+    </>
+  );
+}
+export function GreenView({
+  hole,
+  paused,
+  score,
+  stop,
+}: {
+  hole: MappedHole;
+  paused: boolean;
+  score: () => void;
+  stop: () => void;
+}) {
+  const { top, bottom } = useSafeAreaInsets();
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const { reading, retry } = useGreenDistance(hole, paused);
+  const live = reading.status === 'ready' ? reading : null;
+  return (
+    <View style={styles.screen}>
+      <View
+        style={{ flex: 1, overflow: 'hidden' }}
+        onLayout={(e) => {
+          const { width, height } = e.nativeEvent.layout;
+          setSize({ width, height });
+        }}
+      >
+        {size.width > 0 && size.height > 0 && (
+          <GreenMap {...size} top={top} hole={hole} reading={reading} />
+        )}
+      </View>
+      <LinearGradient
+        colors={[c.slate, c.navy]}
+        style={[s.panel, { paddingBottom: Math.max(bottom, 14) }]}
+      >
+        {reading.status === 'ready' ? (
+          <View style={[styles.between, { paddingTop: 14 }]}>
+            <Txt variant="label" color={c.lightGold}>
+              GREEN · EST. YD
+            </Txt>
+            <View style={[styles.row, { gap: 5 }]}>
+              <LocateFixed size={14} color={c.mint} />
+              <Txt variant="caption" color={c.mint}>
+                GPS ±{reading.errorYards} yd
+              </Txt>
+            </View>
+          </View>
+        ) : (
+          <View style={[styles.row, { minHeight: 44 }]}>
+            <Txt
+              variant="caption"
+              color={c.lightGold}
+              style={{ flex: 1 }}
+              accessibilityLiveRegion="polite"
+            >
+              {statusText[reading.status]}
+            </Txt>
+            {['denied', 'stale', 'unavailable'].includes(reading.status) && (
+              <Tap
+                accessibilityLabel="Retry GPS"
+                style={{ alignItems: 'center', justifyContent: 'center' }}
+                onPress={retry}
+              >
+                <RotateCcw size={21} color={c.lightGold} />
+              </Tap>
+            )}
+          </View>
+        )}
+        <View style={[styles.metrics, { paddingVertical: 12 }]}>
+          {(['front', 'center', 'back'] as const).map((name, index) => {
+            const value = live?.[name],
+              label = ['Front', 'Center', 'Back'][index]!;
+            return (
+              <View key={name} style={[styles.row, { flex: 1, gap: 0 }]}>
+                {index > 0 && <Divider />}
+                <View
+                  style={{ flex: 1, alignItems: 'center', gap: 2 }}
+                  accessible
+                  accessibilityLabel={
+                    label +
+                    (value === undefined ? ' unavailable' : ', approximately ' + value + ' yards')
+                  }
+                >
+                  <Txt
+                    variant="number"
+                    maxFontSizeMultiplier={1.2}
+                    color={index === 1 ? c.lightGold : c.pearl}
+                    style={{ fontSize: index === 1 ? 40 : 27 }}
+                  >
+                    {value ?? '—'}
+                  </Txt>
+                  <Txt variant="caption" color={c.secondary} maxFontSizeMultiplier={1.25}>
+                    {label}
+                  </Txt>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+        <View style={[styles.row, { gap: 12 }]}>
+          <View style={{ flex: 1 }}>
+            <Button label="Stop GPS" secondary onPress={stop} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Button label="Score" onPress={score} />
+          </View>
+        </View>
+      </LinearGradient>
+    </View>
+  );
+}
+const s = StyleSheet.create({
+  credits: { position: 'absolute', left: 14, right: 14, bottom: 8, alignItems: 'center' },
+  panel: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: c.stroke,
+    paddingHorizontal: 18,
+  },
+});

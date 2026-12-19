@@ -155,3 +155,30 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Expo, Metro and generated native projects
+.expo/
+expo-env.d.ts
+web-build/
+/ios/
+/android/
+.metro-health-check*
+*.orig.*
+
+# Build certificates, provisioning and service credentials
+*.p8
+*.p12
+*.pem
+*.key
+*.mobileprovision
+*.jks
+*.keystore
+credentials.json
+GoogleService-Info.plist
+google-services.json
+*serviceAccount*.json
+
+# Local editor and OS files
+.DS_Store
+Thumbs.db
+.idea/

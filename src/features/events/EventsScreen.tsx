@@ -1,0 +1,253 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Image, StyleSheet, TextInput, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Button, Options, Screen, Section, Tap, Txt, styles } from '@/ui/components';
+import { Sheet } from '@/ui/Sheet';
+import { ArrowRight, Bookmark, Plus } from '@/ui/icons';
+import { colors as c } from '@/ui/theme';
+import { photos } from '@/ui/photos';
+import { useGame } from '@/services/GameProvider';
+import { toggle } from '@/services/progress';
+import { EventRow, Teams, useSchedule } from './Schedule';
+import { calendarDay, eventDate, exhibition, formats, type Competition } from './scheduleModel';
+
+export default function EventsScreen() {
+  const { data, update } = useGame();
+  const { upcoming, completed } = useSchedule();
+  const [mode, setMode] = useState<'create' | 'join' | null>(null);
+  const [template, setTemplate] = useState<string>(formats[0]);
+  const [holes, setHoles] = useState<9 | 18>(18);
+  const [name, setName] = useState('');
+  const [date, setDate] = useState(calendarDay(new Date()));
+  const [code, setCode] = useState('');
+  const [error, setError] = useState('');
+  const saved = data.templates ?? [formats[3]];
+  function close() {
+    setMode(null);
+    setError('');
+  }
+  function open(event: Competition) {
+    close();
+    router.push({ pathname: '/event', params: { id: event.id } });
+  }
+  function join() {
+    const event = upcoming.find((e) => e.code === code.trim().toUpperCase());
+    if (!event) return setError('Use an upcoming event code from this device.');
+    update((d) =>
+      d.attending.includes(event.id) ? d : { ...d, attending: [...d.attending, event.id] },
+    );
+    open(event);
+    setCode('');
+  }
+  function create() {
+    const start = eventDate(date.trim());
+    if (!name.trim()) return setError('Give your event a name.');
+    if (!start) return setError('Enter today or a future date as YYYY-MM-DD.');
+    const now = Date.now();
+    const event = {
+      name: name.trim(),
+      date: start,
+      id: 'local-' + now,
+      code: now.toString(36).toUpperCase(),
+      format: template,
+      details: 'Your local event at Eagle Hills.',
+      holes,
+    };
+    update((d) => ({
+      ...d,
+      localEvents: [...(d.localEvents ?? []), event],
+      attending: [...d.attending, event.id],
+    }));
+    open(event);
+    setName('');
+  }
+  return (
+    <Screen title="Events">
+      <View style={styles.row}>
+        <View style={{ flex: 1 }}>
+          <Button label="Create event" icon={Plus} onPress={() => setMode('create')} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button secondary label="Join with code" onPress={() => setMode('join')} />
+        </View>
+      </View>
+      <Tap style={{ overflow: 'hidden', borderRadius: 10 }} onPress={() => open(exhibition)}>
+        <Image
+          accessible={false}
+          source={photos.tee}
+          style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
+        />
+        <LinearGradient
+          colors={['#06182075', '#06182055', '#03101AF5']}
+          style={{ padding: 17, gap: 8 }}
+        >
+          <View style={styles.between}>
+            <Txt variant="label" color={c.lightGold}>
+              ACTIVE · DEMO
+            </Txt>
+            <Txt style={s.badge} variant="caption">
+              2v2v2v2
+            </Txt>
+          </View>
+          <Txt variant="heading" style={{ marginTop: 26 }}>
+            {exhibition.name}
+          </Txt>
+          <View style={styles.between}>
+            <Teams />
+            <View style={styles.row}>
+              <Txt variant="caption">Leaderboard</Txt>
+              <ArrowRight size={17} color={c.pearl} />
+            </View>
+          </View>
+        </LinearGradient>
+      </Tap>
+      <View>
+        <Section title="Upcoming" />
+        {upcoming.length ? (
+          upcoming.map((event) => <EventRow key={event.id} event={event} />)
+        ) : (
+          <Txt color={c.secondary}>No upcoming events.</Txt>
+        )}
+      </View>
+      <View>
+        <Section title="Completed" />
+        {completed.map((event) => (
+          <EventRow key={event.id} event={event} />
+        ))}
+      </View>
+      <View>
+        <Section title="Saved templates" />
+        {saved.length ? (
+          saved.map((f) => (
+            <Tap
+              key={f}
+              style={styles.row}
+              onPress={() => {
+                setTemplate(f);
+                setMode('create');
+              }}
+            >
+              <Bookmark color={c.gold} size={18} />
+              <Txt variant="strong">{f}</Txt>
+            </Tap>
+          ))
+        ) : (
+          <Txt color={c.secondary}>Save a format when you create an event.</Txt>
+        )}
+      </View>
+      {mode && (
+        <Sheet title={mode === 'join' ? 'Join with code' : 'Create event'} close={close}>
+          <Txt variant="caption" color={c.secondary}>
+            Events and codes stay on this device. Online play is coming later.
+          </Txt>
+          {mode === 'create' ? (
+            <>
+              <TextInput
+                accessibilityLabel="Event name"
+                placeholder="Event name"
+                placeholderTextColor={c.secondary}
+                maxLength={60}
+                value={name}
+                onChangeText={setName}
+                style={s.input}
+              />
+              <Txt variant="caption">Eagle Hills · 9 AM CT · YYYY-MM-DD</Txt>
+              <TextInput
+                accessibilityLabel="Event date"
+                value={date}
+                onChangeText={setDate}
+                style={s.input}
+              />
+              <Options
+                options={[9, 18] as const}
+                selected={holes}
+                label={(n) => n + ' holes'}
+                onSelect={setHoles}
+              />
+              {formats.map((format) => (
+                <Tap
+                  key={format}
+                  style={styles.between}
+                  accessibilityState={{ selected: template === format }}
+                  onPress={() => setTemplate(format)}
+                >
+                  <Txt variant="strong" color={template === format ? c.lightGold : c.secondary}>
+                    {format}
+                  </Txt>
+                  <View
+                    style={{
+                      borderRadius: 10,
+                      width: 16,
+                      height: 16,
+                      borderWidth: 1,
+                      borderColor: c.secondary,
+                      backgroundColor: template === format ? c.gold : 'transparent',
+                    }}
+                  />
+                </Tap>
+              ))}
+              <Tap
+                style={styles.row}
+                onPress={() =>
+                  update((d) => ({
+                    ...d,
+                    templates: toggle(d.templates ?? [formats[3]], template),
+                  }))
+                }
+              >
+                <Bookmark color={c.gold} size={18} />
+                <Txt variant="caption" color={c.gold}>
+                  {saved.includes(template) ? 'Remove saved template' : 'Save format as template'}
+                </Txt>
+              </Tap>
+            </>
+          ) : (
+            <>
+              <TextInput
+                style={s.input}
+                accessibilityLabel="Event code"
+                value={code}
+                autoCapitalize="characters"
+                placeholder="Event code"
+                placeholderTextColor={c.secondary}
+                onChangeText={setCode}
+              />
+              {upcoming[0] && (
+                <Txt variant="caption" color={c.secondary}>
+                  Try {upcoming[0].code} for {upcoming[0].name}.
+                </Txt>
+              )}
+            </>
+          )}
+          {!!error && (
+            <Txt accessibilityRole="alert" color={c.danger}>
+              {error}
+            </Txt>
+          )}
+          <Button
+            label={mode === 'create' ? 'Save event' : 'Join event'}
+            onPress={mode === 'join' ? join : create}
+          />
+        </Sheet>
+      )}
+    </Screen>
+  );
+}
+const s = StyleSheet.create({
+  input: {
+    fontFamily: 'Body',
+    backgroundColor: c.elevated,
+    color: c.pearl,
+    fontSize: 16,
+    paddingHorizontal: 14,
+    minHeight: 48,
+    borderRadius: 12,
+  },
+  badge: {
+    backgroundColor: c.overlay,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
+  },
+});

@@ -1,0 +1,446 @@
+import { OutcomeTarget } from './OutcomeTarget';
+import { describe } from './accuracy';
+import { useState } from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Button, Gold, Tap, Txt, styles } from '@/ui/components';
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronUp,
+  TableProperties,
+} from '@/ui/icons';
+import { Sheet } from '@/ui/Sheet';
+import { colors as c } from '@/ui/theme';
+import { useGame } from '@/services/GameProvider';
+import {
+  editHole,
+  canChooseEleven,
+  chooseEleven,
+  moveTo,
+  maxStrokes,
+  relativeLabel,
+  totals,
+  type InProgress,
+  type Score,
+} from './golf';
+import { holesFor, type Card } from './yardages';
+import { Eleventh } from './YardageGuide';
+import { pickScore, quickPutts, quickScores, resultName } from './scoring';
+
+type Change = (update: (current: Score) => Score) => void;
+type Field = 'strokes' | 'putts';
+
+export function ScoreEntry({
+  round,
+  close,
+  review,
+  card,
+  showStats,
+  toggleStats,
+  continuous,
+  toggleContinuous,
+}: {
+  round: InProgress;
+  close: () => void;
+  review: () => void;
+  card: () => void;
+  showStats: boolean;
+  toggleStats: () => void;
+  continuous: boolean;
+  toggleContinuous: () => void;
+}) {
+  const { update } = useGame();
+  const { scores, index, length } = round;
+  const last = index === length - 1;
+  const result = totals(round, 0, index + 1);
+  const change = (fn: (current: InProgress) => InProgress) =>
+    update((d) =>
+      d.active?.id === round.id && d.active.index === index ? { ...d, active: fn(d.active) } : d,
+    );
+  function go(step: 1 | -1) {
+    if (step === 1 && last) return review();
+    change((r) => moveTo(r, r.index + step));
+    if (!continuous) close();
+  }
+  return (
+    <Sheet
+      scrollKey={index}
+      title={<HoleTitle index={index} selected={round.card} card={card} />}
+      close={close}
+      footer={
+        <View style={styles.row}>
+          {index > 0 && (
+            <Tap accessibilityLabel="Previous hole" style={s.previous} onPress={() => go(-1)}>
+              <ChevronLeft color={c.pearl} size={23} />
+            </Tap>
+          )}
+          <View style={{ flex: 1 }}>
+            <Button
+              label={last ? 'Review scorecard' : 'Next hole'}
+              icon={last ? TableProperties : ArrowRight}
+              onPress={() => go(1)}
+            />
+          </View>
+        </View>
+      }
+    >
+      <View style={s.progress} accessible accessibilityLabel={`Hole ${index + 1} of ${length}`}>
+        {Array.from({ length }, (_, i) => (
+          <View
+            key={i}
+            style={[
+              s.segment,
+              {
+                backgroundColor:
+                  i === index ? c.lightGold : i < scores.length - 1 ? c.gold : c.stroke,
+                opacity: i === index ? 1 : 0.68,
+              },
+            ]}
+          />
+        ))}
+      </View>
+      {index === 10 && round.card && canChooseEleven(round) && (
+        <Eleventh
+          card={round.card}
+          select={({ short11 }) => change((r) => chooseEleven(r, short11))}
+        />
+      )}
+      <ScoreFields
+        key={index}
+        par={holesFor(round.card)[index]!.par}
+        score={scores[index]!}
+        change={(fn) => change((r) => editHole(r, fn(r.scores[index]!)))}
+        showStats={showStats}
+        toggleStats={toggleStats}
+      />
+      <View style={[styles.between, { flexWrap: 'wrap' }]}>
+        <Txt variant="caption" color={c.secondary} accessibilityLiveRegion="polite">
+          {result.strokes} {result.strokes === 1 ? 'stroke' : 'strokes'} ·{' '}
+          <Txt variant="caption" color={c.lightGold}>
+            {relativeLabel(result.relative)} thru {index + 1}
+          </Txt>
+        </Txt>
+        {!last && (
+          <Tap
+            accessibilityRole="checkbox"
+            accessibilityLabel="Keep open"
+            aria-checked={continuous}
+            accessibilityState={{ checked: continuous }}
+            accessibilityHint="Keep score entry open when moving between holes."
+            onPress={toggleContinuous}
+            style={styles.row}
+          >
+            <View style={[s.check, continuous && { backgroundColor: c.gold, borderColor: c.gold }]}>
+              {continuous && <Check size={15} color={c.navy} strokeWidth={3} />}
+            </View>
+            <Txt variant="caption" color={continuous ? c.lightGold : c.pearl}>
+              Keep open
+            </Txt>
+          </Tap>
+        )}
+      </View>
+    </Sheet>
+  );
+}
+
+function HoleTitle({
+  index,
+  selected,
+  card,
+}: {
+  index: number;
+  selected: Card | undefined;
+  card?: () => void;
+}) {
+  const hole = holesFor(selected)[index]!;
+  return (
+    <View style={[styles.row, { gap: 10 }]}>
+      <View style={[styles.row, { flex: 1, flexWrap: 'wrap', rowGap: 0 }]}>
+        <Txt accessibilityRole="header" variant="heading" accessibilityLiveRegion="polite">
+          {card ? 'Hole' : 'Edit hole'} {index + 1}
+        </Txt>
+        <Txt variant="caption" color={c.secondary}>
+          Par {hole.par} · {selected ? `${selected.tee} · ${hole.yards} yd` : 'Original demo'}
+        </Txt>
+      </View>
+      {card && (
+        <Tap accessibilityLabel="View scorecard" onPress={card} style={s.center}>
+          <TableProperties color={c.lightGold} size={21} />
+        </Tap>
+      )}
+    </View>
+  );
+}
+
+export function Correction({
+  selected,
+  index,
+  initial,
+  save,
+  cancel,
+}: {
+  index: number;
+  selected: Card | undefined;
+  initial: Score;
+  save: (score: Score) => void;
+  cancel: () => void;
+}) {
+  const [draft, setDraft] = useState(initial);
+  const [showStats, setShowStats] = useState(
+    initial.fairway !== undefined || initial.gir !== undefined,
+  );
+  return (
+    <Sheet
+      title={<HoleTitle index={index} selected={selected} />}
+      close={cancel}
+      footer={
+        <View style={styles.row}>
+          <Tap style={[s.center, { paddingHorizontal: 12 }]} onPress={cancel}>
+            <Txt variant="strong" color={c.secondary}>
+              Cancel
+            </Txt>
+          </Tap>
+          <View style={{ flex: 1 }}>
+            <Button label="Save changes" onPress={() => save(draft)} />
+          </View>
+        </View>
+      }
+    >
+      <ScoreFields
+        par={holesFor(selected)[index]!.par}
+        score={draft}
+        change={setDraft}
+        showStats={showStats}
+        toggleStats={() => setShowStats((v) => !v)}
+      />
+    </Sheet>
+  );
+}
+
+function ScoreFields({
+  par,
+  score,
+  change,
+  showStats,
+  toggleStats,
+}: {
+  par: number;
+  score: Score;
+  change: Change;
+  showStats: boolean;
+  toggleStats: () => void;
+}) {
+  const [expanded, setExpanded] = useState<Field | null>(null);
+
+  const accuracy = par === 3 ? (['gir'] as const) : (['fairway', 'gir'] as const);
+  const summary = accuracy
+    .map((key) => describe(score, key))
+    .filter(Boolean)
+    .join(' · ');
+  return (
+    <View style={{ gap: 12 }}>
+      {(['strokes', 'putts'] as const).map((field) => (
+        <NumberPicker
+          key={field}
+          field={field}
+          score={score}
+          par={par}
+          open={expanded === field}
+          toggle={() => setExpanded(expanded === field ? null : field)}
+          select={(value) => {
+            change((old) => pickScore(old, field, value));
+            setExpanded(null);
+          }}
+        />
+      ))}
+      <View style={s.stats}>
+        <Tap
+          style={styles.between}
+          accessibilityLabel="Hole stats"
+          aria-expanded={showStats}
+          accessibilityState={{ expanded: showStats }}
+          onPress={toggleStats}
+        >
+          <Txt variant="strong">
+            {showStats ? 'Accuracy' : par === 3 ? 'Green' : 'Fairway & green'}
+          </Txt>
+          <View style={[styles.row, { gap: 4, flexShrink: 1 }]}>
+            {!showStats && (
+              <Txt
+                variant="caption"
+                color={summary ? c.lightGold : c.secondary}
+                style={{ textAlign: 'right', flexShrink: 1 }}
+              >
+                {summary || 'Optional'}
+              </Txt>
+            )}
+            {showStats ? (
+              <ChevronUp color={c.secondary} size={17} />
+            ) : (
+              <ChevronDown color={c.secondary} size={17} />
+            )}
+          </View>
+        </Tap>
+        {showStats && (
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              justifyContent: 'space-evenly',
+              gap: 6,
+              paddingTop: 4,
+            }}
+          >
+            {accuracy.map((field) => (
+              <OutcomeTarget key={field} field={field} score={score} change={change} />
+            ))}
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
+
+function NumberPicker({
+  field,
+  score,
+  par,
+  open,
+  toggle,
+  select,
+}: {
+  field: Field;
+  score: Score;
+  par: number;
+  open: boolean;
+  toggle: () => void;
+  select: (value: number) => void;
+}) {
+  const { width } = useWindowDimensions();
+  const compact = width < 362;
+  const strokes = field === 'strokes';
+  const caption = strokes && !open;
+  const max = strokes ? maxStrokes : score.strokes;
+  const choices = open
+    ? Array.from({ length: strokes ? max : max + 1 }, (_, i) => (strokes ? i + 1 : i))
+    : strokes
+      ? quickScores(par, score.strokes)
+      : quickPutts(score.putts);
+  const Arrow = open ? ChevronUp : ChevronDown;
+  function choice(col: number, value: number | undefined) {
+    if (value === undefined) return <View key={col} style={{ flex: 1 }} />;
+    const picked = value === score[field];
+    const disabled = value > max;
+    const label = strokes
+      ? `${value} ${value === 1 ? 'stroke' : 'strokes'}, ${resultName(value, par)}`
+      : `${value} ${value === 1 ? 'putt' : 'putts'}`;
+    return (
+      <Tap
+        key={col}
+        disabled={disabled}
+        accessibilityLabel={label}
+        accessibilityState={{ selected: picked, disabled }}
+        style={[
+          s.choice,
+          caption && { minHeight: compact ? 70 : 76 },
+          picked && !strokes && s.putt,
+        ]}
+        onPress={() => select(value)}
+      >
+        {picked && strokes && <Gold />}
+        <Txt
+          variant="number"
+          maxFontSizeMultiplier={1.45}
+          color={picked ? (strokes ? c.navy : c.lightGold) : c.pearl}
+          style={{ fontSize: caption ? 28 : 19 }}
+        >
+          {value}
+        </Txt>
+        {caption && (
+          <Txt
+            variant="caption"
+            maxFontSizeMultiplier={1.25}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            color={picked ? c.navy : c.secondary}
+            style={{ fontSize: compact ? 11 : 12, letterSpacing: -0.3 }}
+          >
+            {resultName(value, par, true)}
+          </Txt>
+        )}
+      </Tap>
+    );
+  }
+  return (
+    <View style={{ gap: 3 }}>
+      <View style={[styles.between, { minHeight: 44 }]}>
+        <Txt variant="strong">{strokes ? 'Strokes' : 'Putts'}</Txt>
+        {strokes || max > 4 ? (
+          <Tap
+            style={[styles.row, { gap: 3 }]}
+            aria-expanded={open}
+            accessibilityState={{ expanded: open }}
+            onPress={toggle}
+          >
+            <Txt variant="caption" color={c.lightGold}>
+              {open ? 'Quick picks' : strokes ? 'All scores' : 'All putts'}
+            </Txt>
+            <Arrow size={15} color={c.lightGold} />
+          </Tap>
+        ) : null}
+      </View>
+      <View style={{ gap: 6 }}>
+        {Array.from({ length: Math.ceil(choices.length / 5) }, (_, row) => (
+          <View key={row} style={[styles.row, { gap: compact ? 5 : 7, alignItems: 'stretch' }]}>
+            {Array.from({ length: 5 }, (_, col) => choice(col, choices[5 * row + col]))}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  center: { alignItems: 'center', justifyContent: 'center' },
+  previous: {
+    width: 48,
+    minHeight: 46,
+    backgroundColor: c.elevated,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  check: {
+    height: 19,
+    width: 19,
+    borderWidth: 1.5,
+    borderColor: '#8295A4',
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  progress: { flexDirection: 'row', gap: 4 },
+  segment: { flex: 1, borderRadius: 3, height: 3 },
+  choice: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+    paddingVertical: 5,
+    backgroundColor: c.elevated,
+    borderRadius: 14,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  putt: { backgroundColor: '#322E25', borderColor: c.gold },
+  stats: {
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: c.stroke,
+    marginTop: 5,
+    paddingVertical: 2,
+  },
+});
