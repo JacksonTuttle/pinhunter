@@ -1,0 +1,303 @@
+import { useRef, useState } from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { golfer } from '@/data/mock';
+import { useGame } from '@/services/GameProvider';
+import { Tap, Txt, feedback, styles } from '@/ui/components';
+import { Ruler, ChevronDown, ChevronUp, X } from '@/ui/icons';
+import { colors as c } from '@/ui/theme';
+import type { Frame } from './camera';
+import { type Ground, type MappedHole } from './land';
+import { layupPoint, leaveOptions, mapYards, measureShot, onMap } from './measure';
+
+export function MeasureButton({ open, compact = false }: { open: () => void; compact?: boolean }) {
+  return (
+    <Tap
+      accessibilityLabel="Measure distances"
+      onPress={open}
+      style={[s.button, !compact && { paddingHorizontal: 13 }]}
+    >
+      <Ruler color={c.lightGold} size={19} />
+      {!compact && (
+        <Txt variant="caption" maxFontSizeMultiplier={1.15}>
+          Measure
+        </Txt>
+      )}
+    </Tap>
+  );
+}
+
+interface Plan {
+  hole: MappedHole;
+  from: Ground;
+  mark: Ground;
+  move: (point: Ground) => void;
+}
+
+export function RulerOverlay({
+  hole,
+  from,
+  mark,
+  move,
+  frame,
+  width,
+  height,
+  pick,
+  onDrag,
+}: Plan & {
+  onDrag?: (active: boolean) => void;
+  frame: Pick<Frame, 'project'>;
+  width: number;
+  height: number;
+  pick: (x: number, y: number) => Ground | null;
+}) {
+  const origin = frame.project(from),
+    target = frame.project(mark),
+    end = frame.project(hole.pin);
+  const offset = useRef({ x: 0, y: 0 });
+  const nearTap = useRef<Ground | null>(null);
+  const visible = (p: typeof origin) =>
+    p.visible && Math.abs(p.x) < width * 6 && Math.abs(p.y) < height * 6;
+  if (!visible(target)) return null;
+  const { x, y } = target;
+  const line = (p: typeof origin) => `M${x} ${y}L${p.x} ${p.y}`;
+  const to = Math.round(mapYards(from, mark, hole)),
+    left = Math.round(mapYards(mark, hole.pin, hole));
+  return (
+    <>
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Svg width={width} height={height} aria-hidden>
+          {visible(origin) && (
+            <>
+              <Path d={line(origin)} stroke="#05131DA0" strokeWidth={4.5} />
+              <Path d={line(origin)} stroke={c.lightGold} strokeWidth={2.4} />
+            </>
+          )}
+          {visible(end) && (
+            <>
+              <Path d={line(end)} stroke="#05131D9A" strokeWidth={3.6} />
+              <Path d={line(end)} stroke="white" strokeWidth={2} strokeDasharray="4 5" />
+            </>
+          )}
+          <Circle cx={x} cy={y} r={13} fill="#07131DA6" stroke={c.navy} strokeWidth={5} />
+          <Circle cx={x} cy={y} r={13} fill="none" stroke={c.lightGold} strokeWidth={2.6} />
+          <Path
+            d={`M${x - 18} ${y}h10m16 0h10M${x} ${y - 18}v10m0 16v10`}
+            stroke={c.lightGold}
+            strokeWidth={2.5}
+            strokeLinecap="round"
+          />
+          <Circle cx={x} cy={y} r={3} fill="white" />
+        </Svg>
+      </View>
+      <View
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel="Distance target"
+        aria-valuetext={`About ${to} yards to target, then ${left} yards to center`}
+        accessibilityHint="Drag or adjust in five yard steps."
+        accessibilityActions={[
+          { name: 'increment' },
+          { name: 'decrement' },
+          { name: 'left', label: 'Move left' },
+          { name: 'right', label: 'Move right' },
+        ]}
+        onAccessibilityAction={({ nativeEvent: { actionName } }) => {
+          const side = actionName === 'left' ? -1 : actionName === 'right' ? 1 : 0;
+          const forward = actionName === 'increment' ? 1 : actionName === 'decrement' ? -1 : 0;
+          const sin = Math.sin(hole.bearing),
+            cos = Math.cos(hole.bearing);
+          const point = {
+            x: mark.x + 4.572 * (cos * side + sin * forward),
+            z: mark.z + 4.572 * (sin * side - cos * forward),
+          };
+          if (onMap(hole, point)) move(point);
+        }}
+        style={{
+          position: 'absolute',
+          left: x - 32,
+          top: y - 32,
+          width: 64,
+          height: 64,
+          touchAction: 'none',
+        }}
+        onStartShouldSetResponder={() => true}
+        onResponderTerminationRequest={() => false}
+        onResponderGrant={({ nativeEvent: e }) => {
+          onDrag?.(true);
+          offset.current = { x: e.pageX - x, y: e.pageY - y };
+          // The drag handle is larger than its crosshair. A tap just outside the
+          // visible ring should position the target as it would on the bare map.
+          const dx = e.locationX - 32,
+            dy = e.locationY - 32;
+          nearTap.current = Math.hypot(dx, dy) > 16 ? pick(x + dx, y + dy) : null;
+          feedback();
+        }}
+        onResponderMove={({ nativeEvent: e }) => {
+          nearTap.current = null;
+          const point = pick(e.pageX - offset.current.x, e.pageY - offset.current.y);
+          if (point && onMap(hole, point)) move(point);
+        }}
+        onResponderTerminate={() => onDrag?.(false)}
+        onResponderRelease={() => {
+          if (nearTap.current && onMap(hole, nearTap.current)) move(nearTap.current);
+          onDrag?.(false);
+          feedback();
+        }}
+      />
+    </>
+  );
+}
+
+export function MeasureBar({ hole, from, mark, move, close }: Plan & { close: () => void }) {
+  const { data } = useGame();
+  const { width, fontScale } = useWindowDimensions();
+  const compact = width < 365 || fontScale > 1.15;
+  const [details, setDetails] = useState(false);
+  const { toTarget, remaining, closest } = measureShot(hole, from, mark, data.bag ?? golfer.clubs);
+  const gap = closest ? closest.yards - toTarget : 0;
+  const difference =
+    gap === 0 ? 'Same carry' : Math.abs(gap) + (gap > 0 ? ' yd long' : ' yd short');
+  const Chevron = details ? ChevronDown : ChevronUp;
+  const choices = !details
+    ? []
+    : leaveOptions.map((leave) => ({ leave, point: layupPoint(hole, from, leave) }));
+  return (
+    <View style={s.bar}>
+      <View style={[styles.row, { gap: 0 }]}>
+        <Tap
+          style={s.values}
+          accessibilityLabel="Layups and club carry"
+          accessibilityState={{ expanded: details }}
+          accessibilityValue={{
+            text: `About ${toTarget} yards to target, ${remaining} left to center. Nearest ${data.bag ? 'saved' : 'demo'} carry, ${closest?.name}, ${difference}`,
+          }}
+          onPress={() => setDetails(!details)}
+        >
+          {[
+            [toTarget, compact ? 'Target · yd' : 'Target'],
+            [remaining, compact ? 'Left · yd' : 'Left'],
+          ].map(([yards, label], i) => (
+            <View key={label} style={{ flex: 1, gap: 1 }}>
+              <Txt
+                variant="number"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                maxFontSizeMultiplier={1.15}
+                style={{ fontSize: compact ? 20 : 18 }}
+                color={i ? c.pearl : c.lightGold}
+              >
+                ≈{yards}
+                {!compact && ' yd'}
+              </Txt>
+              <Txt
+                variant="caption"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                maxFontSizeMultiplier={1.15}
+                style={{ fontSize: 11 }}
+                color={c.secondary}
+              >
+                {label}
+              </Txt>
+            </View>
+          ))}
+          <View style={{ flex: compact ? 1.45 : 1.23, gap: 3 }}>
+            <Txt variant="strong" maxFontSizeMultiplier={1.2} numberOfLines={1}>
+              {closest?.name}
+            </Txt>
+            <Txt
+              variant="caption"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              maxFontSizeMultiplier={1.15}
+              style={{ fontSize: 11 }}
+              color={c.secondary}
+            >
+              {data.bag ? difference : 'Demo bag'}
+            </Txt>
+          </View>
+          <Chevron size={17} color={c.lightGold} />
+        </Tap>
+        <Tap style={s.close} accessibilityLabel="Stop measuring" onPress={close}>
+          <X size={20} color={c.pearl} />
+        </Tap>
+      </View>
+      {details && (
+        <View style={{ paddingHorizontal: 12, paddingBottom: 8, gap: 6 }}>
+          {choices.some(({ point }) => point) && (
+            <View style={[styles.row, { gap: 5 }]}>
+              <Txt variant="caption" maxFontSizeMultiplier={1.18} style={{ flex: 1 }}>
+                Leave{!compact && ' (yd)'}
+              </Txt>
+              {choices.map(({ leave, point }) => {
+                const selected = !!point && Math.round(mapYards(point, mark, hole)) === 0;
+                return (
+                  <Tap
+                    key={leave}
+                    accessibilityLabel={`Leave ${leave} yards to center`}
+                    accessibilityState={{ selected, disabled: !point }}
+                    disabled={!point}
+                    style={[s.option, selected && { backgroundColor: c.lightGold }]}
+                    onPress={() => {
+                      if (point) {
+                        move(point);
+                        setDetails(false);
+                      }
+                    }}
+                  >
+                    <Txt
+                      variant="strong"
+                      maxFontSizeMultiplier={1.15}
+                      color={selected ? c.navy : c.pearl}
+                    >
+                      {leave}
+                    </Txt>
+                  </Tap>
+                );
+              })}
+            </View>
+          )}
+          <Txt variant="caption" color={c.secondary} maxFontSizeMultiplier={1.2}>
+            Nearest carry · {closest?.name} · {closest?.yards} yd · {difference}
+          </Txt>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  button: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 7,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: '#FAFFFC70',
+    backgroundColor: '#061621E6',
+  },
+  bar: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: c.stroke,
+    backgroundColor: c.slate,
+    paddingHorizontal: 4,
+  },
+  values: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingLeft: 11,
+    gap: 8,
+  },
+  close: { alignItems: 'center', justifyContent: 'center' },
+  option: {
+    borderRadius: 9,
+    backgroundColor: c.elevated,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 0.68,
+  },
+});

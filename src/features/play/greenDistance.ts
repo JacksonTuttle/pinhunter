@@ -1,3 +1,4 @@
+import { mapYards } from '../terrain/measure.ts';
 import { clamp, localPoint, separation, type Ground, type MappedHole } from '../terrain/land.ts';
 import type { Coordinates } from '../courses/catalog.ts';
 
@@ -60,18 +61,6 @@ export function greenEdges(
   return { front: edge(near), back: edge(far), onGreen: distance + near <= 0 };
 }
 
-// Local WGS84 east/north scale compensates for rounded map dimensions.
-function groundDistance(a: Ground, b: Ground, hole: MappedHole) {
-  const { area } = hole.land;
-  const rad = Math.PI / 180;
-  const latitude = (area.north - ((a.z + b.z) * 0.5 * area.latitude) / area.depth) * rad;
-  const e2 = 0.00669437999014;
-  const w = Math.sqrt(1 - e2 * Math.sin(latitude) ** 2);
-  const east =
-    (((a.x - b.x) / area.width) * area.longitude * rad * Math.cos(latitude) * 6378137) / w;
-  const north = (((a.z - b.z) / area.depth) * area.latitude * rad * 6378137 * (1 - e2)) / w ** 3;
-  return Math.hypot(east, north);
-}
 export function greenReading(hole: MappedHole, fix: Fix, now: number) {
   const { latitude, longitude, accuracy, timestamp } = fix;
   if (!Number.isFinite(timestamp) || timestamp > now || now - timestamp >= maxAgeMs)
@@ -91,7 +80,7 @@ export function greenReading(hole: MappedHole, fix: Fix, now: number) {
   if (distanceToHole(position, hole) > 100) return { status: 'away' } as const;
   const edges = greenEdges(position, hole.pin, hole.boundary, hole.bearing);
   if (!edges) return { status: 'unmapped' } as const;
-  const yards = (p: Ground) => Math.round(groundDistance(position, p, hole) * yardsPerMeter);
+  const yards = (p: Ground) => Math.round(mapYards(position, p, hole));
   return {
     status: 'ready',
     position,

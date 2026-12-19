@@ -49,7 +49,7 @@ The entry point is `expo-router/entry`. `src/app/_layout.tsx` hosts an app-wide 
 
 `/scout` and `/active-round` share `Explorer`. Only the active route supplies a ball and a target setter. Scouting keeps hole navigation and the golfer position in local component state. `land.ts` maps the existing yard plane to route progress and back. It never changes the scorecard layout. See [course data](COURSE_DATA.md).
 
-`camera.ts` computes the view and projection matrices, fits the route between the controls, projects markers and raycasts the terrain for taps. `mesh.ts` builds a single indexed mesh of terrain, buildings and vegetation. `Surface` manages the Expo GL context, texture, graphics errors and redraws after foregrounding. The map draws on changes and during requested camera animations. The screen-facing vector golfer stays legible as the camera moves. A failed view offers retry, Google Earth and return to the overhead photo or setup.
+`camera.ts` computes the view and projection matrices, fits the route between the controls, projects markers and raycasts the terrain for taps. `mesh.ts` builds a single indexed mesh of terrain, buildings and vegetation. `Surface` manages the Expo GL context, texture, graphics errors and redraws after foregrounding. On web it also redraws when Expo changes the canvas dimensions and clears the drawing buffer. The map draws on changes and during requested camera animations. The screen-facing vector golfer stays legible as the camera moves. A failed view offers retry, Google Earth and return to the overhead photo or setup.
 
 The selected edition chooses a surface, map bounds, photo and green-centered routes. The camera carries its surface through pan, orbit and flyover. Ground height uses the same triangles as the GL mesh. A second draw call places the flag in the same frame using the same camera matrix. The 2D photo and aiming layer share one transform.
 
@@ -58,6 +58,12 @@ The selected edition chooses a surface, map bounds, photo and green-centered rou
 - `courses/catalog.ts` indexes local course centers, linked playable cards and optional route sets. The picker requests a one-time fix through `services/nearby.ts` only after **Near me**. Sorting uses great-circle distance. The picker releases the fix on close. No position enters the repository, imagery service or shot model.
 - `courses/holePreview.ts` projects public way coordinates into Web Mercator, requests a square aerial and rotates both the raster and its line into tee-up orientation. Public previews never generate scorecards. An unavailable image can be retried independently.
 - `/bag` keeps a private draft. Save validates the full list, orders it by carry and updates the game provider. The club selector, Stats and Profile use the same bag. A changed list refreshes suggested aim while keeping shot history intact.
+
+## Map measurements
+
+`terrain/measure.ts` provides the horizontal yardage calculation shared by the ruler and green readings. A layup is the first requested radius crossing walking backward from the green along the mapped route. Bisect the segment to place the point. Exclude options that do not advance the player. Compare the rounded distance against the bag and favor the shorter carry on a tie.
+
+`Explorer` owns the golfer and ruler point in local ground coordinates. `RulerOverlay` projects both with the current camera or overhead transform. Dragging reverses the same projection. `GreenView` keeps its own point fixed while accepted positions update, freezes the frame during a drag and hides the ruler without a valid reading. The shot model, scorecard, forecasts and repository receive no ruler input.
 
 ## Foreground green distances
 

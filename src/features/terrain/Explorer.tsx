@@ -38,6 +38,8 @@ import {
   type Stop,
 } from './camera';
 import { contact, drag } from './controls';
+import { MeasureBar, MeasureButton, RulerOverlay } from './Ruler';
+import { initialMark, onMap } from './measure';
 import { OverheadPhoto } from './OverheadPhoto';
 import { overhead } from './overhead';
 import { Surface } from './Surface';
@@ -52,17 +54,45 @@ interface Props {
   play?: { traces: Traces; ball: Point; target: Point; yards: number; aim: (point: Point) => void };
 }
 export function Explorer(props: Props) {
+  const [walker, setWalker] = useState(props.hole.tee);
+  const [mark, setMark] = useState<Ground | null>(null);
+  const [previous, setPrevious] = useState(props.hole);
+  if (previous !== props.hole) {
+    setPrevious(props.hole);
+    setWalker(props.hole.tee);
+    setMark(null);
+  }
   const [size, setSize] = useState({ width: 0, height: 0 });
   return (
-    <View
-      style={{ flex: 1, overflow: 'hidden', backgroundColor: c.slate }}
-      onLayout={(e) => {
-        const { width, height } = e.nativeEvent.layout;
-        setSize({ width, height });
-      }}
-    >
-      {size.width > 0 && size.height > 0 && <MapView {...props} {...size} />}
-    </View>
+    <>
+      <View
+        style={{ flex: 1, overflow: 'hidden', backgroundColor: c.slate }}
+        onLayout={(e) => {
+          const { width, height } = e.nativeEvent.layout;
+          setSize({ width, height });
+        }}
+      >
+        {size.width > 0 && size.height > 0 && (
+          <MapView
+            {...props}
+            {...size}
+            walker={walker}
+            setWalker={setWalker}
+            mark={mark}
+            setMark={setMark}
+          />
+        )}
+      </View>
+      {mark && (
+        <MeasureBar
+          hole={props.hole}
+          from={walker}
+          mark={mark}
+          move={setMark}
+          close={() => setMark(null)}
+        />
+      )}
+    </>
   );
 }
 
@@ -74,12 +104,22 @@ function MapView({
   exit,
   width,
   height,
-}: Props & { width: number; height: number }) {
+  walker,
+  setWalker,
+  mark,
+  setMark,
+}: Props & {
+  width: number;
+  height: number;
+  walker: Ground;
+  setWalker: (p: Ground) => void;
+  mark: Ground | null;
+  setMark: (p: Ground | null) => void;
+}) {
   const [flat, setFlat] = useState(false);
   const aerial = useMemo(() => overhead(hole, width, height, top), [hole, width, height, top]);
   const opening = useMemo(() => overview(hole, width, height, top), [hole, width, height, top]);
 
-  const [walker, setWalker] = useState<Ground>(hole.tee);
   const position = play ? toGround(hole, play.ball, play.yards) : walker;
   const following = play && (play.ball.y > 0 || play.ball.x !== 0);
   const initialStop = following ? 'Ball' : 'Hole';
@@ -120,7 +160,6 @@ function MapView({
   }
   if (lastHole !== index) {
     setLastHole(index);
-    setWalker(hole.tee);
     setCam(initialCamera());
     setStop(initialStop);
     setFlying(false);
@@ -147,7 +186,7 @@ function MapView({
   }
   function go(place: Stop) {
     setStop(place);
-    if (!play && place === 'Tee') setWalker(hole.tee);
+    if (!play && !mark && place === 'Tee') setWalker(hole.tee);
     const next = place === 'Hole' ? opening : preset(hole, place, position);
     animate(450, (t) => transition(cam, next, t));
   }
@@ -198,15 +237,17 @@ function MapView({
     setStop(null);
     setCam(drag(active.camera, active.from, to, height, move));
   }
+  const pick = (x: number, y: number) => (flat ? aerial.pick({ x, y }) : frame.pick(x, y));
   function finishGesture(e: GestureResponderEvent) {
     const tap = activity.current?.tap;
     activity.current = null;
     if (!tap) return;
     const { locationX, locationY } = e.nativeEvent;
-    const p = flat ? aerial.pick({ x: locationX, y: locationY }) : frame.pick(locationX, locationY);
-    if (!p) return;
+    const p = pick(locationX, locationY);
+    if (!p || !onMap(hole, p)) return;
     feedback();
-    if (play) play.aim(toDemo(hole, p, play.yards));
+    if (mark) setMark(p);
+    else if (play) play.aim(toDemo(hole, p, play.yards));
     else {
       setWalker(p);
       setStop(null);
@@ -223,6 +264,23 @@ function MapView({
   const hint = play
     ? '≈' + Math.round(distance(play.target, { x: 0, y: play.yards })) + ' yd left'
     : '';
+  function beginMeasure() {
+    stopAnimation();
+    const point = initialMark(hole, walker);
+    const projected = frame.project(point);
+    if (
+      !flat &&
+      (!projected.visible ||
+        projected.x < 60 ||
+        projected.x > width - 60 ||
+        projected.y < top + 65 ||
+        projected.y > height - 95)
+    ) {
+      setCam(opening);
+      setStop('Hole');
+    }
+    setMark(point);
+  }
   function switchMode() {
     stopAnimation();
     if (play) exit();
@@ -263,6 +321,7 @@ function MapView({
         height={height}
         position={position}
         hole={hole}
+        hideRoute={!!mark}
         traces={play?.traces}
         aim={play && toGround(hole, play.target, play.yards)}
       />
@@ -286,9 +345,11 @@ function MapView({
         accessibilityRole={flat ? 'image' : 'adjustable'}
         accessibilityLabel={flat ? '2D course' : '3D course'}
         accessibilityHint={
-          flat
-            ? 'Tap to move your golfer'
-            : 'Drag to orbit and tilt. Pinch to zoom or use the map buttons.'
+          mark
+            ? 'Tap to move the distance target.'
+            : flat
+              ? 'Tap to move your golfer'
+              : 'Drag to orbit and tilt. Pinch to zoom or use the map buttons.'
         }
         accessibilityValue={
           flat ? undefined : { text: Math.round(cam.pitch / degrees) + ' degrees down' }
@@ -310,6 +371,21 @@ function MapView({
           else adjust({ range: cam.range * (name === 'increment' ? 0.75 : 1.33) });
         }}
       />
+      {mark && (
+        <RulerOverlay
+          hole={hole}
+          from={walker}
+          mark={mark}
+          move={setMark}
+          frame={flat ? aerial : frame}
+          width={width}
+          height={height}
+          pick={pick}
+          onDrag={(dragging) => {
+            if (dragging) stopAnimation();
+          }}
+        />
+      )}
       {!flat && (
         <View style={[s.stack, { right: 12, top: Math.max(top + 58, height * 0.31) }]}>
           <View style={s.glass}>
@@ -424,6 +500,7 @@ function MapView({
           >
             <Txt variant="strong">{flat ? '3D' : '2D'}</Txt>
           </Tap>
+          {!play && !mark && <MeasureButton compact={!flat && width < 375} open={beginMeasure} />}
         </View>
         <Txt
           maxFontSizeMultiplier={1.15}
@@ -438,8 +515,19 @@ function MapView({
         <Sheet title="Course explorer" close={() => setInfo(false)}>
           <Txt>
             {!flat && 'Drag to orbit and tilt. Pinch to zoom. Use two fingers to pan. '}
-            {play ? 'Tap the course to aim a demo shot.' : 'Tap the ground to place your golfer.'}
+            {play
+              ? 'Tap the course to aim a demo shot.'
+              : mark
+                ? 'Tap the ground to move your target.'
+                : 'Tap the ground to place your golfer.'}
           </Txt>
+          {!play && (
+            <Txt variant="caption" color={c.secondary}>
+              Measure starts at your golfer. Tap or drag the target and open the distance bar to
+              choose a layup or compare club carries. These map estimates use a single approximate
+              tee for all colors.
+            </Txt>
+          )}
           {!flat && (
             <View style={styles.between}>
               {[

@@ -72,6 +72,12 @@ Scouting uses a temporary golfer position. The screen-facing golfer marker uses 
 
 ## Distance to a green
 
-The [distance calculation](../src/features/play/greenDistance.ts) uses a fresh device position and the mapped polygon. The line through the player and centroid intersects the near and far edges of the section containing the center. Front reads zero inside that section. Distances are horizontal, using local WGS84 scale and 0.9144 metres per yard. A dogleg can have a much shorter direct distance than its scorecard length. There is no slope adjustment or daily pin feed.
+The [green calculation](../src/features/play/greenDistance.ts) uses a fresh device position and the mapped polygon. The line through the player and centroid intersects the near and far edges of the section containing the center. Front reads zero inside that section. Distances are horizontal, using local WGS84 scale and 0.9144 metres per yard. A dogleg can have a much shorter direct distance than its scorecard length. There is no slope adjustment or daily pin feed.
 
 The device accuracy radius excludes map and green outline errors. Positions must be less than 15 seconds old, within 100 m of the selected route and report positive accuracy of 10 m or better. These filters suppress questionable readings but cannot establish the correct hole on adjacent fairways. Check the selected hole and compare against independent markers on site. [Automated tests](../tests/greenDistance.test.ts) exercise synthetic positions. Physical accuracy remains unverified.
+
+## Ruler and layups
+
+The [ruler](../src/features/terrain/measure.ts) uses the same WGS84 scale as green distances. The solid segment starts at the map golfer or current accepted GPS fix. The dashed segment ends at the mapped centroid. The two segments can add up to more than the direct distance, and they may differ from published yardage. Tee colors change the scorecard only. Check the starting point visually in Scout.
+
+The initial target leaves 100 yards or half the direct distance, whichever is smaller. If the route has no suitable crossing, the initial marker sits halfway along the straight line. Presets place a point on the mapped path. The path conveys no information about the safety, condition or playability of the landing area. No GPS history or shot is stored.

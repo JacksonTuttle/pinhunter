@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
 import Svg, { Circle, Path, Polygon } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Txt, Tap, styles, Divider } from '@/ui/components';
@@ -9,7 +9,9 @@ import { Sheet } from '@/ui/Sheet';
 import { colors as c } from '@/ui/theme';
 import { OverheadPhoto } from '../terrain/OverheadPhoto';
 import { overhead } from '../terrain/overhead';
-import type { MappedHole } from '../terrain/land';
+import { initialMark, onMap } from '../terrain/measure';
+import { MeasureButton, MeasureBar, RulerOverlay } from '../terrain/Ruler';
+import type { MappedHole, Ground } from '../terrain/land';
 import { useGreenDistance, type GpsState } from './useGreenDistance';
 import { maxAgeMs, maxErrorMeters } from './greenDistance';
 
@@ -50,6 +52,10 @@ export function GreenInfo({
         pin can move.
       </Txt>
       <Txt color={c.secondary}>
+        Measure from your position to a bunker or layup spot. Tap the map or drag the target, then
+        open the yardages for club and layup options.
+      </Txt>
+      <Txt color={c.secondary}>
         Your position stays on this screen. GPS pauses when you leave it. No location history is
         saved.
       </Txt>
@@ -67,7 +73,11 @@ function GreenMap({
   width,
   height,
   top,
+  mark,
+  move,
 }: {
+  mark: Ground | null;
+  move: (p: Ground) => void;
   hole: MappedHole;
   reading: GpsState;
   width: number;
@@ -75,13 +85,18 @@ function GreenMap({
   top: number;
 }) {
   const live = reading.status === 'ready' ? reading : undefined;
-  const frame = overhead(
-    hole,
-    width,
-    height,
-    top,
-    live ? [...hole.boundary, live.position] : [...hole.path, ...hole.boundary],
-  );
+  const [dragFrame, freeze] = useState<ReturnType<typeof overhead> | null>(null);
+  const frame =
+    (live && mark && dragFrame) ||
+    overhead(
+      hole,
+      width,
+      height,
+      top,
+      live
+        ? [...hole.boundary, live.position, ...(mark ? [mark] : [])]
+        : [...hole.path, ...hole.boundary],
+    );
   const project = frame.project;
   const center = project(hole.pin);
   const player = live && project(live.position);
@@ -116,8 +131,18 @@ function GreenMap({
         <Svg width={width} height={height} aria-hidden>
           <Polygon points={line} fill="#17382A55" stroke="#0E271A" strokeWidth={4} />
           <Polygon points={line} fill="#D4EEA535" stroke="#FFF1C6" strokeWidth={1.75} />
-          <Path d={route} fill="none" stroke="#05131D82" strokeWidth={3.5} />
-          <Path d={route} fill="none" stroke={c.pearl} strokeWidth={1.6} strokeDasharray="3 5" />
+          {(!live || !mark) && (
+            <>
+              <Path d={route} fill="none" stroke="#05131D82" strokeWidth={3.5} />
+              <Path
+                d={route}
+                fill="none"
+                stroke={c.pearl}
+                strokeWidth={1.6}
+                strokeDasharray="3 5"
+              />
+            </>
+          )}
           {live &&
             [live.edges.front, live.edges.back].map((p, i) => (
               <Circle
@@ -161,8 +186,45 @@ function GreenMap({
           )}
         </Svg>
       </View>
-      <View style={s.credits}>
-        <Txt variant="caption" style={{ fontSize: 10 }} maxFontSizeMultiplier={1.2}>
+      {live && mark && (
+        <>
+          <Pressable
+            accessible={false}
+            style={StyleSheet.absoluteFill}
+            onPress={({ nativeEvent: e }) => {
+              const point = frame.pick({ x: e.locationX, y: e.locationY });
+              if (onMap(hole, point)) move(point);
+            }}
+          />
+          <RulerOverlay
+            hole={hole}
+            from={live.position}
+            mark={mark}
+            move={move}
+            frame={frame}
+            width={width}
+            height={height}
+            pick={(x, y) => frame.pick({ x, y })}
+            onDrag={(active) => freeze(active ? frame : null)}
+          />
+        </>
+      )}
+      <View style={s.credits} pointerEvents="box-none">
+        {live && !mark && (
+          <View style={{ alignSelf: 'flex-end', marginBottom: 9 }}>
+            <MeasureButton open={() => move(initialMark(hole, live.position))} />
+          </View>
+        )}
+        <Txt
+          variant="caption"
+          style={{
+            fontSize: 10,
+            textAlign: 'center',
+            textShadowColor: c.navy,
+            textShadowRadius: 4,
+          }}
+          maxFontSizeMultiplier={1.2}
+        >
           USDA NAIP · © OpenStreetMap contributors
         </Txt>
       </View>
@@ -182,6 +244,7 @@ export function GreenView({
 }) {
   const { top, bottom } = useSafeAreaInsets();
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const [mark, setMark] = useState<Ground | null>(null);
   const { reading, retry } = useGreenDistance(hole, paused);
   const live = reading.status === 'ready' ? reading : null;
   return (
@@ -194,9 +257,26 @@ export function GreenView({
         }}
       >
         {size.width > 0 && size.height > 0 && (
-          <GreenMap {...size} top={top} hole={hole} reading={reading} />
+          <GreenMap
+            key={live ? 'ready' : 'waiting'}
+            mark={mark}
+            move={setMark}
+            {...size}
+            top={top}
+            hole={hole}
+            reading={reading}
+          />
         )}
       </View>
+      {live && mark && (
+        <MeasureBar
+          hole={hole}
+          from={live.position}
+          mark={mark}
+          move={setMark}
+          close={() => setMark(null)}
+        />
+      )}
       <LinearGradient
         colors={[c.slate, c.navy]}
         style={[s.panel, { paddingBottom: Math.max(bottom, 14) }]}

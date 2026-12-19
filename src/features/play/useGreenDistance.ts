@@ -49,6 +49,8 @@ export function useGreenDistance(hole: MappedHole, paused: boolean) {
     return () => {
       state.remove();
       clear();
+      // A returning screen must wait for a new fix before showing any yardages.
+      setReading({ status: 'paused' });
     };
   }, [hole, attempt, focused, paused]);
   return {

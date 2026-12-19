@@ -10,6 +10,8 @@
 - [x] Add 3D scouting and a separate in-round terrain view with 54 approximate routes. Keep demo shot coordinates out of GPS history.
 - [x] Offer a customizable local golfer, external Earth links and direct score corrections.
 - [x] Add direct scoring from Play, one-tap choices, continuous entry, a previous-hole correction shortcut and a scorecard with results by hole.
+- [x] Measure a carry and the next approach in 2D, 3D and foreground GPS with route-based layups and personal carry comparisons.
+- [ ] Compare on-site bunker carries and layup targets with field measurements. Check which tee each mapped starting point represents.
 - [ ] Check 3D alignment with verified tees and pins. Profile GPU memory and frame time through repeated flyovers, app backgrounding and low-memory events.
 - [ ] Add calibration and baselines before offering dispersion heatmaps, handicap progression or strokes gained. Provide licensed video and swing review in Phase 8.
 

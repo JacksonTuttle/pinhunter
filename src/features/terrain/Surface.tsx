@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
-import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, AppState, Platform, StyleSheet, View } from 'react-native';
 import { colors } from '@/ui/theme';
 import { createRenderer, type Renderer } from './render';
 import type { Frame } from './camera';
@@ -67,6 +67,13 @@ export function Surface({ frame, pin, onFail }: { pin: Ground; frame: Frame; onF
   useLayoutEffect(() => {
     if (ready) draw();
   }, [frame, ready, pin]);
+  // Expo's web canvas resizes after the layout draw and clears the framebuffer.
+  useEffect(() => {
+    if (!ready || Platform.OS !== 'web' || !(gl?.canvas instanceof HTMLCanvasElement)) return;
+    const observer = new MutationObserver(() => draw());
+    observer.observe(gl.canvas, { attributes: true, attributeFilter: ['width', 'height'] });
+    return () => observer.disconnect();
+  }, [gl, ready]);
   useEffect(() => {
     if (!ready) return;
     const listener = AppState.addEventListener('change', (status) => {

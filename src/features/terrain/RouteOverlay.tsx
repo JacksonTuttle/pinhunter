@@ -16,9 +16,20 @@ interface Props {
   position: Ground;
   aim?: Ground;
   traces?: Traces;
+  hideRoute?: boolean;
 }
 
-export function RouteOverlay({ flat, frame, width, height, hole, position, aim, traces }: Props) {
+export function RouteOverlay({
+  flat,
+  frame,
+  width,
+  height,
+  hole,
+  position,
+  aim,
+  traces,
+  hideRoute,
+}: Props) {
   const { heightAt } = hole.land;
   const start = frame.project(position),
     end = frame.project(hole.pin);
@@ -49,7 +60,7 @@ export function RouteOverlay({ flat, frame, width, height, hole, position, aim, 
   const size = Math.min(86, Math.max(55, height * 0.118));
   let path = '',
     connected = false;
-  for (let j = 0; j <= 60; j++) {
+  for (let j = 0; !hideRoute && j <= 60; j++) {
     const p = frame.project(along(hole, j / 60));
     if (!p.visible || Math.abs(p.x) > width * 6 || Math.abs(p.y) > height * 6) {
       connected = false;

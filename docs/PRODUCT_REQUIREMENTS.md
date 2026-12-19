@@ -49,6 +49,7 @@ Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. 
 ## Yardages and personal shot patterns
 
 - Show the selected tee, published lengths and par throughout play, scoring, history and scouting. Support both published lengths for Eagle Hills Hole 11. Keep approximate 3D geometry and demo shot calculations separate from course data.
+- Let golfers measure two straight distances from a placed scouting golfer or an accepted GPS position, via a movable point to green center. Support 75, 100, 125 and 150 yard layups where the route allows. Compare estimated bag carries, label demo clubs and keep the ruler independent of scoring, shot records and forecasts. Reset on a hole change and suppress GPS measurements when the fix expires.
 - Use a central hit target and four arrows for left, right, long or short on fairways and greens in regulation. Preserve previous diagonal results. Keep unanswered holes, hits and misses without direction distinct. Exclude par 3s from fairway rates. Let golfers review and correct directions.
 - Show direction counts and percentages under the existing round filters. Keep estimates based on personal answers separate from observed rates. Prefer history on the same hole and tee when sufficient. Omit directional predictions for sparse or conflicting history.
 - Preview planned and possible miss paths in aerial and 3D play. Tracers must never record a shot, steer the aim or claim to measure flight. Keep estimates local and disclose the sample size and limitations.

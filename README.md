@@ -4,7 +4,7 @@ An iPhone-first golf app for tracking rounds, reviewing scores and practicing be
 
 This version runs locally with Expo SDK 58, React Native 0.88, Expo Router and strict TypeScript. Play solo at Eagle Hills or Tara Hills in Papillion or Johnny Goodman in Omaha, Nebraska. Scout in 3D combines public aerial photography, elevation and approximate routes. New rounds use [published yardages](docs/COURSE_DATA.md) for the selected tee. An optional foreground GPS view estimates distances to the mapped green. Promotional illustrations, simulated shots, sample rounds, example events and starting golfer metrics are fictional. Daily tee and pin distances require on-course verification.
 
-[Home and active Play](docs/previews/home-play.png) · [Johnny Goodman and GPS with a test location](docs/previews/green-gps.png) · [Aerial play and score targets](docs/previews/targets.png) · [Hole 7 from above and on the green](docs/previews/hole-7.png) · [Course finder and bag editor](docs/previews/courses.png) · [Tee yardages](docs/previews/yardages.png) · [Miss patterns](docs/previews/misses.png) · [Caddie and tracers](docs/previews/caddie.png) · [Quick scoring](docs/previews/scoring.png) · [Watch the Hole 16 flyover](docs/previews/flyover.mp4) · [3D scouting and play](docs/previews/terrain.png) · [Stats, Events and Training](docs/previews/stats-events-training.png)
+[Home and active Play](docs/previews/home-play.png) · [Layups in Scout and GPS](docs/previews/measure.png) · [Johnny Goodman and GPS with a test location](docs/previews/green-gps.png) · [Aerial play and score targets](docs/previews/targets.png) · [Hole 7 from above and on the green](docs/previews/hole-7.png) · [Course finder and bag editor](docs/previews/courses.png) · [Tee yardages](docs/previews/yardages.png) · [Miss patterns](docs/previews/misses.png) · [Caddie and tracers](docs/previews/caddie.png) · [Quick scoring](docs/previews/scoring.png) · [Watch the Hole 16 flyover](docs/previews/flyover.mp4) · [3D scouting and play](docs/previews/terrain.png) · [Stats, Events and Training](docs/previews/stats-events-training.png)
 
 ## Run on an iPhone
 
@@ -43,6 +43,14 @@ Open **Profile → Edit bag**, **Stats → Edit bag**, or tap your club during p
 - Tara Hills plays to par 70. The 18-hole lengths are Black 6,160, White 5,633, Gold 5,225 and Red 4,879 yards.
 - Johnny Goodman plays to par 72. The 18-hole lengths are Blue 6,928, White 6,522, Gold 5,786 and Red 4,791 yards.
 - The header gives the published scorecard length. The map shows an approximate route, with simulated markers and shots. Use a rangefinder or course markings for today’s actual playing distance.
+
+## Measure a carry or leave a favorite approach
+
+1. In **Play → Scout in 3D**, tap the ground to place your golfer, or start at the mapped tee. Tap **Measure** (the ruler icon). You can also use Measure on the GPS screen with a good position.
+2. Tap or drag the crosshair onto a spot such as the far edge of a bunker. **Target** is the estimated distance to that point. **Left** is the next straight-line distance to the center of the green. Toggle 2D and 3D in Scout to see the same point.
+3. Tap the distance bar for your nearest club carry and how far short or long it falls. Choose **75**, **100**, **125** or **150** to leave that many yards to the center along the mapped route when possible. Tap **×** to stop measuring.
+
+The ruler uses horizontal map distances. Scout uses a single approximate tee per hole, regardless of the selected scorecard color. Move the golfer to try another starting position. Club comparisons use your saved estimates, or the labeled demo bag. Check hazards, wind, elevation and actual conditions before choosing a shot. Measuring never records a shot or changes the score.
 
 ## Check the distance to the green
 

@@ -57,3 +57,7 @@ A hit or four-way miss takes one tap. Previous diagonal answers stay readable an
 A scorecard measures the published hole, a device fix estimates distance to a mapped green and a planned shot uses demo yards. Show each with its own label. Keep the card visible in the GPS view and hide all simulated markers, predictions and shot tracking there. This protects older rounds and keeps uncertain fixes out of player history.
 
 Use an explicit foreground watch, ephemeral readings and automatic expiry. No background permission, account or remote location service is required. Bundle each validated course with its own list of tees, green boundaries, elevation and imagery. Retain the stored edition when switching between a round and scouting.
+
+## 012 · Use ground coordinates for the ruler
+
+Keep the ruler separate from the scorecard-scaled demo plane. A bunker carry and the approach remaining after a layup depend on their endpoints, particularly around a dogleg. Use a shared horizontal distance calculation for both views. A club comparison describes a difference from a saved or sample carry. It has no knowledge of the current lie, hazards or shot outcome.

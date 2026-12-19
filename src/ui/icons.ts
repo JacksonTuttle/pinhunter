@@ -41,3 +41,4 @@ export { default as ArrowLeft } from 'lucide-react-native/icons/arrow-left';
 export { default as Flag } from 'lucide-react-native/icons/flag';
 export { default as Map } from 'lucide-react-native/icons/map';
 export { default as UserRound } from 'lucide-react-native/icons/user-round';
+export { default as Ruler } from 'lucide-react-native/icons/ruler';
