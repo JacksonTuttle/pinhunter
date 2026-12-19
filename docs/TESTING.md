@@ -1,0 +1,92 @@
+# Testing
+
+## Automated checks
+
+Run from the repository root with Node 24. Use `npm.cmd ci` on a fresh checkout.
+
+```powershell
+npm.cmd run check
+npx.cmd expo install --check
+npx.cmd --yes expo-doctor@latest
+npm.cmd audit
+npx.cmd expo export --platform ios
+```
+
+The check script runs TypeScript, ESLint with warnings treated as errors, Prettier verification and Node’s test runner. Use `npm.cmd run format` to apply formatting. The export compiles the local iOS Hermes bundle and assets. It does not create a signed application.
+
+- `tests/scoring.test.ts` covers quick choices on every hole, result names, valid ranges, metadata preservation, putt limits and totals during navigation, correction, reload and review.
+- `tests/golf.test.ts` covers mock integrity, editing previous holes, bounds, invalid navigation, incomplete rounds, both lengths, score-to-par labels and range filters.
+- `tests/progress.test.ts` covers snapshot validation, toggles, restart data and write ordering after slow or failed saves.
+- Use `npm.cmd run web` or the running server’s W shortcut to exercise layout and flows. Browser storage is separate from Expo Go. A browser pass does not verify iOS native modules or VoiceOver.
+
+- `tests/terrain.test.ts` checks bounds and destinations for all 18 mapped routes, forward and reverse aiming, camera fit, ground picking, pan, pinch, flight, geometry indices, avatar validation and correction of prior scores.
+- `tests/phase2.test.ts` covers view projections and bounds, simulated club distances, legacy records, optional field validation, accuracy denominators, weekly drill credit and local event dates.
+
+- `tests/yardages.test.ts` compares all 72 tee values, par, nine-hole sums, the short option, versioned saves and old shot bounds. `tests/accuracy.test.ts` checks directional answers, corrections, invalid data, sample exclusion, missing results, estimate thresholds, tie handling and projected paths.
+
+## Physical iPhone checklist
+
+Use the [launch instructions](../README.md). Keep sample and entered scores clearly distinguishable.
+
+1. Open the QR from the [launch guide](../README.md) using Expo Go. Check the right photo edge, profile and notification, 8.0 handicap and club carries. Inspect smaller phones, Dynamic Island, screen-reader labels, larger text, glare and reduced motion.
+2. Select Play, select Eagle Hills, choose Front 9 and start. The tab bar should disappear. The first hole from Black should show 384 yards, a simulated 290-yard shot and 94 yards left. Drag the white ring sideways and check both distances. Switch perspectives and verify the distances stay fixed.
+3. Reset aim, choose a 7-iron and verify 185 yards with 199 left. Tap the shot distance to check Hole 1 at 384, 357, 319 and 285 yards. Swipe the panel or use its handle. Save and undo a demo shot. Confirm strokes stay unchanged.
+4. Enter strokes, putts, a fairway miss and a green hit. Leave unanswered fields on another hole. Revisit a hole, exit with the header arrow, lock and unlock and reload with Metro available. Resume from Home. Disconnect Wi-Fi after launch and try scoring, then reconnect before reloading.
+5. Review, edit and save. Check history, saved shots, accuracy denominators, bar totals, date labels and the local-only filter. Check nine versus eighteen and the period and putting controls. Par on the full course is 72 with 36 default putts. Confirm discard only removes the current draft.
+6. Create an event, try its local code, leave and rejoin. Save and reuse a format. Check the example four-team leaderboard and previous results. No registration should leave the device.
+7. Open each drill, complete and undo a step, and complete the plan. Starting another session should retain the earned 50 minutes. Confirm the video placeholder has no false playback affordance.
+
+## Quick scoring checks
+
+1. Select **Play → Front 9 → Enter scores**. Verify that **Keep open** is checked. Pick 3 strokes and 1 putt. Advance to the par 4. Confirm that par stays centered and the editor stays open.
+2. Leave the second hole at par and two putts. On the third, verify that fairway is absent and a hole in one sets putts to zero. Go back one hole and check for 7 strokes through two. Return to the third hole and verify the ace is intact.
+3. Test **All scores** and **All putts** up to 20. Lower the score and check that putts stay within bounds. Toggle a green answer twice to clear it. Close and reload, then resume through **Enter scores**.
+4. Clear **Keep open**, advance and tap the pencil. Cancel a change, then save a correction. Check the active hole and its shots. Collapse controls and confirm **Score** stays available. Check discard cancellation from the scorecard.
+5. Review nine and eighteen holes. Verify front and back totals, results and the last hole. Correct a score, finish, reload and check history.
+
+The Windows Edge pass covered phone viewports from 320 × 568 to 430 × 932, including touch entry, reload, corrections, full rounds and a browser text enlargement check. The [scoring preview](previews/scoring.png) comes from the exported web app. Verify native text scaling, VoiceOver and thumb reach on a physical iPhone.
+
+## Published cards and shot patterns
+
+1. Compare the setup totals with [course data](COURSE_DATA.md) for each tee and length. On White, select the 460-yard Hole 11 and verify 5,904 yards. Resume after reloading. Check the 11th, save the round and check it again in history. Scouting another tee must leave the active selection alone.
+2. On a new front nine, enter two fairways hit, four misses right and one unspecified miss. Record greens separately. Reload, correct a direction and cancel another edit. The uncorrected example gives 29% fairways hit and 80% of misses to the right. Check the center hit count and the unspecified count.
+3. Open Caddie in the next round. With just those seven fairway answers, expect 33% and four of five misses right. Check both tracer styles, visibility toggle, par 3 behavior, movement of the aim point and automatic framing after a demo shot. With fewer than five answers no probability should appear.
+4. Check old drafts with shots past the new tee limit. They must still load under Original demo. Compare the active hole, corrections, stats and saved scorecard to the previous values.
+
+The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pixels, score entry, older drafts, published tee choices, reload, correction, filters, tracer toggles, 3D play and saving. The [miss chart](previews/misses.png) and [caddie](previews/caddie.png) use test answers in a disposable browser session. Physical alignment, iPhone behavior and predictive performance on new rounds remain unverified.
+
+## Phase 3 preview
+
+1. Open **Play → Scout in 3D** with and without an active draft. Check the hole picker, follow the bend on Hole 9, move your golfer and change the polo and skin tone. Confirm the draft stays unchanged. Reload to check the appearance.
+2. Drag to orbit and tilt. Pinch, pan, zoom and use Hole, Tee and Green. Test a flyover and pause it. With Reduce Motion enabled check that camera buttons jump to their destinations. Open the external Earth destination and return. On iOS confirm the handoff, asset orientation, safe areas, GPU memory and redraw after screen lock.
+3. Start a round, aim, enter 3D, tap to change the target, save a demo shot and confirm the marker moves. Undo, switch back to 2D and compare the aim and yardage. Confirm that a texture error still offers 2D play and scoring.
+4. Tap the active hole number, correct an earlier score and verify the active cursor and previous shots. Cancel another correction. Test the last-hole review, save to history, correct a local result and reload. Sample scores must stay read-only.
+
+The Windows browser run used 320 × 568, 375 × 667, 393 × 852 and 430 × 932 phone viewports. Coverage included camera gestures and stops, scoring with a missing texture, golfer changes, shot movement, cancellation and reload. The browser intercepted the Earth destination for Hole 9. External app behavior and native iPhone performance remain unverified. The [two views](previews/terrain.png) and [Hole 16 flyover](previews/flyover.mp4) show the exported web build. The video samples rendered frames at 20 fps for playback and is not a hardware benchmark.
+
+## Phase 2 validation
+
+The local headless Edge pass covered 320 × 568, 375 × 667, 393 × 852 and 430 × 932 viewports. The checks included real touch events in browser emulation, dragging the aiming target, swiping and collapsing the panel, switching clubs and angles, entering optional metrics, nine-hole resume after reload, completing eighteen, discard, legacy progress, event creation and codes, saved formats, practice reset and filters. Exports of web and iOS JavaScript succeeded. [Home and Play](previews/home-play.png) and [other tabs](previews/stats-events-training.png) were captured from exported web code.
+
+These checks do not verify physical iPhone safe areas, native gestures, haptics or VoiceOver. The device checklist remains open.
+
+## Foundation validation
+
+On Windows the initial implementation was checked with Node 24, the automated suite, Expo Doctor, an iOS development bundle request and a production-mode iOS export. A local headless Edge session exercised the main flow at phone widths, including a reload during scoring, event changes, training, history and discard. This was an exploratory browser test. Physical iPhone testing remains pending.
+
+## Aerial maps, courses and bags
+
+1. In Play open Courses. Decline location, search for Tara Hills and verify 6,160 yards and par 70 from Black. Confirm no alternate 11. Open the picker with a simulated or real Papillion location and check distance sorting. Closing the picker clears the position. Confirm the stored snapshot contains no coordinates.
+2. Open Willow Lakes, preview holes 1, 6 and 18, then return to overview. Test offline errors and retry. Search Elmwood Park for the overview-only flow. No preview can create a round. Check that picking a different course during an active round only starts scouting.
+3. Scout Eagle Hills 7. Toggle 2D and 3D, select the flag and rotate a full circle at different pitches. Check the base on the same green. Test touch aiming, 2D reset, 3D pan and zoom, rotation, camera presets, Reduce Motion and scoring with a failed renderer.
+4. Mark left and short, switch to a hit, toggle off, record a miss without direction, correct another answer and reload. Check GIR alone on par 3. Confirm historical diagonals remain in the chart.
+5. Record a shot, edit the bag through the club list and check the previous club name. Test add, delete, duplicate names, 14 clubs, invalid carry, cancel, save and reset. Verify Profile and Stats after reload. Repeat with the keyboard open and large text on a small iPhone.
+6. `tests/coursePacks.test.ts` checks both map transforms, green picking from 36 angles per hole, all 729 preview transforms, catalog sorting, Tara Hills and Johnny Goodman yardages, forecasting boundaries and bag validation. A browser geolocation override tests the UI, while on-device permission prompts, GPU performance and field accuracy require physical testing.
+
+## Johnny Goodman and foreground GPS
+
+1. Choose Johnny Goodman from Play. Check Blue 6,928 yards and par 72. Compare the other tees and both nines with [the published values](COURSE_DATA.md). Switch between courses. White, Gold and Red carry across. A missing color resets to the new course’s default. Score a hole and reload. Confirm course and tee persist.
+2. Start a published round without using Near me. Open GPS and cancel before Start GPS. Confirm no permission request. Test denial, retry and Stop GPS. Scoring stays available. Check at 320 × 568, with larger text, reduced motion and VoiceOver.
+3. In a browser with a **simulated** position, select Johnny Goodman Hole 1. Use latitude 41.19567, longitude −96.06524 and 3 m accuracy. Expect approximately 40, 47 and 56 yards with a 4-yard device estimate. The Blue card still reads 375 yards. Verify the position marker remains above the photo. Check for absence of simulated shots and predictions.
+4. Send a weak fix, move off course, or withhold updates for 15 seconds. Distances should clear. Resume with an accurate location. Open Score and switch holes. Check that the watch pauses and no prior reading follows. Background, reopen, stop and restart the app. Verify no positions in local storage. `tests/greenDistance.test.ts` checks the filters and 72 approach angles per green.
+5. On iPhone, compare readings to independent on-site references, including doglegs, adjacent holes and positions on the green. Record discrepancies separately from the published lengths. Test reduced precision, permission changes, interruptions, battery use and offline maps. No physical accuracy or battery result has been established.

@@ -1,0 +1,77 @@
+# PinHunter course data
+
+## Eagle Hills scorecard yardages
+
+On December 19, 2026 the [City of Papillion layout](https://www.papillion.org/364/Course-Layout) and the [Nebraska Golf Association scorecard](https://www.nebgolf.org/course-directory/eagle-hills-golf-course/) agreed on the 18 pars and all 72 standard tee lengths. The [USGA course listing](https://ncrdb.usga.org/courseTeeInfo?CourseID=8452) independently matched the four full lengths and par 72. These are published scorecard values. The sources do not locate today’s tee markers or hole cuts.
+
+| Tee   | Out   | In    | Total | Hole 11 standard | Hole 11 short |
+| ----- | ----- | ----- | ----- | ---------------- | ------------- |
+| Black | 3,192 | 3,323 | 6,515 | 529              | 499           |
+| White | 2,927 | 3,007 | 5,934 | 490              | 460           |
+| Gold  | 2,625 | 2,657 | 5,282 | 450              | 420           |
+| Red   | 2,322 | 2,293 | 4,615 | 422              | 392           |
+
+The city lists a second length on Hole 11. The longer number matches the association and official totals. Selecting the shorter one reduces the back nine and overall length by 30 yards. Confirm the setup at the course. No tee ratings or slopes are used.
+
+The [versioned data](../src/features/play/yardages.ts) uses the city’s hole order. [Regression tests](../tests/yardages.test.ts) compare it against the association’s separate front and back tables, both layouts on the 11th, the totals and the original demo constraints. Recheck the sources before release and add a new edition for any change so old rounds retain their original card.
+
+## Tara Hills scorecard yardages
+
+The [City of Papillion layout](https://www.papillion.org/442/Course-Layout) and [Nebraska Golf Association scorecard](https://www.nebgolf.org/course-directory/tara-hills-golf-course/) agreed on all 18 pars and 72 tee lengths when checked December 19, 2026. This is a separate par-70 card, with par 35 on each nine. [Tests](../tests/coursePacks.test.ts) check each hole against the association table.
+
+| Tee   | Out   | In    | Total |
+| ----- | ----- | ----- | ----- |
+| Black | 3,035 | 3,125 | 6,160 |
+| White | 2,810 | 2,823 | 5,633 |
+| Gold  | 2,697 | 2,528 | 5,225 |
+| Red   | 2,599 | 2,280 | 4,879 |
+
+## Johnny Goodman scorecard yardages
+
+The [Nebraska Golf Association hole table](https://www.nebgolf.org/course-directory/johnny-goodman-golf-course/) supplies the 18 pars and 72 yardages. The [USGA course rating database](https://ncrdb.usga.org/courseTeeInfo?CourseID=8432) agrees on par 72 and all four 18-hole totals, checked December 19, 2026. Par is 36 on each nine. [Tests](../tests/coursePacks.test.ts) compare every hole and subtotal.
+
+| Tee   |   Out |    In | Total |
+| ----- | ----: | ----: | ----: |
+| Blue  | 3,455 | 3,473 | 6,928 |
+| White | 3,258 | 3,264 | 6,522 |
+| Gold  | 2,917 | 2,869 | 5,786 |
+| Red   | 2,503 | 2,288 | 4,791 |
+
+## Nebraska discovery
+
+The [directory](../src/features/courses/nebraska.ts) and [preview routes](../src/features/courses/outlines.ts) derive from the [Geofabrik Nebraska extract](https://download.geofabrik.de/north-america/us/nebraska.html) of © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), December 19, 2026. These data and the playable course routes are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The directory uses named golf course ways, approximate bounds centers, and available address cities. It omits practice ranges, mini golf, duplicate names and some subdivisions. It is incomplete and does not certify public access or operating status.
+
+Beyond the three playable courses, 50 sites have 729 numbered routes. Each set contains exactly 9 or 18 ways with consecutive unique hole references and every route node inside the site polygon. These unsurveyed previews use the mapped endpoints. Another 88 sites have an overview. No scores or yardages are inferred from these ways.
+
+Opening a preview requests a square image from [USGS The National Map](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer) using the public site or route bounds. Image dates and resolution vary. The hole view rotates the Web Mercator export and route together. Google Earth opens separately on request. Preview access needs internet. The 36 playable holes use the local assets below.
+
+## Bundled maps
+
+Tara Hills covers west −96.066, south 41.166, east −96.040 and north 41.184 (2,182 × 1,999 local metres). The [4096² photo](../assets/course/tara-hills.jpg) uses September 13, 2025 USDA NAIP items `ne_m_4109656_sw_14_030_20250913` and `ne_m_4109656_se_14_030_20250913` from the same source below. [Elevation](../src/features/terrain/taraElevation.ts) uses the same USGS 3DEP format. This course has no canopy or roof mesh. [Hole paths](../src/features/terrain/taraRoutes.ts) use OSM ways 1588420666 through 1588420683.
+
+Johnny Goodman covers west −96.078, south 41.188, east −96.055 and north 41.205 (1,929.3 × 1,888 local metres). The [4096² photo](../assets/course/johnny-goodman.jpg) combines September 13, 2025 [USDA NAIP](https://planetarycomputer.microsoft.com/dataset/naip) tiles `ne_m_4109656_nw_14_030_20250913` and `ne_m_4109656_ne_14_030_20250913` reprojected from UTM zone 14N. [Elevation](../src/features/terrain/goodmanElevation.ts) uses a 241 × 241 grid from [USGS 3DEP](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer). There is no canopy or roof mesh. [Hole paths and greens](../src/features/terrain/goodmanRoutes.ts) use © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) hole ways 1149685201 through 1149685218 and associated green polygons under ODbL 1.0.
+
+All three playable courses use the centroid of the mapped green polygon at the end of each route. The data store the source green way ID alongside each hole. Eagle Hills Hole 7 uses green 1227473406. These markers approximate green centers. The actual hole cut changes.
+
+### Eagle Hills
+
+The map covers a local area around Eagle Hills Golf Course in Papillion, Nebraska. Bounds in longitude and latitude are west −96.0085, south 41.148, east −95.9845 and north 41.1645. Coordinates in the renderer use a local approximation of 2,014 metres east and 1,833 metres south, starting at the northwest corner. All layers are bundled. Accessing Google Earth uses a separate external link and requires connectivity.
+
+## Data sources
+
+- **Aerial photography** comes from the [USDA National Agriculture Imagery Program](https://www.fpacbc.usda.gov/geospatial-services/customer-services), via [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/naip). The September 13, 2025 Nebraska items are `ne_m_4109656_se_14_030_20250913` and `ne_m_4109549_sw_15_030_20250913`. The RGB bands from the 30 cm source imagery were reprojected from neighbouring UTM zones 14 and 15 and sampled into a single 4096² [JPEG](../assets/course/eagle-hills.jpg). The shader adjusts color and contrast.
+- **Terrain and lidar** are courtesy of the U.S. Geological Survey. See [The National Map data terms](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map). The [3DEP elevation service](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer) supplied a bare-earth floating-point raster in WGS84. The 513 × 513 export was resampled to a 241 × 241 grid in [elevation.ts](../src/features/terrain/elevation.ts). Each three-digit hexadecimal value stores decimetres above a 290 m reference. The elevation change shown in scouting compares the route endpoints. The resolution does not support reading putt breaks or individual green contours.
+- **Surface detail** uses USGS point cloud `NE_Eastern_Nebraska_UA_LiDAR_2016_B16 740505` from [The National Map](https://apps.nationalmap.gov/downloader/). Returns were transformed from Nebraska State Plane US survey feet and compared with the terrain on a roughly three-metre grid. Elevated clusters, aerial color and building masks give approximate canopy locations. Thin line features were filtered out. The [canopy data](../src/features/terrain/relief.ts) encodes column, row and height in base 36 using two, two and one characters respectively. Tree crowns are original procedural shapes. Roof heights are estimated from nearby returns inside the footprints. Coverage is partial. Conditions and buildings have changed between surveys.
+- **Hole routes and building footprints** are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The derived spatial datasets [routes.ts](../src/features/terrain/routes.ts), [buildings.ts](../src/features/terrain/buildings.ts) and [relief.ts](../src/features/terrain/relief.ts) are available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The hole paths use OSM ways 1226358292 through 1226358309, ordered by hole reference. The separate academy routes are excluded. Each building includes its estimated height in metres, local x/z pairs and triangulated roof indices. Keep the map credits visible and supply the derived data under the same terms with any public release.
+
+## Limits
+
+The mapped tee is approximate. The displayed tee length comes from the selected scorecard. The map does not have surveyed tee or cup coordinates for each configuration. For example, the code projects a shot halfway down the scorecard length to the halfway point of its route and applies the lateral offset across the tee-to-green axis. Tapping terrain reverses that mapping and clamps the result to the practice corridor. This preserves existing scores and distances. It cannot measure a real shot.
+
+Scouting uses a temporary golfer position. The screen-facing golfer marker uses original vector artwork. The optional course finder uses a single foreground position for in-memory distance sorting. The separate green view requests updates only while open in the foreground. The Earth link includes only a public hole midpoint, terrain altitude and suggested camera settings. It excludes player and score information. The app uses no Google imagery, SDK, credentials or billing services.
+
+## Distance to a green
+
+The [distance calculation](../src/features/play/greenDistance.ts) uses a fresh device position and the mapped polygon. The line through the player and centroid intersects the near and far edges of the section containing the center. Front reads zero inside that section. Distances are horizontal, using local WGS84 scale and 0.9144 metres per yard. A dogleg can have a much shorter direct distance than its scorecard length. There is no slope adjustment or daily pin feed.
+
+The device accuracy radius excludes map and green outline errors. Positions must be less than 15 seconds old, within 100 m of the selected route and report positive accuracy of 10 m or better. These filters suppress questionable readings but cannot establish the correct hole on adjacent fairways. Check the selected hole and compare against independent markers on site. [Automated tests](../tests/greenDistance.test.ts) exercise synthetic positions. Physical accuracy remains unverified.

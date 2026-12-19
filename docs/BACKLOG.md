@@ -1,0 +1,43 @@
+# Backlog
+
+## Phase 2 follow-up
+
+- [x] Ship the five redesigned tabs, full-screen demo, club selector, manual accuracy, local event tools, illustrated drills and weekly progress in the workspace.
+- [x] Test v1 compatibility and projection math. Verify browser workflows at 320, 375, 393 and 430 points with reduced motion coverage.
+- [x] Add Tara Hills, 2D aerial aiming, camera-anchored flags, four-way scoring targets and local bag editing.
+- [x] Add searchable Nebraska listings with optional foreground distance sorting and online previews.
+- [ ] Expand coverage using checked course scorecards and local map data. Verify route changes and green centers with course staff. Audit the directory for missing and closed sites.
+- [x] Add 3D scouting and a separate in-round terrain view with 54 approximate routes. Keep demo shot coordinates out of GPS history.
+- [x] Offer a customizable local golfer, external Earth links and direct score corrections.
+- [x] Add direct scoring from Play, one-tap choices, continuous entry, a previous-hole correction shortcut and a scorecard with results by hole.
+- [ ] Check 3D alignment with verified tees and pins. Profile GPU memory and frame time through repeated flyovers, app backgrounding and low-memory events.
+- [ ] Add calibration and baselines before offering dispersion heatmaps, handicap progression or strokes gained. Provide licensed video and swing review in Phase 8.
+
+## Next on device
+
+- [ ] Run the [iPhone checklist](TESTING.md) on at least one small and one current large iPhone. Record device, iOS, Expo Go version, font scale and failures.
+- [ ] Walk through a full 18-hole session including screen lock, interruptions and network loss. Confirm resumed hole, score, putts and totals.
+- [ ] Measure VoiceOver navigation and sunlight legibility. Fix clipping or unlabeled actions before adding more content.
+- [x] Cross-check the four Eagle Hills tees, hole pars and both lengths of Hole 11. Add full-table regression tests.
+- [ ] Validate the rated tee markers, green boundaries and hazards in the field with authorized coordinates. Compare on-device estimates with reference distances on each hole.
+
+## Scoring and reliability
+
+- [x] Save the tee and course edition with new rounds. Keep unversioned scores and demo shots on the old layout.
+- [x] Capture directional misses, chart the results and add a personal hit-rate estimate and illustrative shot paths.
+- [ ] Compare forecasts prospectively against later recorded outcomes. Check sample size, calibration by tee and hole, and improvement over the golfer’s overall rate. Add club and approach distance once measured shots are available.
+- [ ] Add recovery and export for damaged local saves, revision-aware edits and durable writes per round. Simulate interrupted saves and low storage.
+- [ ] Add player groups, a separate back nine, measured shot locations, verified club results and penalty details. Write tests for exceptional scores and abandoned holes.
+- [ ] Extend the local-only Stats filter into separate demo and real histories before enabling real accounts. Add integration tests for tabs, scorecard and save recovery to the regular test suite.
+- [ ] Recheck lint plugin support for ESLint 10 and remove temporary npm overrides once upstream versions include fixes.
+
+## Research and later delivery
+
+- [x] Add Johnny Goodman, course-specific tee options and an opt-in green view that discards device positions.
+- [ ] Compare GPS yardages on a physical iPhone against independently measured markers on all three courses. Include reduced precision, denial, interrupted play, battery drain and route overlap.
+- [ ] Compare native Google Maps 3D coverage, license, attribution, latency and cost with a lightweight map fallback. Obtain authorization before provisioning.
+- [ ] Define Firestore access rules and emulator tests for private profiles and shared competitions. Verify concurrent edits and duplicate uploads.
+- [ ] Build deterministic format and handicap tests before publishing live standings. Add reusable team templates and per-hole rules.
+- [ ] Define strokes gained baselines, dispersion confidence and training outcome metrics. Evaluate club choices and aim simulations with held-out rounds.
+- [ ] Prototype measured and estimated replay overlays. Require explicit provenance in exported highlights.
+- [ ] Plan iOS identifiers, signing, EAS profiles, privacy disclosures, accessibility review and TestFlight feedback with the owner.

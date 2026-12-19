@@ -1,0 +1,59 @@
+# Engineering decisions
+
+Initial decisions recorded December 18, 2026.
+
+## 001 · Expo Go for the first iPhone milestone
+
+Use SDK 58, React Native 0.88 and React 19.3. Expo’s [release notes](https://expo.dev/changelog/sdk-58) and [SDK 59 beta announcement](https://expo.dev/changelog/sdk-59-beta) identify the stable store-compatible line at initialization. Align native libraries with `expo install`. Recheck the [Expo Go client](https://expo.dev/go) before upgrading. Use JavaScript tabs for a branded Play action with standard Router state and events. No custom native code is required.
+
+## 002 · Scope the first release to local data
+
+Use a small validated snapshot behind `ProgressRepository`. Node’s native TypeScript support runs domain tests without an additional runner. Score edits survive ordinary restarts without an account. Single-device storage limits growth and recovery. Introduce a migration and durable round store before real customer data. See [database](DATABASE.md).
+
+## 003 · Defer Google Maps 3D
+
+Google’s [iOS setup](https://developers.google.com/maps/documentation/maps-3d/ios-sdk/setup) specifies iOS 16 or later, Xcode 16 or later and a Swift package called `GoogleMaps3D`. The [Google codelab](https://developers.google.com/codelabs/maps-platform/maps-platform-101-3d-maps-ios) requires a billing-enabled project. [Expo Go has a fixed native library set](https://docs.expo.dev/workflow/customizing/). The iOS package would require native integration and a development build.
+
+Keep course art local. No keys, SDK integration, billing or provisioning were added. A future spike should assess a native Expo module, app-restricted keys, attribution, licensing, coverage in Papillion, yardage accuracy, caching rules, battery, memory and data usage. Verify current requirements again before enabling services.
+
+## 004 · Keep future services independent
+
+Firebase Auth, Firestore and Cloud Functions remain proposed integrations. Evaluate client library compatibility and authorization in emulators first. Provide deterministic scoring without network dependencies. Separate a future backend-only OpenAI service from shot calculations and disclose data provenance.
+
+## 005 · Dependency compatibility
+
+npm resolved optional Router dependencies above Expo Go’s supported versions. Pin gesture handler, Reanimated and Worklets to Expo’s expected versions. Import Lucide icons through individual exports to keep development bundles smaller.
+
+The initial audit identified transitive advisories. Scope two npm overrides to `@expo/fingerprint` → `minimatch` 11.0.19 and `css-select` → `css-what` 8.1.0. These exceed the parents’ declared major ranges. Basic path matching, selector matching and iOS export were checked. Revisit on upgrades and remove when compatible upstream releases resolve the advisories. Do not force a downgrade of Expo to silence npm. Keep ESLint 9 for the current Expo React and import plugins until their peer ranges support the next major.
+
+## 006 · Phase 2 on December 19, 2026
+
+Keep Expo Go and the existing v1 storage key. Add only optional validated fields to preserve older snapshots. Use bundled Playfair Display and Inter through Expo Font and optional selection feedback through Expo Haptics. Hide tabs by placing the active round above the tab group.
+
+The original demo kept a 381-yard first hole. Decision 008 supersedes that fixture for new rounds. Use an illustrative coordinate plane for club targets and distance math. Never mix these records with sensor measurements. A saved demo shot moves the simulated ball without changing the score. No elevation, live GPS, 3D camera, calculated probabilities or player-specific dispersion is implied.
+
+The local prototype supports event codes and saved formats. No data leaves the device through these actions. Active and final team results are examples. Use actual entered results for accuracy and simple practice suggestions. Decline to derive handicap trends or strokes gained from incomplete inputs. Planned drill minutes count on completion rather than timing a player.
+
+## 007 · Local 3D preview on December 19, 2026
+
+Use [Expo GL](https://docs.expo.dev/versions/latest/sdk/gl-view/), Expo Asset and gl-matrix for a movable local terrain view. This keeps Expo Go compatibility and avoids runtime tile service dependencies. Google’s [Photorealistic 3D Tiles](https://developers.google.com/maps/documentation/tile/3d-tiles) require a billing account. Provide a user-initiated external Earth destination instead. Decision 009 replaces the original illustrated views with a lightweight aerial map for scorekeeping. Use [public source layers](COURSE_DATA.md) and label estimated detail. The map does not change stored practice geometry.
+
+## 008 · Course editions and local caddie estimates on December 19, 2026
+
+Use [published lengths](COURSE_DATA.md) for the selected tee. Keep the original practice card as a separate edition to preserve old shots and results. Replace the arbitrary green offsets with a comparison of the four tee lengths. A surveyed green boundary and an accurate device position are prerequisites for on-course front and back distances.
+
+Collect optional self-reported misses without requiring GPS. Start with a local statistical baseline, show the amount of history behind it and allow golfers to hide its illustrative paths. Measure performance on later rounds before adding more complex modeling. No backend, remote AI response, paid service or location permission is involved.
+
+## 009 · Course discovery and aerial play
+
+The [directory](COURSE_DATA.md) separates playable cards, mapped previews and overview-only locations. Only courses with a checked scorecard and bundled terrain can start a round. Other aerial previews request USGS imagery on demand. Missing connectivity or a denied location request leaves local search, play and score recovery intact. Use [Expo Location](https://docs.expo.dev/versions/latest/sdk/location/) for optional foreground sorting. No background updates or player location history.
+
+## 010 · Fast scoring and equipment
+
+A hit or four-way miss takes one tap. Previous diagonal answers stay readable and count in Stats. The local bag holds user estimates. Shot records keep a club name snapshot, so edits never rewrite earlier shots.
+
+## 011 · Keep green distances separate from shot planning
+
+A scorecard measures the published hole, a device fix estimates distance to a mapped green and a planned shot uses demo yards. Show each with its own label. Keep the card visible in the GPS view and hide all simulated markers, predictions and shot tracking there. This protects older rounds and keeps uncertain fixes out of player history.
+
+Use an explicit foreground watch, ephemeral readings and automatic expiry. No background permission, account or remote location service is required. Bundle each validated course with its own list of tees, green boundaries, elevation and imagery. Retain the stored edition when switching between a round and scouting.
