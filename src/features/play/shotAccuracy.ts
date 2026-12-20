@@ -23,8 +23,8 @@ export interface ShotEstimate {
 }
 
 // Give close calls to the golfer. The turf geometry is simplified and quantized.
-const edgeMargin = 1.5; // metres
-function inside(p: Ground, ring: Ground[]) {
+export const edgeMargin = 1.5; // metres
+export function inside(p: Ground, ring: Ground[]) {
   let odd = false;
   let a = ring.at(-1)!;
   for (const b of ring) {
@@ -40,7 +40,7 @@ function inLayer(p: Ground, rings: Ground[][]) {
   return rings.reduce((odd, ring) => inside(p, ring) !== odd, false);
 }
 
-function nearestEdge(p: Ground, rings: Ground[][]) {
+export function nearestEdge(p: Ground, rings: Ground[][]) {
   let distance = Infinity;
   let point = p;
   for (const ring of rings) {

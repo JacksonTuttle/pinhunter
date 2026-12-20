@@ -5,7 +5,7 @@ import { crowns } from './relief.ts';
 import { goodmanBuildings, goodmanCrowns, taraBuildings, taraCrowns } from './neighborhoods.ts';
 import { eagleWater, goodmanWater, taraWater } from './water.ts';
 
-function scenery(land: typeof eagle) {
+export function scenery(land: typeof eagle) {
   if (land.scenery) return land.scenery;
   if (land === eagle) return { buildings: eagleBuildings, crowns, water: eagleWater };
   if (land === goodman)

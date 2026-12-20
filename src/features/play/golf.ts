@@ -1,5 +1,6 @@
 import type { Direction } from './accuracy.ts';
 import type { GpsShot } from './gpsShots.ts';
+import { validCounts, type ShotCounts } from './shortGame.ts';
 import { courses, defaultCard, holesFor, type Card } from './yardages.ts';
 import type { Point } from './geometry.ts';
 export interface DemoShot {
@@ -17,7 +18,7 @@ export function demoShot(club: string, point: Point, yards: number): DemoShot {
 export function shotEnd({ landing, beyondCenter }: DemoShot): Point {
   return beyondCenter ? { x: landing.x, y: landing.y + beyondCenter } : landing;
 }
-export interface Score {
+export interface Score extends ShotCounts {
   strokes: number;
   putts: number;
   shots?: DemoShot[];
@@ -141,7 +142,8 @@ export function adjustScore(current: Score, field: 'strokes' | 'putts', by: 1 | 
   const strokes = current.strokes + (field === 'strokes' ? by : 0);
   const putts = Math.min(strokes, current.putts + (field === 'putts' ? by : 0));
   if (strokes < 1 || strokes > maxStrokes || putts < 0) return current;
-  return { ...current, strokes, putts };
+  const next = { ...current, strokes, putts };
+  return validCounts(next) ? next : current;
 }
 
 export function correctScore<T extends Round>(round: T, index: number, next: Score): T {
@@ -154,7 +156,8 @@ export function correctScore<T extends Round>(round: T, index: number, next: Sco
     next.strokes > maxStrokes ||
     !Number.isInteger(next.putts) ||
     next.putts < 0 ||
-    next.putts > next.strokes
+    next.putts > next.strokes ||
+    !validCounts(next)
   )
     return round;
   const scores = round.scores.slice();
@@ -162,6 +165,9 @@ export function correctScore<T extends Round>(round: T, index: number, next: Sco
     ...old,
     strokes: next.strokes,
     putts: next.putts,
+    chips: next.chips,
+    bunkerShots: next.bunkerShots,
+    penalties: next.penalties,
     gir: next.gir,
     fairway: next.fairway,
     fairwayMiss: next.fairway === false ? next.fairwayMiss : undefined,
@@ -172,7 +178,9 @@ export function correctScore<T extends Round>(round: T, index: number, next: Sco
 
 export function editHole(round: InProgress, fields: Partial<Score>): InProgress {
   const scores = round.scores.slice();
-  scores[round.index] = { ...scores[round.index]!, ...fields };
+  const next = { ...scores[round.index]!, ...fields };
+  if (!validCounts(next)) return round;
+  scores[round.index] = next;
   return { ...round, scores };
 }
 

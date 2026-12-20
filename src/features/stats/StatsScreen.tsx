@@ -21,6 +21,7 @@ import { RoundList } from '../play/RoundList';
 import { ClubDistances } from './ClubRow';
 import { RoundFigures } from './RoundFigures';
 import { ScoreTrend } from './ScoreTrend';
+import { ShortGameTotals } from '../play/ShortGameFields';
 import { MissChart } from './MissChart';
 import { stats, breakdown } from './metrics';
 
@@ -227,6 +228,7 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
             )}
           </View>
           <MissChart fairway={fairwayMisses} gir={greenMisses} />
+          <ShortGameTotals scores={group.flatMap((round) => round.scores)} />
         </>
       )}
       <View>

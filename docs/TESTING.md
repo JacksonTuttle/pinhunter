@@ -119,6 +119,13 @@ The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pix
 4. Follow [Friends](FRIENDS.md) for the emulator test and two-browser walkthrough. Confirm status is absent for pending requests, practice and sharing off. Check removal, background, network loss and stale expiry. Delay sign-in by more than ten seconds, check the error and retry. If registration succeeded during the delay, use Sign in. Verify game storage on sign-out.
 5. Use an isolated save. Reject profile, bag and event writes, retry and check for a single edit. Leave a dirty draft and test both choices. Corrupt only the primary after saving, retry and restore. Check that the archived bytes match. Repeat with an unreadable copy and with an intervening edit. [Round tools tests](../tests/roundTools.test.ts) cover measurement thresholds, summary validation, club totals and restore safeguards.
 
+## Short game and penalties
+
+1. In **Enter scores**, mark a green miss. Scroll below Accuracy and check that the three counts open unanswered. Enter 6 strokes and 1 putt, then 1 chip, 1 greenside bunker shot and 2 penalty strokes. The total stays 6. Verify that further increases and incompatible strokes or putts are disabled. Check the dash for zero, clearing, and one-handed access to Next hole with larger type.
+2. Reload, review, correct and save. Verify Hole details and Stats, including zeros, skipped answers and practice exclusion. The current draft stays out of in-progress totals.
+3. Use the [synthetic Eagle Hills 10 marks](../tests/shortGame.test.ts) for a landing near water, greenside sand, short grass and a fairway bunker. Check that only reliable marks prompt, a water carry alone stays silent and undo leaves entered counts intact. Check that a penalty leaves an unconfirmed GIR hit for manual entry. No raw GPS fixes should appear in storage.
+4. On a phone, verify VoiceOver labels and real-world alignment at known safe positions. Treat water and sand as estimates. Never approach a hazard to test tracking.
+
 ## Shot accuracy
 
 1. Start Eagle Hills 1 on Black with the demo bag. Move the 290-yard target left seven five-yard steps in 3D. Expect **Fairway missed left** in Demo shot. Save, switch to 2D and mark the next shot on the green. Before confirming, check that the accuracy controls remain unanswered.

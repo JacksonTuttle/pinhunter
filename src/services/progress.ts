@@ -3,6 +3,7 @@ import { validProfile, type GolferProfile } from '../features/profile/profile.ts
 import { validMiss } from '../features/play/accuracy.ts';
 import { maxBeyondCenter } from '../features/play/geometry.ts';
 import { validGpsShot } from '../features/play/gpsShots.ts';
+import { validCounts } from '../features/play/shortGame.ts';
 import { holesFor, isCard, type Hole } from '../features/play/yardages.ts';
 import { validLook, type Appearance } from '../features/terrain/appearance.ts';
 import { validEvent, type Competition } from '../features/events/scheduleModel.ts';
@@ -50,6 +51,7 @@ function validScore(score: Score, { yards, par }: Hole, mapped: boolean) {
     Number.isInteger(score.putts) &&
     score.putts >= 0 &&
     score.putts <= score.strokes &&
+    validCounts(score) &&
     (score.fairway === undefined || typeof score.fairway === 'boolean') &&
     (score.gir === undefined || typeof score.gir === 'boolean') &&
     validMiss(score.gir, score.girMiss) &&

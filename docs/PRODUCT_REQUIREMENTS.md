@@ -61,6 +61,7 @@ Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. 
 
 - Start or resume the same round through **Enter scores** with continuous entry enabled. During play, **Score** opens entry even when the controls are collapsed. Let golfers choose whether to keep the editor open between holes.
 - Make common stroke totals relative to par and putt counts available in one tap. Support 1–20 strokes, 0 through the stroke total for putts, and optional fairway and green answers. An ace starts with zero putts.
+- Offer optional per-hole counts of chips, greenside bunker shots and penalty strokes within gross strokes. Surface them on a green miss or a relevant tracked shot. Never infer a penalty from a missed green alone. Let the golfer answer, skip, clear or correct each count. Report only explicit entries and their hole coverage in the scorecard and filtered Stats.
 - Show the running total through the selected hole in entry. Exclude the trailing draft from completed totals. Include every hole in final review.
 - Keep the advance action visible. A rapid duplicate tap must never accept the next default score or finish a card from the review transition. Keep strokes and putts immediately editable. Allow quick correction of the previous hole without moving the active hole. Separate confirmed discard from routine scoring.
 - Keep retry above the active sheet’s scrolling content. Stay in review if finishing fails and open the completed card only after a successful local write. Preserve access to 2D and Score if the terrain renderer fails.
@@ -76,7 +77,7 @@ Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. 
 
 ## Future capabilities
 
-- **Play** will support group rounds, offline recovery and sync, GPS, verified course layouts, front/center/back distances, draggable targets, club selection, shots, fairways, greens, penalties and putts.
+- **Play** will support group rounds, offline recovery and sync, GPS, verified course layouts, front/center/back distances, draggable targets, club selection, shots, fairways, greens, penalty reasons and putts.
 - **Course management** will use a persistent golfer profile, carry distributions, directional misses, conditions and Monte Carlo simulations. Present club and aim recommendations with uncertainty only when supported by actual inputs.
 - **Replay** will support animated 3D tracers, round playback, highlights, course history and predicted versus actual comparisons. Label measured and estimated trajectories separately.
 - **Events** will support 1v1, 2v2, 3v3, 4v4, 2v2v2v2 and configurable teams, Ryder Cup-style sessions, scramble, alternate shot, best ball, match and stroke play, per-hole formats, handicaps, live leaderboards and templates.

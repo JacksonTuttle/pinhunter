@@ -51,6 +51,8 @@ Use [RoundFigures](../src/features/stats/RoundFigures.tsx) for results on Home a
 
 Use [compact headers](../src/ui/useCompactHeader.ts) on long personal pages. Keep the profile shortcut on Home and the [length and range](previews/quality/stats-scope.png) in Stats. On Profile and History keep Back above the scrolling content. Replace the spoken page heading only after it scrolls away. Preserve scroll position, safe insets and native swipe-back. Keep the map outside this pattern.
 
+[ShortGameFields](../src/features/play/ShortGameFields.tsx) keeps optional counts below Accuracy. Use a dash for an unanswered count, an explicit zero for none, and a labeled estimate beside the relevant control. Keep the advance action available. Show total strokes in each category alongside the number of holes logged.
+
 Keep personal results separate from the demo screen. Show no demo badge on personal scorecards. Use a labeled checkbox during review and on saved cards to identify practice rounds.
 
 ## Play setup and forms

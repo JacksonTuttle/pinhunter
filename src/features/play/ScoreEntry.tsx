@@ -1,5 +1,7 @@
 import { OutcomeTarget } from './OutcomeTarget';
-import { ShotReadings } from './ShotReadings';
+import { ShotResults, useShotReview } from './ShotReadings';
+import { shotQuestions } from './shotHints';
+import { ShortGameFields } from './ShortGameFields';
 import { describe } from './accuracy';
 import { useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -270,6 +272,18 @@ function ScoreFields({
   const { fontScale } = useWindowDimensions();
 
   const par = holesFor(selected)[index]!.par;
+  const review = useShotReview({
+    card: selected,
+    index,
+    shots: __DEV__ ? score.shots : undefined,
+    measured: score.gpsShots,
+  });
+  const missed =
+    score.gir === false ||
+    (score.gir === undefined &&
+      review.estimates.some(
+        (item) => item.field === 'gir' && item.result !== 'Hit' && item.result !== 'Unclear',
+      ));
   const accuracy = par === 3 ? (['gir'] as const) : (['fairway', 'gir'] as const);
   const summary = accuracy
     .map((key) => describe(score, key))
@@ -322,14 +336,7 @@ function ScoreFields({
             )}
           </View>
         </Tap>
-        {showStats && (
-          <ShotReadings
-            card={selected}
-            index={index}
-            shots={__DEV__ ? score.shots : undefined}
-            entry={{ score, change }}
-          />
-        )}
+        {showStats && <ShotResults review={review} entry={{ score, change }} />}
         {showStats && (
           <View
             style={{
@@ -347,6 +354,13 @@ function ScoreFields({
           </View>
         )}
       </View>
+      <ShortGameFields
+        score={score}
+        change={change}
+        missed={missed}
+        gps={review.gps}
+        questions={shotQuestions(review.hints, score)}
+      />
     </View>
   );
 }
@@ -390,7 +404,7 @@ function NumberPicker({
   function choice(col: number, value: number | undefined) {
     if (value === undefined) return <View key={col} style={{ flex: 1 }} />;
     const picked = value === score[field];
-    const disabled = value > max;
+    const disabled = value > max || (!picked && pickScore(score, field, value) === score);
     const label = strokes
       ? `${value} ${value === 1 ? 'stroke' : 'strokes'}, ${resultName(value, par)}`
       : `${value} ${value === 1 ? 'putt' : 'putts'}`;

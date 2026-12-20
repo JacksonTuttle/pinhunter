@@ -1,3 +1,5 @@
+import { ShortGameTotals } from './ShortGameFields';
+import { countSummary } from './shortGame';
 import { describe } from './accuracy';
 import { useState } from 'react';
 import { View, StyleSheet, useWindowDimensions } from 'react-native';
@@ -109,6 +111,7 @@ export function Scorecard({
           Tap a hole to edit your score or stats.
         </Txt>
       )}
+      <ShortGameTotals scores={scores.slice(0, count)} />
       <HoleDetails scores={scores} first={first} />
     </View>
   );
@@ -197,9 +200,10 @@ function HoleRow({
 function HoleDetails({ scores, first }: { scores: Score[]; first: number }) {
   const [open, setOpen] = useState(false);
   const details = scores
-    .map((score, i) => ({ score, i }))
+    .map((score, i) => ({ score, i, counts: countSummary(score) }))
     .filter(
-      ({ score }) =>
+      ({ score, counts }) =>
+        !!counts ||
         score.shots?.length ||
         score.gpsShots?.length ||
         score.gir !== undefined ||
@@ -217,7 +221,7 @@ function HoleDetails({ scores, first }: { scores: Score[]; first: number }) {
         {open ? <ChevronUp color={c.gold} size={18} /> : <ChevronDown color={c.gold} size={18} />}
       </Tap>
       {open &&
-        details.map(({ score, i }) => (
+        details.map(({ score, i, counts }) => (
           <View key={i} style={{ gap: 5 }}>
             <Txt variant="strong">Hole {first + i + 1}</Txt>
             {score.fairway !== undefined && (
@@ -228,6 +232,11 @@ function HoleDetails({ scores, first }: { scores: Score[]; first: number }) {
             {score.gir !== undefined && (
               <Txt variant="caption" color={c.secondary}>
                 {score.gir ? 'Green in regulation' : describe(score, 'gir')}
+              </Txt>
+            )}
+            {!!counts && (
+              <Txt variant="caption" color={c.secondary}>
+                {counts}
               </Txt>
             )}
             {score.gpsShots?.map((item, n) => (

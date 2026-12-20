@@ -2,13 +2,14 @@ import { mapYards } from '../terrain/measure.ts';
 import type { Ground, MappedHole } from '../terrain/land.ts';
 import { maxAgeMs, maxErrorMeters } from './greenDistance.ts';
 import { landingResult, results, type Result, type ShotEstimate } from './shotAccuracy.ts';
+import { shotHints, type ShotHints } from './shotHints.ts';
 
 export interface ShotMark {
   position: Ground;
   accuracy: number;
   timestamp: number;
 }
-export interface GpsShot {
+export interface GpsShot extends ShotHints {
   club: string;
   yards: number;
   errorYards: number;
@@ -21,8 +22,10 @@ export function validGpsShot(value: unknown): value is GpsShot {
   const shot = value as Partial<GpsShot>;
   return (
     Object.keys(value).every((key) =>
-      ['club', 'yards', 'errorYards', 'green', 'fairway'].includes(key),
+      ['club', 'yards', 'errorYards', 'green', 'fairway', 'lie', 'recovery'].includes(key),
     ) &&
+    (shot.lie === undefined || ['water', 'sand', 'nearGreen'].includes(shot.lie)) &&
+    (shot.recovery === undefined || ['chip', 'bunker'].includes(shot.recovery)) &&
     typeof shot.club === 'string' &&
     shot.club.trim().length > 0 &&
     shot.club.length <= 28 &&
@@ -72,6 +75,7 @@ export function measureShot(
     yards,
     errorYards,
     ...landingResult(hole, start.position, end.position, end.accuracy),
+    ...shotHints(hole, club, start.position, end.position, start.accuracy, end.accuracy),
   };
 }
 

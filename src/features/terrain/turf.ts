@@ -53,17 +53,16 @@ export function playingSurface(
     for (let k = 0; k < distances.length; k++) distances[k] = (digit(cuts[i + 3 + k]!) - 16) / 10;
     cells.set(key, distances);
   }
-  // Use the same fine triangles for terrain taps, the golfer and the rendered surface.
-  function surfaceAt(p: Ground) {
-    const base = heightAt(p);
-    if (!cells.size) return base;
+  // Sample the same fine triangles for relief and signed distance to mapped sand.
+  function sample(p: Ground, value: (edge: number) => number, outside: number) {
+    if (!cells.size) return outside;
     const u = (p.x * grid) / area.width,
       v = (p.z * grid) / area.depth;
-    if (u < 0 || v < 0 || u >= grid || v >= grid) return base;
+    if (u < 0 || v < 0 || u >= grid || v >= grid) return outside;
     const i = Math.floor(u),
       j = Math.floor(v);
     const tile = cells.get(i + j * grid);
-    if (!tile) return base;
+    if (!tile) return outside;
     const x = (u - i) * steps,
       z = (v - j) * steps;
     const a = Math.floor(x),
@@ -71,12 +70,14 @@ export function playingSurface(
       k = b * size + a;
     const fx = x - a,
       fz = z - b;
-    const left = relief(tile[k + 1]!),
-      right = relief(tile[k + size]!);
-    if (fx + fz <= 1) return base + (1 - fx - fz) * relief(tile[k]!) + fx * left + fz * right;
-    return base + (fx + fz - 1) * relief(tile[k + size + 1]!) + (1 - fz) * left + (1 - fx) * right;
+    const left = value(tile[k + 1]!),
+      right = value(tile[k + size]!);
+    if (fx + fz <= 1) return (1 - fx - fz) * value(tile[k]!) + fx * left + fz * right;
+    return (fx + fz - 1) * value(tile[k + size + 1]!) + (1 - fz) * left + (1 - fx) * right;
   }
-  return { turf, cells, steps, surfaceAt };
+  const surfaceAt = (p: Ground) => heightAt(p) + sample(p, relief, 0);
+  const bunkerEdge = (p: Ground) => sample(p, (edge) => edge, -Infinity);
+  return { turf, cells, steps, surfaceAt, bunkerEdge };
 }
 
 // Rasterize rings once per renderer. Even-odd filling leaves interior holes

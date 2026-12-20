@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 import { Tap, Txt, styles } from '@/ui/components';
 import { colors as c, space } from '@/ui/theme';
+import { demoHints, shotQuestions } from './shotHints';
 import { describe } from './accuracy';
 import { confirmEstimate, shotEstimates, type ShotEstimate } from './shotAccuracy';
 import { holesFor, type Card } from './yardages';
@@ -21,33 +22,44 @@ interface Props {
   shots?: DemoShot[];
   measured?: GpsShot[];
   rehearsal?: boolean;
-  entry?: { score: Score; change: (fn: (current: Score) => Score) => void };
 }
 
-export function ShotReadings({
-  card,
-  index,
-  shots,
+export function useShotReview({ card, index, shots, measured }: Props) {
+  return useMemo(() => {
+    const gps = !!measured?.length;
+    const estimates = gps
+      ? gpsEstimates(measured, holesFor(card)[index]!.par)
+      : shotEstimates(card, index, shots ?? []);
+    const hints = gps ? measured : demoHints(card, index, shots ?? []);
+    return { estimates, hints, gps };
+  }, [card, index, shots, measured]);
+}
+
+export function ShotReadings(props: Props) {
+  const review = useShotReview(props);
+  return <ShotResults review={review} rehearsal={props.rehearsal} />;
+}
+
+export function ShotResults({
+  review,
   entry,
-  measured = entry?.score.gpsShots,
   rehearsal,
-}: Props) {
-  const estimates = useMemo(
-    () =>
-      measured?.length
-        ? gpsEstimates(measured, holesFor(card)[index]!.par)
-        : shotEstimates(card, index, shots ?? []),
-    [card, index, shots, measured],
-  );
-  if (!estimates.length) return null;
+}: {
+  review: ReturnType<typeof useShotReview>;
+  rehearsal?: boolean;
+  entry?: { score: Score; change: (fn: (current: Score) => Score) => void };
+}) {
+  const { estimates, hints, gps } = review;
+  const questions = entry || rehearsal ? [] : shotQuestions(hints.slice(-1));
+  if (!estimates.length && !questions.length) return null;
   return (
     <View style={{ gap: entry ? space.xs : space.sm }}>
       <Txt variant="caption" color={c.secondary}>
         {rehearsal
           ? 'Sample results'
           : entry
-            ? (measured?.length ? 'GPS' : 'Demo') + ' estimates · Confirm only if your shots match.'
-            : (measured?.length ? 'GPS' : 'Map') + ' estimates · Review in Score'}
+            ? (gps ? 'GPS' : 'Demo') + ' estimates · Confirm only if your shots match.'
+            : (gps ? 'GPS' : 'Map') + ' estimates · Review in Score'}
       </Txt>
       {estimates.map((item) => {
         const { field, stroke, result } = item;
@@ -57,6 +69,12 @@ export function ShotReadings({
           return (
             <Txt key={field} variant="strong" color={c.lightGold}>
               Shot {stroke} · {title}
+            </Txt>
+          );
+        if (!entered && field === 'gir' && result === 'Hit' && entry.score.penalties)
+          return (
+            <Txt key={field} variant="caption" color={c.secondary}>
+              Penalty logged. Check when you reached the green and enter it below.
             </Txt>
           );
         if (entered || result === 'Unclear')
@@ -76,10 +94,7 @@ export function ShotReadings({
             style={styles.between}
             haptic
             accessibilityLabel={
-              'Confirm ' +
-              title.toLowerCase() +
-              (measured?.length ? ', GPS shot ' : ', demo shot ') +
-              stroke
+              'Confirm ' + title.toLowerCase() + (gps ? ', GPS shot ' : ', demo shot ') + stroke
             }
             onPress={() => entry.change((old) => confirmEstimate(old, item))}
           >
@@ -92,6 +107,11 @@ export function ShotReadings({
           </Tap>
         );
       })}
+      {questions.map(({ key, question }) => (
+        <Txt key={key} variant="caption" color={c.lightGold}>
+          {question}
+        </Txt>
+      ))}
     </View>
   );
 }

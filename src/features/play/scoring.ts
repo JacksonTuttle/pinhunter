@@ -1,4 +1,5 @@
 import { maxStrokes, relativeLabel, totals, type Round, type Score } from './golf.ts';
+import { validCounts } from './shortGame.ts';
 
 // Next, Review and Finish share the same thumb position. Ignore the second
 // tap of a double tap even if rendering the next hole takes a long time.
@@ -55,10 +56,13 @@ export function quickPutts(putts: number) {
 export function pickScore(score: Score, field: 'strokes' | 'putts', value: number): Score {
   if (!Number.isInteger(value) || score[field] === value) return score;
   if (field === 'putts') {
-    return value < 0 || value > score.strokes ? score : { ...score, putts: value };
+    if (value < 0 || value > score.strokes) return score;
+    const next = { ...score, putts: value };
+    return validCounts(next) ? next : score;
   }
   if (value < 1 || value > maxStrokes) return score;
-  return { ...score, strokes: value, putts: value === 1 ? 0 : Math.min(score.putts, value) };
+  const next = { ...score, strokes: value, putts: value === 1 ? 0 : Math.min(score.putts, value) };
+  return validCounts(next) ? next : score;
 }
 
 // Advancing appends an editable default. Don't count that last hole until review.

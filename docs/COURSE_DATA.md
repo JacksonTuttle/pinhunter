@@ -1,5 +1,9 @@
 # PinHunter course data
 
+## Short-game estimates
+
+The scoring prompts use existing playable course geometry. A tracked endpoint inside or within 4 metres of mapped water can prompt a penalty check. A mark within 30 yards of the green edge can suggest a greenside lie. A short non-putter shot of at most 55 yards from there can suggest a chip or greenside bunker shot. Sand uses the signed edge samples that shape the bunker. Suppress uncertain boundaries and ignore endpoint classifications above 5 metres of reported error. These heuristics are unverified in the field. Water outlines do not establish penalty boundaries or relief, and a marked position cannot determine a ruling.
+
 ## Eagle Hills scorecard yardages
 
 On December 19, 2026 the [City of Papillion layout](https://www.papillion.org/364/Course-Layout) and the [Nebraska Golf Association scorecard](https://www.nebgolf.org/course-directory/eagle-hills-golf-course/) agreed on the 18 pars and all 72 standard tee lengths. The [USGA course listing](https://ncrdb.usga.org/courseTeeInfo?CourseID=8452) independently matched the four full lengths and par 72. These are published scorecard values. The sources do not locate today’s tee markers or hole cuts.
