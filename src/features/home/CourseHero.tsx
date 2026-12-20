@@ -5,10 +5,9 @@ import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGame } from '@/services/GameProvider';
 import { Brand } from '@/ui/Brand';
-import { Gold, Tap, Txt, styles } from '@/ui/components';
+import { Tap, Txt, styles } from '@/ui/components';
 import { ArrowRight, LocateFixed, UserRound } from '@/ui/icons';
-import { photos } from '@/ui/photos';
-import { colors as c, space } from '@/ui/theme';
+import { colors as c, space, radius } from '@/ui/theme';
 import { defaultCard, layout, selectCard, type Card } from '../play/yardages';
 import { CoursePicker } from '../courses/CoursePicker';
 import type { Site } from '../courses/catalog';
@@ -16,7 +15,45 @@ import { previewMaps } from '../courses/previewMaps';
 import { useNearestCourse } from './useNearestCourse';
 import { CoursePortrait } from '../terrain/OverheadPhoto';
 import { mapHoles } from '../terrain/land';
-import { courseFor } from '../play/golf';
+import { courseFor, relativeLabel } from '../play/golf';
+import { cardSummary } from '../play/scoring';
+
+export function HomeBar({ compact }: { compact: boolean }) {
+  const {
+    data: { profile },
+  } = useGame();
+  const { top } = useSafeAreaInsets();
+  return (
+    <View
+      style={[
+        styles.floatingHeader,
+        { paddingTop: compact ? top + space.xs : Math.max(top, 14) },
+        compact && styles.header,
+        compact && styles.scrolled,
+      ]}
+      pointerEvents="box-none"
+    >
+      <View style={[styles.content, styles.between]} pointerEvents="box-none">
+        <Brand compact={compact} />
+        <Tap
+          accessibilityLabel="Golfer profile"
+          onPress={() => router.push('/profile')}
+          style={{ alignItems: 'center', justifyContent: 'center' }}
+        >
+          <View style={s.avatar}>
+            {profile ? (
+              <Txt color={c.lightGold} variant="strong" maxFontSizeMultiplier={1.25}>
+                {Array.from(profile.name)[0]?.toUpperCase()}
+              </Txt>
+            ) : (
+              <UserRound size={19} color={c.lightGold} />
+            )}
+          </View>
+        </Tap>
+      </View>
+    </View>
+  );
+}
 
 export function CourseHero() {
   const {
@@ -36,6 +73,7 @@ export function CourseHero() {
       : home;
   const course = courseFor(card);
   const count = active?.length ?? 18;
+  const confirmed = active && cardSummary(active, true);
   const name = preview?.name ?? course.name;
   function setup(choice: Card) {
     setPicker(undefined);
@@ -62,20 +100,13 @@ export function CourseHero() {
             accessible={false}
             style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
           />
-        ) : active || nearest || card?.version !== defaultCard.version ? (
-          <CoursePortrait hole={mapHoles(card)[active?.index ?? 0]!} />
         ) : (
-          <Image
-            source={photos.home}
-            resizeMode="cover"
-            accessible={false}
-            style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
-          />
+          <CoursePortrait hole={mapHoles(card)[active?.index ?? 0]!} />
         )}
         <LinearGradient
           style={StyleSheet.absoluteFill}
-          colors={['#040C15EA', '#040C1577', '#040C1500', '#04101B12', '#08131DC4', c.navy]}
-          locations={[0, 0.18, 0.34, 0.45, 0.73, 1]}
+          colors={['#040C15EB', '#040C150F', '#04101B22', '#08131DEA', c.navy]}
+          locations={[0, 0.31, 0.42, 0.68, 1]}
         />
         <View
           style={{
@@ -84,30 +115,12 @@ export function CourseHero() {
             paddingBottom: 14,
           }}
         >
-          <View style={styles.between}>
-            <Brand />
-            <Tap
-              accessibilityLabel="Golfer profile"
-              onPress={() => router.push('/profile')}
-              style={{ alignItems: 'center', justifyContent: 'center' }}
-            >
-              <View style={s.avatar}>
-                {profile ? (
-                  <Txt color={c.lightGold} variant="strong" maxFontSizeMultiplier={1.25}>
-                    {Array.from(profile.name)[0]?.toUpperCase()}
-                  </Txt>
-                ) : (
-                  <UserRound size={19} color={c.lightGold} />
-                )}
-              </View>
-            </Tap>
-          </View>
-          <View style={{ height: Math.min(width * 0.41, height * 0.205, 200) - 28 }} />
+          <View style={{ height: Math.min(width * 0.6, height * 0.28, 260) }} />
           {active ? (
             <View style={[styles.row, { minHeight: 44 }]}>
               <View style={{ width: 22, height: 1, backgroundColor: c.gold }} />
               <Txt variant="label" color={c.lightGold} style={s.label}>
-                IN PROGRESS
+                {active.practice ? 'PRACTICE ROUND' : 'IN PROGRESS'}
               </Txt>
             </View>
           ) : (
@@ -141,8 +154,6 @@ export function CourseHero() {
                   ? Math.min(44, (width - 2 * space.gutter) / 7.7)
                   : 44,
             }}
-            adjustsFontSizeToFit
-            numberOfLines={preview ? 3 : 1}
           >
             {name}
           </Txt>
@@ -154,6 +165,13 @@ export function CourseHero() {
               ? ' · ' + card.tee + '\u00a0tees'
               : ''}
           </Txt>
+          {confirmed && confirmed.count > 0 && (
+            <Txt variant="strong" color={c.lightGold} style={{ marginTop: space.sm }}>
+              {confirmed.strokes} {confirmed.strokes === 1 ? 'stroke' : 'strokes'} ·{' '}
+              {confirmed.relative === 0 ? 'Even' : relativeLabel(confirmed.relative)} through{' '}
+              {confirmed.count}
+            </Txt>
+          )}
         </View>
       </View>
       <Tap
@@ -164,7 +182,6 @@ export function CourseHero() {
           else setup(card ?? home);
         }}
       >
-        <Gold />
         <Txt variant="strong" color={c.navy} style={{ fontSize: 16, flex: 1 }}>
           {active
             ? 'Resume round · Hole ' + (active.index + 1)
@@ -218,7 +235,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     marginHorizontal: space.gutter,
     overflow: 'hidden',
-    borderRadius: 10,
+    borderRadius: radius.medium,
     paddingHorizontal: 20,
     minHeight: 49,
     paddingVertical: 9,

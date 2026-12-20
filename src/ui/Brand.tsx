@@ -18,18 +18,23 @@ export function Pin({ size = 22, color = c.pearl }: { size?: number; color?: str
   );
 }
 
-export function Brand() {
+export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <View
       accessible
       accessibilityLabel="PinHunter"
       style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
     >
-      <Pin size={27} color={c.lightGold} />
+      <Pin size={compact ? 21 : 27} color={c.lightGold} />
       <Txt
         variant="heading"
         maxFontSizeMultiplier={1.25}
-        style={{ fontFamily: 'DisplayBold', fontSize: 25, letterSpacing: -0.65, marginTop: -4 }}
+        style={{
+          fontFamily: 'DisplayBold',
+          fontSize: compact ? 20 : 25,
+          letterSpacing: -0.65,
+          marginTop: -4,
+        }}
       >
         PinHunter
       </Txt>

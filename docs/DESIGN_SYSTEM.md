@@ -45,9 +45,13 @@ Use full-width imagery outside the 22-point text gutter. Place gradients behind 
 
 Set `demo` explicitly on every `Screen`. Reserve a header-level Demo label for pages of sample data. In a mixed list, identify the sample rows and codes individually. Keep saved events and earned practice progress personal. Describe drill credit as planned minutes.
 
-Keep the Home photo full width. Use a person icon until setup, then show the saved initial. Offer profile or bag setup below the metrics without blocking play. Use dashes for missing averages and a count when no handicap is set. The [profile editor](previews/profile.png) pairs the selected course with a checkmark and highlighted border. Keep the preferred tee picker consistent with Play.
+Use the course aerial at full width on Home. On resume, show the hole and the total through confirmed holes. Use a person icon until setup, then show the saved initial. Offer profile or bag setup below the primary action without blocking play. Omit missing averages. Show handicap only when supplied. The [profile editor](previews/profile.png) pairs the selected course with a checkmark and highlighted border. Keep the preferred tee picker consistent with Play.
 
-Keep [personal stats](previews/personal-stats.png) separate from the demo screen. Both previews use test entries. Show no demo badge on personal scorecards. Use a labeled checkbox during review and on saved cards to identify practice rounds.
+Use [RoundFigures](../src/features/stats/RoundFigures.tsx) for results on Home and Stats. Stack values when space is limited. Show one [scorecard](previews/quality/one-scorecard.png) with its date, score, result against par and putts. Average only rounds of the same length. Start a trend on the second distinct date. On [Profile](previews/quality/golfer-profile.png) and Stats, scale carry bars to the longest saved distance. These previews use test entries.
+
+Use [compact headers](../src/ui/useCompactHeader.ts) on long personal pages. Keep the profile shortcut on Home and the [length and range](previews/quality/stats-scope.png) in Stats. On Profile and History keep Back above the scrolling content. Replace the spoken page heading only after it scrolls away. Preserve scroll position, safe insets and native swipe-back. Keep the map outside this pattern.
+
+Keep personal results separate from the demo screen. Show no demo badge on personal scorecards. Use a labeled checkbox during review and on saved cards to identify practice rounds.
 
 ## Score entry and review
 

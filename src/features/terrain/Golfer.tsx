@@ -60,9 +60,11 @@ export function GolferStyle() {
       <View style={styles.row}>
         <Golfer size={84} />
         <View style={{ flex: 1, gap: 6 }}>
-          <Txt variant="heading">My golfer</Txt>
+          <Txt variant="heading" accessibilityRole="header">
+            My golfer
+          </Txt>
           <Txt variant="caption" color={c.secondary}>
-            Your marker in play and scouting.
+            Changes apply immediately in play and scouting.
           </Txt>
         </View>
       </View>
@@ -75,12 +77,14 @@ export function GolferStyle() {
             {(key === 'polo' ? polos.map((p) => p.color) : tones).map((color, i) => (
               <Tap
                 key={color}
+                haptic={look[key] !== i}
                 accessibilityLabel={
                   key === 'polo' ? polos[i]!.name + ' polo' : 'Skin tone ' + (i + 1)
                 }
                 accessibilityState={{ selected: look[key] === i }}
                 style={{ alignItems: 'center', justifyContent: 'center' }}
                 onPress={() =>
+                  look[key] !== i &&
                   update((d) => ({
                     ...d,
                     appearance: { ...(d.appearance ?? defaultLook), [key]: i },

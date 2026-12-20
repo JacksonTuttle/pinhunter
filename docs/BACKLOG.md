@@ -39,6 +39,7 @@
 - [x] Preserve layups when inspecting overlapping markers. Offer green inspection from the fixed GPS numbers.
 - [x] Recover from unavailable scorecard and map links, correct miss instructions and separate demo labels from saved activity.
 - [x] Add visible selection marks, adaptable score rows, map adjustments, delayed loading states and selective feedback. Track the remaining device checks in the [interaction follow-up](UI_UX_AUDIT.md#interaction-follow-up).
+- [x] Show confirmed progress on Home, distinguish single results from trends, and carry Stats filters into History. Pilot [compact headers](UI_UX_AUDIT.md#personal-screens) on Home, Stats, History and Profile.
 - [ ] Add recovery and export for damaged local saves, revision-aware edits and durable writes per round. Simulate interrupted saves and low storage.
 - [ ] Add player groups, a separate back nine, measured shot locations, verified club results and penalty details. Write tests for exceptional scores and abandoned holes.
 - [x] Save a local golfer profile, home course and preferred tee. Separate personal scores, practice rounds and read-only demos across Home, Stats and History.

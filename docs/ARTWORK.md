@@ -2,11 +2,11 @@
 
 The [Eagle Hills tee](previews/tall-grass.png), [greenside bunkers](previews/bunker-depth.png) and [Willow Lakes 6](previews/willow-lakes-6.png) show the app in a touch-enabled browser. The 3D renderer adds mowing patterns, blade clusters and raked sand over the aerial. See [surface sources and limitations](COURSE_DATA.md#grass-and-bunker-surfaces).
 
-Home uses the selected course’s aerial for a nearest result. The 134 additional [preview maps](COURSE_DATA.md#preview-maps) use public aerials, elevation and derived OSM geometry. Willow Lakes, Benson Park, Bay Hills and Ashland use 4,096-pixel USDA NAIP aerials over their existing terrain. See the map notes for acquisition, processing, credits and limitations. A nearby listing does not identify the golfer’s position on the image.
+Home uses the nearest course’s aerial when available. Without a location result, the saved course or Eagle Hills supplies the portrait. The 134 additional [preview maps](COURSE_DATA.md#preview-maps) use public aerials, elevation and derived OSM geometry. Willow Lakes, Benson Park, Bay Hills and Ashland use 4,096-pixel USDA NAIP aerials over their existing terrain. See the map notes for acquisition, processing, credits and limitations. A nearby listing does not identify the golfer’s position on the image.
 
-The default Home hero uses [fairway.jpg](../assets/fairway.jpg), a fictional landscape generated with the built-in imagegen tool and encoded as JPEG for the app. It is not a survey, a photograph of Eagle Hills, or evidence of any hole geometry. The PinHunter mark, [app icon](../assets/icon.png) and UI illustrations use original vector geometry.
+Earlier Home previews used [fairway.jpg](../assets/fairway.jpg), a fictional landscape generated with the built-in imagegen tool and encoded as JPEG for the app. It is not a survey, a photograph of Eagle Hills, or evidence of any hole geometry. The PinHunter mark, [app icon](../assets/icon.png) and UI illustrations use original vector geometry.
 
-The active Home hero, round thumbnails and Play setup use close crops of the selected course’s [USDA NAIP aerial](COURSE_DATA.md). The flag, caddie bag and golfer marker are original vector drawings. The [green preview](previews/green-gps.png) uses a test location in a browser. The earlier flyover clip shows a previous visual treatment.
+The active Home hero, Profile, round thumbnails and Play setup use close crops of the selected course’s [USDA NAIP aerial](COURSE_DATA.md). The flag, caddie bag and golfer marker are original vector drawings. The [green preview](previews/green-gps.png) uses a test location in a browser. The earlier flyover clip shows a previous visual treatment.
 
 ## Generation prompt
 

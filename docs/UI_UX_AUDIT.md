@@ -21,6 +21,14 @@ Keep the pennant, course-led opening, Playfair and Inter pairing, navy and champ
 
 These are Windows browser captures with test data. Follow the [interaction checks](TESTING.md#selection-scoring-and-map-controls) on an iPhone for focus entry and return, VoiceOver announcements, transitions, haptics, large text and thumb reach. GPS field validation remains separate.
 
+### Personal screens
+
+- **Q19** · Home starts with the course aerial and one primary play action. A [round in progress](previews/quality/home-resume.png) takes priority over the nearest course. The score counts only confirmed holes. A practice-only history opens directly to Practice.
+- **Q20** · [RoundFigures](../src/features/stats/RoundFigures.tsx) shows one [scorecard](previews/quality/one-scorecard.png) with strokes, result against par and putts. Stats waits for two distinct dates before drawing a trend. History opens with the same source, length and range. Empty selections offer a way back to scores or play. [Profile](previews/quality/golfer-profile.png) shows the saved course, golfer and bag with a common distance scale.
+- **Q23** · A [compact header](../src/ui/useCompactHeader.ts) keeps the profile shortcut on Home, [filter scope](previews/quality/stats-scope.png) on Stats and Back on Profile and History. Returning from a scorecard preserved the list position, including at the last of 100 local test entries. The list still renders all rows. Profile memory use on an iPhone before changing that behavior.
+
+Browser checks used isolated test entries at 320 × 568, 375 × 667, 393 × 852 and 430 × 932. A simulated location selected Johnny Goodman ahead of the saved Tara Hills preference. An active Eagle Hills round resumed on hole 3 in 3D. At 320 pixels, forced 160% browser text wrapped the Training tab label. It fit at the tab's 135% native scaling limit in the browser. The [device checks](TESTING.md#profile-and-score-history) for Dynamic Type, VoiceOver and natural scrolling are still open.
+
 ## How to read the findings
 
 - **Severity** describes harm. **Critical** risks incorrect durable scores or unrecoverable data. **High** blocks an important task for some users or materially misrepresents data. **Medium** adds friction or weakens confidence with a usable workaround. **Low** is polish or an opportunity.

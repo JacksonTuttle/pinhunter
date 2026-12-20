@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { ChevronLeft, ChevronRight } from '@/ui/icons';
 import { Txt, Tap, styles } from '@/ui/components';
 import { colors as c } from '@/ui/theme';
@@ -17,7 +17,8 @@ export function ScoreTrend({ group, metric }: { group: Round[]; metric: 'strokes
   const round = rounds[index]!;
   const score = scores[index]!;
   const diff = index ? score - scores[index - 1]! : null;
-  const low = Math.min(...scores) - 1;
+  const minimum = Math.min(...scores);
+  const low = Math.max(0, minimum - 1);
   const top = Math.max(...scores) + 1;
   const high = top + ((top - low) % 2);
   const points = scores.map((n, i) => ({
@@ -42,10 +43,14 @@ export function ScoreTrend({ group, metric }: { group: Round[]; metric: 'strokes
           <ChevronLeft size={21} color={c.secondary} />
         </Tap>
         <View style={{ alignItems: 'center', gap: 3, flex: 1 }} accessibilityLiveRegion="polite">
-          <Txt variant="strong">
+          <Txt variant="strong" style={{ textAlign: 'center', maxWidth: '100%' }}>
             {score} {metric} · {dateLabel(round.date)}
           </Txt>
-          <Txt variant="caption" color={diff !== null && diff < 0 ? c.mint : c.secondary}>
+          <Txt
+            variant="caption"
+            style={{ textAlign: 'center', maxWidth: '100%' }}
+            color={diff !== null && diff < 0 ? c.mint : c.secondary}
+          >
             {diff === null
               ? 'First in range'
               : diff === 0
@@ -72,7 +77,7 @@ export function ScoreTrend({ group, metric }: { group: Round[]; metric: 'strokes
         </View>
         <View
           accessible
-          accessibilityLabel={'From oldest to latest, ' + scores.join(', ') + ' ' + metric}
+          accessibilityLabel={`${rounds.length} rounds, ${dateLabel(rounds[0]!.date)} to ${dateLabel(rounds.at(-1)!.date)}. Range ${minimum} to ${top - 1} ${metric}. Use Earlier round and Later round to review each result.`}
           style={{ flex: 1, height: 128, touchAction: 'pan-y' }}
           onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
           onStartShouldSetResponder={() => true}
@@ -81,12 +86,6 @@ export function ScoreTrend({ group, metric }: { group: Round[]; metric: 'strokes
         >
           <View pointerEvents="none">
             <Svg width="100%" height={128} viewBox="0 0 300 128" preserveAspectRatio="none">
-              <Defs>
-                <LinearGradient id="trend" x1="0" x2="0" y1="0" y2="1">
-                  <Stop offset="0" stopColor={color} stopOpacity={0.35} />
-                  <Stop offset="1" stopColor={color} stopOpacity={0} />
-                </LinearGradient>
-              </Defs>
               {[10, 64, 118].map((y) => (
                 <Line
                   key={y}
@@ -98,18 +97,7 @@ export function ScoreTrend({ group, metric }: { group: Round[]; metric: 'strokes
                   strokeDasharray="3 4"
                 />
               ))}
-              {scores.length > 1 && (
-                <>
-                  <Path d={line + ' L293 128 L7 128Z'} fill="url(#trend)" />
-                  <Path
-                    d={line}
-                    stroke={color}
-                    fill="none"
-                    strokeWidth={2.4}
-                    strokeLinejoin="round"
-                  />
-                </>
-              )}
+              <Path d={line} stroke={color} fill="none" strokeWidth={2.4} strokeLinejoin="round" />
               <Line
                 x1={points[index]!.x}
                 x2={points[index]!.x}
@@ -133,7 +121,7 @@ export function ScoreTrend({ group, metric }: { group: Round[]; metric: 'strokes
           </View>
         </View>
       </View>
-      <View style={styles.between}>
+      <View style={[styles.between, { flexWrap: 'wrap' }]}>
         <Txt variant="caption" color={c.secondary}>
           {dateLabel(rounds[0]!.date)}
         </Txt>

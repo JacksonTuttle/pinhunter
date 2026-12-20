@@ -1,32 +1,29 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import { golfer } from '@/data/mock';
 import { useGame } from '@/services/GameProvider';
-import {
-  Button,
-  Divider,
-  Metric,
-  Options,
-  Panel,
-  Screen,
-  Section,
-  Tap,
-  Txt,
-  styles,
-} from '@/ui/components';
-import { colors as c } from '@/ui/theme';
+import { Button, Options, Screen, Section, Tap, Txt, styles } from '@/ui/components';
+import { colors as c, space } from '@/ui/theme';
+import { ChevronRight } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
-import type { Length, Round } from '../play/golf';
-import { latestLength, roundHistory } from '../play/history';
+import { courseFor, dateLabel, type Length, type Round } from '../play/golf';
+import {
+  hasTrend,
+  latestLength,
+  periods,
+  roundHistory,
+  roundSelection,
+  type Period,
+} from '../play/history';
 import { handicapLabel } from '../profile/profile';
 import { RoundList } from '../play/RoundList';
-import { ClubRow } from './ClubRow';
+import { ClubDistances } from './ClubRow';
+import { RoundFigures } from './RoundFigures';
 import { ScoreTrend } from './ScoreTrend';
 import { MissChart } from './MissChart';
 import { stats, breakdown } from './metrics';
 
-const periods = ['Last 5', 'Last 10', 'All'] as const;
 const labels = ['Birdie or better', 'Par', 'Bogey', 'Double or worse'];
 const palette = [c.mint, c.blue, c.gold, '#AD9CD9'];
 
@@ -43,79 +40,129 @@ export function DemoStats() {
 function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
   const { data } = useGame();
   const [length, setLength] = useState<Length>(latestLength(rounds));
-  const [period, setPeriod] = useState<(typeof periods)[number]>('All');
+  const [period, setPeriod] = useState<Period>('All');
   const [metric, setMetric] = useState<'strokes' | 'putts'>('strokes');
   const [showShots, setShowShots] = useState(false);
-  const group = rounds
-    .filter((r) => r.scores.length === length)
-    .slice(0, period === 'All' ? undefined : period === 'Last 5' ? 5 : 10);
+  const group = roundSelection(rounds, length, period);
+  const latest = group[0];
+  const trend = hasTrend(group);
+  const single = group.length === 1;
+  const { width, fontScale } = useWindowDimensions();
+  const narrow = width / fontScale < 365;
   const summary = stats(group, length);
   const { buckets, fairway, gir, fairwayMisses, greenMisses, clubCounts } = breakdown(group);
   const bag = demo ? golfer.clubs : data.bag;
   const handicap = data.profile?.handicap;
+  const history = () =>
+    router.push({
+      pathname: '/history',
+      params: {
+        ...(demo ? { demo: '1' } : {}),
+        length: String(length),
+        period: group.length > 1 ? period : 'All',
+      },
+    });
+  const alternate = length === 9 ? 18 : 9;
+  const alternateAvailable = rounds.some((r) => r.scores.length === alternate);
+  const scope = period === 'All' || group.length < 2 ? '' : ' · ' + period;
   return (
-    <Screen title={demo ? 'Demo stats' : 'Stats'} demo={demo} back={demo}>
-      <View style={{ gap: 7 }}>
+    <Screen
+      title={demo ? 'Demo stats' : 'Stats'}
+      compactTitle={`Stats · ${length} holes${scope}`}
+      demo={demo}
+      back={demo}
+    >
+      <View style={{ gap: space.sm }}>
         <Options
           options={[18, 9] as const}
           label={(n) => n + ' holes'}
           selected={length}
           onSelect={setLength}
         />
-        <View style={styles.between}>
-          <Txt variant="caption" color={c.secondary} style={{ flex: 1 }}>
-            {demo ? golfer.name + ' (sample)' : (data.profile?.name ?? 'My rounds')} ·{' '}
-            {group.length} {group.length === 1 ? 'round' : 'rounds'}
-          </Txt>
-          {!demo && (
-            <Tap style={{ justifyContent: 'center' }} onPress={() => router.push('/demo-stats')}>
-              <Txt color={c.gold} variant="caption">
-                View demo stats
+        {group.length > 1 && <Options options={periods} selected={period} onSelect={setPeriod} />}
+        {(latest || demo) && (
+          <View style={[styles.between, { flexWrap: 'wrap' }]}>
+            <Txt variant="caption" color={c.secondary} style={{ flexGrow: 1, maxWidth: '100%' }}>
+              {demo ? golfer.name + ' (sample) · ' : data.profile ? data.profile.name + ' · ' : ''}
+              {group.length} {single ? 'round' : 'rounds'}
+            </Txt>
+            {single && latest && (
+              <Txt variant="caption" color={c.secondary}>
+                {dateLabel(latest.date)}
               </Txt>
-            </Tap>
-          )}
-        </View>
-        <View style={styles.metrics}>
-          <Metric label="Avg score" value={summary?.average ?? '–'} accent />
-          <Divider />
-          <Metric label="Best" value={summary?.best ?? '–'} />
-          <Divider />
-          <Metric label="Avg putts" value={summary?.putts ?? '–'} />
-        </View>
+            )}
+          </View>
+        )}
+        {single && latest && (
+          <Tap
+            style={styles.between}
+            accessibilityLabel={'Open scorecard for ' + courseFor(latest.card).name}
+            onPress={() => router.push({ pathname: '/scorecard', params: { id: latest.id } })}
+          >
+            <Txt variant="heading" style={{ flex: 1 }}>
+              {courseFor(latest.card).name}
+            </Txt>
+            <ChevronRight color={c.gold} size={18} />
+          </Tap>
+        )}
+        {summary && latest && <RoundFigures latest={latest} summary={summary} />}
       </View>
       {!summary ? (
-        <Panel>
+        <View style={[styles.group, { paddingVertical: space.sm }]}>
           <Txt variant="heading">No {length}-hole rounds yet</Txt>
           <Txt color={c.secondary}>
-            Save a round to see your scoring trend, putting average and accuracy.
+            {alternateAvailable
+              ? `Your ${alternate}-hole scores are tracked separately.`
+              : 'Finish a round to see your score, putts and accuracy here.'}
           </Txt>
           <Button
-            label={data.active ? 'Resume round' : 'Go to Play'}
-            onPress={() => (data.active ? router.push('/active-round') : router.navigate('/play'))}
+            label={
+              alternateAvailable
+                ? `Show ${alternate}-hole rounds`
+                : data.active
+                  ? 'Resume round'
+                  : 'Go to Play'
+            }
+            onPress={() =>
+              alternateAvailable
+                ? setLength(alternate)
+                : data.active
+                  ? router.push('/active-round')
+                  : router.navigate('/play')
+            }
           />
-        </Panel>
+        </View>
       ) : (
         <>
           <View style={styles.line} />
-          <View style={{ gap: 9 }}>
-            <View style={styles.between}>
-              <Txt variant="heading" style={{ flex: 1 }}>
-                {metric === 'strokes' ? 'Scoring trend' : 'Putting trend'}
-              </Txt>
-              <Tap
-                style={{ justifyContent: 'center' }}
-                onPress={() => setMetric((m) => (m === 'strokes' ? 'putts' : 'strokes'))}
-              >
-                <Txt variant="caption" color={c.gold}>
-                  {metric === 'strokes' ? 'Show putts' : 'Show strokes'}
+          {trend && (
+            <View style={{ gap: space.sm }}>
+              <View style={styles.between}>
+                <Txt variant="heading" style={{ flex: 1 }}>
+                  {metric === 'strokes' ? 'Scoring trend' : 'Putting trend'}
                 </Txt>
-              </Tap>
+                <Tap
+                  haptic
+                  style={{ justifyContent: 'center' }}
+                  onPress={() => setMetric((m) => (m === 'strokes' ? 'putts' : 'strokes'))}
+                >
+                  <Txt variant="caption" color={c.gold}>
+                    {metric === 'strokes' ? 'Show putts' : 'Show strokes'}
+                  </Txt>
+                </Tap>
+              </View>
+              <ScoreTrend key={length + period} group={group} metric={metric} />
             </View>
-            <Options options={periods} selected={period} onSelect={setPeriod} />
-            <ScoreTrend key={length + period} group={group} metric={metric} />
-          </View>
+          )}
           <View style={styles.group}>
-            <Txt variant="heading">Scoring mix</Txt>
+            <View style={[styles.between, { flexWrap: 'wrap' }]}>
+              <Txt accessibilityRole="header" variant="heading">
+                Scoring mix
+              </Txt>
+              <Txt variant="caption" color={c.secondary}>
+                {length * group.length} holes
+              </Txt>
+            </View>
             <View
               style={{
                 flexDirection: 'row',
@@ -131,7 +178,19 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 11 }}>
               {labels.map((label, i) => (
-                <View key={label} style={[styles.row, { width: '50%', paddingRight: 10, gap: 6 }]}>
+                <View
+                  key={label}
+                  accessible
+                  accessibilityLabel={label + ', ' + buckets[i]}
+                  style={[
+                    styles.row,
+                    {
+                      width: narrow ? '100%' : '50%',
+                      paddingRight: narrow ? 0 : space.sm,
+                      gap: space.sm,
+                    },
+                  ]}
+                >
                   <View
                     style={{ width: 8, height: 8, borderRadius: 5, backgroundColor: palette[i] }}
                   />
@@ -145,10 +204,14 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
           </View>
           <View style={styles.line} />
           <View style={styles.group}>
-            <Txt variant="heading">Accuracy</Txt>
+            <Txt accessibilityRole="header" variant="heading">
+              Accuracy
+            </Txt>
             {[fairway, gir].map((item, i) => (
-              <View key={i} style={styles.between}>
-                <Txt style={{ flex: 1 }}>{i ? 'Greens in regulation' : 'Fairways hit'}</Txt>
+              <View key={i} style={[styles.between, { flexWrap: 'wrap' }]}>
+                <Txt style={{ flexGrow: 1, maxWidth: '100%' }}>
+                  {i ? 'Greens in regulation' : 'Fairways hit'}
+                </Txt>
                 <Txt variant="caption" color={item.count ? c.mint : c.secondary}>
                   {item.percent === null
                     ? 'No entries'
@@ -165,6 +228,23 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
           <MissChart fairway={fairwayMisses} gir={greenMisses} />
         </>
       )}
+      <View>
+        <Section title="Scorecards" action="History" onPress={history} />
+        {group.length > 1 && <RoundList rounds={group.slice(0, 3)} />}
+        {!summary && (
+          <Txt variant="caption" color={c.secondary}>
+            Practice rounds are kept in History.
+          </Txt>
+        )}
+        {!demo && (
+          <Tap style={styles.between} onPress={() => router.push('/demo-stats')}>
+            <Txt variant="strong" color={c.gold} style={{ flex: 1 }}>
+              View demo stats
+            </Txt>
+            <ChevronRight size={17} color={c.gold} />
+          </Tap>
+        )}
+      </View>
       <View style={styles.line} />
       <View style={styles.group}>
         {demo ? (
@@ -172,9 +252,6 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
         ) : (
           <Section title="My bag" action="Edit bag" onPress={() => router.push('/bag')} />
         )}
-        {bag?.map((club) => (
-          <ClubRow key={club.name} {...club} />
-        ))}
         <Txt variant="caption" color={c.secondary}>
           {demo
             ? 'Demo carry distances · Yards'
@@ -182,6 +259,7 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
               ? 'Your carry estimates · Yards'
               : 'Customize your 14 clubs and enter your own carry distances.'}
         </Txt>
+        {bag && <ClubDistances clubs={bag} />}
         {clubCounts.size > 0 && (
           <Tap style={styles.row} onPress={() => setShowShots(true)}>
             <Txt variant="caption" color={c.gold}>
@@ -222,21 +300,6 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
               ? 'Add your handicap in your profile if you know it.'
               : handicapLabel(handicap) + ' · Self-reported'}
         </Txt>
-      </View>
-      <View>
-        <Section
-          title="Scorecards"
-          action="History"
-          onPress={() =>
-            router.push(demo ? { pathname: '/history', params: { demo: '1' } } : '/history')
-          }
-        />
-        <RoundList rounds={group.slice(0, 3)} />
-        {!summary && (
-          <Txt variant="caption" color={c.secondary}>
-            Find practice rounds and other lengths in History.
-          </Txt>
-        )}
       </View>
     </Screen>
   );

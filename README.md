@@ -8,11 +8,11 @@ This version runs locally with Expo SDK 58, React Native 0.88, Expo Router and s
 
 ## Your game
 
-See the [profile editor](docs/previews/profile.png) and [personal stats](docs/previews/personal-stats.png) with test entries. The earlier Home and Stats previews above show the previous demo layout.
+See [Resume on Home](docs/previews/quality/home-resume.png), [a single scorecard in Stats](docs/previews/quality/one-scorecard.png) and [Profile](docs/previews/quality/golfer-profile.png) with local test entries. The earlier Home and Stats previews above show the previous demo layout.
 
 1. Choose **Set up profile** on Home or open the avatar to edit your name, home course, preferred tees and optional handicap. These settings live on this device. You can play without a profile. Changing your defaults leaves any active round and saved scorecards on their original tees.
-2. **Home** and **Stats** start with your completed rounds. They show the length you most recently saved, with nine and eighteen holes counted separately. A handicap is self-reported and only changes when you edit it. Until you add one, Home shows the number of rounds for that length.
-3. To keep a test scorecard without counting it, check **Practice round** during review or on a saved scorecard. Find it under **Home → Recent rounds → See all → Practice**. Uncheck it there to include it again. Previously entered rounds count unless marked as practice.
+2. **Home** and **Stats** start with your completed rounds. They show the length you most recently saved, with nine and eighteen holes counted separately. One result shows score, strokes to par and putts. Stats shows trends across two or more dates. Open **History** from Stats to see the selected length and range. Your handicap is self-reported. During play, Home counts only confirmed holes.
+3. To keep a test scorecard without counting it, check **Practice round** during review or on a saved scorecard. Find it under **Home → Recent rounds → See all → Practice**. If you only have practice rounds, tap **Practice** directly on Home. Uncheck it there to include it again. Previously entered rounds count unless marked as practice.
 4. **Stats → View demo stats** and **Round history → Demo** show the sample golfer and read-only example rounds separately. Simulated shot planning during play never changes your stroke count.
 
 ## Run on an iPhone

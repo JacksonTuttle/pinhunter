@@ -27,7 +27,7 @@ Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. 
 ## Personal profile and history
 
 - Play without signing in or completing setup. Let each installation save one display name, home course, preferred tee and optional self-reported handicap. Keep previous rounds and active play intact. Offer Eagle Hills by default.
-- Use completed personal rounds on Home and in Stats. Default to the most recent personal round length. Display empty states until scores are available. Keep the mock name, fixed estimate and sample rounds in separate demo views. Only show locally created upcoming events on Home.
+- Use completed personal rounds on Home and in Stats. Default to the most recent personal round length. Offer a next step when the selected length has no results. Show score, strokes to par and putts for one round. Draw a trend only when results span at least two dates. Carry the Stats source, length and range into History. On resume, show totals only for confirmed holes. Keep the mock name, fixed estimate and sample rounds in separate demo views. Only show locally created upcoming events on Home.
 - Let the player mark a round as practice during review or on a saved scorecard. Keep these records editable and reversible in a separate history. Exclude them from personal statistics, caddie forecasts and training suggestions.
 
 ## Phase 2 acceptance

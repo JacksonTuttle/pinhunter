@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { colors as c, radius, space, type } from './theme';
+import { useCompactHeader } from './useCompactHeader';
 
 export function Txt({
   variant = 'body',
@@ -208,7 +209,12 @@ export function Options<T extends string | number>({
             accessibilityState={{ selected: active }}
             style={[
               styles.option,
-              !stacked && { flex: 1 },
+              !stacked && {
+                flexGrow: 1,
+                flexBasis: 'auto',
+                minWidth: options.length === 3 ? '30%' : '45%',
+                maxWidth: '100%',
+              },
               active && { backgroundColor: c.elevated },
             ]}
           >
@@ -252,53 +258,91 @@ export function Divider() {
   return <View style={styles.divider} />;
 }
 
+function Back() {
+  return (
+    <Tap
+      accessibilityLabel="Back"
+      onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      style={[styles.row, { alignSelf: 'flex-start', marginLeft: -6, gap: 1 }]}
+    >
+      <ChevronLeft size={22} color={c.gold} />
+      <Txt variant="strong" color={c.gold}>
+        Back
+      </Txt>
+    </Tap>
+  );
+}
+
 export function Screen({
   title,
+  compactTitle,
   subtitle,
   children,
   back = false,
   demo,
 }: {
   title: string;
+  compactTitle?: string;
   subtitle?: string;
   children: ReactNode;
   back?: boolean;
   demo: boolean;
 }) {
   const insets = useSafeAreaInsets();
+  const header = useCompactHeader();
+  const pinned = !!compactTitle && back;
+  const compact = !!compactTitle && header.compact;
+  const bar = (
+    <View
+      style={[styles.header, { paddingTop: insets.top + space.xs }, compact && styles.scrolled]}
+    >
+      <View style={[styles.content, styles.row, { minHeight: 44 }]}>
+        {back && <Back />}
+        {compact && (
+          <Txt
+            accessibilityRole="header"
+            variant="strong"
+            style={{ flex: 1, textAlign: back ? 'right' : 'left' }}
+          >
+            {compactTitle}
+          </Txt>
+        )}
+        {compact && demo && <Demo compact />}
+      </View>
+    </View>
+  );
   return (
     <View style={styles.screen}>
-      <Background />
+      {!compactTitle && <Background />}
+      {pinned && bar}
       <ScrollView
+        onScroll={compactTitle ? header.onScroll : undefined}
+        scrollEventThrottle={32}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
         style={{ flex: 1 }}
         contentContainerStyle={[
           styles.content,
           {
-            paddingTop: insets.top + (back ? 4 : 20),
+            paddingTop: pinned ? space.sm : insets.top + (back ? 4 : 20),
             paddingBottom: back ? insets.bottom + 28 : 40,
           },
         ]}
         showsVerticalScrollIndicator={false}
       >
         <View style={{ gap: 6 }}>
-          {back && (
-            <Tap
-              accessibilityLabel="Back"
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-              style={[
-                styles.row,
-                { minHeight: 44, alignSelf: 'flex-start', marginLeft: -6, gap: 1 },
-              ]}
-            >
-              <ChevronLeft size={22} color={c.gold} />
-              <Txt variant="strong" color={c.gold}>
-                Back
-              </Txt>
-            </Tap>
-          )}
-          <View style={styles.between}>
+          {back && !pinned && <Back />}
+          <View
+            style={styles.between}
+            aria-hidden={compact}
+            accessibilityElementsHidden={compact}
+            importantForAccessibility={compact ? 'no-hide-descendants' : 'auto'}
+            onLayout={
+              compactTitle
+                ? (e) => header.measure(e.nativeEvent.layout.height + (pinned ? space.sm : 0))
+                : undefined
+            }
+          >
             <Txt variant="title" accessibilityRole="header" style={{ flexShrink: 1 }}>
               {title}
             </Txt>
@@ -312,6 +356,7 @@ export function Screen({
         </View>
         {children}
       </ScrollView>
+      {compact && !back && <View style={styles.floatingHeader}>{bar}</View>}
     </View>
   );
 }
@@ -354,6 +399,13 @@ export function Loading({ label = 'Loading your game' }: { label?: string }) {
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.navy },
+  header: {
+    backgroundColor: c.navy,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: 'transparent',
+  },
+  scrolled: { borderBottomColor: c.stroke },
+  floatingHeader: { position: 'absolute', top: 0, left: 0, right: 0 },
   content: {
     width: '100%',
     maxWidth: 620,
@@ -389,6 +441,7 @@ export const styles = StyleSheet.create({
   secondary: { backgroundColor: 'transparent', borderWidth: 1, borderColor: '#647885' },
   options: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: space.xs,
     borderRadius: 9,
     backgroundColor: c.slate,

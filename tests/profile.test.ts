@@ -9,7 +9,13 @@ import {
   type Length,
 } from '../src/features/play/golf.ts';
 import { forecast } from '../src/features/play/forecast.ts';
-import { findScorecard, latestLength, roundHistory } from '../src/features/play/history.ts';
+import {
+  findScorecard,
+  hasTrend,
+  latestLength,
+  roundHistory,
+  roundSelection,
+} from '../src/features/play/history.ts';
 import { defaultCard, goodmanCard, selectCard, taraCard } from '../src/features/play/yardages.ts';
 import { handicapLabel, readHandicap, validProfile } from '../src/features/profile/profile.ts';
 import { breakdown, stats } from '../src/features/stats/metrics.ts';
@@ -104,6 +110,34 @@ test('personal, practice and demo scorecards stay separate before length and dat
   assert.equal(findScorecard(saved, nine.id), nine);
   assert.equal(findScorecard([{ ...nine, id: samples[0]!.id }], samples[0]!.id), samples[0]);
   assert.equal(findScorecard(saved, 'unknown'), undefined);
+});
+
+test('history and stats use identical lengths and windows within each source', () => {
+  const nine = finish(complete(9));
+  const full = finish(complete(18));
+  const saved = Array.from({ length: 12 }, (_, i) => ({ ...nine, id: 'nine-' + i }));
+  const list = [
+    full,
+    ...samples,
+    ...saved.slice(0, 2),
+    { ...nine, id: 'practice', practice: true },
+    ...saved.slice(2),
+  ];
+  assert.deepEqual(roundSelection(roundHistory(list), 9, 'Last 5'), saved.slice(0, 5));
+  assert.deepEqual(roundSelection(roundHistory(list), 9, 'Last 10'), saved.slice(0, 10));
+  assert.deepEqual(roundSelection(roundHistory(list), 'All', 'All'), [full, ...saved]);
+  assert.deepEqual(roundSelection(roundHistory(list, 'Practice'), 18, 'All'), []);
+  assert.equal(roundSelection(roundHistory(list, 'Demo'), 18, 'Last 5').length, 5);
+  assert.equal(roundSelection(roundHistory(list, 'Demo'), 9, 'All').length, 1);
+});
+
+test('a trend requires rounds on different displayed dates', () => {
+  const nine = finish(complete(9));
+  assert.equal(hasTrend([]), false);
+  assert.equal(hasTrend([nine]), false);
+  const next = { ...nine, id: 'second', date: '2026-12-18T12:00:01.000Z' };
+  assert.equal(hasTrend([nine, next]), false);
+  assert.equal(hasTrend([nine, next, { ...nine, date: '2026-12-16T12:00:00.000Z' }]), true);
 });
 
 test('practice survives review, reload and correction without influencing recommendations', () => {
