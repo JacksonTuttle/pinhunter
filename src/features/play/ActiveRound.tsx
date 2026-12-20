@@ -1,5 +1,5 @@
 import { GreenView, GreenInfo } from './GreenView';
-import { demoGreen, targetOnGreen } from './greenDistance';
+import { demoGreen, greenTapAction, targetOnGreen } from './greenDistance';
 import { carryDifference, closestCarry, recommendClub, type Club } from './bag';
 import { mapHoles } from '@/features/terrain/land';
 import { Explorer } from '@/features/terrain/Explorer';
@@ -171,11 +171,26 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
     // An explicitly selected club with no carry needs manual aiming.
     if (selection && selection.yards !== null) setSelection(null);
   }
+  const inspectPin = () => setMenu('pin');
+  const greenAction = greenTapAction(par, completedShots, target, yards);
+  const selectGreen =
+    greenAction === 'center'
+      ? () => {
+          feedback();
+          aim(pin);
+        }
+      : undefined;
+  // Only snap deliberate taps. Dragging and five-yard adjustments stay precise.
+  function tapMap(point: Point) {
+    if (greenAction !== 'place' && targetOnGreen(round.card ? hole : undefined, point, yards))
+      return (selectGreen ?? inspectPin)();
+    if (distance(point, target) > 0.01) feedback();
+    aim(point);
+  }
   function resetAim() {
     setSelection(club);
     setTarget(clubTarget(ball, pin, club.yards));
   }
-  const inspectPin = () => setMenu('pin');
   const inspectTarget = () =>
     setMenu(targetOnGreen(round.card ? hole : undefined, target, yards) ? 'pin' : 'landing');
   const close = () => {
@@ -214,7 +229,18 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           index={index}
           top={top}
           exit={() => setView('2D')}
-          play={{ traces, ball, target, yards, beyond, aim, inspectPin, inspectTarget }}
+          play={{
+            traces,
+            ball,
+            target,
+            yards,
+            beyond,
+            aim,
+            tapMap,
+            selectGreen,
+            inspectPin,
+            inspectTarget,
+          }}
         />
       ) : (
         <CourseView
@@ -227,6 +253,8 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           beyond={beyond}
           target={target}
           onTarget={aim}
+          tapMap={tapMap}
+          selectGreen={selectGreen}
           inspectPin={inspectPin}
           inspectTarget={inspectTarget}
           carry={club.yards}
@@ -548,8 +576,10 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
       {menu === 'info' && (
         <Sheet title="Map yardages" close={close}>
           <Txt>
-            Tap the flag for front, center and back. The flag marks the mapped center. Check the
-            daily pin on the course.
+            {selectGreen
+              ? 'Going for it in two? Tap the green or flag to aim at center. Tap again for yardages.'
+              : 'Tap the flag for front, center and back.'}{' '}
+            The flag marks the mapped center. Check the daily pin on the course.
           </Txt>
           <Txt>
             Tap to plan a layup or drag the ring in 2D. The club follows the closest carry in your

@@ -77,6 +77,8 @@ interface Props {
     yards: number;
     beyond: number;
     aim: (point: Point) => void;
+    tapMap: (point: Point) => void;
+    selectGreen?: () => void;
     inspectPin: () => void;
     inspectTarget: () => void;
   };
@@ -312,9 +314,9 @@ function MapView({
       if (separation(mark, p) > 0.01) feedback();
       setMark(p);
     } else if (play) {
-      const point = toDemo(hole, p, play.yards, play.beyond);
-      if (distance(point, play.target) > 0.01) feedback();
-      play.aim(point);
+      // A repeat green tap can open a sheet under the pending web click.
+      e.preventDefault();
+      play.tapMap(toDemo(hole, p, play.yards, play.beyond));
     } else {
       if (separation(walker, p) > 0.01) feedback();
       setWalker(p);
@@ -336,6 +338,7 @@ function MapView({
   const distances = play && shotDistances(play.ball, play.target, { x: 0, y: play.yards });
   const aim = play && toGround(hole, play.target, play.yards);
   const pin = (flat ? aerial : frame).project(hole.pin);
+  const selectGreen = !locked ? play?.selectGreen : undefined;
   function hitsTarget(tap: Point) {
     const goal = aim && frame.project(aim);
     return (
@@ -454,13 +457,14 @@ function MapView({
       />
       {pin.visible && pin.x >= 0 && pin.x < width && pin.y > 0 && pin.y < height + 27 && (
         <Tap
-          accessibilityLabel="Check pin distance"
+          accessibilityLabel={selectGreen ? 'Aim at green center' : 'Check pin distance'}
           onPress={({ nativeEvent: e }) => {
             stopAnimation();
             if (!play) return setShowPin(true);
             const tap = localTap(e);
             if (tap && hitsTarget({ x: pin.x - 20 + tap.x, y: pin.y - 39 + tap.y }))
               play.inspectTarget();
+            else if (selectGreen) selectGreen();
             else play.inspectPin();
           }}
           style={{ position: 'absolute', left: pin.x - 20, top: pin.y - 39, width: 54, height: 52 }}

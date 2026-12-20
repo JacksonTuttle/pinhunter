@@ -34,6 +34,8 @@ export interface CourseViewProps {
   hole: MappedHole;
   top: number;
   onTarget: (point: Point) => void;
+  tapMap: (point: Point) => void;
+  selectGreen?: () => void;
   onExplore: () => void;
   onReset: () => void;
   inspectPin: () => void;
@@ -67,6 +69,8 @@ function HoleMap({
   beyond,
   carry,
   onTarget,
+  tapMap,
+  selectGreen,
   onExplore,
   onReset,
   inspectPin,
@@ -90,6 +94,7 @@ function HoleMap({
   const putLeft = aim.x > width - 103 || (aim.x > 105 && (miss?.end?.x ?? 0) > aim.x + 8);
   const labelX = putLeft ? aim.x - 103 : aim.x + 28;
   const nearPin = distance(aim, end) < 85;
+  const tapFlag = selectGreen ?? inspectPin;
   return (
     <>
       <OverheadPhoto frame={transform.frame} land={hole.land} />
@@ -165,17 +170,13 @@ function HoleMap({
           const tap = localTap(e);
           if (!tap) return;
           if (rx && inLandingZone(tap, aim, rx, rx * 0.55)) inspectTarget();
-          else {
-            const next = transform.unproject(tap);
-            if (distance(next, target) > 0.01) feedback();
-            onTarget(next);
-          }
+          else tapMap(transform.unproject(tap));
         }}
       />
       <Tap
-        accessibilityLabel="Check pin distance"
+        accessibilityLabel={selectGreen ? 'Aim at green center' : 'Check pin distance'}
         accessibilityValue={{ text: 'Map estimate, ' + direct + ' yards to center' }}
-        onPress={inspectPin}
+        onPress={tapFlag}
         style={{ position: 'absolute', left: end.x - 20, top: end.y - 39, width: 54, height: 52 }}
       />
       <Tap
@@ -267,7 +268,7 @@ function HoleMap({
             x: handleLeft + e.nativeEvent.locationX,
             y: handleTop + e.nativeEvent.locationY,
           };
-          if (prefersFlag(tap, end, aim)) inspectPin();
+          if (prefersFlag(tap, end, aim)) tapFlag();
           else inspectTarget();
         }}
         accessible

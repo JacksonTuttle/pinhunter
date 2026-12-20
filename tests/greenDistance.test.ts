@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   demoGreen,
   greenEdges,
+  greenTapAction,
   greenReading,
   mappedGreen,
   maxAgeMs,
@@ -10,7 +11,7 @@ import {
   type Fix,
 } from '../src/features/play/greenDistance.ts';
 import { cards, goodmanCard, layout, teesFor, holesFor } from '../src/features/play/yardages.ts';
-import { shotDistances, tee as demoTee } from '../src/features/play/geometry.ts';
+import { defaultTarget, shotDistances, tee as demoTee } from '../src/features/play/geometry.ts';
 import { mapHoles, type Ground, type MappedHole } from '../src/features/terrain/land.ts';
 
 const now = 1_800_000_000_000;
@@ -70,6 +71,25 @@ test('landing inspection follows the mapped target, including lateral misses and
       const { yards } = printed[i]!;
       assert.equal(targetOnGreen(hole, { x: 1, y: yards }, yards), true);
       assert.equal(targetOnGreen(hole, { x: 0, y: yards / 2 }, yards), false);
+    }
+  }
+});
+
+test('a par 5 second shot can switch from layup to center and inspect it on the next tap', () => {
+  const hole = mapHoles()[10]!;
+  const pin = { x: 0, y: 529 };
+  const drive = { x: 0, y: 290 };
+  const layup = defaultTarget(drive, pin, 240, 5, 1);
+  assert.equal(targetOnGreen(hole, layup, pin.y), false);
+  assert.equal(targetOnGreen(hole, { x: 1, y: 528 }, pin.y), true);
+  assert.equal(greenTapAction(5, 1, layup, pin.y), 'center');
+  assert.equal(shotDistances(drive, pin, pin).shot, 239);
+  assert.equal(greenTapAction(5, 1, pin, pin.y), 'inspect');
+  assert.equal(greenTapAction(5, 1, { x: 4, y: pin.y }, pin.y), 'center');
+  for (const par of [3, 4, 5]) {
+    for (const completed of [0, 1, 2, 3]) {
+      if (par !== 5 || completed !== 1)
+        assert.equal(greenTapAction(par, completed, layup, pin.y), 'place');
     }
   }
 });
