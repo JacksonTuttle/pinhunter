@@ -81,14 +81,14 @@ The ruler uses horizontal map distances. Scout uses a single approximate tee per
 
 ## Check the distance to the green
 
-In a round on a published course, tap **GPS → Start GPS**. With foreground location permission, the aerial shows your position, the mapped green and estimated front, center and back yards along the line to its center. The GPS accuracy label reflects the device reading only. Green outlines may be outdated and the cup moves.
+In a round on a published course, tap **GPS → Start GPS**. With foreground location permission, the aerial shows your position, the mapped green and estimated front, center and back yards along the line to its center. Tap the green marker or the fixed yardages to see larger numbers without changing a layup. Drag the crosshair to move your target. The GPS accuracy label reflects the device reading only. Green outlines may be outdated and the cup moves.
 
 Distances disappear when a reading is 15 seconds old, reports more than 10 m uncertainty or falls over 100 m from the selected route. Check the hole number if you are off the route. **Score** works without a fix. Closing the score sheet restarts the watch. **Stop GPS** returns to simulated aiming. Leaving the screen or backgrounding the app pauses updates. No position history is saved or shared with the caddie.
 
 ## Enter scores on the course
 
 - **Play → Enter scores** starts the selected round or resumes your current one. **Keep open** starts checked so you can enter multiple holes in a row.
-- From the course, tap **Score**. Each new hole starts at par and two putts. If those are correct, just tap **Next hole**. Leave **Keep open** off to return to the course.
+- From the course, tap **Score**. Each new hole starts at par and two putts. If those are correct, tap **Next hole** once. A quick double-tap advances one hole. You can edit the next score immediately. Leave **Keep open** off to return to the course.
 - Tap a stroke total and your putt count. Strokes already include putts. **All scores** goes up to 20. Use **All putts** when you need more than four. Collapse **Accuracy** to hide the optional targets.
 - The pencil beside the previous hole lets you fix that score without leaving the current hole. Tap the hole number or scorecard icon to edit other holes. **Discard round** is at the bottom of the in-progress scorecard and requires confirmation.
 - On the last hole, tap **Review scorecard**. Check your totals, tap any row to correct it, then choose **Finish & save**.

@@ -3,6 +3,7 @@ import {
   inLandingZone,
   localTap,
   prefersFlag,
+  rulerTap,
   shotDistances,
   tee,
 } from '../src/features/play/geometry.ts';
@@ -39,6 +40,36 @@ import {
   totals,
 } from '../src/features/play/golf.ts';
 import { decode, initialProgress } from '../src/services/progress.ts';
+
+test('tapping a GPS green through the ruler inspects it without replacing the layup', () => {
+  const target = { x: 150, y: 108 };
+  for (const [dx, dy] of [
+    [13, -20],
+    [17, -26],
+    [18, -27],
+    [20, -31],
+    [22, -33],
+    [0, 0],
+  ] as const) {
+    const green = { x: target.x + dx, y: target.y + dy };
+    assert.equal(rulerTap(green, target, green, 'center'), 'inspect');
+    assert.equal(rulerTap({ x: green.x + 1, y: green.y + 1 }, target, green, 'center'), 'inspect');
+    if (dx) assert.equal(rulerTap(target, target, green, 'center'), 'hold');
+  }
+});
+
+test('ruler taps keep the near side of the ring, free ground and Scout flag distinct', () => {
+  const target = { x: 120, y: 100 };
+  const green = { x: 150, y: 100 };
+  // Projecting a drag back onto the green can leave a subpixel offset.
+  assert.equal(rulerTap(target, target, { x: 120.1, y: 99.9 }, 'center'), 'inspect');
+  assert.equal(rulerTap({ x: 121, y: 100 }, target, { x: 120.1, y: 99.9 }, 'flag'), 'inspect');
+  assert.equal(rulerTap({ x: 133, y: 100 }, target, green, 'center'), 'hold');
+  assert.equal(rulerTap({ x: 137, y: 100 }, target, green, 'center'), 'inspect');
+  assert.equal(rulerTap({ x: 93, y: 100 }, target, green, 'center'), 'place');
+  assert.equal(rulerTap({ x: 129, y: 78 }, target, null, 'flag'), 'place');
+  assert.equal(rulerTap({ x: 129, y: 78 }, target, target, 'flag'), 'inspect');
+});
 
 test('18 unique mapped routes stay inside the aerial and have individual Earth destinations', () => {
   assert.equal(holes.length, 18);

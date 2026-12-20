@@ -5,7 +5,7 @@ import { mapHoles } from '@/features/terrain/land';
 import { Explorer } from '@/features/terrain/Explorer';
 import { PinDistances } from '@/features/terrain/PinDistances';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState, useMemo } from 'react';
+import { useLayoutEffect, useState, useMemo } from 'react';
 import { View, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { golfer } from '@/data/mock';
@@ -28,7 +28,7 @@ import {
   type InProgress,
   type DemoShot,
 } from './golf';
-import { cardSummary, resultName } from './scoring';
+import { cardSummary, createScoreNavigation, resultName } from './scoring';
 import { Caddie } from './Caddie';
 import { forecast } from './forecast';
 import type { Target } from './accuracy';
@@ -74,10 +74,14 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
   // Direct score entry keeps the lightweight aerial behind the sheet until play begins.
   const [view, setView] = useState<'scores' | '3D' | '2D'>(startInScoring ? 'scores' : '3D');
   const [menu, setMenu] = useState<Menu>(startInScoring ? 'score' : null);
+  const [navigation] = useState(createScoreNavigation);
+  useLayoutEffect(() => {
+    navigation.presented(performance.now());
+  }, [navigation, round.index, menu]);
   const [completion, setCompletion] = useState<'idle' | 'saving' | 'failed'>('idle');
   const saving = completion === 'saving';
   async function complete() {
-    if (saving || saveError) return;
+    if (saving || saveError || !navigation.canFinish(performance.now())) return;
     setCompletion('saving');
     if (await finishRound(round.id)) {
       router.replace({ pathname: '/scorecard', params: { id: round.id } });
@@ -558,6 +562,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
       {menu === 'score' && (
         <ScoreEntry
           round={round}
+          beginStep={(step) => navigation.begin(step, performance.now())}
           close={close}
           review={() => setMenu('review')}
           card={() => setMenu('card')}

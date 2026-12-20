@@ -3,10 +3,12 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { golfer } from '@/data/mock';
 import { carryDifference } from '../play/bag';
+import { rulerTap, type Point } from '../play/geometry';
 import { useGame } from '@/services/GameProvider';
 import { Tap, Txt, feedback, styles } from '@/ui/components';
 import { Ruler, ChevronDown, ChevronUp, X } from '@/ui/icons';
 import { colors as c } from '@/ui/theme';
+import { isMapTap } from './controls';
 import type { Frame } from './camera';
 import { type Ground, type MappedHole } from './land';
 import { layupPoint, leaveOptions, mapYards, measureShot, onMap } from './measure';
@@ -44,8 +46,12 @@ export function RulerOverlay({
   width,
   height,
   pick,
+  pinShape,
+  inspectPin,
   onDrag,
 }: Plan & {
+  pinShape: 'center' | 'flag';
+  inspectPin: () => void;
   onDrag?: (active: boolean) => void;
   frame: Pick<Frame, 'project'>;
   width: number;
@@ -55,8 +61,13 @@ export function RulerOverlay({
   const origin = frame.project(from),
     target = frame.project(mark),
     end = frame.project(hole.pin);
-  const offset = useRef({ x: 0, y: 0 });
-  const nearTap = useRef<Ground | null>(null);
+  const gesture = useRef<{
+    start: Point;
+    started: number;
+    origin: Point;
+    tap: Ground | 'inspect' | null;
+    dragging: boolean;
+  } | null>(null);
   const visible = (p: typeof origin) =>
     p.visible && Math.abs(p.x) < width * 6 && Math.abs(p.y) < height * 6;
   if (!visible(target)) return null;
@@ -126,24 +137,48 @@ export function RulerOverlay({
         onResponderTerminationRequest={() => false}
         onResponderGrant={({ nativeEvent: e }) => {
           onDrag?.(true);
-          offset.current = { x: e.pageX - x, y: e.pageY - y };
-          // The drag handle is larger than its crosshair. A tap just outside the
-          // visible ring should position the target as it would on the bare map.
-          const dx = e.locationX - 32,
-            dy = e.locationY - 32;
-          nearTap.current = Math.hypot(dx, dy) > 16 ? pick(x + dx, y + dy) : null;
-          feedback();
+          const tap = { x: x + e.locationX - 32, y: y + e.locationY - 32 };
+          const action = rulerTap(tap, target, visible(end) ? end : null, pinShape);
+          gesture.current = {
+            start: { x: e.pageX, y: e.pageY },
+            started: e.timestamp,
+            origin: target,
+            tap: action === 'place' ? pick(tap.x, tap.y) : action === 'inspect' ? 'inspect' : null,
+            dragging: false,
+          };
+        }}
+        onResponderStart={({ nativeEvent: e }) => {
+          if (e.touches.length > 1) gesture.current = null;
         }}
         onResponderMove={({ nativeEvent: e }) => {
-          nearTap.current = null;
-          const point = pick(e.pageX - offset.current.x, e.pageY - offset.current.y);
+          const active = gesture.current;
+          if (!active) return;
+          const dx = e.pageX - active.start.x,
+            dy = e.pageY - active.start.y;
+          if (!active.dragging && Math.hypot(dx, dy) < 5) return;
+          active.dragging = true;
+          const point = pick(active.origin.x + dx, active.origin.y + dy);
           if (point && onMap(hole, point)) move(point);
         }}
-        onResponderTerminate={() => onDrag?.(false)}
-        onResponderRelease={() => {
-          if (nearTap.current && onMap(hole, nearTap.current)) move(nearTap.current);
+        onResponderTerminate={() => {
+          gesture.current = null;
           onDrag?.(false);
-          feedback();
+        }}
+        onResponderRelease={(e) => {
+          const active = gesture.current;
+          gesture.current = null;
+          onDrag?.(false);
+          if (!active) return;
+          if (active.dragging) return feedback();
+          if (!isMapTap(active.start, e.nativeEvent, e.nativeEvent.timestamp - active.started))
+            return;
+          if (active.tap === 'inspect') {
+            e.preventDefault();
+            inspectPin();
+          } else if (active.tap && onMap(hole, active.tap)) {
+            move(active.tap);
+            feedback();
+          }
         }}
       />
     </>

@@ -34,6 +34,7 @@ type Field = 'strokes' | 'putts';
 
 export function ScoreEntry({
   round,
+  beginStep,
   close,
   review,
   card,
@@ -43,6 +44,7 @@ export function ScoreEntry({
   toggleContinuous,
 }: {
   round: InProgress;
+  beginStep: (step: 1 | -1) => boolean;
   close: () => void;
   review: () => void;
   card: () => void;
@@ -60,6 +62,7 @@ export function ScoreEntry({
       d.active?.id === round.id && d.active.index === index ? { ...d, active: fn(d.active) } : d,
     );
   function go(step: 1 | -1) {
+    if (!beginStep(step)) return;
     if (step === 1 && last) return review();
     change((r) => moveTo(r, r.index + step));
     if (!continuous) close();

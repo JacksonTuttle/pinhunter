@@ -4,7 +4,7 @@ import { Pressable, View, StyleSheet } from 'react-native';
 import Svg, { Circle, Path, Polygon } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Txt, Tap, styles } from '@/ui/components';
-import { LocateFixed, RotateCcw } from '@/ui/icons';
+import { ChevronRight, LocateFixed, RotateCcw } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { colors as c } from '@/ui/theme';
 import { OverheadPhoto } from '../terrain/OverheadPhoto';
@@ -50,7 +50,7 @@ export function GreenInfo({
     >
       <Txt>
         Front, center and back are estimates to the mapped green along your line of play. The daily
-        pin can move.
+        pin can move. Tap the center marker or the green yardages to see them up close.
       </Txt>
       <Txt color={c.secondary}>
         Measure from your position to a bunker or layup spot. Tap the map or drag the target, then
@@ -76,9 +76,11 @@ function GreenMap({
   top,
   mark,
   move,
+  inspectGreen,
 }: {
   mark: Ground | null;
   move: (p: Ground) => void;
+  inspectGreen: () => void;
   hole: MappedHole;
   reading: GpsState;
   width: number;
@@ -86,7 +88,6 @@ function GreenMap({
   top: number;
 }) {
   const live = reading.status === 'ready' ? reading : undefined;
-  const [showGreen, setShowGreen] = useState(false);
   const [dragFrame, freeze] = useState<ReturnType<typeof overhead> | null>(null);
   const frame =
     (live && mark && dragFrame) ||
@@ -209,17 +210,14 @@ function GreenMap({
             width: 48,
             height: 48,
           }}
-          onPress={() => setShowGreen(true)}
+          onPress={inspectGreen}
         />
-      )}
-      {live && showGreen && (
-        <Sheet title="Green distances" close={() => setShowGreen(false)}>
-          <GreenSummary yards={live} source={'GPS ±' + live.errorYards + ' yd'} />
-        </Sheet>
       )}
       {live && mark && (
         <RulerOverlay
           hole={hole}
+          pinShape="center"
+          inspectPin={inspectGreen}
           from={live.position}
           mark={mark}
           move={move}
@@ -268,6 +266,9 @@ export function GreenView({
   const [mark, setMark] = useState<Ground | null>(null);
   const { reading, retry } = useGreenDistance(hole, paused);
   const live = reading.status === 'ready' ? reading : null;
+  const [showGreen, setShowGreen] = useState(false);
+  if (!live && showGreen) setShowGreen(false);
+  const inspectGreen = () => setShowGreen(true);
   return (
     <View style={styles.screen}>
       <View
@@ -282,6 +283,7 @@ export function GreenView({
             key={live ? 'ready' : 'waiting'}
             mark={mark}
             move={setMark}
+            inspectGreen={inspectGreen}
             {...size}
             top={top}
             hole={hole}
@@ -303,39 +305,51 @@ export function GreenView({
         style={[s.panel, { paddingBottom: Math.max(bottom, 14) }]}
       >
         {reading.status === 'ready' ? (
-          <View style={[styles.between, { paddingTop: 14 }]}>
-            <Txt variant="label" color={c.lightGold}>
-              GREEN · EST. YD
-            </Txt>
-            <View style={[styles.row, { gap: 5 }]}>
-              <LocateFixed size={14} color={c.mint} />
-              <Txt variant="caption" color={c.mint}>
-                GPS ±{reading.errorYards} yd
+          <Tap
+            accessibilityLabel="Open GPS green distances"
+            accessibilityValue={{
+              text: `Estimated yards. Front ${reading.front}, center ${reading.center}, back ${reading.back}. GPS accuracy plus or minus ${reading.errorYards} yards.`,
+            }}
+            onPress={inspectGreen}
+          >
+            <View style={[styles.between, { paddingTop: 14 }]}>
+              <Txt variant="label" color={c.lightGold}>
+                GREEN · EST. YD
               </Txt>
+              <View style={[styles.row, { gap: 5 }]}>
+                <LocateFixed size={14} color={c.mint} />
+                <Txt variant="caption" color={c.mint}>
+                  GPS ±{reading.errorYards} yd
+                </Txt>
+                <ChevronRight size={16} color={c.secondary} />
+              </View>
             </View>
-          </View>
+            <GreenNumbers yards={reading} fixed />
+          </Tap>
         ) : (
-          <View style={[styles.row, { minHeight: 44 }]}>
-            <Txt
-              variant="caption"
-              color={c.lightGold}
-              style={{ flex: 1 }}
-              accessibilityLiveRegion="polite"
-            >
-              {statusText[reading.status]}
-            </Txt>
-            {['denied', 'stale', 'unavailable'].includes(reading.status) && (
-              <Tap
-                accessibilityLabel="Retry GPS"
-                style={{ alignItems: 'center', justifyContent: 'center' }}
-                onPress={retry}
+          <>
+            <View style={[styles.row, { minHeight: 44 }]}>
+              <Txt
+                variant="caption"
+                color={c.lightGold}
+                style={{ flex: 1 }}
+                accessibilityLiveRegion="polite"
               >
-                <RotateCcw size={21} color={c.lightGold} />
-              </Tap>
-            )}
-          </View>
+                {statusText[reading.status]}
+              </Txt>
+              {['denied', 'stale', 'unavailable'].includes(reading.status) && (
+                <Tap
+                  accessibilityLabel="Retry GPS"
+                  style={{ alignItems: 'center', justifyContent: 'center' }}
+                  onPress={retry}
+                >
+                  <RotateCcw size={21} color={c.lightGold} />
+                </Tap>
+              )}
+            </View>
+            <GreenNumbers yards={null} fixed />
+          </>
         )}
-        <GreenNumbers yards={live} fixed />
         <View style={[styles.row, { gap: 12 }]}>
           <View style={{ flex: 1 }}>
             <Button label="Stop GPS" secondary onPress={stop} />
@@ -345,6 +359,11 @@ export function GreenView({
           </View>
         </View>
       </LinearGradient>
+      {live && showGreen && (
+        <Sheet title="Green distances" close={() => setShowGreen(false)}>
+          <GreenSummary yards={live} source={'GPS ±' + live.errorYards + ' yd'} />
+        </Sheet>
+      )}
     </View>
   );
 }

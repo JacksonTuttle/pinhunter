@@ -1,10 +1,13 @@
 # PinHunter UI, UX and native quality audit
 
-**December 19, 2026 · [Baseline 5468115](https://github.com/JacksonTuttle/pinhunter/tree/5468115) · Implementation awaits approval**
+**December 19, 2026 · [Baseline 5468115](https://github.com/JacksonTuttle/pinhunter/tree/5468115) · Baseline findings with progress below**
 
 **25 findings across 15 routes** · 1 critical, 8 high, 14 medium and 2 low. [Prioritized plan](#prioritized-implementation-plan) · [Screen coverage](#screen-and-component-coverage) · [Evidence](#evidence-and-limits)
 
-**Recommendation.** Protect scoring and green inspection first. A fast second tap can record an unintended hole. On smaller screens a tap intended to inspect the green can move the GPS layup target. Both problems interrupt the central on-course experience. Resolve them in separate, focused changes before changing the look of the app.
+**P0 follow-up** · Q01 and Q02 are implemented. The observations and failure table below describe the baseline. Physical iPhone verification is still open. Broader design changes remain proposals.
+
+- **Q01** · On all four browser widths a rapid double-tap advanced one hole and a later deliberate tap advanced again. In a separate nine-hole test, a putt edit survived offline entry and reload. Review resisted a second tap, then a rejected final write recovered with one saved card.
+- **Q02** · All 32 simulated GPS combinations below now open green details and preserve the layup. The fixed GPS yardages open the same sheet. Verified direct overlap after a drag, weak accuracy, fresh position recovery and pin inspection with a 75-yard leave in both Scout views. See [regression checks](TESTING.md#ui-and-native-quality-review).
 
 Keep the pennant, course-led opening, Playfair and Inter pairing, navy and champagne palette, signed scorecard markings and the simultaneous carry and approach readings. Preserve Expo Router, the five equal tabs, local repository, course editions and replaceable renderer. The [standing standards](UI_UX_STANDARDS.md) apply to future work. This review changes documentation only.
 
@@ -50,7 +53,7 @@ The 48-point [green target](../src/features/play/GreenView.tsx#L201) sits beneat
 | **P2 · Forms, data and platform behavior**  | Q11–Q17. Deliver keyboard and draft protection, safe submission and preference scope. Test GPS and renderer energy use. Prototype semantic color pairs on one sheet, then extend appearances.                             | An interrupted edit recovers predictably. A retry cannot duplicate work. Both appearances pass contrast and map checks. Record device energy, memory and response results.              |
 | **P3 · Screen refinement**                  | Q18–Q25. Review before and after examples for Home, Stats and history, then Events and Training. Pilot the compact scrolling title on history. Evaluate a floating alternative only for an identified map reach issue.    | First use has a single clear action. One result differs from a trend. Local events and practice read as personal work. Back, tab context, list position and large type survive changes. |
 
-Each pass is separately reviewable. The narrow P0 fixes are the recommended next development task. A new navigation framework, additional dependencies, cloud services and a wholesale theme replacement are outside this plan.
+Each pass is separately reviewable. Continue with source clarity and accessible controls in P1. A new navigation framework, additional dependencies, cloud services and a wholesale theme replacement are outside this plan.
 
 ## Findings by severity and effort
 

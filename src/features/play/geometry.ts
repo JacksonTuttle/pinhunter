@@ -31,6 +31,24 @@ export function prefersFlag(tap: Point, flag: Point, aim: Point) {
   return Math.min(pole, pennant) <= distance(tap, aim);
 }
 
+// The ruler's 64-point handle can cover the green. Give a stationary
+// tap to the nearer marker, including the full pole and pennant in Scout.
+export function rulerTap(tap: Point, target: Point, pin: Point | null, shape: 'center' | 'flag') {
+  const gap = distance(tap, target);
+  if (pin) {
+    // Always honor the visible dot, even when the two centers differ by a fraction of a point.
+    if (distance(tap, pin) <= 6) return 'inspect';
+    const inspect =
+      shape === 'flag'
+        ? prefersFlag(tap, pin, target)
+        : Math.abs(tap.x - pin.x) <= 24 &&
+          Math.abs(tap.y - pin.y) <= 24 &&
+          distance(tap, pin) <= gap;
+    if (inspect) return 'inspect';
+  }
+  return gap > 16 ? 'place' : 'hold';
+}
+
 export function inLandingZone(tap: Point, aim: Point, rx: number, ry: number) {
   return Math.hypot((tap.x - aim.x) / rx, (tap.y - aim.y) / ry) <= 1;
 }

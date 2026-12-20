@@ -435,6 +435,8 @@ function MapView({
       {mark && (
         <RulerOverlay
           hole={hole}
+          pinShape="flag"
+          inspectPin={() => setShowPin(true)}
           from={walker}
           mark={mark}
           move={setMark}

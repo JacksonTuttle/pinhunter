@@ -1,5 +1,26 @@
 import { maxStrokes, relativeLabel, totals, type Round, type Score } from './golf.ts';
 
+// Next, Review and Finish share the same thumb position. Ignore the second
+// tap of a double tap even if rendering the next hole takes a long time.
+export function createScoreNavigation() {
+  let direction: 1 | -1 | undefined;
+  let readyAt = 0;
+  return {
+    begin(step: 1 | -1, now: number) {
+      if (readyAt === Infinity || (step === direction && now < readyAt)) return false;
+      direction = step;
+      readyAt = Infinity;
+      return true;
+    },
+    presented(now: number) {
+      if (readyAt === Infinity) readyAt = now + 400;
+    },
+    canFinish(now: number) {
+      return now >= readyAt;
+    },
+  };
+}
+
 export function resultName(strokes: number, par: number, short = false) {
   if (strokes === 1) return short ? 'Ace' : 'Hole in one';
   const delta = strokes - par;

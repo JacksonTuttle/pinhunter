@@ -17,10 +17,49 @@ import {
   quickPutts,
   resultName,
   cardSummary,
+  createScoreNavigation,
 } from '../src/features/play/scoring.ts';
 import { decode, initialProgress } from '../src/services/progress.ts';
 
 const initial = startRound(9, '2026-12-19T12:00:00.000Z');
+
+test('a double tap cannot accept the next default score, even across a slow render', () => {
+  const navigation = createScoreNavigation();
+  let round = initial;
+  function next(time: number) {
+    if (navigation.begin(1, time)) round = moveTo(round, round.index + 1);
+  }
+  next(0);
+  next(800); // The next hole has not been presented yet.
+  navigation.presented(900);
+  next(1080);
+  assert.equal(round.index, 1);
+  assert.equal(cardSummary(round, true).count, 1);
+  round = editHole(round, { putts: 1 });
+  next(1180);
+  assert.equal(round.index, 1);
+  next(1350);
+  assert.equal(round.index, 2);
+  assert.equal(round.scores[1]?.putts, 1);
+  assert.equal(round.scores.length, 3);
+});
+
+test('a correction can reverse direction immediately and review protects Finish', () => {
+  const navigation = createScoreNavigation();
+  assert.ok(navigation.begin(1, 0));
+  navigation.presented(10);
+  assert.ok(navigation.begin(-1, 60));
+  navigation.presented(80);
+  assert.ok(!navigation.begin(-1, 150));
+  assert.ok(navigation.begin(1, 160));
+  navigation.presented(200);
+  assert.ok(!navigation.begin(1, 330)); // Next hole became Review scorecard.
+  assert.ok(navigation.begin(1, 700));
+  assert.ok(!navigation.canFinish(750));
+  navigation.presented(850);
+  assert.ok(!navigation.canFinish(990));
+  assert.ok(navigation.canFinish(1300));
+});
 
 test('common scores center par and keep an unusual selection visible on every hole', () => {
   for (const { par } of holesFor(defaultCard)) {

@@ -47,6 +47,8 @@ Keep [personal stats](previews/personal-stats.png) separate from the demo screen
 
 Place a save warning and **Retry save** below the current sheet title. Keep the advance action separate. A failed finish replaces the review action with **Retry save** and keeps all scores visible. During a final write, protect the snapshot from changes and show **Saving…**.
 
+Advancing or going back guards the same direction for 400 ms after the next hole appears. The same protection spans Review scorecard and Finish & save. Reversing direction, editing a score or changing putts stays responsive.
+
 Keep par in the center of five large score choices. Show a number and a golf term together. Fill the selected stroke count in champagne and outline the selected putt count. Preserve 44-point minimum targets. Keep the primary action above the bottom inset while additional scores and optional stats scroll.
 
 Use mint circles for scores under par and gold squares for scores over par. Double the outline for differences of two or more. Pair shapes with text and a spoken result. Identify the unfinished hole as a draft. See [entry and review](previews/scoring.png).
@@ -61,7 +63,7 @@ Update the club selector and carry alongside both yardages as the target moves. 
 
 The [club picker](previews/club-picker.png) opens from an aligned list of names and optional carries. Use a chevron for the name, a numeric field for carry and a dash for unknown yardage. Group available options by club type. Keep custom names and removal in the picker.
 
-The [green readout](previews/green-distances.png) puts the direct center estimate in light gold between front and back. Show the distance source, unit and daily pin limitation together. Move layup, elevation and aim controls under **Shot details**. The GPS marker opens the same scalable reading while a valid position is available.
+The [green readout](previews/green-distances.png) puts the direct center estimate in light gold between front and back. Show the distance source, unit and daily pin limitation together. Move layup, elevation and aim controls under **Shot details**. The GPS marker and fixed green readings open the same scalable sheet while a valid position is available. If the ruler covers the marker, a stationary tap on the dot still opens the sheet. Dragging the crosshair moves the ruler.
 
 Label the selected tee with its color name and a highlighted border. Display the published yardage separately from simulated targets. Show two circular targets in scoring. Use a neutral center when unanswered. A mint check confirms a hit and the four arrows mark left, right, long above and short below. Use 44-point controls with explicit accessibility labels and show the selected result in text. Hide fairway on par 3s. Keep the three-by-three historical chart in Stats for older diagonal entries. A miss can be left unspecified. The center of the results chart counts hits. The eight surrounding values use misses as the denominator.
 
