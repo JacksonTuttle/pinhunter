@@ -116,7 +116,7 @@ The map covers a local area around Eagle Hills Golf Course in Papillion, Nebrask
 
 ## Limits
 
-The mapped tee is approximate. The displayed tee length comes from the selected scorecard. The map does not have surveyed tee or cup coordinates for each configuration. For example, the code projects a shot halfway down the scorecard length to the halfway point of its route and applies the lateral offset across the tee-to-green axis. Tapping terrain reverses that mapping and clamps the result to the practice corridor. This preserves existing scores and distances. It cannot measure a real shot.
+The mapped tee is approximate. The displayed tee length comes from the selected scorecard. The map does not have surveyed tee or cup coordinates for each configuration. For example, the code projects a shot halfway down the scorecard length to the halfway point of its route and applies the lateral offset across the tee-to-green axis. Tapping terrain reverses that mapping and clamps the result to the practice corridor. For a long landing on a published hole, extend the tee-to-center axis up to 40 yards past center at 0.9144 metres per yard. This preserves existing scores and distances. It cannot measure a real shot.
 
 Scouting uses a temporary golfer position. The screen-facing golfer marker uses original vector artwork. The optional course finder uses a single foreground position for in-memory distance sorting. The separate green view requests updates only while open in the foreground. The Earth link includes only a public hole midpoint, terrain altitude and suggested camera settings. It excludes player and score information. The app uses no Google imagery, SDK, credentials or billing services.
 
@@ -127,6 +127,7 @@ The [surface builder](../tools/course_turf.py) clips ways and multipolygons from
 Of 141 listings, 89 have at least one surface treatment. There are 76 with mapped fairways, 76 with modeled bunker relief and 76 with tall grass patches. These groups overlap. All seven playable courses have all three. At sites without coverage the existing aerial and terrain remain visible.
 
 - Mapped greens and tees get short grass. On properties with mapped fairways, vegetation outside the cut is treated as rough. Otherwise the builder uses explicit rough boundaries. Tall grass comes from deep rough, meadows, grassland and broad straw-colored patches of aerial imagery. The builder masks out mapped short grass, fairways, sand, water, buildings and other exclusions. Dry turf, paths, outdated imagery and missing boundaries can lead to errors. Grass height and mowing patterns are illustrative.
+- [Shot estimates](../src/features/play/shotAccuracy.ts) use the fairway cuts crossed by the mapped route and the matched green outline. Allow 1.5 metres around the tested edges for a manual call. This margin is a product choice. Map coverage and the marked landing can each introduce larger errors.
 - Only mapped bunkers receive relief. Distance to the outline drives a rounded lip up to 0.22 metres above the reference surface and a floor up to 1.10 metres below it. These are visual design parameters. No bunker depths or grass heights have been surveyed. Check the actual lie, lip and course conditions before choosing a shot.
 
 ## Distance to a green

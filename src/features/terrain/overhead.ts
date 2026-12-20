@@ -55,12 +55,17 @@ export function aimingMap(
   height: number,
   top: number,
   yards: number,
+  beyond = 0,
 ) {
-  const frame = overhead(hole, width, height, top);
+  // Leave room to drag the ring behind even a short par three, clear of the header.
+  const extent = beyond
+    ? [...hole.path, toGround(hole, { x: 0, y: yards + beyond }, yards)]
+    : undefined;
+  const frame = overhead(hole, width, height, top, extent);
   return {
     frame,
     across: frame.scale * 0.9144,
     project: (p: Point) => frame.project(toGround(hole, p, yards)),
-    unproject: (p: Point) => toDemo(hole, frame.pick(p), yards),
+    unproject: (p: Point) => toDemo(hole, frame.pick(p), yards, beyond),
   };
 }

@@ -1,6 +1,7 @@
 import { validBag, type Club } from '../features/play/bag.ts';
 import { validProfile, type GolferProfile } from '../features/profile/profile.ts';
 import { validMiss } from '../features/play/accuracy.ts';
+import { maxBeyondCenter } from '../features/play/geometry.ts';
 import { holesFor, isCard, type Hole } from '../features/play/yardages.ts';
 import { validLook, type Appearance } from '../features/terrain/appearance.ts';
 import { validEvent, type Competition } from '../features/events/scheduleModel.ts';
@@ -38,7 +39,7 @@ export function toggle(values: string[], value: string) {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
 }
 
-function validScore(score: Score, { yards, par }: Hole) {
+function validScore(score: Score, { yards, par }: Hole, mapped: boolean) {
   return (
     score &&
     Number.isInteger(score.strokes) &&
@@ -63,7 +64,13 @@ function validScore(score: Score, { yards, par }: Hole) {
             Math.abs(shot.landing.x) <= 60 &&
             Number.isFinite(shot.landing.y) &&
             shot.landing.y >= 0 &&
-            shot.landing.y <= yards,
+            shot.landing.y <= yards &&
+            (shot.beyondCenter === undefined ||
+              (mapped &&
+                shot.landing.y === yards &&
+                Number.isFinite(shot.beyondCenter) &&
+                shot.beyondCenter > 0 &&
+                shot.beyondCenter <= maxBeyondCenter)),
         )))
   );
 }
@@ -78,7 +85,7 @@ function validRound(round: Round) {
     Array.isArray(round.scores) &&
     round.scores.length <= 18 &&
     (round.card === undefined || isCard(round.card)) &&
-    round.scores.every((score, i) => validScore(score, holesFor(round.card)[i]!))
+    round.scores.every((score, i) => validScore(score, holesFor(round.card)[i]!, !!round.card))
   );
 }
 

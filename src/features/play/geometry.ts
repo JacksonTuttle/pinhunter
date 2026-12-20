@@ -4,6 +4,7 @@ export interface Point {
   y: number;
 }
 export const tee: Point = { x: 0, y: 0 };
+export const maxBeyondCenter = 40;
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export type Direction = 'left' | 'right' | 'forward' | 'back';

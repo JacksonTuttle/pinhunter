@@ -6,7 +6,7 @@ import { Divider, Metric, Tap, Txt, styles } from '@/ui/components';
 import { ChevronDown, ChevronUp, ChevronRight } from '@/ui/icons';
 import { distance, tee } from './geometry';
 import { holesFor, layout, teeLabel, type Hole } from './yardages';
-import { relativeLabel, totals, type Score, type Round, type InProgress } from './golf';
+import { relativeLabel, shotEnd, totals, type Score, type Round, type InProgress } from './golf';
 import { cardSummary, resultName } from './scoring';
 
 export function Scorecard({
@@ -218,7 +218,7 @@ function HoleDetails({ scores }: { scores: Score[] }) {
             {score.shots?.map((item, n) => (
               <Txt key={n} variant="caption" color={c.lightGold}>
                 Demo shot {n + 1} · {item.club} ·{' '}
-                {Math.round(distance(score.shots?.[n - 1]?.landing ?? tee, item.landing))} yd
+                {Math.round(distance(n ? shotEnd(score.shots![n - 1]!) : tee, shotEnd(item)))} yd
               </Txt>
             ))}
           </View>

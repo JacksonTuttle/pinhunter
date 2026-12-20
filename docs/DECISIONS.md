@@ -81,3 +81,7 @@ Use the same site ID for discovery, an immutable scorecard edition for saved pla
 ## 017 · Keep modeled relief separate from reference elevations
 
 The elevation grid is too coarse to show a bunker lip. Subdivide the cells around mapped sand and derive a shallow rim and recessed floor from the distance to its edge. Use these triangles for taps so a target stays on the visible surface. Keep the original grid for the profile and all elevation readings. Grass patches and the depth model can change with better sources without changing any stored shot, GPS reading or carry estimate.
+
+## 018 · Confirm accuracy inferred from demo shots
+
+A marked landing can describe a plan or a real result. The player decides which estimates to count. Keep tracking separate from the scorecard, calculate suggestions locally and accept each only for an unanswered field. Corrections always win. Preserve the original landing bounds and store the optional distance beyond center separately so existing rounds need no migration. GPS remains a foreground distance aid.

@@ -95,6 +95,10 @@ Distances disappear when a reading is 15 seconds old, reports more than 10 m unc
 
 ## Track misses and preview a shot
 
+On a published hole, move the ring to where your ball finished and tap **Track shot**. Save each demo shot in order from the tee. The [map estimate](docs/previews/quality/drive-left.png) can show a hit or a miss left, right, short or long. You can aim up to 40 yards past green center in 2D and 3D. GPS provides separate yardages.
+
+Open **Score → Accuracy** to [confirm individual results](docs/previews/quality/confirm-results.png) if they match your play. Fairway uses the tee shot on par 4s and 5s. A green in regulation (GIR) means reaching the green by shot 1 on a par 3, shot 2 on a par 4 or shot 3 on a par 5. Use manual entry for close calls, skipped shots or penalties. Saving a demo shot never changes scores or accuracy answers on its own.
+
 1. In **Score**, tap the bullseye for a hit. Tap an arrow for left, right, short (down) or long (up). Tap the same choice to clear. **Miss only** records a miss without a direction. On a par 3, only the green applies. Corrections are available from any local scorecard.
 2. In **Stats → Miss patterns**, switch between fairways and greens. Each cell shows a count and a share of all misses. The center shows hits. The filters above apply to the chart.
 3. In a new round, tap the golf bag icon to review your fairway or green estimate. Five personal answers for that outcome unlock a local estimate. The app favors matching hole and tee history when available. The solid blue path previews your aim. A dashed gold path illustrates a common miss when there’s enough evidence. In **3D**, rotate the camera to see both paths from another angle.

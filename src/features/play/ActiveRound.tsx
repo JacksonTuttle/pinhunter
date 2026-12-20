@@ -18,6 +18,7 @@ import { CourseView } from './CourseView';
 import { RoundPanel } from './RoundPanel';
 import { PracticeToggle } from './PracticeToggle';
 import { ScoreEntry, Correction } from './ScoreEntry';
+import { ShotReadings } from './ShotReadings';
 import { Scorecard } from './Scorecard';
 import {
   canChooseEleven,
@@ -25,6 +26,8 @@ import {
   editHole,
   correctScore,
   relativeLabel,
+  demoShot,
+  shotEnd,
   type InProgress,
   type DemoShot,
 } from './golf';
@@ -36,7 +39,7 @@ import { missColor } from './Tracer';
 import { CaddieBag } from '@/ui/Brand';
 import { holesFor, teeLabel } from './yardages';
 import { YardageGuide } from './YardageGuide';
-import { clubTarget, distance, shotDistances, tee, type Point } from './geometry';
+import { clubTarget, distance, maxBeyondCenter, shotDistances, tee, type Point } from './geometry';
 
 type Menu =
   | 'landing'
@@ -106,7 +109,8 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
         ? round.card.tee + ' tees'
         : teeLabel(round.card);
   const shots = scores[index]!.shots ?? [];
-  const ball = shots.at(-1)?.landing ?? tee;
+  const ball = shots.length ? shotEnd(shots.at(-1)!) : tee;
+  const beyond = round.card ? maxBeyondCenter : 0;
   const pin = { x: 0, y: yards };
   const remaining = distance(ball, pin);
   const hole = mapHoles(round.card)[index]!;
@@ -164,7 +168,9 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
   }
   function saveShots(next: DemoShot[]) {
     update((d) =>
-      d.active?.id === round.id ? { ...d, active: editHole(d.active, { shots: next }) } : d,
+      d.active?.id === round.id && d.active.index === index
+        ? { ...d, active: editHole(d.active, { shots: next }) }
+        : d,
     );
     close();
   }
@@ -184,7 +190,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           index={index}
           top={top}
           exit={() => setView('2D')}
-          play={{ traces, ball, target, yards, aim, inspectPin, inspectTarget }}
+          play={{ traces, ball, target, yards, beyond, aim, inspectPin, inspectTarget }}
         />
       ) : (
         <CourseView
@@ -194,6 +200,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           ball={ball}
           pin={pin}
           yards={yards}
+          beyond={beyond}
           target={target}
           onTarget={aim}
           inspectPin={inspectPin}
@@ -506,8 +513,9 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
       {menu === 'info' && (
         <Sheet title="Simulated shots" close={close}>
           <Txt>
-            Score saves your own strokes and putts. Demo shots only move the marker. To leave a
-            round out of your stats, mark it as practice during review.
+            Score saves your own strokes and putts. Mark where each shot finished to see estimated
+            fairway and green results. Only confirm them in Score if they match your play. To leave
+            a round out of your stats, mark it as practice during review.
           </Txt>
           <Txt>
             Tap to aim. Drag to rotate in 3D or switch to 2D to drag the white ring. The club
@@ -534,21 +542,26 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           <Txt variant="heading">
             {club.name} · {shot} yd
           </Txt>
-          <Txt>Move the demo ball to your target. Keep your score separately.</Txt>
+          <Txt>Mark each landing in order, starting at the tee. Your score stays separate.</Txt>
+          <ShotReadings
+            card={round.card}
+            index={index}
+            shots={shot ? [...shots, demoShot(club.name, target, yards)] : shots}
+          />
           {shots.map((item, i) => (
             <View style={styles.between} key={i}>
               <Txt variant="caption">
                 {i + 1}. {item.club}
               </Txt>
               <Txt variant="caption">
-                {Math.round(distance(shots[i - 1]?.landing ?? tee, item.landing))} yd
+                {Math.round(distance(i ? shotEnd(shots[i - 1]!) : tee, shotEnd(item)))} yd
               </Txt>
             </View>
           ))}
           <Button
             label="Save demo shot"
             disabled={!shot}
-            onPress={() => saveShots([...shots, { club: club.name, landing: target }])}
+            onPress={() => saveShots([...shots, demoShot(club.name, target, yards)])}
           />
           {shots.length > 0 && (
             <Button

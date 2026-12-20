@@ -94,6 +94,15 @@ The Windows Edge pass covered phone viewports from 320 × 568 to 430 × 932, inc
 
 The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pixels, score entry, older drafts, published tee choices, reload, correction, filters, tracer toggles, 3D play and saving. The [miss chart](previews/misses.png) and [caddie](previews/caddie.png) use test answers in a disposable browser session. Physical alignment, iPhone behavior and predictive performance on new rounds remain unverified.
 
+## Shot accuracy
+
+1. Start Eagle Hills 1 on Black with the demo bag. Move the 290-yard target left seven five-yard steps in 3D. Expect **Fairway missed left** in Track shot. Save, switch to 2D and mark the next shot on the green. Before confirming, check that the accuracy controls remain unanswered.
+2. Confirm just one result in Score. Correct it manually, undo a demo shot and reload. The correction should remain. Skip the other answer and check that it stays out of personal percentages. Test a saved correction with Cancel and Save. Preserve older diagonal and unspecified misses.
+3. On Eagle Hills 3, mark the first shot 35 yards beyond green center. Switch views and check that the target remains reachable. Expect **Green missed long**, no fairway and no change in strokes. Reload, then add a chip onto the green. The GIR miss should remain. On a par 5, check an early green on shot 2 and a layup followed by a miss on shot 3.
+4. Place a landing on a boundary and check for a manual call. Original demo layouts should show no estimates. On a phone, check thumb reach, scroll access to both dials, VoiceOver confirmation labels and separation from GPS.
+
+[Automated coverage](../tests/shotAccuracy.test.ts) includes all 126 playable holes, adjacent and split fairways, angle of approach, eligibility, storage and confirmed percentages. Windows touch-browser checks used isolated test scores and simulated landings. Physical map alignment remains unverified.
+
 ## Phase 3 preview
 
 1. Open **Play → Scout in 3D** with and without an active draft. Check the hole picker, follow the bend on Hole 9, move your golfer and change the polo and skin tone. Confirm the draft stays unchanged. Reload to check the appearance.

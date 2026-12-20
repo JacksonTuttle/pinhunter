@@ -203,15 +203,23 @@ export function along(h: MappedHole, fraction: number): Ground {
 // so even a sharp dogleg has continuous and reversible target coordinates.
 export function toGround(h: MappedHole, p: Point, yards: number): Ground {
   const center = along(h, p.y / yards);
+  const past = Math.max(0, p.y - yards) * 0.9144;
   return {
-    x: center.x + Math.cos(h.bearing) * p.x * 0.9144,
-    z: center.z + Math.sin(h.bearing) * p.x * 0.9144,
+    x: center.x + Math.cos(h.bearing) * p.x * 0.9144 + Math.sin(h.bearing) * past,
+    z: center.z + Math.sin(h.bearing) * p.x * 0.9144 - Math.cos(h.bearing) * past,
   };
 }
-export function toDemo(h: MappedHole, point: Ground, yards: number): Point {
+export function toDemo(h: MappedHole, point: Ground, yards: number, beyond = 0): Point {
   const cos = Math.cos(h.bearing),
     sin = Math.sin(h.bearing);
   const depth = (p: Ground) => (p.x - h.tee.x) * sin - (p.z - h.tee.z) * cos;
+  const past = depth(point) - depth(h.pin);
+  if (beyond && past > 0) {
+    return {
+      x: clamp(((point.x - h.pin.x) * cos + (point.z - h.pin.z) * sin) / 0.9144, -60, 60),
+      y: yards + Math.min(beyond, past / 0.9144),
+    };
+  }
   const d = clamp(depth(point), 0, depth(h.pin));
   const i = Math.max(
     1,

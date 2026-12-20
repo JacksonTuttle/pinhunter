@@ -26,6 +26,7 @@ import {
 export interface CourseViewProps {
   traces: Traces;
   yards: number;
+  beyond: number;
   ball: Point;
   target: Point;
   pin: Point;
@@ -63,6 +64,7 @@ function HoleMap({
   target,
   pin,
   yards,
+  beyond,
   carry,
   onTarget,
   onExplore,
@@ -71,8 +73,8 @@ function HoleMap({
   inspectTarget,
 }: CourseViewProps & { width: number; height: number }) {
   const transform = useMemo(
-    () => aimingMap(hole, width, height, top, yards),
-    [width, height, top, yards, hole],
+    () => aimingMap(hole, width, height, top, yards, beyond),
+    [width, height, top, yards, beyond, hole],
   );
   const start = transform.project(ball);
   const aim = transform.project(target);
@@ -284,7 +286,7 @@ function HoleMap({
           const action = e.nativeEvent.actionName;
           if (action === 'activate') return inspectTarget();
           const direction = adjustmentDirection(action);
-          if (direction) onTarget(stepAim(target, yards, direction));
+          if (direction) onTarget(stepAim(target, yards + beyond, direction));
         }}
         style={{
           position: 'absolute',

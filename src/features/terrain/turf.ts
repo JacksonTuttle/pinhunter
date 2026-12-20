@@ -1,5 +1,5 @@
 import data from '../../../assets/course/turf.json' with { type: 'json' };
-import type { Ground } from './land.ts';
+import type { Ground, Land } from './land.ts';
 
 // Course-local polygons and fine bunker cells built by tools/course_turf.py.
 interface Turf {
@@ -14,6 +14,17 @@ interface Turf {
 const packs: Record<number, Turf> = data;
 const alphabet = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
 const digit = (letter: string) => alphabet.indexOf(letter);
+
+// Invert pack_rings in tools/course_turf.py without allocating a renderer or texture.
+export function turfRings({ turf, area }: Land, layer: 'fairway' | 'short' | 'omit') {
+  return (turf?.[layer] ?? []).map((ring) => {
+    const coordinate = (i: number) => (64 * digit(ring[i]!) + digit(ring[i + 1]!)) / 4095;
+    const points: Ground[] = [];
+    for (let i = 0; i < ring.length; i += 4)
+      points.push({ x: coordinate(i) * area.width, z: coordinate(i + 2) * area.depth });
+    return points;
+  });
+}
 const smooth = (x: number) => {
   const t = Math.max(0, Math.min(1, x));
   return t * t * (3 - 2 * t);

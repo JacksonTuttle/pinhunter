@@ -1,4 +1,5 @@
 import { OutcomeTarget } from './OutcomeTarget';
+import { ShotReadings } from './ShotReadings';
 import { describe } from './accuracy';
 import { useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -114,7 +115,8 @@ export function ScoreEntry({
       )}
       <ScoreFields
         key={index}
-        par={holesFor(round.card)[index]!.par}
+        selected={round.card}
+        index={index}
         score={scores[index]!}
         change={(fn) => change((r) => editHole(r, fn(r.scores[index]!)))}
         showStats={showStats}
@@ -208,7 +210,7 @@ export function Correction({
   const [draft, setDraft] = useState(initial);
   const { fontScale } = useWindowDimensions();
   const [showStats, setShowStats] = useState(
-    initial.fairway !== undefined || initial.gir !== undefined,
+    initial.fairway !== undefined || initial.gir !== undefined || !!initial.shots?.length,
   );
   return (
     <Sheet
@@ -229,7 +231,8 @@ export function Correction({
     >
       {fontScale > 1.5 && <HoleDetails index={index} selected={selected} />}
       <ScoreFields
-        par={holesFor(selected)[index]!.par}
+        selected={selected}
+        index={index}
         score={draft}
         change={setDraft}
         showStats={showStats}
@@ -240,13 +243,15 @@ export function Correction({
 }
 
 function ScoreFields({
-  par,
+  selected,
+  index,
   score,
   change,
   showStats,
   toggleStats,
 }: {
-  par: number;
+  selected: Card | undefined;
+  index: number;
   score: Score;
   change: Change;
   showStats: boolean;
@@ -255,6 +260,7 @@ function ScoreFields({
   const [expanded, setExpanded] = useState<Field | null>(null);
   const { fontScale } = useWindowDimensions();
 
+  const par = holesFor(selected)[index]!.par;
   const accuracy = par === 3 ? (['gir'] as const) : (['fairway', 'gir'] as const);
   const summary = accuracy
     .map((key) => describe(score, key))
@@ -294,7 +300,7 @@ function ScoreFields({
                 color={summary ? c.lightGold : c.secondary}
                 style={{ textAlign: 'right', flexShrink: 1 }}
               >
-                {summary || 'Optional'}
+                {summary || (selected && score.shots?.length ? 'Review shots' : 'Optional')}
               </Txt>
             )}
             {showStats ? (
@@ -304,6 +310,14 @@ function ScoreFields({
             )}
           </View>
         </Tap>
+        {showStats && (
+          <ShotReadings
+            card={selected}
+            index={index}
+            shots={score.shots}
+            entry={{ score, change }}
+          />
+        )}
         {showStats && (
           <View
             style={{

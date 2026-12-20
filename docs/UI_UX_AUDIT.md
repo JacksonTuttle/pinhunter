@@ -29,6 +29,10 @@ These are Windows browser captures with test data. Follow the [interaction check
 
 Browser checks used isolated test entries at 320 × 568, 375 × 667, 393 × 852 and 430 × 932. A simulated location selected Johnny Goodman ahead of the saved Tara Hills preference. An active Eagle Hills round resumed on hole 3 in 3D. At 320 pixels, forced 160% browser text wrapped the Training tab label. It fit at the tab's 135% native scaling limit in the browser. The [device checks](TESTING.md#profile-and-score-history) for Dynamic Type, VoiceOver and natural scrolling are still open.
 
+### Shot accuracy follow-up
+
+[ShotReadings](../src/features/play/ShotReadings.tsx) previews an [estimated drive](previews/quality/drive-left.png) and offers [confirmation in Score](previews/quality/confirm-results.png). Checks at four browser widths covered manual overrides, unanswered fields, separate stroke and putt controls and scrolling with enlarged text. See [shot accuracy checks](TESTING.md#shot-accuracy) for device follow-up. Both captures use simulated landings.
+
 ## How to read the findings
 
 - **Severity** describes harm. **Critical** risks incorrect durable scores or unrecoverable data. **High** blocks an important task for some users or materially misrepresents data. **Medium** adds friction or weakens confidence with a usable workaround. **Low** is polish or an opportunity.

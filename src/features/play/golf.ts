@@ -4,6 +4,17 @@ import type { Point } from './geometry.ts';
 export interface DemoShot {
   club: string;
   landing: Point;
+  /** Extra demo yards past center. Keep landing inside the original scorecard bounds. */
+  beyondCenter?: number;
+}
+
+export function demoShot(club: string, point: Point, yards: number): DemoShot {
+  if (point.y <= yards) return { club, landing: point };
+  return { club, landing: { x: point.x, y: yards }, beyondCenter: point.y - yards };
+}
+
+export function shotEnd({ landing, beyondCenter }: DemoShot): Point {
+  return beyondCenter ? { x: landing.x, y: landing.y + beyondCenter } : landing;
 }
 export interface Score {
   strokes: number;

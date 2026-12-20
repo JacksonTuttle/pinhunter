@@ -75,6 +75,7 @@ interface Props {
     ball: Point;
     target: Point;
     yards: number;
+    beyond: number;
     aim: (point: Point) => void;
     inspectPin: () => void;
     inspectTarget: () => void;
@@ -311,7 +312,7 @@ function MapView({
       if (separation(mark, p) > 0.01) feedback();
       setMark(p);
     } else if (play) {
-      const point = toDemo(hole, p, play.yards);
+      const point = toDemo(hole, p, play.yards, play.beyond);
       if (distance(point, play.target) > 0.01) feedback();
       play.aim(point);
     } else {
@@ -635,7 +636,7 @@ function MapView({
                 label="Move aim"
                 value={`Demo · ${distances.shot} yd to target · ${distances.left} yd left to pin`}
                 step={(direction) => {
-                  const point = stepAim(play.target, play.yards, direction);
+                  const point = stepAim(play.target, play.yards + play.beyond, direction);
                   return distance(point, play.target) > 0 ? point : null;
                 }}
                 move={play.aim}
