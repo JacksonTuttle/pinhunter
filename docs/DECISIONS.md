@@ -93,3 +93,7 @@ Use a single foreground location watch for yardages and explicit two-point marks
 Keep a best-effort local copy beside the primary save. A user-requested restore checks for intervening changes and archives the damaged bytes before replacement. Both copies share device storage limits.
 
 Test social identity independently in the [Firebase emulators](FRIENDS.md). Solo play stays usable without a session. Friends see a recent activity signal only by mutual acceptance and separate opt-in. Production auth and round sync require their own ownership and privacy review.
+
+## 020 · Keep friend score sharing separate from playing status
+
+The friend board compares gross results across rounds of the same length. Posting one result is explicit and reversible. Use one document per distinct outcome so repeated submissions reveal no play frequency or dates. Rank only the best result per golfer with shared places for ties. This approach needs no upload of the scorecard and works without linking local round IDs to an account. Local changes do not silently publish corrections. Keep this emulator-only until identity, ownership, retention and production access have been reviewed.

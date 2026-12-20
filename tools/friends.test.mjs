@@ -3,6 +3,7 @@ import test from 'node:test';
 import { deleteApp } from 'firebase/app';
 import {
   collection,
+  deleteDoc,
   doc,
   getDocs,
   getFirestore,
@@ -71,5 +72,62 @@ test(
     await assert.rejects(getDoc(doc(getFirestore(a.app), 'golfers', bob.uid)), denied);
     const again = await a.login('Alex' + run + '@example.test', 'testing-only-' + run);
     assert.deepEqual(again, alice);
+  },
+);
+
+test(
+  'shared results require accepted friends and separate consent from playing status',
+  { timeout: 35000 },
+  async (t) => {
+    const run = Date.now();
+    const [a, b, c] = ['ari', 'bailey', 'casey'].map((name) => connectFriends(name + run));
+    t.after(() => Promise.all([a, b, c].map((s) => deleteApp(s.app))));
+    const [ari, bailey] = await Promise.all(
+      [a, b, c].map((api, i) =>
+        api.login('board' + i + run + '@example.test', 'test-only-' + run, 'Golfer ' + i),
+      ),
+    );
+    const scores = (client) =>
+      collection(getFirestore(client.app), 'sharedScores', ari.uid, 'results');
+    const result = { holes: 9, relative: -1 };
+    const denied = { code: 'permission-denied' };
+    const key = ari.uid + ':' + bailey.uid;
+    await a.presence(true);
+    assert.equal((await a.readScores([])).get(ari.uid).length, 0);
+    await a.presence(false);
+    await a.shareScore(result);
+    await a.shareScore(result);
+    await a.shareScore({ holes: 18, relative: 5 });
+    assert.equal((await getDocs(scores(a))).size, 2);
+    for (const data of [
+      { ...result, course: 'test' },
+      { ...result, at: serverTimestamp() },
+      { ...result, relative: -999 },
+      { ...result, holes: 12 },
+      { ...result, relative: 1.5 },
+    ]) {
+      await assert.rejects(setDoc(doc(scores(a), data.holes + '_' + data.relative), data), denied);
+    }
+    await assert.rejects(setDoc(doc(scores(a), 'other'), result), denied);
+    await a.invite(bailey.uid);
+    await assert.rejects(getDocs(scores(b)), denied);
+    await b.accept(key);
+    const links = [{ id: key, peer: ari.uid, kind: 'friend', name: ari.name, playing: false }];
+    const rows = await b.readScores(links);
+    assert.deepEqual(
+      rows.get(ari.uid).find((s) => s.holes === 9),
+      result,
+    );
+    assert.equal(rows.get(bailey.uid).length, 0);
+    assert.ok(!(await getDoc(doc(getFirestore(b.app), 'playing', ari.uid))).exists());
+    await assert.rejects(setDoc(doc(scores(b), '9_-1'), result), denied);
+    await assert.rejects(deleteDoc(doc(scores(b), '9_-1')), denied);
+    await assert.rejects(getDocs(scores(c)), denied);
+    await a.removeScore(result);
+    assert.deepEqual((await b.readScores(links)).get(ari.uid), [{ holes: 18, relative: 5 }]);
+    await b.remove(key);
+    await assert.rejects(getDocs(scores(b)), denied);
+    await a.logout();
+    await assert.rejects(getDocs(scores(a)), denied);
   },
 );

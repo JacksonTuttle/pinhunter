@@ -61,6 +61,10 @@ Use a course portrait, a single length selection, applicable tees and the map or
 
 Use [draft navigation](../src/ui/useDraft.tsx) for profile and bag edits. Keep invalid input visible through retry, provide Done on iOS numeric keyboards and ask before leaving unsaved work. Render [friend activity](previews/quality/friend-activity.png) only when relevant, with text for the status and a link to manage sharing.
 
+## Events and friends
+
+Use the shared section selector for Schedule, Friends and Leaderboard within Events. Keep sample event standings in the labeled demo detail. Keep the score-to-par heading beside the length choices when space allows. Align ranks, names and signed results. Announce ties, even par and the current golfer. Share only after showing the active identity, audience and fields for confirmation. Keep removal available without a matching local scorecard.
+
 ## Score entry and review
 
 Place a save warning and **Retry save** below the current sheet title. Keep the advance action separate. A failed finish replaces the review action with **Retry save** and keeps all scores visible. During a final write, protect the snapshot from changes and show **Saving…**.

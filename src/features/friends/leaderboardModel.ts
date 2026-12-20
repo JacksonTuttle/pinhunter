@@ -1,0 +1,76 @@
+import { isPersonal, totals, type Length, type Round } from '../play/golf.ts';
+import type { Link, Member } from '../../services/friends.ts';
+
+// A result is a distinct score to par, deliberately independent of the local
+// round ID (which contains a date). Reposting the same result is idempotent.
+export interface SharedScore {
+  holes: Length;
+  relative: number;
+}
+
+export function validSharedScore(value: unknown): value is SharedScore {
+  if (!value || typeof value !== 'object') return false;
+  const { holes, relative } = value as Partial<SharedScore>;
+  return (
+    Object.keys(value).length === 2 &&
+    (holes === 9 || holes === 18) &&
+    typeof relative === 'number' &&
+    Number.isInteger(relative) &&
+    relative >= -4 * holes &&
+    relative <= 17 * holes
+  );
+}
+
+export function scoreKey(score: SharedScore) {
+  if (!validSharedScore(score)) throw new Error('invalid-result');
+  return score.holes + '_' + score.relative;
+}
+
+export function shareableRounds(rounds: Round[], holes: Length) {
+  // Local history is newest first. Offer each shareable value just once.
+  const seen = new Set<number>();
+  return rounds.flatMap((round) => {
+    if (
+      !round.card ||
+      !isPersonal(round) ||
+      'index' in round ||
+      round.scores.length !== holes ||
+      round.scores.some((score) => score.shots?.length)
+    )
+      return [];
+    const score = { holes, relative: totals(round).relative };
+    if (seen.has(score.relative)) return [];
+    seen.add(score.relative);
+    return [{ round, score }];
+  });
+}
+
+export type SharedResults = Map<string, SharedScore[]>;
+
+export function standings(me: Member, links: Link[], results: SharedResults, holes: Length) {
+  const players = [
+    me,
+    ...links
+      .filter((link) => link.kind === 'friend')
+      .map(({ peer, name }) => ({ uid: peer, name })),
+  ];
+  const rows = players
+    .flatMap(({ uid, name }) => {
+      const values = results
+        .get(uid)
+        ?.filter((s) => s.holes === holes)
+        .map((s) => s.relative);
+      if (!values?.length) return [];
+      return [{ uid, name, relative: Math.min(...values) }];
+    })
+    .sort(
+      (a, b) =>
+        a.relative - b.relative || a.name.localeCompare(b.name) || a.uid.localeCompare(b.uid),
+    );
+  let rank = 0;
+  return rows.map((row, i) => {
+    if (row.relative !== rows[i - 1]?.relative) rank = i + 1;
+    const tied = rank !== i + 1 || row.relative === rows[i + 1]?.relative;
+    return { ...row, rank, tied };
+  });
+}

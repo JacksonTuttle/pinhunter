@@ -61,6 +61,7 @@
 - [x] Add River Wilds and Quarry Oaks. Verify all eight tee columns and 36 mapped greens. Keep River Wilds 10 fairway manual.
 - [ ] Verify route and fairway at River Wilds 10 and starting tees at Quarry Oaks 9. Upgrade aerials if newer sources align.
 - [x] Test email accounts, friend codes, mutual acceptance, removal and opt-in activity using [local emulators](FRIENDS.md).
+- [x] Add Friends and Leaderboard inside Events with separate opt-in sharing, withdrawal, tied ranks and 9/18 filters in the [emulators](FRIENDS.md).
 - [ ] Before production social access, address recovery, abuse controls, account deletion, round ownership, privacy review, on-device authentication, stale presence cleanup and notification consent.
 - [ ] Define Firestore access rules and emulator tests for private profiles and shared competitions. Verify concurrent edits and duplicate uploads.
 - [ ] Build deterministic format and handicap tests before publishing live standings. Add reusable team templates and per-hole rules.

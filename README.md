@@ -17,7 +17,11 @@ See [Resume on Home](docs/previews/quality/home-resume.png), [a single scorecard
 
 ## Friends and sign-in
 
-Personal golf works offline without a login. **Profile → Friends** uses a separate [local test service](docs/FRIENDS.md). Use disposable credentials, exchange friend codes and accept a request. With **Share when I play** enabled, accepted friends can see [Playing now on Home](docs/previews/quality/friend-activity.png) during a foreground round. The service receives no course, score or location. There are no production accounts, cloud saves or push alerts.
+Personal golf works offline without a login. **Events → Friends** and **Profile → Friends** open the same [local test service](docs/FRIENDS.md). Use disposable credentials, exchange friend codes and accept a request. With **Share when I play** enabled, accepted friends can see [Playing now on Home](docs/previews/quality/friend-activity.png) during a foreground round. The activity signal includes no course, score or location.
+
+**Events → Leaderboard** shows each golfer’s best shared gross score relative to par. Choose 9 or 18 holes, then **Share a score**. Pick a completed personal round and confirm. Only the hole count and score to par go to the test service. **Manage shared scores** lets you withdraw a result without affecting your scorecard. [Preview with test golfers](docs/previews/quality/friend-leaderboard.png).
+
+Both social features require the local emulators and a supported development client. Default iPhone builds keep them unavailable. There are no production accounts, cloud saves or push alerts.
 
 ## Run on an iPhone
 
@@ -134,7 +138,7 @@ The caddie is an early statistical model based on self-reported results. It has 
 | Home     | Start or resume play, inspect recent rounds and upcoming events, open the profile and notifications.                                         |
 | Stats    | Explore scoring and putting by date, compare rounds, filter by length or source, and review scoring mix, fairways, greens and clubs.         |
 | Play     | Scout the course, aim on the overhead photo or in 3D, track GPS shots and correct active or saved scorecards.                                |
-| Events   | Create events, try local codes, save formats and RSVP. Sample events, codes and standings are labeled Demo.                                  |
+| Events   | Create events, try local codes, save formats and RSVP. Test Friends and the opt-in leaderboard separately from labeled demo events.          |
 | Training | Follow a suggested drill, track completed steps and earn planned minutes toward a weekly goal. Video and swing analysis are future features. |
 
 The demo estimate is fixed at 8.0. The demo bag includes a 290-yard driver and 185-yard 7-iron. Planning uses these labeled estimates until you save a personal bag. Local progress remains on this installation. Events, codes and RSVPs do not contact anyone. If the primary save is unreadable, retry or restore a validated local backup when offered. Restoration archives damaged data first. Clearing app storage can erase both copies.

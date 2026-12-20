@@ -38,7 +38,7 @@ The v1 key and required fields are unchanged. New fields are optional. Existing 
 
 Corrections to saved rounds replace only strokes, putts, short-game and penalty counts, fairway and green answers and their directions on an existing hole. They keep the round ID, date, demo shots, GPS summaries and hole order. Nearby coordinates, scouting, camera state and external Earth destinations are never saved.
 
-Older step checks have no timestamps, so they remain checked without backfilling dates. The daily schedule uses the calendar on the device and shows event times as Central wall time. No push deliveries, invitations or remote writes occur.
+Older step checks have no timestamps, so they remain checked without backfilling dates. The daily schedule uses the calendar on the device and shows event times as Central wall time. The local event schedule sends no invitations, push deliveries or remote writes.
 
 The stroke cap is a demo input constraint. The decoder resolves each round’s own [scorecard edition](COURSE_DATA.md) before validating shot bounds. Old records retain their original practice pars and shot limits. Unknown editions, unsupported tees, invalid directions and contradictory answers fail validation. Predictions and projected tracers are derived on demand and never saved as shots. Samples never enter the saved rounds array. Gross score and putting averages exclude the active round and group by hole count.
 
@@ -52,6 +52,12 @@ The stroke cap is a demo input constraint. The decoder resolves each round’s o
 - A saved GPS shot stores combined uncertainty. No device fix, per-fix accuracy, location timestamp or permission state enters the snapshot. Restarting a round from storage requires a fresh GPS opt-in.
 - The snapshot has no remote backup, transaction log or multi-device merge. Do not store credentials, location history or other sensitive records here.
 - Before a schema change, test a versioned decoder against older fixtures, migrate a copy, validate and read back the new snapshot before retiring the old key. Freeze the v1 hole definitions or migrate past scores first.
+
+## Friends leaderboard test data
+
+The emulator-only path `sharedScores/{uid}/results/{holes}_{relative}` stores two integers. `holes` is 9 or 18. `relative` is the signed gross score minus par. Bounds of −4 through +17 per hole cover the 1–20 stroke range on par 3–5 holes. The canonical key makes repeat writes idempotent. The [rules](../firestore.rules) reject unexpected fields and mismatched keys. Only the signed-in owner can write or delete. Reads require ownership or accepted friendship in either direction.
+
+No course, date, round ID, hole scores, shot data, handicap or position is sent. The separate playing signal stays unchanged. Shared snapshots do not follow edits to local history. This test client cannot verify ownership of device-local scores. There is no leaderboard cache or local schema change.
 
 ## Candidate cloud model
 

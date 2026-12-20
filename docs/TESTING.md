@@ -119,6 +119,12 @@ The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pix
 4. Follow [Friends](FRIENDS.md) for the emulator test and two-browser walkthrough. Confirm status is absent for pending requests, practice and sharing off. Check removal, background, network loss and stale expiry. Delay sign-in by more than ten seconds, check the error and retry. If registration succeeded during the delay, use Sign in. Verify game storage on sign-out.
 5. Use an isolated save. Reject profile, bag and event writes, retry and check for a single edit. Leave a dirty draft and test both choices. Corrupt only the primary after saving, retry and restore. Check that the archived bytes match. Repeat with an unreadable copy and with an intervening edit. [Round tools tests](../tests/roundTools.test.ts) cover measurement thresholds, summary validation, club totals and restore safeguards.
 
+## Friends leaderboard
+
+1. Follow [Compare scores with friends](FRIENDS.md#compare-scores-with-friends) with disposable accounts. Verify both Events sections and Profile use the same login. Schedule, event details and RSVP still work without login. A client without the test service configuration should explain unavailability.
+2. Check cancellation before sharing, repeat submission, both lengths, ties and a worse second round. Withdraw the best result and verify the next appears on the other account. Confirm requests, removal, sign-out and lost connectivity hide unauthorized or stale rows. Retry and check the chosen length. Confirm playing status stays off and local history stays unchanged.
+3. Run `npm.cmd run friends:test` with the local emulators running to check ownership, field validation, refresh, consent and removal. The [unit tests](../tests/leaderboard.test.ts) cover eligibility, score keys and ranking independently.
+
 ## Short game and penalties
 
 1. In **Enter scores**, mark a green miss. Scroll below Accuracy and check that the three counts open unanswered. Enter 6 strokes and 1 putt, then 1 chip, 1 greenside bunker shot and 2 penalty strokes. The total stays 6. Verify that further increases and incompatible strokes or putts are disabled. Check the dash for zero, clearing, and one-handed access to Next hole with larger type.

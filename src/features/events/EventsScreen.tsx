@@ -9,6 +9,8 @@ import { colors as c } from '@/ui/theme';
 import { photos } from '@/ui/photos';
 import { useGame } from '@/services/GameProvider';
 import { toggle } from '@/services/progress';
+import { FriendsContent } from '../friends/FriendsScreen';
+import { Leaderboard } from '../friends/Leaderboard';
 import { EventRow, Teams, useSchedule } from './Schedule';
 import {
   calendarDay,
@@ -19,7 +21,30 @@ import {
   type Competition,
 } from './scheduleModel';
 
+const sections = ['Schedule', 'Friends', 'Leaderboard'] as const;
+
 export default function EventsScreen() {
+  const [boardLength, setBoardLength] = useState<9 | 18>(18);
+  const [section, select] = useState<(typeof sections)[number]>('Schedule');
+  return (
+    <Screen title="Events" compactTitle={section === 'Schedule' ? 'Events' : section} demo={false}>
+      <Options options={sections} selected={section} onSelect={select} />
+      {section === 'Schedule' ? (
+        <EventSchedule />
+      ) : section === 'Friends' ? (
+        <FriendsContent />
+      ) : (
+        <Leaderboard
+          holes={boardLength}
+          choose={setBoardLength}
+          openFriends={() => select('Friends')}
+        />
+      )}
+    </Screen>
+  );
+}
+
+function EventSchedule() {
   const { data, update, commit } = useGame();
   const { upcoming, completed } = useSchedule();
   const [mode, setMode] = useState<'create' | 'join' | null>(null);
@@ -83,7 +108,7 @@ export default function EventsScreen() {
     lock.current = false;
   }
   return (
-    <Screen title="Events" compactTitle="Events" demo={false}>
+    <>
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
           <Button label="Create event" icon={Plus} onPress={() => setMode('create')} />
@@ -280,7 +305,7 @@ export default function EventsScreen() {
           />
         </Sheet>
       )}
-    </Screen>
+    </>
   );
 }
 const s = StyleSheet.create({

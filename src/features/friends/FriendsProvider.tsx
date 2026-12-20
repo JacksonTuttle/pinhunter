@@ -90,6 +90,7 @@ function useNetwork() {
   }
   return {
     account,
+    foreground,
     login,
     logout,
     links,

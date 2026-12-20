@@ -22,6 +22,14 @@ function message(error: unknown) {
 }
 
 export default function FriendsScreen() {
+  return (
+    <Screen title="Friends" compactTitle="Friends" demo={false} back>
+      <FriendsContent />
+    </Screen>
+  );
+}
+
+export function FriendsContent() {
   const { account, login, logout, links, offline, retry, share, setShare } = useFriends();
   const { data } = useGame();
   const [mode, select] = useState<'Sign in' | 'Create account'>('Sign in');
@@ -60,7 +68,7 @@ export default function FriendsScreen() {
   ) : null;
   const available = canTestAccounts();
   return (
-    <Screen title="Friends" compactTitle="Friends" demo={false} back>
+    <>
       {!available ? (
         <Txt color={c.secondary}>
           Friends is in testing. Email and password sign-in is unavailable in this build. You can
@@ -69,7 +77,8 @@ export default function FriendsScreen() {
       ) : (
         <>
           <Txt variant="caption" color={c.lightGold}>
-            Local test service · Use test credentials only. Your rounds stay on this device.
+            Local test service · Use test credentials only. Share scores separately on the
+            leaderboard.
           </Txt>
           {!account ? (
             <View style={styles.group}>
@@ -150,7 +159,7 @@ export default function FriendsScreen() {
                 </View>
                 <Txt variant="caption" color={c.secondary}>
                   Friends can see “Playing now” during a round. Status expires within a few minutes
-                  of inactivity. Course, scores and location stay private.
+                  of inactivity. This shares no scores, course or location.
                 </Txt>
               </View>
               {offline && <Button secondary label="Reconnect friends" onPress={retry} />}
@@ -228,7 +237,7 @@ export default function FriendsScreen() {
           )}
         </>
       )}
-    </Screen>
+    </>
   );
 }
 const s = StyleSheet.create({

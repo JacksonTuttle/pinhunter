@@ -46,5 +46,18 @@ service cloud.firestore {
         && request.resource.data.at == request.time;
       allow delete: if mine(uid);
     }
+    match /sharedScores/{uid}/results/{key} {
+      function score() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['holes', 'relative'])
+          && data.holes is int && data.holes in [9,18]
+          && data.relative is int
+          && data.relative >= -4 * data.holes && data.relative <= 17 * data.holes
+          && key == string(data.holes) + '_' + string(data.relative);
+      }
+      allow read: if signed() && (mine(uid) || accepted(request.auth.uid,uid) || accepted(uid,request.auth.uid));
+      allow create, update: if mine(uid) && score();
+      allow delete: if mine(uid);
+    }
   }
 }

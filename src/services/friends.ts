@@ -1,5 +1,11 @@
 import { deleteApp, initializeApp } from 'firebase/app';
 import {
+  scoreKey,
+  validSharedScore,
+  type SharedScore,
+  type SharedResults,
+} from '../features/friends/leaderboardModel.ts';
+import {
   connectAuthEmulator,
   createUserWithEmailAndPassword,
   initializeAuth,
@@ -38,13 +44,13 @@ export type Friends = ReturnType<typeof connectFriends>;
 export const project = 'demo-pinhunter';
 
 // Emulator connections can stall indefinitely when the host goes offline.
-async function online<T>(operation: Promise<T>) {
+async function online<T>(operation: Promise<T>, timeoutMs = 10000) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
       operation,
       new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error('friends-timeout')), 10000);
+        timer = setTimeout(() => reject(new Error('friends-timeout')), timeoutMs);
       }),
     ]);
   } finally {
@@ -175,10 +181,38 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
     await online(write);
     refresh?.();
   }
+  const scores = (uid: string) => collection(db, 'sharedScores', uid, 'results');
+  async function readScores(links: Link[]): Promise<SharedResults> {
+    const players = [
+      me(),
+      ...links.filter((link) => link.kind === 'friend').map((link) => link.peer),
+    ];
+    const results = await online(
+      Promise.all(
+        players.map(async (uid) => {
+          const page = await getDocs(scores(uid));
+          const values = page.docs.map((row) => row.data()).filter(validSharedScore);
+          return [uid, values] as const;
+        }),
+      ),
+      // Fail closed before the next friendship refresh can supersede a stalled read.
+      4000,
+    );
+    return new Map(results);
+  }
   return {
     login,
     invite: (code: string) => change(invite(code)),
     subscribe,
+    readScores,
+    shareScore: (score: SharedScore) =>
+      online(
+        setDoc(doc(scores(me()), scoreKey(score)), {
+          holes: score.holes,
+          relative: score.relative,
+        }),
+      ),
+    removeScore: (score: SharedScore) => online(deleteDoc(doc(scores(me()), scoreKey(score)))),
     accept: (id: string) => change(updateDoc(doc(db, 'links', id), { state: 'accepted' })),
     remove: (id: string) => change(deleteDoc(doc(db, 'links', id))),
     presence: async (playing: boolean) => {
