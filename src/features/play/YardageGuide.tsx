@@ -30,6 +30,7 @@ export function TeePicker({
         return (
           <Tap
             key={tee}
+            haptic={!active}
             accessibilityLabel={tee + ' tees'}
             accessibilityState={{ selected: active }}
             accessibilityValue={count ? { text: layout(count, next).yards + ' yards' } : undefined}
@@ -102,7 +103,11 @@ export function TeeDistances({ card, index }: { card: Card; index: number }) {
             <Txt variant="strong" color={selected ? c.lightGold : c.pearl}>
               {yards}
             </Txt>
-            <Txt variant="caption" color={selected ? c.lightGold : c.secondary}>
+            <Txt
+              variant="caption"
+              color={selected ? c.lightGold : c.secondary}
+              style={selected && { textDecorationLine: 'underline' }}
+            >
               {tee}
             </Txt>
           </View>

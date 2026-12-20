@@ -3,7 +3,7 @@ import { ChartNoAxesColumn, House, Target, Trophy } from '@/ui/icons';
 import { View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors as c } from '@/ui/theme';
-import { Tap, Txt } from '@/ui/components';
+import { SelectionMark, Tap, Txt } from '@/ui/components';
 import { Pin } from '@/ui/Brand';
 import { useReducedMotion } from '@/ui/useReducedMotion';
 
@@ -43,12 +43,18 @@ function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
               }}
               style={s.tab}
             >
+              {focused && <SelectionMark top />}
               <Icon size={21} strokeWidth={focused ? 1.9 : 1.6} color={color} />
               <Txt
                 maxFontSizeMultiplier={1.35}
                 color={color}
                 variant="caption"
-                style={{ fontSize: 11.5, fontFamily: focused ? 'Semi' : 'Medium' }}
+                style={{
+                  fontSize: 11.5,
+                  fontFamily: focused ? 'Semi' : 'Medium',
+                  maxWidth: '100%',
+                  textAlign: 'center',
+                }}
               >
                 {tab.label}
               </Txt>

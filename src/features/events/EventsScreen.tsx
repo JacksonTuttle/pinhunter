@@ -175,11 +175,16 @@ export default function EventsScreen() {
               {formats.map((format) => (
                 <Tap
                   key={format}
+                  haptic={template !== format}
                   style={styles.between}
                   accessibilityState={{ selected: template === format }}
                   onPress={() => setTemplate(format)}
                 >
-                  <Txt variant="strong" color={template === format ? c.lightGold : c.secondary}>
+                  <Txt
+                    variant="strong"
+                    style={{ flex: 1 }}
+                    color={template === format ? c.lightGold : c.secondary}
+                  >
                     {format}
                   </Txt>
                   <View
@@ -189,9 +194,16 @@ export default function EventsScreen() {
                       height: 16,
                       borderWidth: 1,
                       borderColor: c.secondary,
-                      backgroundColor: template === format ? c.gold : 'transparent',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                     }}
-                  />
+                  >
+                    {template === format && (
+                      <View
+                        style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.gold }}
+                      />
+                    )}
+                  </View>
                 </Tap>
               ))}
               <Tap

@@ -58,7 +58,13 @@ export function Sheet({
         if (!busy) close();
       }}
     >
-      <View style={{ flex: 1, justifyContent: 'flex-end', paddingTop: top + 10 }}>
+      <View
+        accessibilityViewIsModal
+        onAccessibilityEscape={() => {
+          if (!busy) close();
+        }}
+        style={{ flex: 1, justifyContent: 'flex-end', paddingTop: top + 10 }}
+      >
         <Pressable
           accessible={false}
           disabled={busy}
@@ -80,7 +86,12 @@ export function Sheet({
         >
           <View style={[styles.between, { paddingTop: 10, paddingBottom: 8 }]}>
             {typeof title === 'string' ? (
-              <Txt accessibilityRole="header" variant="heading" style={{ flex: 1 }}>
+              <Txt
+                accessibilityRole="header"
+                accessibilityState={{ busy }}
+                variant="heading"
+                style={{ flex: 1 }}
+              >
                 {title}
               </Txt>
             ) : (

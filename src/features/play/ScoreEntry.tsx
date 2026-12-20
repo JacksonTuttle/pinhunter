@@ -12,7 +12,7 @@ import {
   TableProperties,
 } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
-import { colors as c } from '@/ui/theme';
+import { colors as c, radius, space } from '@/ui/theme';
 import { useGame } from '@/services/GameProvider';
 import {
   editHole,
@@ -54,6 +54,7 @@ export function ScoreEntry({
   toggleContinuous: () => void;
 }) {
   const { update } = useGame();
+  const { fontScale } = useWindowDimensions();
   const { scores, index, length } = round;
   const last = index === length - 1;
   const result = totals(round, 0, index + 1);
@@ -104,6 +105,7 @@ export function ScoreEntry({
           />
         ))}
       </View>
+      {fontScale > 1.5 && <HoleDetails index={index} selected={round.card} />}
       {index === 10 && round.card && canChooseEleven(round) && (
         <Eleventh
           card={round.card}
@@ -128,6 +130,7 @@ export function ScoreEntry({
         {!last && (
           <Tap
             accessibilityRole="checkbox"
+            haptic
             accessibilityLabel="Keep open"
             aria-checked={continuous}
             accessibilityState={{ checked: continuous }}
@@ -148,6 +151,15 @@ export function ScoreEntry({
   );
 }
 
+function HoleDetails({ index, selected }: { index: number; selected: Card | undefined }) {
+  const hole = holesFor(selected)[index]!;
+  return (
+    <Txt variant="caption" color={c.secondary} style={{ maxWidth: '100%' }}>
+      Par {hole.par} · {selected ? `${selected.tee} · ${hole.yards} yd` : 'Original demo'}
+    </Txt>
+  );
+}
+
 function HoleTitle({
   index,
   selected,
@@ -157,16 +169,19 @@ function HoleTitle({
   selected: Card | undefined;
   card?: () => void;
 }) {
-  const hole = holesFor(selected)[index]!;
+  const { fontScale } = useWindowDimensions();
   return (
     <View style={[styles.row, { gap: 10 }]}>
       <View style={[styles.row, { flex: 1, flexWrap: 'wrap', rowGap: 0 }]}>
-        <Txt accessibilityRole="header" variant="heading" accessibilityLiveRegion="polite">
+        <Txt
+          accessibilityRole="header"
+          variant="heading"
+          accessibilityLiveRegion="polite"
+          style={{ maxWidth: '100%' }}
+        >
           {card ? 'Hole' : 'Edit hole'} {index + 1}
         </Txt>
-        <Txt variant="caption" color={c.secondary}>
-          Par {hole.par} · {selected ? `${selected.tee} · ${hole.yards} yd` : 'Original demo'}
-        </Txt>
+        {fontScale <= 1.5 && <HoleDetails index={index} selected={selected} />}
       </View>
       {card && (
         <Tap accessibilityLabel="View scorecard" onPress={card} style={s.center}>
@@ -191,6 +206,7 @@ export function Correction({
   cancel: () => void;
 }) {
   const [draft, setDraft] = useState(initial);
+  const { fontScale } = useWindowDimensions();
   const [showStats, setShowStats] = useState(
     initial.fairway !== undefined || initial.gir !== undefined,
   );
@@ -199,18 +215,19 @@ export function Correction({
       title={<HoleTitle index={index} selected={selected} />}
       close={cancel}
       footer={
-        <View style={styles.row}>
+        <View style={fontScale > 1.5 ? styles.group : styles.row}>
           <Tap style={[s.center, { paddingHorizontal: 12 }]} onPress={cancel}>
             <Txt variant="strong" color={c.secondary}>
               Cancel
             </Txt>
           </Tap>
-          <View style={{ flex: 1 }}>
+          <View style={fontScale > 1.5 ? undefined : { flex: 1 }}>
             <Button label="Save changes" onPress={() => save(draft)} />
           </View>
         </View>
       }
     >
+      {fontScale > 1.5 && <HoleDetails index={index} selected={selected} />}
       <ScoreFields
         par={holesFor(selected)[index]!.par}
         score={draft}
@@ -236,6 +253,7 @@ function ScoreFields({
   toggleStats: () => void;
 }) {
   const [expanded, setExpanded] = useState<Field | null>(null);
+  const { fontScale } = useWindowDimensions();
 
   const accuracy = par === 3 ? (['gir'] as const) : (['fairway', 'gir'] as const);
   const summary = accuracy
@@ -260,16 +278,16 @@ function ScoreFields({
       ))}
       <View style={s.stats}>
         <Tap
-          style={styles.between}
+          style={[styles.between, { flexWrap: 'wrap', rowGap: space.xs }]}
           accessibilityLabel="Hole stats"
           aria-expanded={showStats}
           accessibilityState={{ expanded: showStats }}
           onPress={toggleStats}
         >
-          <Txt variant="strong">
+          <Txt variant="strong" style={{ maxWidth: '100%' }}>
             {showStats ? 'Accuracy' : par === 3 ? 'Green' : 'Fairway & green'}
           </Txt>
-          <View style={[styles.row, { gap: 4, flexShrink: 1 }]}>
+          <View style={[styles.row, { gap: space.xs, flexShrink: 1, marginLeft: 'auto' }]}>
             {!showStats && (
               <Txt
                 variant="caption"
@@ -289,7 +307,8 @@ function ScoreFields({
         {showStats && (
           <View
             style={{
-              flexDirection: 'row',
+              flexDirection: fontScale > 1.5 ? 'column' : 'row',
+              alignItems: 'center',
               flexWrap: 'wrap',
               justifyContent: 'space-evenly',
               gap: 6,
@@ -321,10 +340,20 @@ function NumberPicker({
   toggle: () => void;
   select: (value: number) => void;
 }) {
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const [lineHeight, setLineHeight] = useState(0);
   const compact = width < 362;
   const strokes = field === 'strokes';
   const caption = strokes && !open;
+  const gap = compact ? 5 : 7;
+  const available = Math.min(620, width) - 40;
+  // Keep all five scores in order. When a golf term won't fit, use a row
+  // of three then two. The full picker only needs room for two digits.
+  // Some text-size settings affect rendered lines independently of the window scale.
+  const scale = Math.max(fontScale, lineHeight / 20);
+  const cellWidth = Math.max(44, Math.ceil((caption ? 47 : 25) * scale) + 4);
+  const capacity = Math.max(1, Math.floor((available + gap) / (cellWidth + gap)));
+  const columns = capacity >= 5 ? 5 : Math.min(3, capacity);
   const max = strokes ? maxStrokes : score.strokes;
   const choices = open
     ? Array.from({ length: strokes ? max : max + 1 }, (_, i) => (strokes ? i + 1 : i))
@@ -343,6 +372,7 @@ function NumberPicker({
       <Tap
         key={col}
         disabled={disabled}
+        haptic={!picked && !disabled}
         accessibilityLabel={label}
         accessibilityState={{ selected: picked, disabled }}
         style={[
@@ -355,7 +385,6 @@ function NumberPicker({
         {picked && strokes && <Gold />}
         <Txt
           variant="number"
-          maxFontSizeMultiplier={1.45}
           color={picked ? (strokes ? c.navy : c.lightGold) : c.pearl}
           style={{ fontSize: caption ? 28 : 19 }}
         >
@@ -364,11 +393,8 @@ function NumberPicker({
         {caption && (
           <Txt
             variant="caption"
-            maxFontSizeMultiplier={1.25}
-            numberOfLines={1}
-            adjustsFontSizeToFit
             color={picked ? c.navy : c.secondary}
-            style={{ fontSize: compact ? 11 : 12, letterSpacing: -0.3 }}
+            style={{ textAlign: 'center', letterSpacing: -0.3 }}
           >
             {resultName(value, par, true)}
           </Txt>
@@ -378,16 +404,22 @@ function NumberPicker({
   }
   return (
     <View style={{ gap: 3 }}>
-      <View style={[styles.between, { minHeight: 44 }]}>
-        <Txt variant="strong">{strokes ? 'Strokes' : 'Putts'}</Txt>
+      <View style={[styles.between, { minHeight: 44, flexWrap: 'wrap', rowGap: 0 }]}>
+        <Txt
+          variant="strong"
+          style={{ lineHeight: 20 }}
+          onLayout={(e) => setLineHeight(e.nativeEvent.layout.height)}
+        >
+          {strokes ? 'Strokes' : 'Putts'}
+        </Txt>
         {strokes || max > 4 ? (
           <Tap
-            style={[styles.row, { gap: 3 }]}
+            style={[styles.row, { gap: 3, marginLeft: 'auto', maxWidth: '100%' }]}
             aria-expanded={open}
             accessibilityState={{ expanded: open }}
             onPress={toggle}
           >
-            <Txt variant="caption" color={c.lightGold}>
+            <Txt variant="caption" color={c.lightGold} style={{ flexShrink: 1 }}>
               {open ? 'Quick picks' : strokes ? 'All scores' : 'All putts'}
             </Txt>
             <Arrow size={15} color={c.lightGold} />
@@ -395,9 +427,12 @@ function NumberPicker({
         ) : null}
       </View>
       <View style={{ gap: 6 }}>
-        {Array.from({ length: Math.ceil(choices.length / 5) }, (_, row) => (
-          <View key={row} style={[styles.row, { gap: compact ? 5 : 7, alignItems: 'stretch' }]}>
-            {Array.from({ length: 5 }, (_, col) => choice(col, choices[5 * row + col]))}
+        {Array.from({ length: Math.ceil(choices.length / columns) }, (_, row) => (
+          <View key={row} style={[styles.row, { gap, alignItems: 'stretch' }]}>
+            {Array.from(
+              { length: caption ? Math.min(columns, choices.length - row * columns) : columns },
+              (_, col) => choice(col, choices[columns * row + col]),
+            )}
           </View>
         ))}
       </View>
@@ -433,7 +468,7 @@ const s = StyleSheet.create({
     gap: 3,
     paddingVertical: 5,
     backgroundColor: c.elevated,
-    borderRadius: 14,
+    borderRadius: radius.medium,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: 'transparent',

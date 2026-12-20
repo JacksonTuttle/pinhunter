@@ -38,7 +38,7 @@ export function OutcomeTarget({
         : (score[missKey[field]] ?? 'Miss');
   const clear = (old: Score) => setOutcome(old, field, undefined);
   return (
-    <View style={{ alignItems: 'center', width: 136, gap: 6 }}>
+    <View style={{ alignItems: 'center', minWidth: 136, maxWidth: '100%', gap: 6 }}>
       <Txt variant="strong">{label}</Txt>
       <View style={s.dial}>
         <View pointerEvents="none" style={s.ring} />
@@ -49,6 +49,7 @@ export function OutcomeTarget({
           return (
             <Tap
               key={spot}
+              haptic
               accessibilityLabel={
                 hit
                   ? field === 'gir'
@@ -80,6 +81,7 @@ export function OutcomeTarget({
         })}
       </View>
       <Tap
+        haptic
         style={[styles.row, { justifyContent: 'center', paddingHorizontal: 6, gap: 4 }]}
         accessibilityLabel={
           result

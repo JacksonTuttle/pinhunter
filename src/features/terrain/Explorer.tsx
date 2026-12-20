@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 import { Button, Tap, Txt, styles, feedback } from '@/ui/components';
 import {
-  Globe,
   Map as MapIcon,
   Flag,
   UserRound,
@@ -33,8 +32,16 @@ import {
 import { Sheet } from '@/ui/Sheet';
 import { colors as c, space } from '@/ui/theme';
 import { useReducedMotion } from '@/ui/useReducedMotion';
-import { inLandingZone, localTap, prefersFlag, type Point } from '../play/geometry';
-import { type MappedHole, earthUrl, toGround, toDemo, type Ground } from './land';
+import {
+  distance,
+  inLandingZone,
+  localTap,
+  prefersFlag,
+  shotDistances,
+  stepAim,
+  type Point,
+} from '../play/geometry';
+import { type MappedHole, earthUrl, separation, toGround, toDemo, type Ground } from './land';
 import {
   bounded,
   cameraFrame,
@@ -46,7 +53,8 @@ import {
   type Camera,
   type Stop,
 } from './camera';
-import { contact, drag, isMapTap } from './controls';
+import { contact, drag, isMapTap, stepGround, zoomLabel } from './controls';
+import { MapSteps } from './MapSteps';
 import { MeasureBar, MeasureButton, RulerOverlay } from './Ruler';
 import { initialMark, onMap, mapYards } from './measure';
 import { PinDistances } from './PinDistances';
@@ -152,6 +160,7 @@ function MapView({
   const unavailable = useCallback(() => setFailed(true), []);
   const [flying, setFlying] = useState(false);
   const raf = useRef(0);
+  const destination = useRef<Camera | null>(null);
   const reduce = useReducedMotion();
   const frame = useMemo(() => cameraFrame(cam, width, height, top), [cam, width, height, top]);
   const [locked, setLocked] = useState(false);
@@ -165,6 +174,7 @@ function MapView({
   } | null>(null);
   const stopAnimation = useCallback(() => {
     cancelAnimationFrame(raf.current);
+    destination.current = null;
     setFlying(false);
   }, []);
   const [lastHole, setLastHole] = useState(index);
@@ -188,8 +198,19 @@ function MapView({
     setStop(initialStop);
     setFlying(false);
   }
-  if (reduce && flying) setFlying(false);
-  useEffect(() => () => cancelAnimationFrame(raf.current), [index, reduce, play?.ball]);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(raf.current);
+      destination.current = null;
+    },
+    [index, play?.ball],
+  );
+  useEffect(() => {
+    if (!reduce) return;
+    // Complete a requested camera move, but stop a flyover at the current view.
+    if (destination.current) setCam(destination.current);
+    stopAnimation();
+  }, [reduce, stopAnimation]);
 
   function animate(duration: number, sample: (t: number) => Camera, finish?: () => void) {
     stopAnimation();
@@ -198,13 +219,17 @@ function MapView({
       finish?.();
       return;
     }
+    if (!finish) destination.current = sample(1);
     let start: number | undefined;
     function step(time: number) {
       start ??= time;
       const t = Math.min(1, (time - start) / duration);
       setCam(sample(0.5 - 0.5 * Math.cos(Math.PI * t)));
       if (t < 1) raf.current = requestAnimationFrame(step);
-      else finish?.();
+      else {
+        destination.current = null;
+        finish?.();
+      }
     }
     raf.current = requestAnimationFrame(step);
   }
@@ -282,10 +307,15 @@ function MapView({
     }
     const p = pick(locationX, locationY);
     if (!p || !onMap(hole, p)) return;
-    feedback();
-    if (mark) setMark(p);
-    else if (play) play.aim(toDemo(hole, p, play.yards));
-    else {
+    if (mark) {
+      if (separation(mark, p) > 0.01) feedback();
+      setMark(p);
+    } else if (play) {
+      const point = toDemo(hole, p, play.yards);
+      if (distance(point, play.target) > 0.01) feedback();
+      play.aim(point);
+    } else {
+      if (separation(walker, p) > 0.01) feedback();
       setWalker(p);
       setStop(null);
       if (!flat) animate(340, (t) => transition(cam, bounded({ ...cam, focus: p }), t));
@@ -298,6 +328,11 @@ function MapView({
   }
   const ModeIcon = move ? Move : Orbit;
   const canFly = !reduce && height - top > 365;
+  const compact = height - top < 340;
+  const zoom = zoomLabel(opening.range, cam.range);
+  const changeZoom = (closer: boolean) =>
+    adjust({ range: closer ? cam.range * 0.72 : cam.range / 0.72 });
+  const distances = play && shotDistances(play.ball, play.target, { x: 0, y: play.yards });
   const aim = play && toGround(hole, play.target, play.yards);
   const pin = (flat ? aerial : frame).project(hole.pin);
   function hitsTarget(tap: Point) {
@@ -396,9 +431,7 @@ function MapView({
               ? 'Tap to move your golfer'
               : 'Drag to orbit and tilt. Pinch to zoom or use the map buttons.'
         }
-        accessibilityValue={
-          flat ? undefined : { text: Math.round(cam.pitch / degrees) + ' degrees down' }
-        }
+        accessibilityValue={flat ? undefined : { text: zoom }}
         accessibilityActions={
           flat
             ? undefined
@@ -415,7 +448,7 @@ function MapView({
           if (name === 'landing') play?.inspectTarget();
           else if (name === 'left' || name === 'right')
             adjust({ yaw: cam.yaw + (name === 'left' ? -1 : 1) * 30 * degrees });
-          else adjust({ range: cam.range * (name === 'increment' ? 0.75 : 1.33) });
+          else if (name === 'increment' || name === 'decrement') changeZoom(name === 'increment');
         }}
       />
       {pin.visible && pin.x >= 0 && pin.x < width && pin.y > 0 && pin.y < height + 27 && (
@@ -449,52 +482,28 @@ function MapView({
           }}
         />
       )}
-      {!flat && (
-        <View style={[s.stack, { right: 12, top: Math.max(top + 58, height * 0.31) }]}>
+      {!flat && !compact && (
+        <View style={[s.stack, { right: 12, top: Math.max(top + 105, height * 0.31) }]}>
           <View style={s.glass}>
-            <Tap
-              style={s.icon}
-              accessibilityLabel="Zoom in"
-              onPress={() => adjust({ range: cam.range * 0.72 })}
-            >
+            <Tap style={s.icon} accessibilityLabel="Zoom in" onPress={() => changeZoom(true)}>
               <Plus color={c.pearl} size={20} />
             </Tap>
             <View style={{ backgroundColor: '#FFFFFF55', height: 1, marginHorizontal: 10 }} />
-            <Tap
-              style={s.icon}
-              accessibilityLabel="Zoom out"
-              onPress={() => adjust({ range: cam.range / 0.72 })}
-            >
+            <Tap style={s.icon} accessibilityLabel="Zoom out" onPress={() => changeZoom(false)}>
               <Minus color={c.pearl} size={20} />
             </Tap>
           </View>
           <Tap
             style={[s.icon, s.glass]}
             accessibilityLabel={move ? 'Switch to orbit' : 'Switch to pan'}
+            haptic
             onPress={() => setMove(!move)}
           >
             <ModeIcon size={21} color={move ? c.lightGold : c.pearl} />
           </Tap>
         </View>
       )}
-      <View style={[s.stack, { left: 12, top: Math.max(top + 58, height * 0.31) }]}>
-        <Tap
-          accessibilityLabel="Open Google Earth"
-          onPress={earth}
-          style={[s.icon, s.glass, { paddingVertical: 7, gap: 2 }]}
-        >
-          <Globe color={c.pearl} size={21} />
-        </Tap>
-        <Tap
-          accessibilityLabel="Map controls and golfer"
-          onPress={() => {
-            stopAnimation();
-            setInfo(true);
-          }}
-          style={[s.icon, s.glass]}
-        >
-          <Info color={c.pearl} size={20} />
-        </Tap>
+      <View style={[s.stack, { left: 12, top: Math.max(top + 105, height * 0.31) }]}>
         {canFly && !flat && (
           <Tap
             accessibilityLabel={flying ? 'Pause flyover' : 'Fly over hole'}
@@ -513,14 +522,24 @@ function MapView({
         style={{
           position: 'absolute',
           bottom: play ? 7 : 3,
-          left: 12,
-          right: 12,
+          left: space.sm,
+          right: space.sm,
           gap: 5,
           alignItems: 'center',
         }}
         pointerEvents="box-none"
       >
-        <View style={styles.row}>
+        <View style={[styles.row, { gap: width < 360 ? 6 : space.sm }]}>
+          <Tap
+            accessibilityLabel="Map controls and golfer"
+            onPress={() => {
+              stopAnimation();
+              setInfo(true);
+            }}
+            style={[s.icon, s.glass]}
+          >
+            <Info color={c.pearl} size={20} />
+          </Tap>
           {!flat && (
             <View style={[styles.row, s.glass, { gap: 0, padding: 2 }]}>
               {(['Hole', play ? 'Ball' : 'Tee', 'Green'] as const).map((place) => (
@@ -531,7 +550,7 @@ function MapView({
                     {
                       backgroundColor: stop === place ? c.lightGold : 'transparent',
                       borderRadius: 24,
-                      paddingHorizontal: width < 360 ? 10 : 15,
+                      paddingHorizontal: width < 390 ? 10 : 15,
                     },
                   ]}
                   accessibilityState={{ selected: stop === place }}
@@ -551,15 +570,18 @@ function MapView({
           )}
           <Tap
             accessibilityLabel={flat ? 'Switch to 3D' : 'Switch to 2D'}
-            style={[s.glass, s.icon, { paddingHorizontal: 12 }]}
+            style={[s.glass, s.icon, { width: width < 360 ? 48 : 54 }]}
             onPress={switchMode}
           >
-            <Txt variant="strong">{flat ? '3D' : '2D'}</Txt>
+            <Txt variant="strong" maxFontSizeMultiplier={1.4}>
+              {flat ? '3D' : '2D'}
+            </Txt>
           </Tap>
-          {!play && !mark && <MeasureButton compact={!flat && width < 375} open={beginMeasure} />}
+          {!play && !mark && <MeasureButton compact={!flat && width < 430} open={beginMeasure} />}
           {play && (
             <Tap
               accessibilityLabel={locked ? 'Unlock aim' : 'Lock aim'}
+              haptic
               accessibilityState={{ selected: locked }}
               style={[s.glass, s.icon, locked && { backgroundColor: c.lightGold }]}
               onPress={() => setLocked(!locked)}
@@ -571,7 +593,7 @@ function MapView({
         <Txt
           maxFontSizeMultiplier={1.15}
           variant="caption"
-          style={{ fontSize: 10 }}
+          style={{ fontSize: 10, textAlign: 'center', maxWidth: '100%' }}
           color="#DFE7EC"
         >
           {hole.land.preview && !hole.land.preview.naip ? 'USGS imagery' : 'USDA NAIP'} · USGS 3DEP
@@ -605,6 +627,65 @@ function MapView({
       )}
       {info && (
         <Sheet title="Course explorer" close={() => setInfo(false)}>
+          {play && distances ? (
+            locked ? (
+              <Txt>Aim is locked. Unlock it on the map to adjust your target.</Txt>
+            ) : (
+              <MapSteps
+                label="Move aim"
+                value={`Demo · ${distances.shot} yd to target · ${distances.left} yd left to pin`}
+                step={(direction) => {
+                  const point = stepAim(play.target, play.yards, direction);
+                  return distance(point, play.target) > 0 ? point : null;
+                }}
+                move={play.aim}
+              />
+            )
+          ) : (
+            <MapSteps
+              label={mark ? 'Move target' : 'Move golfer'}
+              value={
+                mark
+                  ? `Est. ${Math.round(mapYards(walker, mark, hole))} yd to target · ${Math.round(mapYards(mark, hole.pin, hole))} yd left to center`
+                  : `Est. ${Math.round(mapYards(walker, hole.pin, hole))} yd to center`
+              }
+              step={(direction) => {
+                const source = mark ?? walker;
+                const point = stepGround(hole.land, source, hole.bearing, direction);
+                return separation(point, source) > 0.001 ? point : null;
+              }}
+              move={(point) => {
+                if (mark) setMark(point);
+                else setWalker(point);
+              }}
+            />
+          )}
+          {!locked && (
+            <Txt variant="caption" color={c.secondary}>
+              Forward follows the hole from tee to green, even when the camera turns.
+            </Txt>
+          )}
+          {!flat && compact && (
+            <View style={styles.between}>
+              <Tap style={s.icon} accessibilityLabel="Zoom out" onPress={() => changeZoom(false)}>
+                <Minus color={c.pearl} size={20} />
+              </Tap>
+              <Txt variant="caption" accessibilityLiveRegion="polite" style={{ flexShrink: 1 }}>
+                {zoom}
+              </Txt>
+              <Tap style={s.icon} accessibilityLabel="Zoom in" onPress={() => changeZoom(true)}>
+                <Plus color={c.pearl} size={20} />
+              </Tap>
+              <Tap
+                style={s.icon}
+                accessibilityLabel={move ? 'Switch to orbit' : 'Switch to pan'}
+                haptic
+                onPress={() => setMove(!move)}
+              >
+                <ModeIcon size={21} color={move ? c.lightGold : c.pearl} />
+              </Tap>
+            </View>
+          )}
           <Txt>
             {!flat && 'Drag to orbit and tilt. Pinch to zoom. Use two fingers to pan. '}
             {play

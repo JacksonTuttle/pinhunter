@@ -73,18 +73,20 @@ export function RoundPanel({
   const [level, setLevel] = useState(1);
   const change = useMemo(
     () => (next: number) => {
+      if (next < 0 || next > 2) return;
       if (Platform.OS === 'ios' && !reduce)
         LayoutAnimation.configureNext({ ...LayoutAnimation.Presets.easeInEaseOut, duration: 185 });
-      setLevel(Math.min(2, Math.max(0, next)));
+      setLevel(next);
     },
     [reduce],
   );
   const pan = useMemo(
     () =>
       PanResponder.create({
-        onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dy) > 7,
+        onMoveShouldSetPanResponder: (_, g) =>
+          g.numberActiveTouches === 1 && Math.abs(g.dy) > Math.max(7, Math.abs(g.dx)),
         onPanResponderRelease: (_, g) => {
-          if (Math.abs(g.dy) > 12) change(level + (g.dy < 0 ? 1 : -1));
+          if (Math.abs(g.dy) > Math.max(12, Math.abs(g.dx))) change(level + (g.dy < 0 ? 1 : -1));
         },
       }),
     [change, level],
@@ -134,18 +136,16 @@ export function RoundPanel({
               <>
                 <Txt
                   variant="caption"
-                  numberOfLines={1}
                   color={c.secondary}
                   maxFontSizeMultiplier={1.15}
-                  style={{ fontSize: 11 }}
+                  style={{ fontSize: 11, textAlign: 'center', maxWidth: '100%' }}
                 >
                   {demoBag ? 'Demo' : 'My bag'} · {club.name}
                 </Txt>
                 <Txt
                   variant="caption"
                   maxFontSizeMultiplier={1.2}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
+                  style={{ textAlign: 'center', maxWidth: '100%' }}
                 >
                   {shot} yd · {left} yd left
                 </Txt>
@@ -189,19 +189,15 @@ export function RoundPanel({
                 <Txt
                   maxFontSizeMultiplier={1.28}
                   variant="strong"
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  style={{ fontSize: small ? 13 : 15 }}
+                  style={{ fontSize: small ? 13 : 15, textAlign: 'center', maxWidth: '100%' }}
                 >
                   {compactName(club.name)}
                 </Txt>
                 <Txt
                   variant="caption"
                   color={c.secondary}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
                   maxFontSizeMultiplier={1.2}
-                  style={{ fontSize: small ? 11 : 12 }}
+                  style={{ fontSize: small ? 11 : 12, textAlign: 'center', maxWidth: '100%' }}
                 >
                   {carry}
                 </Txt>
@@ -221,16 +217,14 @@ export function RoundPanel({
                   variant="caption"
                   color={c.secondary}
                   maxFontSizeMultiplier={1.2}
-                  style={{ fontSize: 11 }}
+                  style={{ fontSize: 11, textAlign: 'center', maxWidth: '100%' }}
                 >
                   To target
                 </Txt>
                 <Txt
                   variant="number"
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
                   maxFontSizeMultiplier={1.2}
-                  style={{ fontSize: small ? 19 : 23 }}
+                  style={{ fontSize: small ? 19 : 23, textAlign: 'center', maxWidth: '100%' }}
                 >
                   {shot} yd
                 </Txt>
@@ -248,17 +242,15 @@ export function RoundPanel({
                 variant="caption"
                 maxFontSizeMultiplier={1.2}
                 color={c.secondary}
-                style={{ fontSize: 11 }}
+                style={{ fontSize: 11, textAlign: 'center', maxWidth: '100%' }}
               >
                 Left to pin
               </Txt>
               <Txt
                 variant="number"
                 maxFontSizeMultiplier={1.2}
-                numberOfLines={1}
-                adjustsFontSizeToFit
                 color={c.lightGold}
-                style={{ fontSize: small ? 19 : 23 }}
+                style={{ fontSize: small ? 19 : 23, textAlign: 'center', maxWidth: '100%' }}
               >
                 {left} yd
               </Txt>

@@ -1,21 +1,21 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
-import { Platform } from 'react-native';
 import { ChevronLeft, ChevronRight, type LucideIcon } from '@/ui/icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
   type PressableProps,
   type TextProps,
   type ViewProps,
 } from 'react-native';
-import { type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { colors as c, radius, space, type } from './theme';
 
 export function Txt({
@@ -32,20 +32,27 @@ export function Txt({
   );
 }
 
-export function feedback() {
-  if (Platform.OS === 'ios' || Platform.OS === 'android')
-    void Haptics.selectionAsync().catch(() => undefined);
+export function feedback(kind: 'selection' | 'success' = 'selection') {
+  if (Platform.OS !== 'ios' && Platform.OS !== 'android') return;
+  const pulse =
+    kind === 'success'
+      ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+      : Haptics.selectionAsync();
+  void pulse.catch(() => undefined);
 }
 
-export function Tap({ style, onPress, ...props }: PressableProps) {
+export function Tap({ style, onPress, haptic, ...props }: PressableProps & { haptic?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
       {...props}
+      accessibilityState={
+        props.disabled ? { ...props.accessibilityState, disabled: true } : props.accessibilityState
+      }
       onPress={
         onPress
           ? (event) => {
-              feedback();
+              if (haptic) feedback();
               onPress(event);
             }
           : undefined
@@ -172,6 +179,10 @@ export function Section({
   );
 }
 
+export function SelectionMark({ top = false }: { top?: boolean }) {
+  return <View pointerEvents="none" style={[styles.mark, top ? { top: 0 } : { bottom: 2 }]} />;
+}
+
 export function Options<T extends string | number>({
   options,
   selected,
@@ -183,24 +194,32 @@ export function Options<T extends string | number>({
   onSelect: (value: T) => void;
   label?: (value: T) => string;
 }) {
+  const { width, fontScale } = useWindowDimensions();
+  const stacked = Math.min(620, width) - 2 * space.gutter < options.length * fontScale * 78;
   return (
-    <View style={styles.options}>
+    <View style={[styles.options, stacked && { flexDirection: 'column' }]}>
       {options.map((value) => {
         const active = selected === value;
         return (
           <Tap
             key={value}
+            haptic={!active}
             onPress={() => onSelect(value)}
             accessibilityState={{ selected: active }}
-            style={[styles.option, active && { backgroundColor: c.elevated }]}
+            style={[
+              styles.option,
+              !stacked && { flex: 1 },
+              active && { backgroundColor: c.elevated },
+            ]}
           >
             <Txt
-              style={{ fontFamily: 'Semi', textAlign: 'center' }}
+              style={{ fontFamily: 'Semi', textAlign: 'center', maxWidth: '100%' }}
               variant="caption"
               color={active ? c.lightGold : c.secondary}
             >
               {label(value)}
             </Txt>
+            {active && <SelectionMark />}
           </Tap>
         );
       })}
@@ -297,10 +316,38 @@ export function Screen({
   );
 }
 
-export function Loading() {
+export function Loading({ label = 'Loading your game' }: { label?: string }) {
+  const [waiting, setWaiting] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setWaiting(true), 250);
+    return () => clearTimeout(timer);
+  }, []);
   return (
-    <View style={[styles.screen, { justifyContent: 'center' }]}>
-      <ActivityIndicator color={c.gold} size="large" accessibilityLabel="Loading your game" />
+    <View
+      style={[styles.screen, { justifyContent: 'center' }]}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityState={{ busy: true }}
+    >
+      {waiting && (
+        <View
+          style={[styles.content, { maxWidth: 390 }]}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          aria-hidden
+        >
+          <View style={[styles.placeholder, { width: '48%', height: 24 }]} />
+          <View style={styles.row}>
+            {[0, 1, 2].map((i) => (
+              <View key={i} style={[styles.placeholder, { flex: 1, height: 44 }]} />
+            ))}
+          </View>
+          <Txt variant="caption" color={c.secondary}>
+            {label}…
+          </Txt>
+        </View>
+      )}
     </View>
   );
 }
@@ -348,13 +395,22 @@ export const styles = StyleSheet.create({
     padding: 2,
   },
   option: {
-    flex: 1,
+    paddingHorizontal: space.xs,
     minHeight: 44,
     borderRadius: radius.small,
     paddingVertical: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  mark: {
+    position: 'absolute',
+    alignSelf: 'center',
+    width: space.xl,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: c.gold,
+  },
+  placeholder: { backgroundColor: c.elevated, borderRadius: radius.small },
   metric: { flex: 1, alignItems: 'center', gap: space.xs },
   divider: { width: 1, backgroundColor: c.stroke, height: 38 },
   metrics: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4, gap: 0 },

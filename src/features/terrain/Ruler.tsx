@@ -3,12 +3,12 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { golfer } from '@/data/mock';
 import { carryDifference } from '../play/bag';
-import { rulerTap, type Point } from '../play/geometry';
+import { adjustmentDirection, rulerTap, type Point } from '../play/geometry';
 import { useGame } from '@/services/GameProvider';
 import { Tap, Txt, feedback, styles } from '@/ui/components';
 import { Ruler, ChevronDown, ChevronUp, X } from '@/ui/icons';
 import { colors as c } from '@/ui/theme';
-import { isMapTap } from './controls';
+import { isMapTap, stepGround } from './controls';
 import type { Frame } from './camera';
 import { type Ground, type MappedHole } from './land';
 import { layupPoint, leaveOptions, mapYards, measureShot, onMap } from './measure';
@@ -115,15 +115,8 @@ export function RulerOverlay({
           { name: 'right', label: 'Move right' },
         ]}
         onAccessibilityAction={({ nativeEvent: { actionName } }) => {
-          const side = actionName === 'left' ? -1 : actionName === 'right' ? 1 : 0;
-          const forward = actionName === 'increment' ? 1 : actionName === 'decrement' ? -1 : 0;
-          const sin = Math.sin(hole.bearing),
-            cos = Math.cos(hole.bearing);
-          const point = {
-            x: mark.x + 4.572 * (cos * side + sin * forward),
-            z: mark.z + 4.572 * (sin * side - cos * forward),
-          };
-          if (onMap(hole, point)) move(point);
+          const direction = adjustmentDirection(actionName);
+          if (direction) move(stepGround(hole.land, mark, hole.bearing, direction));
         }}
         style={{
           position: 'absolute',
@@ -274,6 +267,7 @@ export function MeasureBar({ hole, from, mark, move, close }: Plan & { close: ()
                 return (
                   <Tap
                     key={leave}
+                    haptic={!selected}
                     accessibilityLabel={`Leave ${leave} yards to center`}
                     accessibilityState={{ selected, disabled: !point }}
                     disabled={!point}

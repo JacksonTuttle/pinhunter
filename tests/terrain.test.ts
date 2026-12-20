@@ -1,10 +1,12 @@
 import { cards, defaultCard, holesFor } from '../src/features/play/yardages.ts';
 import {
+  adjustmentDirection,
   inLandingZone,
   localTap,
   prefersFlag,
   rulerTap,
   shotDistances,
+  stepAim,
   tee,
 } from '../src/features/play/geometry.ts';
 import { terrain } from '../src/features/terrain/mesh.ts';
@@ -30,7 +32,13 @@ import {
   transition,
   degrees,
 } from '../src/features/terrain/camera.ts';
-import { contact, drag, isMapTap } from '../src/features/terrain/controls.ts';
+import {
+  contact,
+  drag,
+  isMapTap,
+  stepGround,
+  zoomLabel,
+} from '../src/features/terrain/controls.ts';
 import {
   adjustScore,
   correctScore,
@@ -40,6 +48,50 @@ import {
   totals,
 } from '../src/features/play/golf.ts';
 import { decode, initialProgress } from '../src/services/progress.ts';
+
+test('five-yard aim controls use the same shot plane and bounds as the aerial', () => {
+  assert.equal(adjustmentDirection('activate'), undefined);
+  assert.equal(adjustmentDirection('increment'), 'forward');
+  assert.equal(adjustmentDirection('decrement'), 'back');
+  assert.equal(adjustmentDirection('right'), 'right');
+  const target = { x: 0, y: 290 };
+  const next = stepAim(target, 384, 'forward');
+  assert.deepEqual(next, { x: 0, y: 295 });
+  assert.equal(shotDistances(tee, next, { x: 0, y: 384 }).left, 89);
+  assert.deepEqual(stepAim(next, 384, 'back'), target);
+  assert.deepEqual(stepAim({ x: 59, y: 383 }, 384, 'right'), { x: 60, y: 383 });
+  assert.deepEqual(stepAim({ x: -57, y: 0 }, 384, 'left'), { x: -60, y: 0 });
+  assert.deepEqual(stepAim(tee, 384, 'back'), tee);
+  assert.equal(stepAim({ x: 12, y: 381 }, 384, 'forward').y, 384);
+});
+
+test('map steps respect the selected axis, edge and distance without moving the original endpoint', () => {
+  const h = holes[0]!;
+  const origin = { x: 250, z: 300 };
+  const north = stepGround(h.land, origin, 0, 'forward', 25);
+  assert.deepEqual(north, { x: 250, z: 277.14 });
+  const east = stepGround(h.land, origin, Math.PI / 2, 'forward');
+  assert.deepEqual(east, stepGround(h.land, origin, 0, 'right'));
+  assert.ok(Math.abs(separation(origin, east) - 4.572) < 0.0001);
+  const left = stepGround(h.land, origin, h.bearing, 'left');
+  assert.ok(separation(stepGround(h.land, left, h.bearing, 'right'), origin) < 0.0001);
+  assert.equal(stepGround(h.land, { x: 1, z: 0 }, 0, 'left').x, 0);
+  assert.equal(
+    stepGround(h.land, { x: 1, z: h.land.area.depth - 1 }, 0, 'back').z,
+    h.land.area.depth,
+  );
+  assert.deepEqual(origin, { x: 250, z: 300 });
+});
+
+test('the camera value describes relative zoom and follows the bounded camera range', () => {
+  const start = preset(holes[0]!, 'Hole');
+  assert.equal(zoomLabel(start.range, start.range), 'Zoom 100 percent');
+  assert.equal(
+    zoomLabel(start.range, bounded({ ...start, range: start.range * 0.72 }).range),
+    'Zoom 139 percent',
+  );
+  assert.equal(zoomLabel(56, bounded({ ...start, range: 2 }).range), 'Zoom 200 percent');
+});
 
 test('tapping a GPS green through the ruler inspects it without replacing the layup', () => {
   const target = { x: 150, y: 108 };

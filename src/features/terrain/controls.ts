@@ -1,4 +1,28 @@
 import { bounded, pan, type Camera } from './camera.ts';
+import { clamp, type Ground, type Land } from './land.ts';
+import type { Direction } from '../play/geometry.ts';
+
+// Horizontal ground movement in metres, independent of zoom, pitch and relief.
+export function stepGround(
+  land: Land,
+  point: Ground,
+  bearing: number,
+  direction: Direction,
+  yards = 5,
+): Ground {
+  const side = direction === 'left' ? -1 : direction === 'right' ? 1 : 0;
+  const forward = direction === 'forward' ? 1 : direction === 'back' ? -1 : 0;
+  const sin = Math.sin(bearing),
+    cos = Math.cos(bearing);
+  return {
+    x: clamp(point.x + yards * 0.9144 * (cos * side + sin * forward), 0, land.area.width),
+    z: clamp(point.z + yards * 0.9144 * (sin * side - cos * forward), 0, land.area.depth),
+  };
+}
+
+export function zoomLabel(initialRange: number, range: number) {
+  return 'Zoom ' + Math.round((100 * initialRange) / range) + ' percent';
+}
 
 interface Touch {
   pageX: number;

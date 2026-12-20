@@ -13,6 +13,7 @@ export function PracticeToggle({
   const Icon = practice ? CircleCheck : Circle;
   return (
     <Tap
+      haptic
       accessibilityRole="checkbox"
       accessibilityState={{ checked: practice }}
       accessibilityLabel="Practice round"

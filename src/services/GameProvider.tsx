@@ -43,7 +43,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     };
   }, [attempt]);
   if (!data) {
-    if (!failed) return <Loading />;
+    if (!failed) return <Loading label="Opening saved rounds" />;
     return (
       <SafeAreaView
         style={[styles.screen, styles.group, { padding: 24, justifyContent: 'center' }]}

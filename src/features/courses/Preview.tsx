@@ -113,12 +113,17 @@ function Aerial({
       )}
       {status === 'error' && (
         <Tap
+          accessibilityLabel="Retry aerial detail"
+          accessibilityHint="The saved map is still available."
           onPress={() => {
             retry((n) => n + 1);
             setStatus('loading');
           }}
           style={s.detail}
         >
+          <Txt variant="caption" style={{ flexShrink: 1 }}>
+            Showing saved map
+          </Txt>
           <Txt variant="caption" color={c.lightGold}>
             Retry detail
           </Txt>
@@ -213,6 +218,7 @@ const s = StyleSheet.create({
     position: 'absolute',
     bottom: 12,
     left: 12,
+    maxWidth: '66%',
     backgroundColor: c.overlay,
     paddingHorizontal: 12,
     minHeight: 44,

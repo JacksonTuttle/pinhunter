@@ -1,15 +1,16 @@
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import Svg, { Circle, Line } from 'react-native-svg';
-import { Button, Options, Tap, Txt, styles } from '@/ui/components';
+import { Button, Options, Tap, Txt, feedback, styles } from '@/ui/components';
 import { ArrowDown, ArrowUp, Minus, Plus, RotateCcw, RotateCw } from '@/ui/icons';
 import { colors as c, space } from '@/ui/theme';
 import { Surface } from '../terrain/Surface';
 import { OverheadPhoto } from '../terrain/OverheadPhoto';
-import { contact, drag, isMapTap } from '../terrain/controls';
+import { contact, drag, isMapTap, stepGround, zoomLabel } from '../terrain/controls';
+import { MapSteps } from '../terrain/MapSteps';
 import { bounded, cameraFrame, degrees, type Camera } from '../terrain/camera';
 import { mapYards } from '../terrain/measure';
-import type { Land, Ground } from '../terrain/land';
+import { separation, type Land, type Ground } from '../terrain/land';
 
 interface Gesture {
   start: ReturnType<typeof contact>;
@@ -33,6 +34,8 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
   const [mode, setMode] = useState<'2D' | '3D'>('3D');
   const [failed, fail] = useState(false);
   const [points, mark] = useState<Ground[]>([]);
+  const [endpoint, selectEndpoint] = useState<'Start' | 'End'>('End');
+  const [step, setStep] = useState<5 | 25>(25);
   const gesture = useRef<Gesture | null>(null);
   const unavailable = useCallback(() => fail(true), []);
   const flat = mode === '2D';
@@ -57,6 +60,17 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
     end = b && project(b);
   const yards = a && b ? Math.round(mapYards(a, b, { land })) : 0;
   const rise = a && b ? Math.round((land.heightAt(b) - land.heightAt(a)) / 0.3048) : 0;
+  const result = b
+    ? 'Est. ' + yards + ' yd · ' + (rise ? (rise > 0 ? '+' : '') + rise + ' ft' : 'Level')
+    : a
+      ? 'Tap the end point'
+      : 'Tap two points to measure';
+  const current = endpoint === 'Start' ? a : (b ?? a);
+  function place(point: Ground) {
+    mark(a && !b ? [a, point] : [point]);
+    selectEndpoint('End');
+    feedback();
+  }
   function begin({ nativeEvent: e }: GestureResponderEvent) {
     if (!e.touches.length) return;
     gesture.current = {
@@ -92,7 +106,7 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
           z: camera.focus.z + (e.locationY - width / 2) / scale,
         }
       : frame.pick(e.locationX, e.locationY);
-    if (p && p.x >= 0 && p.z >= 0 && p.x <= east && p.z <= south) mark(a && !b ? [a, p] : [p]);
+    if (p && p.x >= 0 && p.z >= 0 && p.x <= east && p.z <= south) place(p);
   }
   return (
     <ScrollView
@@ -108,17 +122,14 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
           onPress={() => {
             move(initial);
             mark([]);
+            selectEndpoint('End');
           }}
         >
           <Txt color={c.lightGold}>Reset</Txt>
         </Tap>
       </View>
-      <Txt style={s.gutter} variant="strong" accessibilityLiveRegion="polite">
-        {b
-          ? 'Est. ' + yards + ' yd · ' + (rise ? (rise > 0 ? '+' : '') + rise + ' ft' : 'Level')
-          : a
-            ? 'Tap the end point'
-            : 'Tap two points to measure'}
+      <Txt style={s.gutter} variant="strong">
+        {result}
       </Txt>
       <View style={s.square} onLayout={(e) => resize(e.nativeEvent.layout.width)}>
         {failed && !flat ? (
@@ -170,6 +181,10 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
                 style={[StyleSheet.absoluteFill, { touchAction: 'none' }]}
                 accessible
                 accessibilityLabel="Course overview. Tap two points to measure."
+                accessibilityHint="Use the controls below the map to set and move both points."
+                accessibilityValue={{
+                  text: zoomLabel(initial.range, camera.range) + '. ' + result,
+                }}
                 onStartShouldSetResponder={() => true}
                 onResponderTerminationRequest={() => false}
                 onResponderGrant={begin}
@@ -187,7 +202,7 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
           )
         )}
       </View>
-      <View style={[styles.between, s.gutter]}>
+      <View style={[styles.between, s.gutter, { gap: space.xs }]}>
         {[
           { label: 'Zoom out', Icon: Minus, adjust: { range: camera.range * 1.32 } },
           { label: 'Zoom in', Icon: Plus, adjust: { range: camera.range / 1.32 } },
@@ -207,6 +222,42 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
               <Icon size={20} color={c.lightGold} />
             </Tap>
           ))}
+      </View>
+      <View style={[s.gutter, styles.group]}>
+        {a && current ? (
+          <>
+            <Options
+              options={['Start', 'End'] as const}
+              selected={endpoint}
+              onSelect={selectEndpoint}
+            />
+            <MapSteps
+              label={endpoint === 'Start' ? 'Move start' : 'Move end'}
+              value={
+                b
+                  ? result
+                  : endpoint === 'Start'
+                    ? 'Move the start, then select End to measure.'
+                    : 'Choose a direction to place the end from the start.'
+              }
+              compass
+              yards={step}
+              step={(direction) => {
+                const next = stepGround(land, current, 0, direction, step);
+                return separation(current, next) > 0.001 ? next : null;
+              }}
+              move={(next) => mark(endpoint === 'Start' ? (b ? [next, b] : [next]) : [a, next])}
+            />
+            <Options
+              options={[5, 25] as const}
+              selected={step}
+              label={(n) => n + ' yd steps'}
+              onSelect={setStep}
+            />
+          </>
+        ) : (
+          <Button secondary label="Start at map center" onPress={() => place(camera.focus)} />
+        )}
       </View>
       <View style={[s.gutter, { gap: space.sm }]}>
         <Txt variant="caption" color={c.secondary}>

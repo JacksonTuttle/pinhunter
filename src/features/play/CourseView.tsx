@@ -9,14 +9,17 @@ import { Tap, Txt, feedback, styles } from '@/ui/components';
 import { Crosshair, Globe } from '@/ui/icons';
 import { OverheadPhoto } from '@/features/terrain/OverheadPhoto';
 import { aimingMap } from '@/features/terrain/overhead';
+import { isMapTap } from '@/features/terrain/controls';
 import type { MappedHole } from '@/features/terrain/land';
 import { colors as c } from '@/ui/theme';
 import {
+  adjustmentDirection,
   distance,
   inLandingZone,
   localTap,
   prefersFlag,
   shotDistances,
+  stepAim,
   type Point,
 } from './geometry';
 
@@ -76,7 +79,7 @@ function HoleMap({
   const end = transform.project(pin);
   const handleLeft = Math.max(0, Math.min(width - 64, aim.x - 32));
   const handleTop = aim.y - 32;
-  const offset = useRef({ x: 0, y: 0, dragging: false });
+  const drag = useRef<{ start: Point; time: number; origin: Point; moving: boolean } | null>(null);
   const { shot, left, direct } = shotDistances(ball, target, pin);
 
   const rx = carry === null ? null : Math.max(26, Math.min(66, carry * 0.088 * transform.across));
@@ -159,9 +162,12 @@ function HoleMap({
         onPress={({ nativeEvent: e }) => {
           const tap = localTap(e);
           if (!tap) return;
-          feedback();
           if (rx && inLandingZone(tap, aim, rx, rx * 0.55)) inspectTarget();
-          else onTarget(transform.unproject(tap));
+          else {
+            const next = transform.unproject(tap);
+            if (distance(next, target) > 0.01) feedback();
+            onTarget(next);
+          }
         }}
       />
       <Tap
@@ -174,56 +180,85 @@ function HoleMap({
         accessibilityLabel="Check shot distance"
         accessibilityValue={{ text: shot + ' yards to target' }}
         onPress={inspectTarget}
-        hitSlop={{ top: 9, bottom: 9 }}
         style={[
-          s.distance,
+          s.reading,
           {
             left: Math.max(4, Math.min(width - 78, labelX)),
-            top: Math.max(top + 60, aim.y - 16),
+            top: Math.max(top + 52, aim.y - 24),
           },
         ]}
       >
-        <Txt variant="strong" maxFontSizeMultiplier={1.15} style={{ fontSize: 14 }}>
-          ≈{shot} yd
-        </Txt>
+        <View style={s.distance}>
+          <Txt
+            variant="strong"
+            maxFontSizeMultiplier={1.15}
+            style={{ fontSize: 14, textAlign: 'center' }}
+          >
+            ≈{shot} yd
+          </Txt>
+        </View>
       </Tap>
       {left > 0 && (
         <Tap
           accessibilityLabel="Check remaining distance"
           accessibilityValue={{ text: left + ' yards left to pin' }}
           onPress={inspectTarget}
-          hitSlop={{ top: 9, bottom: 9 }}
           style={[
-            s.distance,
+            s.reading,
             {
-              minWidth: 94,
+              width: 94,
               left: nearPin
                 ? Math.max(3, Math.min(width - 98, end.x + (labelX < end.x ? 18 : -111)))
-                : (aim.x + end.x) / 2 - 47,
-              top: nearPin ? end.y + 8 : (aim.y + end.y) / 2 - 13,
+                : Math.max(3, Math.min(width - 98, (aim.x + end.x) / 2 - 47)),
+              top: nearPin ? end.y : (aim.y + end.y) / 2 - 22,
             },
           ]}
         >
-          <Txt variant="caption" maxFontSizeMultiplier={1.1} style={{ fontSize: 12 }}>
-            ≈{left} yd left
-          </Txt>
+          <View style={s.distance}>
+            <Txt
+              variant="caption"
+              maxFontSizeMultiplier={1.1}
+              style={{ fontSize: 12, textAlign: 'center' }}
+            >
+              ≈{left} yd left
+            </Txt>
+          </View>
         </Tap>
       )}
       <View
         onStartShouldSetResponder={() => true}
         onResponderTerminationRequest={() => false}
         onResponderGrant={({ nativeEvent: e }) => {
-          offset.current = { x: e.pageX - aim.x, y: e.pageY - aim.y, dragging: false };
-          feedback();
+          drag.current = {
+            start: { x: e.pageX, y: e.pageY },
+            time: e.timestamp,
+            origin: aim,
+            moving: false,
+          };
+        }}
+        onResponderStart={({ nativeEvent: e }) => {
+          if (e.touches.length > 1) drag.current = null;
+        }}
+        onResponderTerminate={() => {
+          drag.current = null;
         }}
         onResponderMove={({ nativeEvent: e }) => {
-          const point = { x: e.pageX - offset.current.x, y: e.pageY - offset.current.y };
-          if (!offset.current.dragging && distance(aim, point) < 5) return;
-          offset.current.dragging = true;
+          const active = drag.current;
+          if (!active) return;
+          const point = {
+            x: active.origin.x + e.pageX - active.start.x,
+            y: active.origin.y + e.pageY - active.start.y,
+          };
+          if (!active.moving && distance(active.origin, point) < 5) return;
+          active.moving = true;
           onTarget(transform.unproject(point));
         }}
         onResponderRelease={(e) => {
-          if (offset.current.dragging) return feedback();
+          const active = drag.current;
+          drag.current = null;
+          if (!active) return;
+          if (active.moving) return feedback();
+          if (!isMapTap(active.start, e.nativeEvent, e.nativeEvent.timestamp - active.time)) return;
           // A synthesized click after touch release can hit the newly opened backdrop.
           e.preventDefault();
           const tap = {
@@ -248,19 +283,8 @@ function HoleMap({
         onAccessibilityAction={(e) => {
           const action = e.nativeEvent.actionName;
           if (action === 'activate') return inspectTarget();
-          onTarget({
-            x: Math.max(
-              -60,
-              Math.min(60, target.x + (action === 'left' ? -5 : action === 'right' ? 5 : 0)),
-            ),
-            y: Math.max(
-              0,
-              Math.min(
-                yards,
-                target.y + (action === 'increment' ? 5 : action === 'decrement' ? -5 : 0),
-              ),
-            ),
-          });
+          const direction = adjustmentDirection(action);
+          if (direction) onTarget(stepAim(target, yards, direction));
         }}
         style={{
           position: 'absolute',
@@ -308,9 +332,12 @@ function HoleMap({
   );
 }
 const s = StyleSheet.create({
-  distance: {
+  reading: {
     position: 'absolute',
-    minWidth: 74,
+    width: 74,
+    justifyContent: 'center',
+  },
+  distance: {
     paddingHorizontal: 5,
     minHeight: 27,
     borderRadius: 18,

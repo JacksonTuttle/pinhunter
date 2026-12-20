@@ -10,7 +10,7 @@ import { View, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { golfer } from '@/data/mock';
 import { useGame } from '@/services/GameProvider';
-import { Button, Demo, Divider, Metric, Screen, Tap, Txt, styles } from '@/ui/components';
+import { Button, Demo, Divider, Metric, Screen, Tap, Txt, feedback, styles } from '@/ui/components';
 import { ChevronLeft, Check, ChevronDown, LocateFixed, Info } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { colors as c } from '@/ui/theme';
@@ -84,6 +84,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
     if (saving || saveError || !navigation.canFinish(performance.now())) return;
     setCompletion('saving');
     if (await finishRound(round.id)) {
+      feedback('success');
       router.replace({ pathname: '/scorecard', params: { id: round.id } });
     } else {
       setCompletion('failed');
@@ -235,9 +236,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           <Txt
             variant="strong"
             maxFontSizeMultiplier={1.18}
-            adjustsFontSizeToFit
-            numberOfLines={1}
-            style={{ fontSize: compact ? 13 : 15 }}
+            style={{ fontSize: compact ? 13 : 15, maxWidth: '100%' }}
           >
             {headline}
           </Txt>
@@ -460,6 +459,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           {bag.map((item) => (
             <Tap
               key={item.name}
+              haptic={item.name !== club.name}
               style={styles.between}
               accessibilityState={{ selected: item.name === club.name }}
               onPress={() => {

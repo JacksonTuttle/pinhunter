@@ -13,6 +13,14 @@
 
 Keep the pennant, course-led opening, Playfair and Inter pairing, navy and champagne palette, signed scorecard markings and the simultaneous carry and approach readings. Preserve Expo Router, the five equal tabs, local repository, course editions and replaceable renderer. The [standing standards](UI_UX_STANDARDS.md) apply to future work. The tables below retain the original findings for comparison.
 
+### Interaction follow-up
+
+- **Q06 and Q07** · Marked selected filters and tabs, reflowed the shared score picker and kept the bottom action separate. Edge checks used 320 × 568, 375 × 667, 393 × 852 and 430 × 932. The [compact score sheet](previews/quality/score-reflow.png) shows a 1.6× browser text stress test. The score body scrolls above Next hole. Verify native Dynamic Type and all other dense screens separately.
+- **Q08 and Q25** · Added [five-yard adjustments](../src/features/terrain/MapSteps.tsx), independent overview endpoints and a zoom reading that follows the adjustable camera. The [lower toolbar](previews/quality/map-tools.png) retains the presets, view switch and aim lock. Info opens fine adjustments, Google Earth and camera tools when vertical space is limited. Measurements survived view changes. Locked aim prevented edits until unlocked.
+- **Q09, Q17 and Q24** · Shared the live motion preference, exposed modal escape and busy state, delayed loading placeholders and limited haptics to intentional changes and confirmed round completion. Verified a flyover stops on a live Reduce Motion change and that a [saved aerial](previews/quality/saved-aerial.png) survives blocked close-ups and retry. No remote cache was introduced.
+
+These are Windows browser captures with test data. Follow the [interaction checks](TESTING.md#selection-scoring-and-map-controls) on an iPhone for focus entry and return, VoiceOver announcements, transitions, haptics, large text and thumb reach. GPS field validation remains separate.
+
 ## How to read the findings
 
 - **Severity** describes harm. **Critical** risks incorrect durable scores or unrecoverable data. **High** blocks an important task for some users or materially misrepresents data. **Medium** adds friction or weakens confidence with a usable workaround. **Low** is polish or an opportunity.

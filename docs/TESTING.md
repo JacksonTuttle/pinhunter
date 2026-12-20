@@ -46,6 +46,15 @@ Use the [launch instructions](../README.md). Keep sample and entered scores clea
 6. Create an event, try its local code, leave and rejoin. Save and reuse a format. Check the example four-team leaderboard and previous results. No registration should leave the device.
 7. Open each drill, complete and undo a step, and complete the plan. Starting another session should retain the earned 50 minutes. Confirm the video placeholder has no false playback affordance.
 
+## Selection, scoring and map controls
+
+1. Check Play, History, Events and miss filters in grayscale. Only the selected option and current tab should have a champagne mark. Check event formats for a filled inner dot. Verify selection, disabled controls and changed values with VoiceOver.
+2. At 320, 375, 393 and 430 points, enlarge text in Score and in a saved correction. Verify all five terms, 20 strokes, 20 putts, optional miss controls and the fixed footer. Advance, go back, reduce strokes and verify putts follow the new limit.
+3. On Eagle Hills 1, use the info button beside the camera controls. Move aim forward five yards from a 290-yard demo drive. Expect 295 to target and 89 left on the 384-yard tee. Lock aim, try again and verify it stays fixed. Expand and collapse the club panel. Check Score, zoom, perspective, readable credits and both distances.
+4. In Scout, move the golfer and then the ruler in five-yard steps. Switch views. In Course overview start at map center, move End north 25 yards, then Start south five. Expect about 30 yards in both views. Reset and repeat by tapping two points.
+5. On an iPhone check standard and reduced transitions at launch and during a camera move. Verify sheet escape, back, manual zoom and pan. Confirm changed choices pulse once and navigation, reselects and failed saves stay silent. A successful finish should signal once.
+6. Delay a local read past 250 ms. Check for one named loading state with no editable defaults, then recovery. Block a remote close-up, confirm the local map and explanation remain and retry detail. Scoring must remain independent of imagery.
+
 ## Links and demo labels
 
 - Open `/scorecard?id=missing` and `/scout?version=missing`. Expect an unavailable message with a working route to History or Play. Check that `/scout` still opens Eagle Hills and an older Willow Lakes preview link opens the published course.

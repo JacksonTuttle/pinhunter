@@ -6,6 +6,21 @@ export interface Point {
 export const tee: Point = { x: 0, y: 0 };
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
+export type Direction = 'left' | 'right' | 'forward' | 'back';
+
+export function adjustmentDirection(action: string): Direction | undefined {
+  if (action === 'increment') return 'forward';
+  if (action === 'decrement') return 'back';
+  if (action === 'left' || action === 'right') return action;
+}
+
+// Same demo bounds as toDemo. A turn of the camera never changes the shot axis.
+export function stepAim(target: Point, yards: number, direction: Direction): Point {
+  const x = target.x + (direction === 'left' ? -5 : direction === 'right' ? 5 : 0);
+  const y = target.y + (direction === 'forward' ? 5 : direction === 'back' ? -5 : 0);
+  return { x: Math.max(-60, Math.min(60, x)), y: Math.max(0, Math.min(yards, y)) };
+}
+
 // A web Pressable sends a click with offsets, while native presses use locations.
 export function localTap(event: {
   locationX?: number;

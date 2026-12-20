@@ -34,8 +34,12 @@ Use full-width imagery outside the 22-point text gutter. Place gradients behind 
 
 - Keep five equal tabs and reserve gold for selection. The standalone round replaces the tab bar. Position controls below the top inset and above the bottom inset. Scroll sheets when height is limited.
 - Maintain at least 44-point touch targets. Pair icons with accessible labels and checked or selected states. The white aiming ring has a 64-point interaction area and adjustable screen reader actions. The chart has previous and next controls in addition to touch selection.
-- The current `Tap` wrapper requests selection haptics on every handled press. The [design standard](../DESIGN.md) calls for more selective feedback. Reduce Motion suppresses stack, tab, modal and panel transitions. Check large type, glare, VoiceOver, safe areas and the Dynamic Island on hardware.
+- Mark the selected tab and active `Options` segment with a short champagne line and a selected accessibility state. Preserve equal segment widths while labels fit. Stack filters when space is limited.
+- `Tap` is silent by default. Opt into `haptic` for changed choices. Keep navigation, reselects and continuous drag samples silent. Signal a successful finish only after the repository confirms the write.
+- The root and sheets share one Reduce Motion subscription. Keep transitions off while the setting is unknown. Enabling it ends a requested camera move at its destination and stops a flyover. Keep manual adjustments available.
+- Delay the static loading placeholders for 250 ms and expose one named progress indicator. Keep the saved aerial visible if a detailed photo fails. Check large type, glare, VoiceOver, safe areas, vibration and the Dynamic Island on hardware.
 - Keep projected shot markers legible independent of the photograph. Do not imply that the ellipse represents a calibrated player distribution. See [artwork provenance](ARTWORK.md).
+- Keep map tools beside the lower camera controls. On short maps, move zoom and pan into the info sheet. Use the tee-to-green axis for five-yard adjustments in play and Scout. In Course overview use compass directions and independent Start and End controls. Preserve the measurement across view and camera changes.
 
 ## Personal screens
 
@@ -51,7 +55,7 @@ Place a save warning and **Retry save** below the current sheet title. Keep the 
 
 Advancing or going back guards the same direction for 400 ms after the next hole appears. The same protection spans Review scorecard and Finish & save. Reversing direction, editing a score or changing putts stays responsive.
 
-Keep par in the center of five large score choices. Show a number and a golf term together. Fill the selected stroke count in champagne and outline the selected putt count. Preserve 44-point minimum targets. Keep the primary action above the bottom inset while additional scores and optional stats scroll.
+Keep par in the center of five large score choices when space permits. Reflow into fewer columns as text grows. Keep each number with its golf term and allow room for two digits in the full picker. Fill the selected stroke count in champagne and outline the selected putt count. Preserve 44-point minimum targets. Keep the primary action above the bottom inset while additional scores and optional stats scroll.
 
 Use mint circles for scores under par and gold squares for scores over par. Double the outline for differences of two or more. Pair shapes with text and a spoken result. Identify the unfinished hole as a draft. See [entry and review](previews/scoring.png).
 
