@@ -30,7 +30,15 @@ class GraphicsBoundary extends Component<
   }
 }
 
-export function Surface({ frame, pin, onFail }: { pin: Ground; frame: Frame; onFail: () => void }) {
+export function Surface({
+  frame,
+  pin,
+  onFail,
+}: {
+  pin?: Ground;
+  frame: Frame;
+  onFail: () => void;
+}) {
   const [gl, setGl] = useState<ExpoWebGLRenderingContext | null>(null);
   const renderer = useRef<Renderer>(null);
   const [ready, setReady] = useState(false);

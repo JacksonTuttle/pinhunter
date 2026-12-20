@@ -1,0 +1,87 @@
+"""Refresh sites where the general basemap predates visible course features."""
+
+import json
+
+import numpy as np
+import rasterio
+import requests
+from course_maps import CACHE
+from PIL import Image
+from rasterio.enums import Resampling
+from rasterio.transform import from_bounds
+from rasterio.vrt import WarpedVRT
+
+# USDA NAIP, 2025 Nebraska, via the public Planetary Computer STAC collection.
+ITEMS = {
+    "1550000596": [
+        "ne_m_4209644_ne_14_030_20250925",
+        "ne_m_4209636_se_14_030_20250925",
+    ],
+    "1576864104": [
+        "ne_m_4110053_nw_14_030_20250819",
+        "ne_m_4110052_ne_14_030_20250819",
+    ],
+    "1350301893": ["ne_m_4210004_se_14_030_20250814"],
+}
+API = "https://planetarycomputer.microsoft.com/api"
+
+
+def refresh(site, items, bounds):
+    size = 2048
+    transform = from_bounds(*bounds, size, size)
+    pixels = np.zeros((3, size, size), dtype=np.uint8)
+    for item in items:
+        response = requests.get(
+            f"{API}/stac/v1/collections/naip/items/{item}", timeout=30
+        )
+        response.raise_for_status()
+        url = response.json()["assets"]["image"]["href"]
+        response = requests.get(f"{API}/sas/v1/sign", params={"href": url}, timeout=30)
+        response.raise_for_status()
+        with (
+            rasterio.open(response.json()["href"]) as src,
+            WarpedVRT(
+                src,
+                crs="EPSG:3857",
+                transform=transform,
+                width=size,
+                height=size,
+                resampling=Resampling.bilinear,
+            ) as vrt,
+        ):
+            rgb = vrt.read((1, 2, 3))
+            mask = rgb.any(axis=0)
+            pixels[:, mask] = rgb[:, mask]
+        print(item, flush=True)
+    if not pixels.any(axis=0).all():
+        raise ValueError("Incomplete image mosaic")
+    Image.fromarray(pixels.transpose(1, 2, 0)).save(
+        CACHE / (site + "-naip.jpg"), quality=94
+    )
+
+
+if __name__ == "__main__":
+    frames = json.loads((CACHE / "boxes.json").read_text())
+    failed = []
+    with rasterio.Env(
+        CPL_VSIL_CURL_USE_HEAD="NO",
+        GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
+        GDAL_HTTP_TIMEOUT=45,
+        GDAL_HTTP_MAX_RETRY=2,
+    ):
+        for key, items in ITEMS.items():
+            if key not in frames or (CACHE / (key + "-naip.jpg")).exists():
+                continue
+            try:
+                refresh(key, items, frames[key])
+            except (
+                OSError,
+                requests.RequestException,
+                rasterio.errors.RasterioError,
+                ValueError,
+            ) as error:
+                # Suppress provider URLs, which can include temporary query parameters.
+                print(key, type(error).__name__, flush=True)
+                failed.append(key)
+    if failed:
+        raise RuntimeError(f"Missing NAIP coverage for {failed}")

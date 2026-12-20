@@ -26,7 +26,7 @@ export function bounded(c: Camera): Camera {
   return {
     land: c.land,
     focus: { x: clamp(c.focus.x, 90, area.width - 90), z: clamp(c.focus.z, 90, area.depth - 90) },
-    range: clamp(c.range, 28, 680),
+    range: clamp(c.range, 28, c.land.preview ? area.width * 1.1 : 680),
     pitch: clamp(c.pitch, 18 * degrees, 86 * degrees),
     yaw: c.yaw,
   };
@@ -146,7 +146,8 @@ export function cameraFrame(c: Camera, width: number, height: number, top = 0) {
     f.z + reach * Math.cos(yaw),
   );
   const view = mat4.lookAt(mat4.create(), eye, [f.x, ground, f.z], [0, 1, 0]);
-  const projection = mat4.perspective(mat4.create(), 2 * Math.atan(0.5), width / height, 1, 2800);
+  const far = c.land.preview ? Math.max(2800, area.width * 2.5) : 2800;
+  const projection = mat4.perspective(mat4.create(), 2 * Math.atan(0.5), width / height, 1, far);
   // Leave space below the header at the lower tee and ball angles. Put the
   // offset in the matrix so rendering, picking and the flag always agree.
   const lowAngle = clamp((34 - pitch / degrees) / 12, 0, 1);
@@ -171,7 +172,7 @@ export function cameraFrame(c: Camera, width: number, height: number, top = 0) {
     const ray = vec3.normalize(vec3.create(), vec3.subtract(q, q, eye));
     const at = (d: number) => ({ x: eye[0] + d * ray[0], z: eye[2] + d * ray[2] });
     const above = (d: number) => eye[1] + ray[1] * d > heightAt(at(d));
-    for (let end = 4; end < 2600; end += 4) {
+    for (let end = 4; end < far; end += 4) {
       if (above(end)) continue;
       let left = end - 4,
         right = end;

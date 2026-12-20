@@ -29,12 +29,30 @@ export const interpolate = (a: Ground, b: Ground, t: number) => ({
   z: mix(a.z, b.z, t),
 });
 
+export interface PreviewScenery {
+  photo: number;
+  naip?: boolean;
+  base: number;
+  buildings: [number, number[], number[]][];
+  crowns: string[];
+  water: { vertices: string[]; indices: string[] };
+}
+
 function surface(area: typeof eagleBounds, rows: string[]) {
-  const gridSize = rows.length,
-    edge = gridSize - 1;
   const samples = Float32Array.from(
     rows.flatMap((row) => row.match(/.../g)!.map((v) => parseInt(v, 16) / 10)),
   );
+  return groundSurface(area, samples);
+}
+
+export function groundSurface(
+  area: typeof eagleBounds,
+  samples: Float32Array,
+  preview?: PreviewScenery,
+) {
+  const gridSize = Math.sqrt(samples.length);
+  if (!Number.isInteger(gridSize) || gridSize < 2) throw new Error('Invalid terrain grid');
+  const edge = gridSize - 1;
   // Raster samples are pixel centers. Resample once to the vertices used by the GPU.
   const vertices = Float32Array.from(samples, (_, k) => {
     const u = clamp(((k % gridSize) * gridSize) / edge - 0.5, 0, edge),
@@ -63,7 +81,7 @@ function surface(area: typeof eagleBounds, rows: string[]) {
       g = v - j;
     return f + g <= 1 ? a + f * (b - a) + g * (c - a) : d + (1 - f) * (c - d) + (1 - g) * (b - d);
   }
-  return { area, gridSize, heightAt };
+  return { area, gridSize, heightAt, preview };
 }
 export const eagle = surface(eagleBounds, elevation);
 export const { area, gridSize, heightAt } = eagle;
@@ -83,7 +101,10 @@ export function localPoint(land: Land, longitude: number, latitude: number): Gro
     z: ((area.north - latitude) / area.latitude) * area.depth,
   };
 }
-function mappedRoutes(land: Land, lines: typeof routes) {
+export function mappedRoutes(
+  land: Land,
+  lines: { way: number; green?: number; points: number[][]; boundary: number[][] }[],
+) {
   const local = ([lon, lat]: number[]) => localPoint(land, lon!, lat!);
   return lines.map(({ points, way, green, boundary }) => {
     const path = points.map(local);
@@ -163,5 +184,6 @@ export function earthUrl(h: MappedHole) {
   const lat = area.north - (p.z / area.depth) * area.latitude;
   const lon = area.west + (p.x / area.width) * area.longitude;
   const bearing = ((h.bearing * 180) / Math.PI + 360) % 360;
-  return `https://earth.google.com/web/@${lat.toFixed(7)},${lon.toFixed(7)},${(290 + heightAt(p)).toFixed(1)}a,${Math.round(h.length * 1.25)}d,35y,${bearing.toFixed(1)}h,45t,0r`;
+  const base = h.land.preview?.base ?? 290;
+  return `https://earth.google.com/web/@${lat.toFixed(7)},${lon.toFixed(7)},${(base + heightAt(p)).toFixed(1)}a,${Math.round(h.length * 1.25)}d,35y,${bearing.toFixed(1)}h,45t,0r`;
 }

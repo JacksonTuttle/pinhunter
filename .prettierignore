@@ -5,3 +5,4 @@ package-lock.json
 expo-env.d.ts
 ios
 android
+assets/previews/*.json

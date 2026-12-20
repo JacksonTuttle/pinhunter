@@ -11,12 +11,20 @@ import { colors as c } from '@/ui/theme';
 import { Sheet } from '@/ui/Sheet';
 import { Explorer } from './Explorer';
 import { mapHoles } from './land';
+import { CourseScout } from '../courses/CourseScout';
 
 function leave() {
   if (router.canGoBack()) router.back();
   else router.replace('/play');
 }
 export default function Scout() {
+  const { preview, hole } = useLocalSearchParams<{ preview?: string; hole?: string }>();
+  if (preview !== undefined)
+    return <CourseScout siteId={Number(preview)} initialHole={Number(hole)} exit={leave} />;
+  return <PublishedScout />;
+}
+
+function PublishedScout() {
   const { top, bottom } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
   const [select, setSelect] = useState(false);

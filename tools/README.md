@@ -1,0 +1,21 @@
+# Rebuilding course previews
+
+The iPhone app uses the checked-in files in `assets/previews`. Running these tools is optional. They fetch public map data and should only be used when updating course coverage. The [source notes](../docs/COURSE_DATA.md#preview-maps) describe ownership, approximation and data quality.
+
+Use Node 24 and Python 3.14 from the repository root. The following PowerShell example uses uv for isolated Python packages. Start with an empty `.expo/coverage` directory for a new source revision. The downloader resumes cached course files by way ID. If a course’s extent changes, use a fresh cache so it cannot reuse a mismatched raster.
+
+```powershell
+New-Item -ItemType Directory -Force -Path .expo/coverage | Out-Null
+curl.exe -fL https://download.geofabrik.de/north-america/us/nebraska/nebraska-261219.osm.pbf -o .expo/coverage/nebraska.osm.pbf
+$packages = @('--with', 'numpy==2.5.5', '--with', 'rasterio==1.5.2', '--with', 'osmium==4.4.0', '--with', 'shapely==2.2.0', '--with', 'requests==2.34.2', '--with', 'pillow==13.0.0', '--with', 'mapbox-earcut==2.1.0')
+uv run @packages python tools/course_maps.py
+uv run @packages python tools/preview_scenery.py
+uv run @packages python tools/recent_aerials.py
+uv run @packages python tools/build_previews.py
+npm.cmd run check
+```
+
+1. The [Geofabrik Nebraska extract](https://download.geofabrik.de/north-america/us/nebraska.html) must contain the way IDs in the local directory. If an archive is no longer available, reconcile a new revision against the directory and record its date. A fresh export from a live imagery service may differ from the original.
+2. Check each command before proceeding. The first pass computes a padded square around each course and downloads an aerial and a floating-point raster. The second pass filters OSM ways to these bounds. The third pass uses specific 2025 [USDA NAIP](https://planetarycomputer.microsoft.com/dataset/naip) items for locations where older imagery missed features. Never save temporary access URLs.
+3. The builder outputs a JPEG and JSON per preview and regenerates the Metro registry. Each printed row gives the site ID, matched greens, building count and estimated tree count. Only generated files and scripts belong in version control. Do not distribute raw downloads or the working cache.
+4. Review the asset diff, alignment at tee and green, navigator and ruler behavior, storage impact and [device checklist](../docs/TESTING.md). An automated geometry pass cannot confirm that the imagery is current or that a course is operating.

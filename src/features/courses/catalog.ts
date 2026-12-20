@@ -52,10 +52,16 @@ export function findCourses(query: string, origin?: Coordinates) {
         a.site.name.localeCompare(b.site.name),
     );
 }
+// Include preview-only courses. Never substitute a different playable course for the closest one.
+export function nearestCourse(origin: Coordinates) {
+  const first = findCourses('', origin)[0];
+  if (!first || first.miles === undefined || !Number.isFinite(first.miles)) return null;
+  return { site: first.site, miles: first.miles };
+}
 // Requests use the public course center only, never the golfer's coordinates.
-export function previewUrl(site: Site, zoom: boolean) {
+export function previewUrl(site: Site, zoom: boolean, latitudeSpan?: number) {
   const { latitude, longitude } = site;
-  const y = zoom ? 0.005 : 0.011,
+  const y = zoom ? (latitudeSpan ? latitudeSpan / 4 : 0.005) : 0.011,
     x = y / Math.cos(latitude * rad);
   const box = [longitude - x, latitude - y, longitude + x, latitude + y]
     .map((v) => v.toFixed(6))

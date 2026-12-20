@@ -158,6 +158,7 @@ vite.config.ts.timestamp-*
 
 # Expo, Metro and generated native projects
 .expo/
+tools/__pycache__/
 expo-env.d.ts
 web-build/
 /ios/

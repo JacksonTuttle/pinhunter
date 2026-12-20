@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Button, Tap, Txt, styles } from '@/ui/components';
-import { ArrowLeft, Globe, Minus, Plus, Map as MapIcon } from '@/ui/icons';
+import { ArrowLeft, Globe, Minus, Plus, Map as MapIcon, Orbit } from '@/ui/icons';
+import { previewMaps } from './previewMaps';
+import type { PreviewPack } from './previewLand';
 import { colors as c } from '@/ui/theme';
 import { previewUrl, type Site } from './catalog';
-import { holePreview } from './holePreview';
+import { holePreview, photoTransform } from './holePreview';
 
 type Frame = ReturnType<typeof holePreview>;
 function Aerial({
@@ -14,14 +16,20 @@ function Aerial({
   zoom,
   toggle,
   name,
+  photo,
+  pack,
 }: {
   uri: string;
   frame?: Frame;
   zoom: boolean;
   toggle: () => void;
   name: string;
+  photo: number;
+  pack: PreviewPack;
 }) {
-  const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
+  const detail = !pack.naip && (!!frame || zoom);
+  const local = frame && photoTransform(frame, pack.area);
+  const [status, setStatus] = useState<'loading' | 'error' | 'ready'>(detail ? 'loading' : 'ready');
   const [attempt, retry] = useState(0);
   useEffect(() => {
     if (status !== 'loading') return;
@@ -33,69 +41,89 @@ function Aerial({
     pin = frame?.path.at(-1);
   return (
     <View style={s.preview}>
-      {status !== 'error' && (
+      {(!detail || status !== 'ready') && (
+        <Image
+          source={photo}
+          accessibilityLabel={name + ' aerial preview'}
+          style={{
+            position: 'absolute',
+            width: '100%',
+            height: '100%',
+            left: local ? `${100 * local.x}%` : 0,
+            top: local ? `${100 * local.y}%` : 0,
+            transform: [
+              { rotate: (frame?.angle ?? 0) + 'rad' },
+              { scale: local?.scale ?? (zoom ? 2 : 1) },
+            ],
+          }}
+        />
+      )}
+      {detail && status !== 'error' && (
         <Image
           key={attempt}
           source={{ uri }}
           accessibilityLabel={name + ' aerial preview'}
           style={[
             StyleSheet.absoluteFill,
+            { width: '100%', height: '100%' },
             frame && { transform: [{ rotate: frame.angle + 'rad' }, { scale: frame.scale }] },
           ]}
           onLoad={() => setStatus('ready')}
           onError={() => setStatus('error')}
         />
       )}
+      {frame && tee && pin ? (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Svg width="100%" height="100%" viewBox="0 0 400 400" aria-hidden>
+            <Path
+              d={'M' + frame.path.map((p) => p.x + ' ' + p.y).join(' L')}
+              fill="none"
+              stroke="#04222BAA"
+              strokeWidth={5}
+            />
+            <Path
+              d={'M' + frame.path.map((p) => p.x + ' ' + p.y).join(' L')}
+              fill="none"
+              stroke="white"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeDasharray="3 7"
+            />
+            <Circle cx={tee.x} cy={tee.y} r={6} fill="white" stroke={c.navy} strokeWidth={2} />
+            <Path
+              d={`M${pin.x} ${pin.y}v-30l21 7 -21 8`}
+              stroke={c.navy}
+              strokeWidth={2}
+              fill={c.gold}
+            />
+            <Circle cx={pin.x} cy={pin.y} r={6} fill={c.gold} stroke={c.navy} strokeWidth={2} />
+          </Svg>
+        </View>
+      ) : (
+        <Tap accessibilityLabel={zoom ? 'Zoom out' : 'Zoom in'} onPress={toggle} style={s.zoom}>
+          <Icon size={22} color={c.pearl} />
+        </Tap>
+      )}
       {status === 'loading' && (
-        <ActivityIndicator color={c.gold} accessibilityLabel="Loading aerial" />
+        <ActivityIndicator
+          style={s.detail}
+          color={c.gold}
+          accessibilityLabel="Loading aerial detail"
+        />
       )}
       {status === 'error' && (
-        <>
-          <Txt>Aerial unavailable</Txt>
-          <Tap
-            onPress={() => {
-              retry((n) => n + 1);
-              setStatus('loading');
-            }}
-            style={styles.row}
-          >
-            <Txt color={c.gold}>Retry</Txt>
-          </Tap>
-        </>
+        <Tap
+          onPress={() => {
+            retry((n) => n + 1);
+            setStatus('loading');
+          }}
+          style={s.detail}
+        >
+          <Txt variant="caption" color={c.lightGold}>
+            Retry detail
+          </Txt>
+        </Tap>
       )}
-      {status === 'ready' &&
-        (frame && tee && pin ? (
-          <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-            <Svg width="100%" height="100%" viewBox="0 0 400 400" aria-hidden>
-              <Path
-                d={'M' + frame.path.map((p) => p.x + ' ' + p.y).join(' L')}
-                fill="none"
-                stroke="#04222BAA"
-                strokeWidth={5}
-              />
-              <Path
-                d={'M' + frame.path.map((p) => p.x + ' ' + p.y).join(' L')}
-                fill="none"
-                stroke="white"
-                strokeWidth={2.5}
-                strokeLinecap="round"
-                strokeDasharray="3 7"
-              />
-              <Circle cx={tee.x} cy={tee.y} r={6} fill="white" stroke={c.navy} strokeWidth={2} />
-              <Path
-                d={`M${pin.x} ${pin.y}v-30l21 7 -21 8`}
-                stroke={c.navy}
-                strokeWidth={2}
-                fill={c.gold}
-              />
-              <Circle cx={pin.x} cy={pin.y} r={6} fill={c.gold} stroke={c.navy} strokeWidth={2} />
-            </Svg>
-          </View>
-        ) : (
-          <Tap accessibilityLabel={zoom ? 'Zoom out' : 'Zoom in'} onPress={toggle} style={s.zoom}>
-            <Icon size={22} color={c.pearl} />
-          </Tap>
-        ))}
     </View>
   );
 }
@@ -104,16 +132,20 @@ export function Preview({
   site,
   back,
   open,
+  scout,
 }: {
   site: Site;
   back: () => void;
   open: (url: string) => void;
+  scout: (index: number) => void;
 }) {
   const [zoom, setZoom] = useState(false);
   const [index, select] = useState(-1);
   const route = site.holes?.[index];
   const frame = route && holePreview(route);
-  const uri = frame?.uri ?? previewUrl(site, zoom);
+  const source = previewMaps[site.id]!;
+  const pack = source.load();
+  const uri = frame?.uri ?? previewUrl(site, zoom, pack.area.latitude);
   return (
     <>
       <Tap style={styles.row} onPress={back}>
@@ -121,9 +153,12 @@ export function Preview({
         <Txt color={c.lightGold}>All courses</Txt>
       </Tap>
       <Txt variant="heading">{site.name}</Txt>
+      <Button icon={Orbit} label="Explore in 3D" onPress={() => scout(index)} />
       <Aerial
         key={uri}
         uri={uri}
+        photo={source.photo}
+        pack={pack}
         frame={frame}
         zoom={zoom}
         toggle={() => setZoom(!zoom)}
@@ -156,7 +191,8 @@ export function Preview({
         </View>
       )}
       <Txt variant="caption" color={c.secondary}>
-        USGS The National Map · {site.holes ? 'Approximate routes' : 'Aerial preview'} · No scoring
+        {pack.naip ? 'USDA NAIP' : 'USGS The National Map'} ·{' '}
+        {site.holes ? 'Approximate routes' : 'Course overview'} · No scoring
       </Txt>
       <Button
         icon={Globe}
@@ -173,6 +209,16 @@ export function Preview({
   );
 }
 const s = StyleSheet.create({
+  detail: {
+    position: 'absolute',
+    bottom: 12,
+    left: 12,
+    backgroundColor: c.overlay,
+    paddingHorizontal: 12,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderRadius: 10,
+  },
   choice: {
     borderRadius: 12,
     backgroundColor: c.elevated,

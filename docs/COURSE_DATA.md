@@ -41,9 +41,27 @@ The [Nebraska Golf Association hole table](https://www.nebgolf.org/course-direct
 
 The [directory](../src/features/courses/nebraska.ts) and [preview routes](../src/features/courses/outlines.ts) derive from the [Geofabrik Nebraska extract](https://download.geofabrik.de/north-america/us/nebraska.html) of © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), December 19, 2026. These data and the playable course routes are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The directory uses named golf course ways, approximate bounds centers, and available address cities. It omits practice ranges, mini golf, duplicate names and some subdivisions. It is incomplete and does not certify public access or operating status.
 
-Beyond the three playable courses, 50 sites have 729 numbered routes. Each set contains exactly 9 or 18 ways with consecutive unique hole references and every route node inside the site polygon. These unsurveyed previews use the mapped endpoints. Another 88 sites have an overview. No scores or yardages are inferred from these ways.
+Beyond the three playable courses, 50 sites have 729 numbered routes. Each set contains exactly 9 or 18 ways with consecutive unique hole references and every route node inside the site polygon. Another 88 sites have an overview. All 138 support map measurements. These are scouting estimates only. A mapped route never supplies a published tee length, par, scorecard or live GPS.
 
-Opening a preview requests a square image from [USGS The National Map](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer) using the public site or route bounds. Image dates and resolution vary. The hole view rotates the Web Mercator export and route together. Google Earth opens separately on request. Preview access needs internet. The 54 playable holes use the local assets below.
+### Preview maps
+
+The general basemap predates visible course features at some sites. For Landmand, GrayBull and Frederick Peak we used 2025 [USDA NAIP](https://planetarycomputer.microsoft.com/dataset/naip) imagery for both views. [The replacement imagery script](../tools/recent_aerials.py) lists the five source items and aligns them with the same elevation bounds. Terrain and mapped features may come from different years. The three updated courses use bundled close-ups to avoid reverting to the older photographs.
+
+The [preview assets](../assets/previews) are indexed by OSM way ID. On December 19, 2026 we exported square Web Mercator bounds around each listed course from [USGS The National Map](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer) and [USGS 3DEP](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer). Aerials courtesy of USDA and USGS The National Map. Elevation courtesy of the U.S. Geological Survey. Acquisition dates vary. Images and terrain can predate construction. The picker may request a closer aerial using only public bounds. Google Earth opens on request.
+
+The [map builder](../tools/build_previews.py) reduces a 2,048-pixel aerial to 1,536 pixels for numbered sites and 1,024 for overviews. It stores a 161 × 161 elevation grid as decimetre deltas above a local base. Positions use a local square in metres with scale set at the site latitude. Preview precision varies with the extent of each property. Elevation differences describe bare earth, without adjustments for ball flight.
+
+The [scenery importer](../tools/preview_scenery.py) uses © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ways from the Nebraska extract dated December 19, 2026. Supply the derived geographic data under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Water triangles follow the ground mesh. Channel widths are estimated at 4, 6 and 12 metres for streams, canals and rivers. Building heights use mapped heights, levels at three metres each or a five-metre illustration. Candidate canopy locations use dark green aerial contrast outside mapped water, roofs and golf features. Ten-metre tree heights are illustrative. Water, buildings and tree positions can be missing or misclassified. Do not use them to judge clearance or hazard boundaries.
+
+A green match requires one mapped polygon of 50–2,200 square metres containing its centroid and within two metres of the route end. **703 of 729** preview routes matched. They use that centroid with estimated front and back intersections. The other 26 show only an estimated center at the route end. None establishes the daily pin. Overviews have no numbered flags and use two user-selected points.
+
+### Extending coverage
+
+1. Add or correct the source listing. Check for multiple courses at one property and verify course identity and numbering. Prepare routes and provenance in the directory.
+2. Generate the [aerial and terrain files](../tools/README.md). Verify bounds, map alignment, elevation changes and visible features. Check numbered holes and unresolved green matches. Keep incomplete courses in preview.
+3. To enable a playable round, independently check published pars, lengths, tees and any course variations. Review each route, green and tee location. Add a versioned card, map and site link together. Test persistence, scoring, estimates, GPS, graphics fallback and field alignment. Keep every prior edition readable.
+
+The 54 playable holes use the separate local assets below.
 
 ## Bundled maps
 

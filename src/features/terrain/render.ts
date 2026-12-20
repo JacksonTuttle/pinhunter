@@ -42,6 +42,7 @@ const vertex = `
 const fragment = `
  precision highp float;
  uniform sampler2D aerial;
+ uniform float hazeScale;
  varying vec3 surface;
  varying float depth;
  varying vec2 ground;
@@ -89,7 +90,7 @@ const fragment = `
    }
    vec2 edges=solid?vec2(1.):min(surface.xy,1.-surface.xy);
    float fade=1.-smoothstep(0.,0.068,min(edges.x,edges.y));
-   float haze=smoothstep(230.,1450.,depth);
+   float haze=smoothstep(230.,1450.,depth*hazeScale);
    gl_FragColor=vec4(mix(rgb,vec3(.58,.72,.77),max(fade,haze)),1.);
  }
 `;
@@ -158,6 +159,7 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
   const cup = gl.getUniformLocation(program, 'cup');
   const matrix = gl.getUniformLocation(program, 'camera');
   const foreground = gl.getUniformLocation(program, 'foreground');
+  const hazeScale = gl.getUniformLocation(program, 'hazeScale');
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo);
@@ -170,21 +172,24 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(0.58, 0.72, 0.77, 1);
   return {
-    draw(frame: Frame, pin: Ground) {
+    draw(frame: Frame, pin?: Ground) {
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniformMatrix4fv(matrix, false, frame.matrix as Float32Array);
       gl.uniform3f(foreground, frame.eye[0], frame.eye[2], frame.foreground);
+      gl.uniform1f(hazeScale, land.preview ? Math.min(1, 460 / frame.eye[1]) : 1);
       bind(position);
       gl.uniform2f(pixel, 0, 0);
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
       // Keep the cup locked to the green during gestures, even if the native overlay is a frame behind.
-      bind(flag);
-      gl.uniform2f(pixel, 2 / frame.width, 2 / frame.height);
-      gl.uniform3f(cup, pin.x, land.heightAt(pin), pin.z);
-      gl.disable(gl.DEPTH_TEST);
-      gl.drawArrays(gl.TRIANGLES, 0, offsets.length / 6);
-      gl.enable(gl.DEPTH_TEST);
+      if (pin) {
+        bind(flag);
+        gl.uniform2f(pixel, 2 / frame.width, 2 / frame.height);
+        gl.uniform3f(cup, pin.x, land.heightAt(pin), pin.z);
+        gl.disable(gl.DEPTH_TEST);
+        gl.drawArrays(gl.TRIANGLES, 0, offsets.length / 6);
+        gl.enable(gl.DEPTH_TEST);
+      }
       gl.endFrameEXP();
     },
     dispose() {

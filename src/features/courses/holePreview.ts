@@ -21,10 +21,29 @@ export function holePreview([way, ...pairs]: number[]) {
   }));
   return {
     way,
+    x,
+    y,
+    half,
     angle,
     scale,
     path,
     uri: `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=${box}&bboxSR=3857&imageSR=3857&size=768,768&format=jpg&f=image`,
     earth: `https://earth.google.com/web/@${Math.atan(Math.sinh(y / radius)) / rad},${x / radius / rad},0a,${Math.round(extent * 2)}d,35y,${(-angle / rad + 360) % 360}h,30t,0r`,
+  };
+}
+
+// Register the bundled course image under the same tee-up line as a network close-up.
+export function photoTransform(
+  frame: ReturnType<typeof holePreview>,
+  area: { west: number; north: number; longitude: number },
+) {
+  const span = area.longitude * rad * radius;
+  const dx = area.west * rad * radius + span / 2 - frame.x;
+  const dy = frame.y - (radius * Math.asinh(Math.tan(area.north * rad)) - span / 2);
+  const unit = frame.scale / (2 * frame.half);
+  return {
+    x: (dx * Math.cos(frame.angle) - dy * Math.sin(frame.angle)) * unit,
+    y: (dx * Math.sin(frame.angle) + dy * Math.cos(frame.angle)) * unit,
+    scale: span * unit,
   };
 }

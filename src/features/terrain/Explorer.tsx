@@ -574,7 +574,8 @@ function MapView({
           style={{ fontSize: 10 }}
           color="#DFE7EC"
         >
-          USDA NAIP · USGS 3DEP · © OpenStreetMap contributors
+          {hole.land.preview && !hole.land.preview.naip ? 'USGS imagery' : 'USDA NAIP'} · USGS 3DEP
+          · © OpenStreetMap contributors
         </Txt>
       </View>
       {showPin && (
@@ -647,11 +648,9 @@ function MapView({
           <View style={styles.line} />
           <Txt variant="strong">About this map</Txt>
           <Txt variant="caption" color={c.secondary}>
-            September 2025 USDA aerial photography over USGS terrain. Trees and buildings are
-            estimated from 2016 lidar and mapped footprints. Water edges and channel widths are
-            approximate. Features may have changed or be missing. The route, tee and flag positions
-            are approximate. Changing tees changes scorecard yards only. Aiming and shots are
-            simulated.
+            {hole.land.preview
+              ? 'Public aerial photography and USGS elevation with OpenStreetMap routes, buildings and water where mapped. Tree positions are estimated from the image. Tree and building heights are illustrative. Routes and green positions are approximate. No verified scorecard or daily pins.'
+              : 'September 2025 USDA aerial photography over USGS terrain. Trees and buildings are estimated from 2016 lidar and mapped footprints. Water edges and channel widths are approximate. Features may have changed or be missing. The route, tee and flag positions are approximate. Changing tees changes scorecard yards only. Aiming and shots are simulated.'}
           </Txt>
           <Tap
             style={styles.row}

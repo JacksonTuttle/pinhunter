@@ -60,7 +60,15 @@ export function GreenNumbers({
   );
 }
 
-export function GreenSummary({ yards, source }: { yards: GreenYards; source: string }) {
+export function GreenSummary({
+  yards,
+  source,
+  routeEnd = false,
+}: {
+  yards: GreenYards;
+  source: string;
+  routeEnd?: boolean;
+}) {
   return (
     <View style={{ alignItems: 'stretch', gap: space.xs }}>
       <Txt variant="caption" color={c.secondary} style={{ textAlign: 'center' }}>
@@ -69,7 +77,7 @@ export function GreenSummary({ yards, source }: { yards: GreenYards; source: str
       <GreenNumbers yards={yards} />
       <Txt variant="caption" color={c.secondary} style={{ textAlign: 'center' }}>
         {yards.front === undefined ? 'Green edges unavailable. ' : ''}
-        Mapped center · Daily pin unknown
+        {routeEnd ? 'Center estimated from route end' : 'Mapped center'} · Daily pin unknown
       </Txt>
     </View>
   );

@@ -2,7 +2,7 @@ import { interpolate, type Ground, type MappedHole } from './land.ts';
 import { hasCarry, type Club } from '../play/bag.ts';
 
 // Local WGS84 east/north scale compensates for rounded map dimensions.
-export function mapYards(a: Ground, b: Ground, hole: MappedHole) {
+export function mapYards(a: Ground, b: Ground, hole: Pick<MappedHole, 'land'>) {
   const { area } = hole.land;
   const rad = Math.PI / 180;
   const latitude = (area.north - ((a.z + b.z) * 0.5 * area.latitude) / area.depth) * rad;

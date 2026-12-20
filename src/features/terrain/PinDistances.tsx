@@ -23,6 +23,7 @@ export function PinDistances({ hole, source, yards, legs, children }: Props) {
     <>
       <GreenSummary
         yards={yards}
+        routeEnd={!!hole.land.preview && !hole.green}
         source={source === 'Ball' ? 'From demo ball' : 'From Scout golfer'}
       />
       <View style={styles.line} />

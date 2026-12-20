@@ -1,4 +1,5 @@
 import { Preview } from './Preview';
+import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -26,18 +27,20 @@ export function CoursePicker({
   select,
   close,
   scoutOnly,
+  initialPreview,
 }: {
   card: Card;
   select: (card: Card) => void;
   close: () => void;
   scoutOnly: boolean;
+  initialPreview?: Site;
 }) {
   const [query, search] = useState('');
   const [origin, setOrigin] = useState<Coordinates>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [limit, setLimit] = useState(18);
-  const [preview, show] = useState<Site>();
+  const [preview, show] = useState<Site | undefined>(initialPreview);
   const list = useRef<ScrollViewInstance>(null);
   function firstResult() {
     list.current?.scrollTo({ y: 0, animated: false });
@@ -123,7 +126,18 @@ export function CoursePicker({
       }
     >
       {preview ? (
-        <Preview open={open} site={preview} back={() => show(undefined)} />
+        <Preview
+          open={open}
+          site={preview}
+          back={() => show(undefined)}
+          scout={(index) => {
+            close();
+            router.push({
+              pathname: '/scout',
+              params: { preview: String(preview.id), hole: String(index) },
+            });
+          }}
+        />
       ) : (
         <>
           {!!message && (
@@ -150,8 +164,8 @@ export function CoursePicker({
                       (site.card
                         ? '18 holes'
                         : site.holes
-                          ? site.holes.length + ' holes, aerial preview'
-                          : 'Preview only') +
+                          ? site.holes.length + ' holes, 2D and 3D preview'
+                          : '2D and 3D course overview') +
                       (miles !== undefined ? ', ' + miles.toFixed(1) + ' miles' : ''),
                   }}
                   onPress={() => {
@@ -172,8 +186,8 @@ export function CoursePicker({
                           ? 'Scout · 18 holes'
                           : 'Play · 18 holes'
                         : site.holes
-                          ? '2D · ' + site.holes.length + ' holes'
-                          : 'Aerial preview'}
+                          ? '2D / 3D · ' + site.holes.length + ' holes'
+                          : '2D / 3D overview'}
                     </Txt>
                   </View>
                   {miles !== undefined && <Txt variant="caption">{miles.toFixed(1)} mi</Txt>}
