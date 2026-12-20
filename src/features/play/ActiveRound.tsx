@@ -61,7 +61,7 @@ export default function ActiveRound() {
   const { entry } = useLocalSearchParams<{ entry?: string }>();
   if (!data.active)
     return (
-      <Screen title="Play">
+      <Screen title="Play" demo={false}>
         <Button label="Round setup" onPress={() => router.replace('/play')} />
       </Screen>
     );

@@ -12,7 +12,7 @@ import {
 } from '@/features/play/yardages';
 import { TeePicker, Eleventh } from '@/features/play/YardageGuide';
 import { courseFor } from '@/features/play/golf';
-import { Button, Tap, Txt, Demo, styles } from '@/ui/components';
+import { Button, Tap, Txt, Demo, Screen, styles } from '@/ui/components';
 import { ChevronLeft, ChevronRight, ChevronDown } from '@/ui/icons';
 import { colors as c } from '@/ui/theme';
 import { Sheet } from '@/ui/Sheet';
@@ -40,6 +40,13 @@ export default function Scout() {
       : cards.find((card) => card.version === version);
   if (preview !== undefined && !base)
     return <CourseScout siteId={Number(preview)} initialHole={Number(hole)} exit={leave} />;
+  if (version !== undefined && !base)
+    return (
+      <Screen title="Course map unavailable" back demo={false}>
+        <Txt>This link points to a course edition that isn’t available on this device.</Txt>
+        <Button label="Go to Play" onPress={() => router.replace('/play')} />
+      </Screen>
+    );
   const card = selectCard(base ?? defaultCard, tee);
   const initialHole = Number(hole);
   return (

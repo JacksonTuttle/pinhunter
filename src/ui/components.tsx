@@ -238,13 +238,13 @@ export function Screen({
   subtitle,
   children,
   back = false,
-  demo = true,
+  demo,
 }: {
   title: string;
   subtitle?: string;
   children: ReactNode;
   back?: boolean;
-  demo?: boolean;
+  demo: boolean;
 }) {
   const insets = useSafeAreaInsets();
   return (

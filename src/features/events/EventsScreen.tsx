@@ -10,7 +10,14 @@ import { photos } from '@/ui/photos';
 import { useGame } from '@/services/GameProvider';
 import { toggle } from '@/services/progress';
 import { EventRow, Teams, useSchedule } from './Schedule';
-import { calendarDay, eventDate, exhibition, formats, type Competition } from './scheduleModel';
+import {
+  calendarDay,
+  eventDate,
+  exhibition,
+  formats,
+  isLocalEvent,
+  type Competition,
+} from './scheduleModel';
 
 export default function EventsScreen() {
   const { data, update } = useGame();
@@ -63,7 +70,7 @@ export default function EventsScreen() {
     setName('');
   }
   return (
-    <Screen title="Events">
+    <Screen title="Events" demo={false}>
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
           <Button label="Create event" icon={Plus} onPress={() => setMode('create')} />
@@ -215,7 +222,8 @@ export default function EventsScreen() {
               />
               {upcoming[0] && (
                 <Txt variant="caption" color={c.secondary}>
-                  Try {upcoming[0].code} for {upcoming[0].name}.
+                  {isLocalEvent(upcoming[0]) ? 'Your code' : 'Demo code'} · {upcoming[0].code} for{' '}
+                  {upcoming[0].name}
                 </Txt>
               )}
             </>

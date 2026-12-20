@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { TeamAvatar, useSchedule } from '@/features/events/Schedule';
-import { teams, exhibition, past } from '@/features/events/scheduleModel';
+import { teams, exhibition, isLocalEvent, past } from '@/features/events/scheduleModel';
 import { dateLabel, relativeLabel } from '@/features/play/golf';
 import { Button, Screen, Txt, styles } from '@/ui/components';
 import { colors as c } from '@/ui/theme';
@@ -15,14 +15,19 @@ export default function EventDetail() {
   const event = all.find((e) => e.id === id);
   if (!event)
     return (
-      <Screen title="Event unavailable" back>
+      <Screen title="Event unavailable" back demo={false}>
         <Txt>Check the event on the device where it was created.</Txt>
       </Screen>
     );
   const active = id === exhibition.id;
   const joined = data.attending.includes(id);
   return (
-    <Screen back title={event.name} subtitle={'Eagle Hills · ' + event.holes + ' holes'}>
+    <Screen
+      back
+      title={event.name}
+      subtitle={'Eagle Hills · ' + event.holes + ' holes'}
+      demo={!isLocalEvent(event)}
+    >
       <Txt variant="label" color={c.lightGold}>
         {event.format.toUpperCase()}
       </Txt>
@@ -35,7 +40,9 @@ export default function EventDetail() {
       {upcoming.includes(event) ? (
         <>
           <View style={styles.line} />
-          <Txt variant="strong">Local code · {event.code}</Txt>
+          <Txt variant="strong">
+            {isLocalEvent(event) ? 'Local code' : 'Demo code'} · {event.code}
+          </Txt>
           <Button
             label={joined ? 'Leave event' : 'Join event'}
             secondary={joined}

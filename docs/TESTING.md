@@ -46,6 +46,13 @@ Use the [launch instructions](../README.md). Keep sample and entered scores clea
 6. Create an event, try its local code, leave and rejoin. Save and reuse a format. Check the example four-team leaderboard and previous results. No registration should leave the device.
 7. Open each drill, complete and undo a step, and complete the plan. Starting another session should retain the earned 50 minutes. Confirm the video placeholder has no false playback affordance.
 
+## Links and demo labels
+
+- Open `/scorecard?id=missing` and `/scout?version=missing`. Expect an unavailable message with a working route to History or Play. Check that `/scout` still opens Eagle Hills and an older Willow Lakes preview link opens the published course.
+- With a saved round and no accuracy entries, check Fairways and Greens in Stats. Follow the hint in Score, record a directional miss with an arrow and an unspecified miss with “Miss only.”
+- Create an event and reload. Check its detail, code, RSVP and Home row. Only example events and codes should carry Demo labels. Open a sample scorecard from History and confirm it stays read-only.
+- Finish a drill, reload and confirm its planned minutes count toward the weekly goal without a page-wide Demo label.
+
 ## Profile and score history
 
 1. Check a clean installation for empty personal stats and history. Open **View demo stats** and a demo scorecard. Confirm no edit or practice controls. Back out and verify personal filters and saved rounds are unchanged.

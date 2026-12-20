@@ -10,6 +10,7 @@ import {
   calendarDay,
   eventDate,
   fixtures,
+  isLocalEvent,
   schedule,
 } from '../src/features/events/scheduleModel.ts';
 import { markStep, recommend, weekMinutes } from '../src/features/training/practice.ts';
@@ -101,6 +102,15 @@ test('weekly practice counts completed drills, supports undo and retains credit 
   assert.equal(weekMinutes({ ...after, steps: [] }, sunday), 15);
   assert.equal(weekMinutes(after, monday), 0);
 });
+
+test('only events created on this device count as personal, even after reload', () => {
+  const event = { ...fixtures[0]!, id: 'local-1234' };
+  const stored = decode(JSON.stringify({ ...initialProgress, localEvents: [event] }));
+  const list = schedule(stored.localEvents!);
+  assert.deepEqual(list.all.filter(isLocalEvent), [event]);
+  assert.ok(list.active.every((e) => !isLocalEvent(e)));
+});
+
 test('local tournaments reject invalid calendar dates and move into results after their scheduled day', () => {
   const now = new Date(2027, 1, 28, 18);
   assert.equal(calendarDay(now), '2027-02-28');

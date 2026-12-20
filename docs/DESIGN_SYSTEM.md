@@ -39,6 +39,8 @@ Use full-width imagery outside the 22-point text gutter. Place gradients behind 
 
 ## Personal screens
 
+Set `demo` explicitly on every `Screen`. Reserve a header-level Demo label for pages of sample data. In a mixed list, identify the sample rows and codes individually. Keep saved events and earned practice progress personal. Describe drill credit as planned minutes.
+
 Keep the Home photo full width. Use a person icon until setup, then show the saved initial. Offer profile or bag setup below the metrics without blocking play. Use dashes for missing averages and a count when no handicap is set. The [profile editor](previews/profile.png) pairs the selected course with a checkmark and highlighted border. Keep the preferred tee picker consistent with Play.
 
 Keep [personal stats](previews/personal-stats.png) separate from the demo screen. Both previews use test entries. Show no demo badge on personal scorecards. Use a labeled checkbox during review and on saved cards to identify practice rounds.

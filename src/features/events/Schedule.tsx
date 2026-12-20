@@ -5,7 +5,7 @@ import { Tap, Txt, styles } from '@/ui/components';
 import { Check, ChevronRight } from '@/ui/icons';
 import { colors as c } from '@/ui/theme';
 import { dateLabel } from '../play/golf';
-import { schedule, teams, type Competition } from './scheduleModel';
+import { isLocalEvent, schedule, teams, type Competition } from './scheduleModel';
 
 export function useSchedule() {
   const { data } = useGame();
@@ -46,6 +46,7 @@ export function Teams() {
 
 export function EventRow({ event }: { event: Competition }) {
   const { data } = useGame();
+  const local = isLocalEvent(event);
   const date = new Date(event.date);
   return (
     <Tap
@@ -70,9 +71,9 @@ export function EventRow({ event }: { event: Competition }) {
       <View style={{ flex: 1, gap: 4 }}>
         <Txt variant="strong">{event.name}</Txt>
         <Txt variant="caption" color={c.secondary}>
-          {event.format} · {event.holes} holes
+          {event.format} · {event.holes} holes{local ? '' : ' · Demo'}
         </Txt>
-        {event.id.startsWith('local-') && (
+        {local && (
           <Txt variant="caption" color={c.mint}>
             Your event
           </Txt>

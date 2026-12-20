@@ -15,6 +15,11 @@ export interface Competition {
   details: string;
   code: string;
 }
+
+export function isLocalEvent(event: Competition) {
+  return event.id.startsWith('local-');
+}
+
 export const fixtures: Competition[] = events.map((e, i) => ({
   ...e,
   code: ['EAGLE', 'NINE', 'PAIRS'][i]!,

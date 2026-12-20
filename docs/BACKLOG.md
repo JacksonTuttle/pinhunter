@@ -37,6 +37,7 @@
 - [ ] Compare forecasts prospectively against later recorded outcomes. Check sample size, calibration by tee and hole, and improvement over the golfer’s overall rate. Add club and approach distance once measured shots are available.
 - [x] Guard continuous hole changes and final review against double-taps. Keep putt and stroke entry immediately available.
 - [x] Preserve layups when inspecting overlapping markers. Offer green inspection from the fixed GPS numbers.
+- [x] Recover from unavailable scorecard and map links, correct miss instructions and separate demo labels from saved activity.
 - [ ] Add recovery and export for damaged local saves, revision-aware edits and durable writes per round. Simulate interrupted saves and low storage.
 - [ ] Add player groups, a separate back nine, measured shot locations, verified club results and penalty details. Write tests for exceptional scores and abandoned holes.
 - [x] Save a local golfer profile, home course and preferred tee. Separate personal scores, practice rounds and read-only demos across Home, Stats and History.

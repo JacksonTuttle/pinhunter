@@ -10,7 +10,7 @@ export default function Notifications() {
     update((d) => (d.seenEvents ? d : { ...d, seenEvents: true }));
   }, [update]);
   return (
-    <Screen back title="Notifications" subtitle="Course updates">
+    <Screen back title="Notifications" subtitle="Course updates" demo>
       <Panel>
         <Txt variant="label" color={c.gold}>
           EVENTS

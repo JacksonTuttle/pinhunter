@@ -11,6 +11,7 @@ import { RoundList } from '../play/RoundList';
 import { stats } from '../stats/metrics';
 import { CourseHero } from './CourseHero';
 import { EventRow, useSchedule } from '../events/Schedule';
+import { isLocalEvent } from '../events/scheduleModel';
 
 export default function HomeScreen() {
   const { data } = useGame();
@@ -19,7 +20,7 @@ export default function HomeScreen() {
   const summary = stats(rounds, length);
   const handicap = data.profile?.handicap;
   const { upcoming } = useSchedule();
-  const events = upcoming.filter((event) => event.id.startsWith('local-'));
+  const events = upcoming.filter(isLocalEvent);
   return (
     <View style={styles.screen}>
       <Background blend />

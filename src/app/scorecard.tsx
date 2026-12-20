@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Correction } from '@/features/play/ScoreEntry';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Scorecard } from '@/features/play/Scorecard';
 import { courseFor, dateLabel, correctScore, isDemo } from '@/features/play/golf';
 import { findScorecard } from '@/features/play/history';
 import { PracticeToggle } from '@/features/play/PracticeToggle';
 import { useGame } from '@/services/GameProvider';
-import { Screen, Txt } from '@/ui/components';
+import { Button, Screen, Txt } from '@/ui/components';
 
 export default function RoundDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -16,7 +16,12 @@ export default function RoundDetail() {
   const local = round && !isDemo(round);
   const close = () => setEditing(null);
   return (
-    <Screen title={courseFor(round?.card).name} subtitle="Scorecard" back demo={!!round && !local}>
+    <Screen
+      title={round ? courseFor(round.card).name : 'Scorecard unavailable'}
+      subtitle={round ? 'Scorecard' : undefined}
+      back
+      demo={!!round && !local}
+    >
       {round ? (
         <>
           <Txt variant="strong">
@@ -52,7 +57,10 @@ export default function RoundDetail() {
           )}
         </>
       ) : (
-        <Txt>Round unavailable on this device.</Txt>
+        <>
+          <Txt>This round couldn’t be found on this device.</Txt>
+          <Button label="View round history" onPress={() => router.replace('/history')} />
+        </>
       )}
     </Screen>
   );

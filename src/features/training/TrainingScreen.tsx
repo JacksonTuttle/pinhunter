@@ -24,7 +24,7 @@ export default function TrainingScreen() {
   const done = drills.reduce((n, d) => n + completedSteps(d, data.steps), 0);
   const minutes = weekMinutes(data, new Date());
   return (
-    <Screen title="Training">
+    <Screen title="Training" demo={false}>
       <Tap style={{ overflow: 'hidden', borderRadius: 10 }} onPress={() => setOpened(drill)}>
         <Image
           accessible={false}
@@ -72,7 +72,7 @@ export default function TrainingScreen() {
           />
         </View>
         <Txt variant="caption" color={c.secondary}>
-          Finish a drill to add its minutes. Resets Monday.
+          Finish a drill to add its planned minutes. Resets Monday.
         </Txt>
       </View>
       <View>

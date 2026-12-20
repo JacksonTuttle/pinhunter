@@ -9,7 +9,9 @@
 - **Q01** · On all four browser widths a rapid double-tap advanced one hole and a later deliberate tap advanced again. In a separate nine-hole test, a putt edit survived offline entry and reload. Review resisted a second tap, then a rejected final write recovered with one saved card.
 - **Q02** · All 32 simulated GPS combinations below now open green details and preserve the layup. The fixed GPS yardages open the same sheet. Verified direct overlap after a drag, weak accuracy, fresh position recovery and pin inspection with a 75-yard leave in both Scout views. See [regression checks](TESTING.md#ui-and-native-quality-review).
 
-Keep the pennant, course-led opening, Playfair and Inter pairing, navy and champagne palette, signed scorecard markings and the simultaneous carry and approach readings. Preserve Expo Router, the five equal tabs, local repository, course editions and replaceable renderer. The [standing standards](UI_UX_STANDARDS.md) apply to future work. This review changes documentation only.
+**P1 follow-up** · Q03–Q05 are implemented. [Browser checks](TESTING.md#links-and-demo-labels) confirmed missing scorecards and unknown course editions lead back to History or Play. The default and older Willow Lakes links still work. Both miss charts describe the current controls. A saved event, a practice round and credited drill minutes retained their personal labels after reload. Sample cards stayed read-only.
+
+Keep the pennant, course-led opening, Playfair and Inter pairing, navy and champagne palette, signed scorecard markings and the simultaneous carry and approach readings. Preserve Expo Router, the five equal tabs, local repository, course editions and replaceable renderer. The [standing standards](UI_UX_STANDARDS.md) apply to future work. The tables below retain the original findings for comparison.
 
 ## How to read the findings
 

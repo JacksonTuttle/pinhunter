@@ -103,13 +103,13 @@ The caddie is an early statistical model based on self-reported results. It has 
 
 ## What works
 
-| Tab      | Actions                                                                                                                                |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Home     | Start or resume play, inspect recent rounds and upcoming events, open the profile and notifications.                                   |
-| Stats    | Explore scoring and putting by date, compare rounds, filter by length or source, and review scoring mix, fairways, greens and clubs.   |
-| Play     | Scout the course, aim on the overhead photo or in 3D, record or undo demo shots and correct active or saved scorecards.                |
-| Events   | Create events, try local codes, save formats and RSVP. The 2v2v2v2 standings and completed example are static demos.                   |
-| Training | Follow a suggested drill, track three practice categories and work toward a weekly goal. Video and swing analysis are future features. |
+| Tab      | Actions                                                                                                                                      |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home     | Start or resume play, inspect recent rounds and upcoming events, open the profile and notifications.                                         |
+| Stats    | Explore scoring and putting by date, compare rounds, filter by length or source, and review scoring mix, fairways, greens and clubs.         |
+| Play     | Scout the course, aim on the overhead photo or in 3D, record or undo demo shots and correct active or saved scorecards.                      |
+| Events   | Create events, try local codes, save formats and RSVP. Sample events, codes and standings are labeled Demo.                                  |
+| Training | Follow a suggested drill, track completed steps and earn planned minutes toward a weekly goal. Video and swing analysis are future features. |
 
 The demo estimate is fixed at 8.0. The demo bag includes a 290-yard driver and 185-yard 7-iron. Planning uses these labeled estimates until you save a personal bag. Local progress remains on this installation. Events, codes and RSVPs do not contact anyone. Clearing app storage can erase progress.
 

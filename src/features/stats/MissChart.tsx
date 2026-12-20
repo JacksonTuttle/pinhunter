@@ -79,7 +79,7 @@ export function MissChart(values: Record<Target, Distribution>) {
         <Txt variant="caption" color={c.secondary}>
           {hits
             ? 'You hit every logged target in this selection.'
-            : 'Under Fairway & green in Score, choose No to record a miss.'}
+            : 'In Score, tap an arrow to record the direction of a miss. Choose “Miss only” to skip the direction.'}
         </Txt>
       )}
     </View>
