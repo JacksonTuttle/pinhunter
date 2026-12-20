@@ -4,6 +4,24 @@ export const tees = ['Black', 'White', 'Gold', 'Red'] as const;
 const blueTees = ['Blue', 'White', 'Gold', 'Red'] as const;
 const willowTees = ['Black', 'Blue', 'White', 'Green'] as const;
 export const courses = {
+  'river-wilds-2026': {
+    id: 483073817,
+    name: 'River Wilds',
+    fullName: 'River Wilds Golf Club',
+    location: 'Blair, NE',
+    tees: blueTees,
+    source: 'https://www.nebgolf.org/course-directory/river-wilds-golf-course/',
+    credit: 'Nebraska Golf Association',
+  },
+  'quarry-oaks-2026': {
+    id: 296308071,
+    name: 'Quarry Oaks',
+    fullName: 'Quarry Oaks Golf Club',
+    location: 'Ashland, NE',
+    tees: ['I', 'II', 'III', 'IV'],
+    source: 'https://www.nebgolf.org/course-directory/quarry-oaks-golf-club/',
+    credit: 'Nebraska Golf Association',
+  },
   'eagle-hills-2026': {
     id: 184522769,
     name: 'Eagle Hills',
@@ -89,6 +107,8 @@ export const willowCard = firstTee('willow-lakes-2026');
 export const bensonCard = firstTee('benson-park-2026');
 export const bayCard = firstTee('bay-hills-2026');
 export const ashlandCard = firstTee('ashland-2026');
+export const riverCard = firstTee('river-wilds-2026');
+export const quarryCard = firstTee('quarry-oaks-2026');
 export const cards = [
   defaultCard,
   taraCard,
@@ -97,6 +117,8 @@ export const cards = [
   bensonCard,
   bayCard,
   ashlandCard,
+  riverCard,
+  quarryCard,
 ];
 export function teesFor(card: Card): readonly Tee[] {
   return courses[card.version].tees;
@@ -250,6 +272,48 @@ const bayRows = [
   [3, 181, 153, 126, 111],
   [4, 339, 316, 306, 255],
 ] as const;
+// River Wilds. Par, Blue, White, Gold, Red.
+const riverRows = [
+  [4, 325, 316, 260, 254],
+  [4, 384, 353, 315, 309],
+  [5, 510, 490, 432, 369],
+  [3, 174, 162, 130, 124],
+  [4, 420, 411, 358, 352],
+  [5, 526, 504, 418, 418],
+  [3, 147, 117, 112, 107],
+  [4, 389, 364, 294, 289],
+  [4, 402, 384, 327, 322],
+  [4, 408, 391, 322, 317],
+  [4, 355, 340, 294, 289],
+  [5, 486, 471, 390, 385],
+  [5, 518, 503, 440, 427],
+  [3, 155, 132, 110, 110],
+  [4, 385, 355, 345, 323],
+  [4, 424, 392, 338, 333],
+  [3, 215, 175, 129, 129],
+  [4, 339, 323, 290, 284],
+] as const;
+// Quarry Oaks. Par, I, II, III, IV.
+const quarryRows = [
+  [4, 410, 385, 360, 289],
+  [4, 382, 346, 317, 275],
+  [4, 446, 406, 370, 312],
+  [3, 176, 149, 124, 83],
+  [4, 381, 355, 326, 290],
+  [5, 502, 487, 431, 342],
+  [4, 458, 396, 366, 247],
+  [3, 208, 188, 163, 127],
+  [5, 548, 507, 481, 295],
+  [4, 440, 409, 392, 260],
+  [3, 203, 173, 154, 128],
+  [5, 569, 524, 476, 430],
+  [4, 486, 415, 386, 294],
+  [4, 424, 395, 361, 270],
+  [3, 220, 183, 135, 75],
+  [4, 443, 414, 402, 309],
+  [4, 394, 376, 320, 285],
+  [5, 523, 496, 471, 410],
+] as const;
 // Ashland. Par, Black, White, Gold, Red.
 const ashlandRows = [
   [5, 439, 424, 390, 312],
@@ -294,6 +358,8 @@ const published = {
   'benson-park-2026': build(bensonRows, bensonCard),
   'bay-hills-2026': build(bayRows, bayCard),
   'ashland-2026': build(ashlandRows, ashlandCard),
+  'river-wilds-2026': build(riverRows, riverCard),
+  'quarry-oaks-2026': build(quarryRows, quarryCard),
 } satisfies Record<Card['version'], Map<Tee, readonly Hole[]>>;
 const short = build(rows, defaultCard, true);
 

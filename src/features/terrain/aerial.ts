@@ -1,6 +1,19 @@
-import { eagle, goodman, tara, willow, benson, bay, ashland, type Land } from './land';
+import {
+  eagle,
+  goodman,
+  tara,
+  willow,
+  benson,
+  bay,
+  ashland,
+  river,
+  quarry,
+  type Land,
+} from './land';
 
 const photos = new Map<Land, number>([
+  [river, require('../../../assets/course/river-wilds.jpg')],
+  [quarry, require('../../../assets/course/quarry-oaks.jpg')],
   [eagle, require('../../../assets/course/eagle-hills.jpg')],
   [tara, require('../../../assets/course/tara-hills.jpg')],
   [goodman, require('../../../assets/course/johnny-goodman.jpg')],

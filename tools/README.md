@@ -24,7 +24,7 @@ npm.cmd run check
 
 ## Playable course photographs
 
-The preview pipeline skips playable listings. For Willow Lakes, Benson Park, Bay Hills and Ashland the original terrain and scenery JSON moved to `assets/course` when the courses gained scorecards. To reproduce their higher resolution photos from the repository root, set `$packages` as above and run the following command.
+The preview pipeline skips playable listings. River Wilds and Quarry Oaks retain their original 1,536-pixel USGS preview photos in `assets/course`. Preserve the [hand-traced roofs and mapping notes](../docs/COURSE_DATA.md#river-wilds-and-quarry-oaks) during any rebuild. For Willow Lakes, Benson Park, Bay Hills and Ashland the original terrain and scenery JSON moved to `assets/course` when the courses gained scorecards. To reproduce their higher resolution photos from the repository root, set `$packages` as above and run the following command.
 
 ```powershell
 uv run @packages python tools/recent_aerials.py --playable

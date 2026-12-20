@@ -4,7 +4,7 @@ import { ExternalLink } from '@/ui/icons';
 import { colors as c } from '@/ui/theme';
 import { type Card, type Tee, courses, teesFor, holesFor, layout, teeLabel } from './yardages';
 
-const swatch: Record<Tee, string> = {
+const swatch: Partial<Record<Tee, string>> = {
   Black: '#03090F',
   Blue: '#58A6FF',
   White: '#FFF',
@@ -38,7 +38,7 @@ export function TeePicker({
             onPress={() => select(next)}
           >
             <View style={[styles.row, { gap: 4 }]}>
-              <View style={[s.dot, { backgroundColor: swatch[tee] }]} />
+              {swatch[tee] && <View style={[s.dot, { backgroundColor: swatch[tee] }]} />}
               <Txt
                 variant="caption"
                 color={active ? c.lightGold : c.pearl}

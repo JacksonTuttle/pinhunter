@@ -73,7 +73,7 @@ test('GIR misses follow the approach direction, independent of the camera', () =
   assert.equal(estimate(0, [52, 380], [-35, 384]).at(-1)?.result, 'Long');
 });
 
-test('all seven courses have reachable greens and fairways, including behind the center', () => {
+test('all nine courses have reachable greens and fairways, including behind the center', () => {
   let greens = 0,
     fairways = 0;
   for (const card of cards) {
@@ -84,7 +84,10 @@ test('all seven courses have reachable greens and fairways, including behind the
       assert.equal(reading(yards)?.field, 'gir');
       assert.equal(reading(yards)?.result, 'Hit');
       greens++;
-      if (par !== 3) {
+      if (card.version === 'river-wilds-2026' && index === 9) {
+        // The mapped route misses the cut at this dogleg. Don't claim a fairway.
+        assert.deepEqual(reading(yards * 0.65), { field: 'fairway', stroke: 1, result: 'Unclear' });
+      } else if (par !== 3) {
         assert.ok(
           Array.from({ length: 12 }, (_, i) => yards * (0.3 + 0.05 * i)).some((y) => {
             const first = reading(y);
@@ -103,7 +106,7 @@ test('all seven courses have reachable greens and fairways, including behind the
       assert.equal(toDemo(hole, world, yards).y, yards);
     }
   }
-  assert.deepEqual([greens, fairways], [126, 96]);
+  assert.deepEqual([greens, fairways], [162, 123]);
 });
 
 test('edge calls, missing shots and original practice layouts never fill a result', () => {

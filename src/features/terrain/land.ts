@@ -9,6 +9,8 @@ import { playingSurface } from './turf.ts';
 import willowMap from '../../../assets/course/willow-lakes.json' with { type: 'json' };
 import bensonMap from '../../../assets/course/benson-park.json' with { type: 'json' };
 import bayMap from '../../../assets/course/bay-hills.json' with { type: 'json' };
+import riverMap from '../../../assets/course/river-wilds.json' with { type: 'json' };
+import quarryMap from '../../../assets/course/quarry-oaks.json' with { type: 'json' };
 import ashlandMap from '../../../assets/course/ashland.json' with { type: 'json' };
 import { elevation } from './elevation.ts';
 import { routes } from './routes.ts';
@@ -174,7 +176,11 @@ export const { land: willow, holes: willowHoles } = publishedMap('willow-lakes-2
 export const { land: benson, holes: bensonHoles } = publishedMap('benson-park-2026', bensonMap);
 export const { land: bay, holes: bayHoles } = publishedMap('bay-hills-2026', bayMap);
 export const { land: ashland, holes: ashlandHoles } = publishedMap('ashland-2026', ashlandMap);
+export const { land: river, holes: riverHoles } = publishedMap('river-wilds-2026', riverMap);
+export const { land: quarry, holes: quarryHoles } = publishedMap('quarry-oaks-2026', quarryMap);
 const layouts = {
+  'river-wilds-2026': riverHoles,
+  'quarry-oaks-2026': quarryHoles,
   'eagle-hills-2026': holes,
   'tara-hills-2026': mappedRoutes(tara, taraRoutes),
   'johnny-goodman-2026': mappedRoutes(goodman, goodmanRoutes),

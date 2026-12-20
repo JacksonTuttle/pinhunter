@@ -174,10 +174,6 @@ export const previewMaps: Record<number, { photo: number; load: () => PreviewPac
     photo: require('../../../assets/previews/296308070.jpg'),
     load: () => require('../../../assets/previews/296308070.json'),
   },
-  296308071: {
-    photo: require('../../../assets/previews/296308071.jpg'),
-    load: () => require('../../../assets/previews/296308071.json'),
-  },
   296308072: {
     photo: require('../../../assets/previews/296308072.jpg'),
     load: () => require('../../../assets/previews/296308072.json'),
@@ -393,10 +389,6 @@ export const previewMaps: Record<number, { photo: number; load: () => PreviewPac
   448134487: {
     photo: require('../../../assets/previews/448134487.jpg'),
     load: () => require('../../../assets/previews/448134487.json'),
-  },
-  483073817: {
-    photo: require('../../../assets/previews/483073817.jpg'),
-    load: () => require('../../../assets/previews/483073817.json'),
   },
   487441984: {
     photo: require('../../../assets/previews/487441984.jpg'),

@@ -39,7 +39,7 @@ The [Nebraska Golf Association hole table](https://www.nebgolf.org/course-direct
 
 ## Additional Omaha-area scorecards
 
-The Nebraska Golf Association tables below supply hole order, pars, tee colors and yardages for four 2026 editions. Checked December 19, 2026. The [scorecard tests](../tests/metro.test.ts) compare every hole, each nine and the totals. The first listed tee is the default.
+The Nebraska Golf Association tables below supply hole order, pars, tee names and yardages for six 2026 editions. Checked December 19, 2026. The [scorecard tests](../tests/metro.test.ts) compare every hole, each nine and the totals. The first listed tee is the default.
 
 | Course                                                                             | Par | 18-hole lengths in yards                             |
 | ---------------------------------------------------------------------------------- | --: | ---------------------------------------------------- |
@@ -47,6 +47,8 @@ The Nebraska Golf Association tables below supply hole order, pars, tee colors a
 | [Benson Park](https://www.nebgolf.org/course-directory/benson-golf-course/)        |  72 | Blue 6,702 · White 6,318 · Gold 5,506 · Red 5,146    |
 | [Bay Hills](https://www.nebgolf.org/course-directory/bay-hills-golf-club/)         |  72 | Blue 6,411 · White 6,028 · Gold 5,588 · Red 4,803    |
 | [Ashland](https://www.nebgolf.org/course-directory/ashland-golf-club/)             |  71 | Black 6,242 · White 5,933 · Gold 5,584 · Red 4,816   |
+| [River Wilds](https://www.nebgolf.org/course-directory/river-wilds-golf-course/)   |  72 | Blue 6,562 · White 6,183 · Gold 5,304 · Red 5,141    |
+| [Quarry Oaks](https://www.nebgolf.org/course-directory/quarry-oaks-golf-club/)     |  72 | I 7,213 · II 6,604 · III 6,035 · IV 4,721            |
 
 - The [Willow Lakes comparison card](https://www.golfusainfo.com/clubs/willow-lakes-golf-course-bellevue-ne/) uses different tee names. We use the association’s colors. [Benson Park](https://18birdies.com/golf-courses/club/b49ea430-86ac-11e4-8c28-020000005b00/benson-park-championship-golf-course) also lists a 6,702-yard layout. [Ashland Golf Club](https://www.ashlandgolfclub.com/golf/course) confirms par 71 and 6,242 yards.
 - **Bay Hills, hole 4 from Red** uses 269 yards from [Golfify](https://www.golfify.io/courses/bay-hills-golf-course). The [association](https://www.nebgolf.org/course-directory/bay-hills-golf-club/) lists 369 for that hole. Only 269 adds up to its published 2,343-yard front nine and 4,803-yard total. The yardage guide calls out the discrepancy. Verify against the tee sign.
@@ -55,7 +57,7 @@ The Nebraska Golf Association tables below supply hole order, pars, tee colors a
 
 The [directory](../src/features/courses/nebraska.ts) and [preview routes](../src/features/courses/outlines.ts) derive from the [Geofabrik Nebraska extract](https://download.geofabrik.de/north-america/us/nebraska.html) of © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), December 19, 2026. These data and the playable course routes are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The directory uses named golf course ways, approximate bounds centers, and available address cities. It omits practice ranges, mini golf, duplicate names and some subdivisions. It is incomplete and does not certify public access or operating status.
 
-Beyond the seven playable courses, 46 sites have 657 numbered routes. Each set contains exactly 9 or 18 ways with consecutive unique hole references and every route node inside the site polygon. Another 88 sites have an overview. All 134 previews support map measurements. These are scouting estimates only. A mapped route never supplies a published tee length, par, scorecard or live GPS.
+Beyond the nine playable courses, 44 sites have 621 numbered routes. Each set contains exactly 9 or 18 ways with consecutive unique hole references and every route node inside the site polygon. Another 88 sites have an overview. All 132 previews support map measurements. These are scouting estimates only. A mapped route never supplies a published tee length, par, scorecard or live GPS.
 
 ### Preview maps
 
@@ -67,7 +69,7 @@ The [map builder](../tools/build_previews.py) reduces a 2,048-pixel aerial to 1,
 
 The [scenery importer](../tools/preview_scenery.py) uses © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ways from the Nebraska extract dated December 19, 2026. Supply the derived geographic data under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Water triangles follow the ground mesh. Channel widths are estimated at 4, 6 and 12 metres for streams, canals and rivers. Building heights use mapped heights, levels at three metres each or a five-metre illustration. Candidate canopy locations use dark green aerial contrast outside mapped water, roofs and golf features. Ten-metre tree heights are illustrative. Water, buildings and tree positions can be missing or misclassified. Do not use them to judge clearance or hazard boundaries.
 
-A green match requires one mapped polygon of 50–2,200 square metres containing its centroid and within two metres of the route end. **631 of 657** preview routes matched. They use that centroid with estimated front and back intersections. The other 26 show only an estimated center at the route end. None establishes the daily pin. Overviews have no numbered flags and use two user-selected points.
+A green match requires one mapped polygon of 50–2,200 square metres containing its centroid and within two metres of the route end. **595 of 621** preview routes matched. They use that centroid with estimated front and back intersections. The other 26 show only an estimated center at the route end. None establishes the daily pin. Overviews have no numbered flags and use two user-selected points.
 
 ### Extending coverage
 
@@ -75,9 +77,15 @@ A green match requires one mapped polygon of 50–2,200 square metres containing
 2. Generate the [aerial and terrain files](../tools/README.md). Verify bounds, map alignment, elevation changes and visible features. Check numbered holes and unresolved green matches. Keep incomplete courses in preview.
 3. To enable a playable round, independently check published pars, lengths, tees and any course variations. Review each route, green and tee location. Add a versioned card, map and site link together. Test persistence, scoring, estimates, GPS, graphics fallback and field alignment. Keep every prior edition readable.
 
-The 126 playable holes use the local assets below.
+The 162 playable holes use the local assets below.
 
 ## Bundled maps
+
+### River Wilds and Quarry Oaks
+
+The [course assets](../assets/course) use the original [preview map](#preview-maps) bounds, USGS imagery at 1,536 × 1,536, 3DEP terrain, OSM routes and matched greens for River Wilds (483073817) and Quarry Oaks (296308071). Each has 18 distinct green outlines. River Wilds has no roof outlines in the extract. Eleven approximate roofs were traced from the same aerial and modeled at an illustrative five metres. Quarry Oaks has six mapped roofs. Scenery and tee positions need field review.
+
+The River Wilds 10 route misses the mapped fairway. Leave the drive result for the golfer. Quarry Oaks 9 has a short mapped line of about 392 yards and a ridge across the approach. The Tee I scorecard is 548 yards. Scout uses one approximate start for every tee. Respect the route distance filter when using GPS.
 
 ### Willow Lakes, Benson Park, Bay Hills and Ashland
 
@@ -99,7 +107,7 @@ The [water mesh](../src/features/terrain/water.ts) for Eagle Hills, Tara Hills a
 
 These layers may omit, misplace or misclassify features. They do not establish current tree cover, hazard boundaries, water levels or clearance. The pin chart samples 65 points on the mapped tee-to-center route with the vertical scale enlarged. It describes terrain independently of the golfer and shot target.
 
-All seven playable courses use the centroid of the mapped green polygon at the end of each route. The data store the source green way ID alongside each hole. Eagle Hills Hole 7 uses green 1227473406. These markers approximate green centers. The actual hole cut changes.
+All nine playable courses use the centroid of the mapped green polygon at the end of each route. The data store the source green way ID alongside each hole. Eagle Hills Hole 7 uses green 1227473406. These markers approximate green centers. The actual hole cut changes.
 
 Scout and GPS use the intersections of the approach line with the mapped green outline for front and back. In demo play, apply the mapped depths on either side of center to the simulated ball’s direct distance. The center stays consistent with the selected tee and demo shots. Clamp the front reading at zero. Legacy practice layouts have no matched green edges. No mode supplies a verified daily pin.
 
@@ -124,7 +132,7 @@ Scouting uses a temporary golfer position. The screen-facing golfer marker uses 
 
 The [surface builder](../tools/course_turf.py) clips ways and multipolygons from the December 19, 2026 [Geofabrik Nebraska extract](https://download.geofabrik.de/north-america/us/nebraska.html) to each golf property. [Derived data](../assets/course/turf.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It uses the bundled USDA NAIP and USGS aerials described above. See the [rebuild steps](../tools/README.md).
 
-Of 141 listings, 89 have at least one surface treatment. There are 76 with mapped fairways, 76 with modeled bunker relief and 76 with tall grass patches. These groups overlap. All seven playable courses have all three. At sites without coverage the existing aerial and terrain remain visible.
+Of 141 listings, 89 have at least one surface treatment. There are 76 with mapped fairways, 76 with modeled bunker relief and 76 with tall grass patches. These groups overlap. All nine playable courses have all three. At sites without coverage the existing aerial and terrain remain visible.
 
 - Mapped greens and tees get short grass. On properties with mapped fairways, vegetation outside the cut is treated as rough. Otherwise the builder uses explicit rough boundaries. Tall grass comes from deep rough, meadows, grassland and broad straw-colored patches of aerial imagery. The builder masks out mapped short grass, fairways, sand, water, buildings and other exclusions. Dry turf, paths, outdated imagery and missing boundaries can lead to errors. Grass height and mowing patterns are illustrative.
 - [Shot estimates](../src/features/play/shotAccuracy.ts) use the fairway cuts crossed by the mapped route and the matched green outline. Allow 1.5 metres around the tested edges for a manual call. This margin is a product choice. Map coverage and the marked landing can each introduce larger errors.

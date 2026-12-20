@@ -19,6 +19,8 @@ import {
   goodmanCard,
   cards,
   ashlandCard,
+  quarryCard,
+  riverCard,
   bayCard,
   bensonCard,
   willowCard,
@@ -91,7 +93,17 @@ test('search and optional device sorting keep playable courses and preview-only 
     findCourses('')
       .filter((r) => r.site.card)
       .map((r) => r.site.card),
-    [ashlandCard, bayCard, bensonCard, defaultCard, goodmanCard, taraCard, willowCard],
+    [
+      ashlandCard,
+      bayCard,
+      bensonCard,
+      defaultCard,
+      goodmanCard,
+      quarryCard,
+      riverCard,
+      taraCard,
+      willowCard,
+    ],
   );
   assert.equal(findCourses('  hills TARA  ')[0]?.site.card, taraCard);
   assert.equal(findCourses('nowhere here').length, 0);

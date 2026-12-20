@@ -35,15 +35,23 @@ export function bounded(c: Camera): Camera {
     pitch: clamp(c.pitch, 18 * degrees, 86 * degrees),
   };
 }
-// Back the low camera up a little if a ridge would hide the green. Compare
-// the center ray through the projected cup with its first terrain hit.
-function clearRidge(camera: Camera, pin: Ground) {
+// A visible pin can still have a ridge hiding the approach (Quarry Oaks 9).
+// Keep the tee and ball presets low unless terrain blocks the line of play.
+function clearRidge(camera: Camera, from: Ground, pin: Ground) {
+  // Close to the green, keep enough separation on screen to aim short shots.
+  const longView = separation(from, pin) > camera.range * 1.5;
+  const targets = longView
+    ? [pin, ...[0.5, 0.625, 0.75].map((t) => interpolate(from, pin, t))]
+    : [pin];
   let next = camera;
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < (longView ? 10 : 6); i++) {
     const frame = cameraFrame(next, 1, 1);
-    const p = frame.project(pin);
-    const hit = frame.pick(p.x, p.y);
-    if (hit && separation(hit, pin) < 0.5) break;
+    const clear = targets.every((point) => {
+      const p = frame.project(point);
+      const hit = frame.pick(p.x, p.y);
+      return hit && separation(hit, point) < 0.5;
+    });
+    if (clear) break;
     next = { ...next, range: next.range * 1.14 };
   }
   return next;
@@ -65,6 +73,7 @@ export function preset(h: MappedHole, stop: Stop, ball: Ground = h.tee): Camera 
         focus: interpolate(ball, h.pin, Math.min(0.36, (range * 0.36) / Math.max(1, remaining))),
         range,
       },
+      ball,
       h.pin,
     );
   }
@@ -76,6 +85,7 @@ export function preset(h: MappedHole, stop: Stop, ball: Ground = h.tee): Camera 
       range: 67,
       pitch: 19 * degrees,
     },
+    from,
     h.pin,
   );
 }

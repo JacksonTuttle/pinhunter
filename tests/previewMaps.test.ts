@@ -94,8 +94,8 @@ test('preview routes keep playable scorecards separate and use green edges only 
       assert.ok(point && separation(point, hole.pin) < 0.5, site.name);
     }
   }
-  assert.equal(count, 657);
-  assert.equal(matched, 631);
+  assert.equal(count, 621);
+  assert.equal(matched, 595);
 });
 
 test('the offline aerial and remote detail put each tee and route point in the same place', () => {
