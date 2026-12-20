@@ -277,7 +277,7 @@ function HoleMap({
       >
         <View pointerEvents="box-none" style={[styles.row, { justifyContent: 'flex-end', gap: 9 }]}>
           <Tap
-            accessibilityLabel="Explore hole in 3D"
+            accessibilityLabel="Switch to 3D"
             style={[s.control, styles.row, { gap: 5, paddingHorizontal: 11 }]}
             onPress={onExplore}
           >

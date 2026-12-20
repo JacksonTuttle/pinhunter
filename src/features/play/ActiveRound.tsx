@@ -58,9 +58,7 @@ function leave() {
 }
 export default function ActiveRound() {
   const { data } = useGame();
-  const [explore, setExplore] = useState(false);
   const { entry } = useLocalSearchParams<{ entry?: string }>();
-  const [menu, setMenu] = useState<Menu>(entry === 'scores' ? 'score' : null);
   if (!data.active)
     return (
       <Screen title="Play">
@@ -68,35 +66,14 @@ export default function ActiveRound() {
       </Screen>
     );
   const r = data.active;
-  return (
-    <HoleView
-      key={r.id}
-      startInScoring={entry === 'scores'}
-      explore={explore}
-      setExplore={setExplore}
-      round={r}
-      menu={menu}
-      setMenu={setMenu}
-    />
-  );
+  return <HoleView key={r.id} startInScoring={entry === 'scores'} round={r} />;
 }
 
-function HoleView({
-  round,
-  startInScoring,
-  explore,
-  setExplore,
-  menu,
-  setMenu,
-}: {
-  round: InProgress;
-  startInScoring: boolean;
-  explore: boolean;
-  setExplore: (value: boolean) => void;
-  menu: Menu;
-  setMenu: (m: Menu) => void;
-}) {
+function HoleView({ round, startInScoring }: { round: InProgress; startInScoring: boolean }) {
   const { update, data, finishRound, saveError } = useGame();
+  // Direct score entry keeps the lightweight aerial behind the sheet until play begins.
+  const [view, setView] = useState<'scores' | '3D' | '2D'>(startInScoring ? 'scores' : '3D');
+  const [menu, setMenu] = useState<Menu>(startInScoring ? 'score' : null);
   const [completion, setCompletion] = useState<'idle' | 'saving' | 'failed'>('idle');
   const saving = completion === 'saving';
   async function complete() {
@@ -172,7 +149,10 @@ function HoleView({
   const inspectPin = () => setMenu('pin');
   const inspectTarget = () =>
     setMenu(targetOnGreen(round.card ? hole : undefined, target, yards) ? 'pin' : 'landing');
-  const close = () => setMenu(null);
+  const close = () => {
+    if (view === 'scores') setView('3D');
+    setMenu(null);
+  };
   function editBag() {
     close();
     router.push('/bag');
@@ -193,18 +173,18 @@ function HoleView({
           stop={() => setGps(false)}
           score={() => setMenu('score')}
         />
-      ) : explore ? (
+      ) : view === '3D' ? (
         <Explorer
           hole={hole}
           index={index}
           top={top}
-          exit={() => setExplore(false)}
+          exit={() => setView('2D')}
           play={{ traces, ball, target, yards, aim, inspectPin, inspectTarget }}
         />
       ) : (
         <CourseView
           traces={traces}
-          onExplore={() => setExplore(true)}
+          onExplore={() => setView('3D')}
           top={top}
           ball={ball}
           pin={pin}
@@ -526,10 +506,10 @@ function HoleView({
             round out of your stats, mark it as practice during review.
           </Txt>
           <Txt>
-            Tap to aim or drag the white ring. The club follows the closest carry in your bag. Clubs
-            without a carry stay on manual aim. Tap the ring to check your shot and the approach
-            left. Tap the flag for front, center and back. Tap the hole number to review scores or
-            discard a round.{' '}
+            Tap to aim. Drag to rotate in 3D or switch to 2D to drag the white ring. The club
+            follows the closest carry in your bag. Clubs without a carry stay on manual aim. Tap the
+            ring to check your shot and the approach left. Tap the flag for front, center and back.
+            Tap the hole number to review scores or discard a round.{' '}
             {round.card
               ? 'Tap the shot distance to see tee yardages.'
               : 'Open Yardages in Play to see the published tees.'}

@@ -548,9 +548,7 @@ function MapView({
             </View>
           )}
           <Tap
-            accessibilityLabel={
-              flat ? 'Switch to 3D' : play ? 'Back to aerial view' : 'Switch to 2D'
-            }
+            accessibilityLabel={flat ? 'Switch to 3D' : 'Switch to 2D'}
             style={[s.glass, s.icon, { paddingHorizontal: 12 }]}
             onPress={switchMode}
           >
