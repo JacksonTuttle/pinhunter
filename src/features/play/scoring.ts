@@ -45,9 +45,19 @@ export function resultName(strokes: number, par: number, short = false) {
   }
 }
 
-// Keep par in the middle, even when showing an unusual result from the full grid.
-export function quickScores(par: number, strokes: number) {
-  return [Math.min(strokes, par - 2), par - 1, par, par + 1, Math.max(strokes, par + 2)];
+// Leave a glimpse of the next score at each edge. Use an odd number of
+// complete choices so par can sit in the middle at larger text sizes too.
+export function strokeRow(width: number, scale: number, par: number, strokes: number) {
+  const gap = width < 322 ? 4 : 6;
+  const min = Math.max(44, Math.ceil(47 * scale) + 1);
+  const capacity = Math.floor((width + gap) / (min + gap));
+  const count = capacity >= 5 ? 5 : capacity >= 3 ? 3 : 1;
+  const step = Math.min(width + gap, Math.max(min + gap, Math.round((width - 16 - gap) / count)));
+  const inset = (width + gap - count * step) / 2;
+  const half = Math.floor(count / 2);
+  const center = Math.abs(strokes - par) <= half ? par : strokes;
+  const first = Math.max(0, Math.min(maxStrokes - count, center - 1 - half));
+  return { gap, count, step, inset, offset: first * step };
 }
 export function quickPutts(putts: number) {
   return [0, 1, 2, 3, Math.max(4, putts)];

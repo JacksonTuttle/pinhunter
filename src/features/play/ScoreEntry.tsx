@@ -4,18 +4,28 @@ import { ShotResults, useShotReview } from './ShotReadings';
 import { shotQuestions } from './shotHints';
 import { ShortGameFields } from './ShortGameFields';
 import { describe } from './accuracy';
-import { useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useRef, useState } from 'react';
+import {
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type ScrollViewInstance,
+  type ViewStyle,
+} from 'react-native';
 import { Button, Gold, Tap, Txt, styles } from '@/ui/components';
 import {
   ArrowRight,
   Check,
   ChevronDown,
   ChevronLeft,
+  ChevronRight,
   ChevronUp,
   TableProperties,
 } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
+import { useReducedMotion } from '@/ui/useReducedMotion';
 import { colors as c, radius, space } from '@/ui/theme';
 import { useGame } from '@/services/GameProvider';
 import {
@@ -32,7 +42,7 @@ import {
 } from './golf';
 import { holesFor, type Card } from './yardages';
 import { Eleventh } from './YardageGuide';
-import { pickScore, quickPutts, quickScores, resultName } from './scoring';
+import { pickScore, quickPutts, resultName, strokeRow } from './scoring';
 
 type Change = (update: (current: Score) => Score) => void;
 type Field = 'strokes' | 'putts';
@@ -383,25 +393,38 @@ function NumberPicker({
 }) {
   const { width, fontScale } = useWindowDimensions();
   const [lineHeight, setLineHeight] = useState(0);
+  const strip = useRef<ScrollViewInstance>(null);
+  const scrollX = useRef(0);
+  const [away, setAway] = useState<'left' | 'right' | null>(null);
+  const reduced = useReducedMotion();
   const compact = width < 362;
   const strokes = field === 'strokes';
   const caption = strokes && !open;
   const gap = compact ? 5 : 7;
   const available = Math.min(620, width) - 40;
-  // Keep all five scores in order. When a golf term won't fit, use a row
-  // of three then two. The full picker only needs room for two digits.
   // Some text-size settings affect rendered lines independently of the window scale.
   const scale = Math.max(fontScale, lineHeight / 20);
-  const cellWidth = Math.max(44, Math.ceil((caption ? 47 : 25) * scale) + 4);
+  const row = strokeRow(available, scale, par, score.strokes);
+  const cellWidth = Math.max(44, Math.ceil(25 * scale) + 4);
   const capacity = Math.max(1, Math.floor((available + gap) / (cellWidth + gap)));
   const columns = capacity >= 5 ? 5 : Math.min(3, capacity);
   const max = strokes ? maxStrokes : score.strokes;
-  const choices = open
-    ? Array.from({ length: strokes ? max : max + 1 }, (_, i) => (strokes ? i + 1 : i))
-    : strokes
-      ? quickScores(par, score.strokes)
+  const choices =
+    strokes || open
+      ? Array.from({ length: strokes ? max : max + 1 }, (_, i) => (strokes ? i + 1 : i))
       : quickPutts(score.putts);
   const Arrow = open ? ChevronUp : ChevronDown;
+  function reveal(value: number, animated: boolean) {
+    const { offset } = strokeRow(available, scale, par, value);
+    strip.current?.scrollTo({ x: offset, animated: animated && !reduced });
+    scrollX.current = offset;
+    setAway(null);
+  }
+  function outside(value: number) {
+    const left = (value - 1) * row.step + row.inset - scrollX.current;
+    if (left < -1) return 'left';
+    return left + row.step - row.gap > available + 1 ? 'right' : null;
+  }
   function choice(col: number, value: number | undefined) {
     if (value === undefined) return <View key={col} style={{ flex: 1 }} />;
     const picked = value === score[field];
@@ -418,10 +441,18 @@ function NumberPicker({
         accessibilityState={{ selected: picked, disabled }}
         style={[
           s.choice,
-          caption && { minHeight: compact ? 70 : 76 },
+          caption
+            ? { width: row.step - row.gap, minHeight: compact ? 70 : 76, ...webSnap.item }
+            : { flex: 1 },
           picked && !strokes && s.putt,
         ]}
-        onPress={() => select(value)}
+        onPress={() => {
+          if (caption) {
+            if (outside(value)) reveal(value, true);
+            else setAway(null);
+          }
+          select(value);
+        }}
       >
         {picked && strokes && <Gold />}
         {caption ? (
@@ -457,6 +488,25 @@ function NumberPicker({
         >
           {strokes ? 'Strokes' : 'Putts'}
         </Txt>
+        {caption && away && (
+          <Tap
+            accessibilityLabel={
+              'Show selected score, ' +
+              score.strokes +
+              (score.strokes === 1 ? ' stroke' : ' strokes')
+            }
+            accessibilityHint={resultName(score.strokes, par)}
+            onPress={() => reveal(score.strokes, true)}
+            style={[styles.row, { gap: space.xs, justifyContent: 'center' }]}
+          >
+            {away === 'left' && <ChevronLeft color={c.lightGold} size={15} />}
+            <Txt variant="caption" color={c.lightGold}>
+              {score.strokes}
+              {available / scale >= 260 && ' · ' + resultName(score.strokes, par, true)}
+            </Txt>
+            {away === 'right' && <ChevronRight color={c.lightGold} size={15} />}
+          </Tap>
+        )}
         {strokes || max > 4 ? (
           <Tap
             style={[styles.row, { gap: 3, marginLeft: 'auto', maxWidth: '100%' }]}
@@ -471,19 +521,48 @@ function NumberPicker({
           </Tap>
         ) : null}
       </View>
-      <View style={{ gap: 6 }}>
-        {Array.from({ length: Math.ceil(choices.length / columns) }, (_, row) => (
-          <View key={row} style={[styles.row, { gap, alignItems: 'stretch' }]}>
-            {Array.from(
-              { length: caption ? Math.min(columns, choices.length - row * columns) : columns },
-              (_, col) => choice(col, choices[columns * row + col]),
-            )}
-          </View>
-        ))}
-      </View>
+      {caption ? (
+        <ScrollView
+          ref={strip}
+          horizontal
+          directionalLockEnabled
+          decelerationRate="fast"
+          snapToInterval={row.step}
+          showsHorizontalScrollIndicator={false}
+          style={webSnap.strip}
+          contentContainerStyle={{ gap: row.gap, paddingHorizontal: row.inset }}
+          onContentSizeChange={() => reveal(score.strokes, false)}
+          scrollEventThrottle={64}
+          onScroll={(event) => {
+            scrollX.current = event.nativeEvent.contentOffset.x;
+            setAway(outside(score.strokes));
+          }}
+        >
+          {choices.map((value) => choice(value, value))}
+        </ScrollView>
+      ) : (
+        <View style={{ gap: 6 }}>
+          {Array.from({ length: Math.ceil(choices.length / columns) }, (_, row) => (
+            <View key={row} style={[styles.row, { gap, alignItems: 'stretch' }]}>
+              {Array.from({ length: columns }, (_, col) =>
+                choice(col, choices[columns * row + col]),
+              )}
+            </View>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
+
+// React Native Web leaves interval snapping to CSS.
+const webSnap =
+  Platform.OS === 'web'
+    ? {
+        strip: { scrollSnapType: 'x mandatory' } as ViewStyle,
+        item: { scrollSnapAlign: 'center' } as ViewStyle,
+      }
+    : {};
 
 const s = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
@@ -507,7 +586,6 @@ const s = StyleSheet.create({
   progress: { flexDirection: 'row', gap: 4 },
   segment: { flex: 1, borderRadius: 3, height: 3 },
   choice: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,

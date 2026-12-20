@@ -13,7 +13,7 @@ import {
 } from '../src/features/play/golf.ts';
 import {
   pickScore,
-  quickScores,
+  strokeRow,
   quickPutts,
   resultName,
   cardSummary,
@@ -61,21 +61,30 @@ test('a correction can reverse direction immediately and review protects Finish'
   assert.ok(navigation.canFinish(1300));
 });
 
-test('common scores center par and keep an unusual selection visible on every hole', () => {
+test('the stroke row opens around par and keeps every saved result fully visible', () => {
   for (const { par } of holesFor(defaultCard)) {
-    assert.deepEqual(quickScores(par, par), [par - 2, par - 1, par, par + 1, par + 2]);
-    for (let strokes = 1; strokes <= maxStrokes; strokes++) {
-      const choices = quickScores(par, strokes);
-      assert.equal(choices[2], par);
-      assert.ok(choices.includes(strokes));
-      assert.equal(new Set(choices).size, 5);
-      assert.deepEqual(
-        choices,
-        choices.toSorted((a, b) => a - b),
-      );
-      assert.ok(choices.every((v) => v >= 1 && v <= maxStrokes));
+    for (const width of [280, 335, 350, 390, 580]) {
+      for (const scale of [1, 1.3, 1.8, 2.5, 3]) {
+        for (let strokes = 1; strokes <= maxStrokes; strokes++) {
+          const { count, step, inset, gap, offset } = strokeRow(width, scale, par, strokes);
+          if (scale === 1) assert.equal(count, 5);
+          assert.ok(step - gap >= 44);
+          assert.ok(inset >= 0);
+          assert.equal(2 * inset + count * step - gap, width);
+          assert.equal(offset % step, 0);
+          assert.ok(offset >= 0 && offset <= (maxStrokes - count) * step);
+          const first = offset / step + 1;
+          assert.ok(first <= strokes && strokes < first + count);
+          if (Math.abs(strokes - par) <= Math.floor(count / 2)) {
+            assert.equal(first + Math.floor(count / 2), par);
+          }
+        }
+      }
     }
   }
+});
+
+test('the quick putt grid always includes the current count', () => {
   for (let n = 0; n <= maxStrokes; n++) {
     assert.ok(quickPutts(n).includes(n));
     assert.equal(new Set(quickPutts(n)).size, 5);
