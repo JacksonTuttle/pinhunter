@@ -8,6 +8,7 @@
     "userInterfaceStyle": "dark",
     "icon": "./assets/icon.png",
     "ios": {
+      "bundleIdentifier": "com.jacksontuttle.pinhunter",
       "supportsTablet": false
     },
     "plugins": [
@@ -17,7 +18,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "PinHunter uses your location to sort nearby courses and estimate distances to mapped greens while you play.",
+          "locationWhenInUsePermission": "PinHunter uses your location to find nearby courses, show distances to the green and measure shots you choose to track.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
           "motionUsagePermission": false,
@@ -27,6 +28,12 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "dbd76bf6-48fe-4e9e-a659-56b15c35b0ad"
+      }
+    },
+    "owner": "jacksontuttle"
   }
 }

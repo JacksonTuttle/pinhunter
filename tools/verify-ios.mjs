@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { readFileSync, statSync } from 'node:fs';
+import { basename, join, resolve } from 'node:path';
+import { catalog } from '../src/features/courses/catalog.ts';
+
+// Check the iOS export itself. A local file can exist without being bundled by Metro.
+const output = resolve('.expo/iphone-preview');
+const json = (file) => JSON.parse(readFileSync(join(output, file), 'utf8'));
+const { bundle, assets } = json('metadata.json').fileMetadata.ios;
+assert.ok(statSync(join(output, bundle)).size > 0, 'Missing iOS bundle');
+const exported = new Map(assets.map(({ path }) => [basename(path), join(output, path)]));
+const sources = new Map();
+for (const { files, fileHashes } of Object.values(json('assetmap.json'))) {
+  files.forEach((file, i) => {
+    const artifact = exported.get(fileHashes[i]);
+    if (artifact) sources.set(resolve(file), artifact);
+  });
+}
+
+for (const { card, id, name } of catalog) {
+  const path = card ? 'course/' + card.version.replace(/-\d{4}$/, '') : 'previews/' + id;
+  const file = resolve('assets', path + '.jpg');
+  const artifact = sources.get(file);
+  assert.ok(artifact, 'Missing iOS aerial for ' + name);
+  assert.ok(readFileSync(file).equals(readFileSync(artifact)), 'Mismatched aerial for ' + name);
+}
+
+const fonts = new Set([...sources.keys()].map((file) => basename(file)));
+for (const face of [
+  'Inter_400Regular',
+  'Inter_500Medium',
+  'Inter_600SemiBold',
+  'PlayfairDisplay_500Medium',
+  'PlayfairDisplay_600SemiBold',
+]) {
+  assert.ok(fonts.has(face + '.ttf'), 'Missing iOS font ' + face);
+}
+console.log('Verified the iOS bundle, ' + catalog.length + ' course aerials and five fonts.');

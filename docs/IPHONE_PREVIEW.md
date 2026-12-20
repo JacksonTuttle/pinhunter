@@ -1,0 +1,28 @@
+# PinHunter on your iPhone
+
+The [internal preview](https://docs.expo.dev/tutorial/eas/internal-distribution-builds/) installs as **PinHunter** with the navy and gold flag. After installation you can leave the laptop at home. The [Expo project](https://expo.dev/accounts/jacksontuttle/projects/pinhunter) is linked. A local export is only a check of the app bundle. Installation requires a signed build for your registered phone.
+
+## Before the first build
+
+1. [Enroll with Apple](https://developer.apple.com/programs/enroll/) and wait for active membership. Complete identity verification, agreements and any purchase directly with Apple. No App Store listing or TestFlight submission is needed for this preview.
+2. Use Node 24 and PowerShell in this repository. Run `npm.cmd ci` on a fresh clone. Sign in to the Expo account with access to the linked project using `npx.cmd expo login` if necessary.
+3. Run `npm.cmd run ios:register`. Authenticate in the official prompts, choose the correct Apple team, then choose **Website**. Open the registration link in Safari on your iPhone and follow the profile instructions. Keep the registration link, device identifier, passwords and verification codes private.
+
+## Build and install
+
+1. Run `npm.cmd run check` and `npm.cmd run ios:verify`. The second command exports the iOS bundle to `.expo/iphone-preview` and checks the course photos and fonts against the export manifest. Both commands work without Apple credentials.
+2. Run `npm.cmd run ios:preview` in an interactive terminal. This requests a cloud build using your Expo build allowance. Verify the Apple team, include your registered iPhone and let Expo manage the signing credentials for PinHunter. Pause if payment or revocation of an existing certificate is requested.
+3. Open the completed build link on the registered iPhone and choose **Install**. Keep this link private. If iOS asks, follow [Expo’s Developer Mode instructions](https://docs.expo.dev/guides/ios-developer-mode/) under **Settings → Privacy & Security**, restart and confirm on the phone.
+4. Launch **PinHunter** while online for the first time. Follow the [offline checks](TESTING.md#standalone-iphone-preview) before relying on it for a round. Later changes require a new build. Install it over the existing preview to preserve local scores. Register new devices before building for them.
+
+## At the course
+
+- Maps, personal scoring, round recovery and club settings use local data. Your Expo Go and browser saves stay separate. Removing the app can erase the preview’s local scores and backup.
+- Choose **Play → GPS → Start with GPS** on a playable course. Allow location while using the app and enable precise location. The watch pauses when the app leaves the foreground. Poor fixes hide distance estimates. You can still score.
+- The 141 bundled course aerials include nine playable layouts. Optional closer imagery and external links require a connection. Test accounts, friend activity and cloud sync are unavailable in this build.
+
+## Build settings
+
+The [preview profile](../eas.json) targets physical iPhones using internal distribution, remote build numbers and a release bundle. The [app configuration](../app.json) uses `com.jacksontuttle.pinhunter`. Apple checks availability during the first signing flow. Keep this identifier stable across upgrades. Do not commit signing files.
+
+The [upload rules](../.easignore) include only `src`, `assets` and the required root configuration and package files. Recheck the archive whenever a new build input is added. Use `npx.cmd --yes eas-cli@28.5.0 build:inspect -p ios -e preview -s archive -o .expo/preview-inspection` with a fresh output directory. This inspects the upload locally without starting a cloud build.

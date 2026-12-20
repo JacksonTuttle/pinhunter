@@ -14,7 +14,7 @@
 
 ## First playable version
 
-The primary user wants to log a round one-handed and understand progress afterward. The first distribution target is Expo Go on a physical iPhone. The eventual release target is the Apple App Store through EAS Build.
+The primary user wants to log a round one-handed and understand progress afterward. Keep Expo Go available for development. Provide a signed [internal iPhone preview](IPHONE_PREVIEW.md) for testing offline launch, solo scoring, bundled maps and foreground GPS away from the development computer. The eventual release target is the Apple App Store through EAS Build.
 
 | Area     | Acceptance criteria                                                                                                                                                    |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

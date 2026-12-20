@@ -21,6 +21,12 @@ Personal golf works offline without a login. **Profile → Friends** uses a sepa
 
 ## Run on an iPhone
 
+### Standalone preview for the course
+
+Use the [iPhone preview guide](docs/IPHONE_PREVIEW.md) to register a phone, build a signed internal preview and install **PinHunter** on the Home Screen. Once installed, the preview runs without Expo Go, Metro or a laptop. Apple Developer Program membership is required for this distribution method. The preview starts with its own local save. Keep earlier rounds in their original installation.
+
+### Expo Go for development
+
 Use Node.js 24 and npm. From the project directory in Windows PowerShell, run the following on a fresh checkout.
 
 ```powershell
@@ -141,6 +147,9 @@ No environment variables or backend credentials are required. Optionally copy `.
 | Command                              | Purpose                                                                      |
 | ------------------------------------ | ---------------------------------------------------------------------------- |
 | `npm.cmd run web`                    | Start a browser preview, or press W in an existing Metro terminal.           |
+| `npm.cmd run ios:verify`             | Export iOS locally and check the bundle, course aerials and fonts.           |
+| `npm.cmd run ios:register`           | Register the test iPhone through Expo after Apple enrollment.                |
+| `npm.cmd run ios:preview`            | Request a signed internal build on Expo for registered iPhones.              |
 | `npm.cmd run check`                  | Run strict TypeScript, ESLint, Prettier verification and Node tests.         |
 | `npm.cmd run format`                 | Format source and documentation.                                             |
 | `npx.cmd expo install --check`       | Check SDK package alignment.                                                 |

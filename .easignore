@@ -1,0 +1,25 @@
+# This replaces .gitignore for Expo Build. Upload only the managed app and its inputs.
+/*
+!/app.json
+!/eas.json
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/assets
+!/src
+
+# Keep local settings and credentials out of nested directories too.
+.git
+.env*
+*.log
+*.p8
+*.p12
+*.pem
+*.key
+*.mobileprovision
+*.keystore
+*.jks
+credentials.json
+GoogleService-Info.plist
+google-services.json
+*serviceAccount*.json

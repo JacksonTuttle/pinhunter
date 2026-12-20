@@ -64,4 +64,6 @@
 - [ ] Build deterministic format and handicap tests before publishing live standings. Add reusable team templates and per-hole rules.
 - [ ] Define strokes gained baselines, dispersion confidence and training outcome metrics. Evaluate club choices and aim simulations with held-out rounds.
 - [ ] Prototype measured and estimated replay overlays. Require explicit provenance in exported highlights.
-- [ ] Plan iOS identifiers, signing, EAS profiles, privacy disclosures, accessibility review and TestFlight feedback with the owner.
+- [x] Link the Expo project, configure an internal iPhone preview and verify bundled course imagery and fonts locally.
+- [ ] Complete Apple enrollment and device registration, sign and install the first preview, and run the [standalone iPhone checks](TESTING.md#standalone-iphone-preview).
+- [ ] Review privacy disclosures, accessibility and TestFlight feedback with the owner before public release.

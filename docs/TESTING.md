@@ -34,6 +34,14 @@ Follow the [standing standards](UI_UX_STANDARDS.md) for every affected screen. R
 4. Compare default, selected, pressed, disabled and error states over bright and dark imagery. Check source, units, core readings, controls and text scaling. Record unsupported appearance modes as open gaps. Verify a cold start offline on a standalone test build separately from loss of connection after Metro loads.
 5. Compare foreground GPS, ordinary scoring and repeated 3D flyovers on the same iPhone, route, brightness and test duration. Record OS, build, elapsed time, battery change, heat, fix quality, frame responsiveness and memory. Check subscription cleanup after Stop, lock, background and navigation. Keep coordinates out of reports.
 
+## Standalone iPhone preview
+
+1. Follow the [preview guide](IPHONE_PREVIEW.md). Run `npm.cmd run ios:verify` and inspect the local build archive after changing asset inputs, native configuration or upload rules. Verify that it contains all tracked source and assets, the app config and lockfile. Exclude local logs, signing files, environment settings and Git history.
+2. Install the signed build on a registered iPhone. Open it once online and check the icon and display name. Confirm that solo play opens without a login or location prompt. Use disposable test scores in the independent preview save.
+3. Stop Metro, switch off Wi-Fi and cellular data and close the app. Reopen from the Home Screen. Inspect a preview course, then start Eagle Hills and switch between 3D and 2D. Check for missing imagery or fonts and confirm that failed detail requests leave the bundled map usable.
+4. Enter two scores and advance to hole 3. Wait for the save, close the app and reopen offline. Verify the course, tee, scores and current hole. Resume, correct a score, finish and confirm one saved card. Test installing the next signed preview over this one with history intact.
+5. Test denial, weak readings, screen lock and foreground recovery. On the course, compare green distances and two marked shots with independent references. Keep coordinates out of test notes. Record physical results separately from simulated browser tests and local exports.
+
 ## Physical iPhone checklist
 
 Use the [launch instructions](../README.md). Keep sample and entered scores clearly distinguishable.
