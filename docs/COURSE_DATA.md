@@ -120,6 +120,15 @@ The mapped tee is approximate. The displayed tee length comes from the selected 
 
 Scouting uses a temporary golfer position. The screen-facing golfer marker uses original vector artwork. The optional course finder uses a single foreground position for in-memory distance sorting. The separate green view requests updates only while open in the foreground. The Earth link includes only a public hole midpoint, terrain altitude and suggested camera settings. It excludes player and score information. The app uses no Google imagery, SDK, credentials or billing services.
 
+## Grass and bunker surfaces
+
+The [surface builder](../tools/course_turf.py) clips ways and multipolygons from the December 19, 2026 [Geofabrik Nebraska extract](https://download.geofabrik.de/north-america/us/nebraska.html) to each golf property. [Derived data](../assets/course/turf.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It uses the bundled USDA NAIP and USGS aerials described above. See the [rebuild steps](../tools/README.md).
+
+Of 141 listings, 89 have at least one surface treatment. There are 76 with mapped fairways, 76 with modeled bunker relief and 76 with tall grass patches. These groups overlap. All seven playable courses have all three. At sites without coverage the existing aerial and terrain remain visible.
+
+- Mapped greens and tees get short grass. On properties with mapped fairways, vegetation outside the cut is treated as rough. Otherwise the builder uses explicit rough boundaries. Tall grass comes from deep rough, meadows, grassland and broad straw-colored patches of aerial imagery. The builder masks out mapped short grass, fairways, sand, water, buildings and other exclusions. Dry turf, paths, outdated imagery and missing boundaries can lead to errors. Grass height and mowing patterns are illustrative.
+- Only mapped bunkers receive relief. Distance to the outline drives a rounded lip up to 0.22 metres above the reference surface and a floor up to 1.10 metres below it. These are visual design parameters. No bunker depths or grass heights have been surveyed. Check the actual lie, lip and course conditions before choosing a shot.
+
 ## Distance to a green
 
 The [green calculation](../src/features/play/greenDistance.ts) uses a fresh device position and the mapped polygon. The line through the player and centroid intersects the near and far edges of the section containing the center. Front reads zero inside that section. Distances are horizontal, using local WGS84 scale and 0.9144 metres per yard. A dogleg can have a much shorter direct distance than its scorecard length. There is no slope adjustment or daily pin feed.

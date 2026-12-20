@@ -5,6 +5,7 @@ import { taraElevation } from './taraElevation.ts';
 import { courses, type Card } from '../play/yardages.ts';
 import { outlines } from '../courses/outlines.ts';
 import { decodeHeights, routeLines, type MapPack } from './mapPack.ts';
+import { playingSurface } from './turf.ts';
 import willowMap from '../../../assets/course/willow-lakes.json' with { type: 'json' };
 import bensonMap from '../../../assets/course/benson-park.json' with { type: 'json' };
 import bayMap from '../../../assets/course/bay-hills.json' with { type: 'json' };
@@ -42,14 +43,15 @@ export interface Scenery {
   water: { vertices: string[]; indices: string[] };
 }
 
-function surface(area: typeof eagleBounds, rows: string[]) {
+function surface(id: number, area: typeof eagleBounds, rows: string[]) {
   const samples = Float32Array.from(
     rows.flatMap((row) => row.match(/.../g)!.map((v) => parseInt(v, 16) / 10)),
   );
-  return groundSurface(area, samples);
+  return groundSurface(id, area, samples);
 }
 
 export function groundSurface(
+  id: number,
   area: typeof eagleBounds,
   samples: Float32Array,
   scenery?: Scenery | (Scenery & { photo: number; naip?: boolean }),
@@ -86,16 +88,25 @@ export function groundSurface(
     return f + g <= 1 ? a + f * (b - a) + g * (c - a) : d + (1 - f) * (c - d) + (1 - g) * (b - d);
   }
   const preview = scenery && 'photo' in scenery ? scenery : undefined;
-  return { area, gridSize, heightAt, scenery, preview };
+  return {
+    area,
+    gridSize,
+    heightAt,
+    scenery,
+    preview,
+    ...playingSurface(id, area, edge, heightAt),
+  };
 }
-export const eagle = surface(eagleBounds, elevation);
+export const eagle = surface(courses['eagle-hills-2026'].id, eagleBounds, elevation);
 export const { area, gridSize, heightAt } = eagle;
 export type Land = typeof eagle;
 export const goodman = surface(
+  courses['johnny-goodman-2026'].id,
   { west: -96.078, north: 41.205, longitude: 0.023, latitude: 0.017, width: 1929.3, depth: 1888.0 },
   goodmanElevation,
 );
 export const tara = surface(
+  courses['tara-hills-2026'].id,
   { west: -96.066, north: 41.184, longitude: 0.026, latitude: 0.018, width: 2182, depth: 1999 },
   taraElevation,
 );
@@ -149,7 +160,10 @@ function publishedMap(version: Card['version'], pack: CoursePack) {
     )
   )
     throw new Error('Invalid building data: ' + version);
-  const land = groundSurface(area, decodeHeights(heights), { ...scenery, buildings });
+  const land = groundSurface(courses[version].id, area, decodeHeights(heights), {
+    ...scenery,
+    buildings,
+  });
   const lines = routeLines(outlines[courses[version].id] ?? [], greens);
   if (lines.length !== 18 || lines.some((line) => !line.green || line.boundary.length < 3))
     throw new Error('Incomplete course map: ' + version);

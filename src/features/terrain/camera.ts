@@ -141,7 +141,7 @@ export function pan(c: Camera, dx: number, dy: number, height: number): Camera {
 
 export function cameraFrame(c: Camera, width: number, height: number, top = 0) {
   const { focus: f, yaw, pitch, range } = c;
-  const { area, heightAt } = c.land;
+  const { area, surfaceAt: heightAt } = c.land;
   const ground = heightAt(f);
   const reach = range * Math.cos(pitch);
   const eye = vec3.fromValues(
@@ -177,14 +177,20 @@ export function cameraFrame(c: Camera, width: number, height: number, top = 0) {
       right * view[8] + up * view[9] - view[10],
     ]);
     const at = (d: number) => ({ x: eye[0] + d * ray[0], z: eye[2] + d * ray[2] });
-    const above = (d: number) => eye[1] + ray[1] * d > heightAt(at(d));
-    for (let end = 4; end < far; end += 4) {
-      if (above(end)) continue;
-      let left = end - 4,
-        right = end;
+    const clearance = (d: number) => eye[1] + ray[1] * d - heightAt(at(d));
+    // Resolve narrow bunker lips before the ray can pass through a bank.
+    let left = 0;
+    let above = clearance(left);
+    while (left < far) {
+      let right = left + (above < 6 ? 0.4 : 4);
+      above = clearance(right);
+      if (above > 0) {
+        left = right;
+        continue;
+      }
       for (let i = 0; i < 12; i++) {
         const m = (left + right) / 2;
-        if (above(m)) left = m;
+        if (clearance(m) > 0) left = m;
         else right = m;
       }
       const hit = at(right);

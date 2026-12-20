@@ -30,7 +30,7 @@ export function RouteOverlay({
   traces,
   hideRoute,
 }: Props) {
-  const { heightAt } = hole.land;
+  const { surfaceAt: heightAt } = hole.land;
   const start = frame.project(position),
     end = frame.project(hole.pin);
   const goal = aim && frame.project(aim);

@@ -125,6 +125,13 @@ On Windows the initial implementation was checked with Node 24, the automated su
 2. Save a bag with a 181-yard 7-iron and an empty putter carry. Aim 185 yards. Expect the 7-iron and **4 yd short** in Landing zone. Choose the putter, then move the ring. Confirm manual selection remains. Use the suggested club in the sheet and check the ring stays put. Save a demo shot and check the next comparison starts at the new ball. Undo and inspect the original score.
 3. With all personal carries blank, inspect a landing spot and use **Edit bag** to add a distance. Check the target stays fixed and the comparison uses only your saved data. Compare Scout and GPS measurements with the same bag. [Club tests](../tests/clubAim.test.ts) cover midpoint ties, both legs and missing estimates.
 
+## Grass and bunker detail
+
+1. In Scout open Eagle Hills 1. Switch from [Tee](previews/tall-grass.png) to [Green](previews/bunker-depth.png). Check the rough against the cut, upright blades at low angles, and the lit and shaded sides of the sand. Orbit and zoom. Check the ground for gaps, sliding textures or blades on the green.
+2. Try [Willow Lakes 6](previews/willow-lakes-6.png) and Tara Hills 17. Inspect water and bunker edges, select a spot in the sand and switch between 3D and 2D. The spot, measured legs and reference elevation should agree. Check the estimates in **About this map**. Repeat in a round with aim locked and unlocked.
+3. In a preview, measure across the overview, change views and reopen the hole. Check recovery to 2D with graphics unavailable. On an iPhone, profile repeated flyovers and course changes, including background and resume. Check memory and input latency on the smallest supported device.
+4. [Surface tests](../tests/turf.test.ts) check catalog coverage, encoded tiles, mask cutouts, geometry limits, modeled lips and floors, camera taps and the reference elevation at playable flags.
+
 ## Pin inspection and terrain
 
 1. Start Eagle Hills 1 on Black with the demo bag. Tap the white ring and each aerial number. Check **Landing zone** shows Driver, 290 to target and 94 left. Tap the flag and **Left to pin** for 369 front, 384 center and 397 back. Verify **Shot details** still shows both legs. Save the drive and check 78, 94 and 107. Undo and choose **Aim at pin**. The ring now opens green distances. Reset to Driver and drag the ring off the green.

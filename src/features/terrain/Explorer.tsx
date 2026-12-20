@@ -648,6 +648,10 @@ function MapView({
           <View style={styles.line} />
           <Txt variant="strong">About this map</Txt>
           <Txt variant="caption" color={c.secondary}>
+            Bunker depth and grass height are illustrative. Rough and tall grass are estimated from
+            mapped features and aerial photos. Check conditions on the course.
+          </Txt>
+          <Txt variant="caption" color={c.secondary}>
             {hole.land.preview
               ? 'Public aerial photography and USGS elevation with OpenStreetMap routes, buildings and water where mapped. Tree positions are estimated from the image. Tree and building heights are illustrative. Routes and green positions are approximate. No verified scorecard or daily pins.'
               : hole.land.scenery

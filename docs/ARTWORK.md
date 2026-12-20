@@ -1,5 +1,7 @@
 # Course artwork
 
+The [Eagle Hills tee](previews/tall-grass.png), [greenside bunkers](previews/bunker-depth.png) and [Willow Lakes 6](previews/willow-lakes-6.png) show the app in a touch-enabled browser. The 3D renderer adds mowing patterns, blade clusters and raked sand over the aerial. See [surface sources and limitations](COURSE_DATA.md#grass-and-bunker-surfaces).
+
 Home uses the selected course’s aerial for a nearest result. The 134 additional [preview maps](COURSE_DATA.md#preview-maps) use public aerials, elevation and derived OSM geometry. Willow Lakes, Benson Park, Bay Hills and Ashland use 4,096-pixel USDA NAIP aerials over their existing terrain. See the map notes for acquisition, processing, credits and limitations. A nearby listing does not identify the golfer’s position on the image.
 
 The default Home hero uses [fairway.jpg](../assets/fairway.jpg), a fictional landscape generated with the built-in imagegen tool and encoded as JPEG for the app. It is not a survey, a photograph of Eagle Hills, or evidence of any hole geometry. The PinHunter mark, [app icon](../assets/icon.png) and UI illustrations use original vector geometry.

@@ -77,3 +77,7 @@ Start with a full set of club names. Store a missing carry explicitly so golfers
 ## 016 · Promote mapped courses to playable editions
 
 Use the same site ID for discovery, an immutable scorecard edition for saved play and a separate green match for each numbered route. Check tee columns and both nines before enabling rounds. Retain source discrepancies in the yardage guide and course notes. The 161 × 161 terrain format supports published play when all greens are matched. Share the decoder with previews and reuse the existing map extent when replacing imagery. Keep the two-point overview and support old scouting links. Scorecard yardages, mapped estimates and foreground GPS readings remain separate.
+
+## 017 · Keep modeled relief separate from reference elevations
+
+The elevation grid is too coarse to show a bunker lip. Subdivide the cells around mapped sand and derive a shallow rim and recessed floor from the distance to its edge. Use these triangles for taps so a target stays on the visible surface. Keep the original grid for the profile and all elevation readings. Grass patches and the depth model can change with better sources without changing any stored shot, GPS reading or carry estimate.

@@ -47,6 +47,7 @@ Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. 
 - Show an original golfer marker in scouting and active play. Retain clothing and skin choices locally. Keep walking in scouting independent of demo shots.
 - Offer terrain as a view during play. Tapping it should adjust the existing target. Preserve the round, aiming coordinates and manual scores when switching views. Keep scoring available if graphics fail.
 - Keep the flag anchored at mapped green center. Let golfers inspect the flag and yardages without moving their target. Show both demo shot legs at every panel height, allow locking aim during camera moves, and keep Scout measurements independent. Display a labeled elevation profile and approximate trees, buildings and water where data supports them.
+- Distinguish greens, fairway cuts, rough and tall grass in 3D where coverage permits. Model bunker lips and floors only within the vicinity of mapped sand. Label estimates, keep markers on the visible ground and exclude the illustrative relief from elevation, GPS, yardage and club calculations.
 - Allow direct correction of visited holes and local completed records. Sample rounds stay read-only. Retain shot history and update affected totals.
 - Credit [data sources](COURSE_DATA.md) and label uncertainty. Keep simulated targets and scouting independent of device position. Validate performance on iPhones before treating this as production-ready.
 

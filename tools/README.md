@@ -12,13 +12,15 @@ uv run @packages python tools/course_maps.py
 uv run @packages python tools/preview_scenery.py
 uv run @packages python tools/recent_aerials.py
 uv run @packages python tools/build_previews.py
+uv run @packages python tools/course_turf.py
 npm.cmd run check
 ```
 
 1. The [Geofabrik Nebraska extract](https://download.geofabrik.de/north-america/us/nebraska.html) must contain the way IDs in the local directory. If an archive is no longer available, reconcile a new revision against the directory and record its date. A fresh export from a live imagery service may differ from the original.
 2. Check each command before proceeding. The first pass computes a padded square around each course and downloads an aerial and a floating-point raster. The second pass filters OSM ways to these bounds. The third pass uses specific 2025 [USDA NAIP](https://planetarycomputer.microsoft.com/dataset/naip) items for locations where older imagery missed features. Never save temporary access URLs.
 3. The builder outputs a JPEG and JSON per preview and regenerates the Metro registry. Each printed row gives the site ID, matched greens, building count and estimated tree count. Only generated files and scripts belong in version control. Do not distribute raw downloads or the working cache.
-4. Review the asset diff, alignment at tee and green, navigator and ruler behavior, storage impact and [device checklist](../docs/TESTING.md). An automated geometry pass cannot confirm that the imagery is current or that a course is operating.
+4. The [turf builder](course_turf.py) reads the Nebraska extract, catalog, existing maps and checked-in aerials for all 141 sites. It writes `assets/course/turf.json` and caches raw shapes under `.expo/coverage`. Rerun this step after changing a map extent, elevation grid size, aerial or site ID. To rebuild only the surfaces, use the same package list, extract and checked-in assets and run just the turf builder.
+5. Review the asset diff, alignment at tee and green, navigator and ruler behavior, storage impact and [device checklist](../docs/TESTING.md). An automated geometry pass cannot confirm that the imagery is current or that a course is operating.
 
 ## Playable course photographs
 

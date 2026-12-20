@@ -1,4 +1,5 @@
 import { eagle, goodman, clamp } from './land.ts';
+import { grassRoots, relief, turfTexture } from './turf.ts';
 import { buildings as eagleBuildings } from './buildings.ts';
 import { crowns } from './relief.ts';
 import { goodmanBuildings, goodmanCrowns, taraBuildings, taraCrowns } from './neighborhoods.ts';
@@ -14,7 +15,13 @@ function scenery(land: typeof eagle) {
 
 // One draw call for ground, water, estimated roofs and vegetation.
 export function terrain(land = eagle) {
-  const { area, gridSize, heightAt } = land;
+  const { area, gridSize, heightAt, cells, steps } = land;
+  const { turf } = land;
+  const hasGrass =
+    turf && (turf.fringe.length || turf.long.length || turf.fairway.length || turf.short.length);
+  const size = !hasGrass ? 1 : land.preview ? 1024 : 2048;
+  const mask = turfTexture(land.turf, size);
+  const roots = turf?.long.length ? grassRoots(mask, land.preview ? 4500 : 11000) : [];
   const { buildings, crowns: clusters, water } = scenery(land);
   const waterVertices = water.vertices.join('');
   const waterFaces = water.indices.join('');
@@ -27,6 +34,8 @@ export function terrain(land = eagle) {
   const sides = 7;
   const vertices = new Float32Array(
     (vertexCount +
+      roots.length * 8 +
+      cells.size * (steps + 1) ** 2 +
       waterVertices.length / 7 +
       roofCorners * 5 +
       roofIndices +
@@ -35,6 +44,8 @@ export function terrain(land = eagle) {
   );
   const indices = new Uint32Array(
     (n - 1) ** 2 * 6 +
+      roots.length * 12 +
+      cells.size * (steps ** 2 - 1) * 6 +
       waterFaces.length / 3 +
       roofCorners * 6 +
       roofIndices * 4 +
@@ -71,7 +82,7 @@ export function terrain(land = eagle) {
       const dz = heightAt({ x, z: z + 5 }) - heightAt({ x, z: z - 5 });
       const k = j * n + i;
       vertex(k, u, v, 0, clamp(1 + dx * 0.15 + dz * 0.11, 0.59, 1.32));
-      if (i < n - 1 && j < n - 1) quad(k, k + 1, k + n, k + n + 1);
+      if (i < n - 1 && j < n - 1 && !cells.has(i + j * (n - 1))) quad(k, k + 1, k + n, k + n + 1);
     }
   // The last three values encode a material and its local parameters. Keep
   // these tags in sync with the terrain shaders in render.ts.
@@ -90,6 +101,29 @@ export function terrain(land = eagle) {
     indices[index++] = a;
     indices[index++] = b;
     indices[index++] = c;
+  }
+  // Replace only cells touching a mapped bunker. The border rejoins the
+  // original terrain and the subdivisions follow its diagonal exactly.
+  for (const [key, distances] of cells) {
+    const col = key % (n - 1),
+      row = Math.floor(key / (n - 1));
+    for (let j = 0; j <= steps; j++)
+      for (let i = 0; i <= steps; i++) {
+        const x = ((col + i / steps) * area.width) / (n - 1),
+          z = ((row + j / steps) * area.depth) / (n - 1);
+        const edge = distances[j * (steps + 1) + i]!;
+        const dx = land.surfaceAt({ x: x + 0.6, z }) - land.surfaceAt({ x: x - 0.6, z });
+        const dz = land.surfaceAt({ x, z: z + 0.6 }) - land.surfaceAt({ x, z: z - 0.6 });
+        const k = material(
+          x,
+          heightAt({ x, z }) + relief(edge),
+          z,
+          7,
+          edge,
+          clamp(1 + dx * 0.6 + dz * 0.47, 0.49, 1.19),
+        );
+        if (i < steps && j < steps) quad(k, k + 1, k + steps + 1, k + steps + 2);
+      }
   }
   // The water triangles are clipped to the same grid diagonals as the ground.
   // A small draw offset prevents z-fighting. Picking still uses the bare earth.
@@ -213,5 +247,26 @@ export function terrain(land = eagle) {
     const peak = material(x + radius * 0.14, y + h, z, 5 + green * 1.45, x, z);
     for (let j = 0; j < sides; j++) tri(peak, peak - sides + j, peak - sides + ((j + 1) % sides));
   }
-  return { vertices, indices };
+  // Two intersecting clusters per root give grass a silhouette from every
+  // direction. The shader cuts fine individual blades from each cluster.
+  for (const root of roots) {
+    const angle = (root * 2.39996) % (2 * Math.PI);
+    const spread = Math.sin(root * 0.38);
+    const x = (((root % size) + 0.5 + 0.36 * Math.sin(angle)) * area.width) / size;
+    const z = ((Math.floor(root / size) + 0.5 + 0.36 * Math.cos(angle)) * area.depth) / size;
+    const radius = 1.34 + 0.32 * spread;
+    const h = 0.76 + 0.22 * Math.sin(root * 0.07);
+    for (const axis of [angle, angle + Math.PI / 2]) {
+      const k = vertexCount;
+      for (const side of [-1, 1]) {
+        const px = x + side * radius * Math.sin(axis),
+          pz = z + side * radius * Math.cos(axis);
+        const ground = heightAt({ x: px, z: pz });
+        material(px, ground - 0.1, pz, 8, side, 0);
+        material(px + 0.12, ground + h, pz - 0.08, 8, side, 1);
+      }
+      quad(k, k + 1, k + 2, k + 3);
+    }
+  }
+  return { vertices, indices, mask, size };
 }
