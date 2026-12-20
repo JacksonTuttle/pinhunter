@@ -1,8 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ScrollView, useWindowDimensions, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useGame } from '@/services/GameProvider';
 import { Background, Button, Divider, Metric, Options, Tap, Txt, styles } from '@/ui/components';
 import { MapPin, Globe, TableProperties } from '@/ui/icons';
@@ -11,7 +11,7 @@ import { CoursePicker } from '../courses/CoursePicker';
 import { mapHoles } from '../terrain/land';
 import { CoursePortrait } from '../terrain/OverheadPhoto';
 import { Sheet } from '@/ui/Sheet';
-import { defaultCard, selectCard, layout, teeLabel, type Card } from './yardages';
+import { cards, defaultCard, selectCard, layout, teeLabel, type Card } from './yardages';
 import { TeePicker, YardageGuide } from './YardageGuide';
 import { courseFor, relativeLabel, startRound, type Length } from './golf';
 import { cardSummary } from './scoring';
@@ -34,7 +34,17 @@ function RoundSetup({ home }: { home: Card }) {
   const short = height < 730;
   const compact = height < 610;
   const count = active?.length ?? length;
-  const [selection, select] = useState(home);
+  const { fromHome } = useLocalSearchParams<{ fromHome?: string }>();
+  const requested = cards.find((candidate) => candidate.version === fromHome);
+  const [selection, select] = useState(() => (requested ? selectCard(requested, home.tee) : home));
+  // Consume the Home action once, even if this tab was already mounted.
+  useFocusEffect(
+    useCallback(() => {
+      if (!fromHome) return;
+      if (!active && requested) select(selectCard(requested, home.tee));
+      router.setParams({ fromHome: undefined });
+    }, [active, fromHome, home.tee, requested]),
+  );
   const [guide, showGuide] = useState(false);
   const card = active?.card ?? (count === 9 ? { ...selection, short11: false } : selection);
   const course = courseFor(active ? active.card : card);

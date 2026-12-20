@@ -1,14 +1,19 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGame } from '@/services/GameProvider';
 import { Brand } from '@/ui/Brand';
 import { Gold, Tap, Txt, styles } from '@/ui/components';
-import { ArrowRight, UserRound } from '@/ui/icons';
+import { ArrowRight, LocateFixed, UserRound } from '@/ui/icons';
 import { photos } from '@/ui/photos';
 import { colors as c, space } from '@/ui/theme';
-import { defaultCard, layout } from '../play/yardages';
+import { defaultCard, layout, selectCard, type Card } from '../play/yardages';
+import { CoursePicker } from '../courses/CoursePicker';
+import type { Site } from '../courses/catalog';
+import { previewMaps } from '../courses/previewMaps';
+import { useNearestCourse } from './useNearestCourse';
 import { CoursePortrait } from '../terrain/OverheadPhoto';
 import { mapHoles } from '../terrain/land';
 import { courseFor } from '../play/golf';
@@ -19,13 +24,45 @@ export function CourseHero() {
   } = useGame();
   const { top } = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const card = active ? active.card : (profile?.home ?? defaultCard);
+  const { state, refresh } = useNearestCourse(!active);
+  const [picker, setPicker] = useState<Site | null>();
+  const nearest = !active && state.status === 'ready' ? state.result : undefined;
+  const preview = nearest && !nearest.site.card ? nearest.site : undefined;
+  const home = profile?.home ?? defaultCard;
+  const card = active
+    ? active.card
+    : nearest?.site.card
+      ? selectCard(nearest.site.card, home.tee)
+      : home;
   const course = courseFor(card);
   const count = active?.length ?? 18;
+  const name = preview?.name ?? course.name;
+  function setup(choice: Card) {
+    setPicker(undefined);
+    router.navigate({ pathname: '/play', params: { fromHome: choice.version } });
+  }
+  const finding = state.status === 'loading';
+  const locationLabel = nearest
+    ? (nearest.miles > 50 ? 'Closest in Nebraska' : 'Closest course') +
+      (nearest.miles < 0.05 ? ' · Under 0.1 mi' : ' · ≈ ' + nearest.miles.toFixed(1) + ' mi')
+    : finding
+      ? 'Finding nearest course…'
+      : state.status === 'denied'
+        ? 'Location off · Try again'
+        : state.status === 'unavailable'
+          ? 'Location unavailable · Retry'
+          : 'Find nearest course';
   return (
     <View>
       <View style={{ backgroundColor: c.navy }}>
-        {active || card?.version !== defaultCard.version ? (
+        {preview ? (
+          <Image
+            source={previewMaps[preview.id]!.photo}
+            resizeMode="cover"
+            accessible={false}
+            style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
+          />
+        ) : active || nearest || card?.version !== defaultCard.version ? (
           <CoursePortrait hole={mapHoles(card)[active?.index ?? 0]!} />
         ) : (
           <Image
@@ -38,7 +75,7 @@ export function CourseHero() {
         <LinearGradient
           style={StyleSheet.absoluteFill}
           colors={['#040C15EA', '#040C1577', '#040C1500', '#04101B12', '#08131DC4', c.navy]}
-          locations={[0, 0.18, 0.34, 0.49, 0.81, 1]}
+          locations={[0, 0.18, 0.34, 0.45, 0.73, 1]}
         />
         <View
           style={{
@@ -65,45 +102,97 @@ export function CourseHero() {
               </View>
             </Tap>
           </View>
-          <View style={{ height: Math.min(width * 0.41, height * 0.205, 200) }} />
-          <View style={[styles.row, { gap: 10 }]}>
-            <View style={{ width: 22, height: 1, backgroundColor: c.gold }} />
-            <Txt variant="label" color={c.lightGold} style={s.label}>
-              {active ? 'IN PROGRESS' : 'HOME COURSE'}
-            </Txt>
-          </View>
+          <View style={{ height: Math.min(width * 0.41, height * 0.205, 200) - 28 }} />
+          {active ? (
+            <View style={[styles.row, { minHeight: 44 }]}>
+              <View style={{ width: 22, height: 1, backgroundColor: c.gold }} />
+              <Txt variant="label" color={c.lightGold} style={s.label}>
+                IN PROGRESS
+              </Txt>
+            </View>
+          ) : (
+            <Tap
+              style={[styles.row, { alignSelf: 'flex-start', gap: space.sm }]}
+              accessibilityLabel={nearest ? locationLabel + '. Refresh location' : locationLabel}
+              accessibilityState={{ busy: finding }}
+              disabled={finding}
+              onPress={refresh}
+            >
+              <LocateFixed size={16} color={c.lightGold} />
+              <Txt
+                variant="caption"
+                accessibilityLiveRegion="polite"
+                color={c.lightGold}
+                style={{ flexShrink: 1 }}
+              >
+                {locationLabel}
+              </Txt>
+            </Tap>
+          )}
           <Txt
             variant="hero"
             accessibilityRole="header"
             style={{
               marginTop: -2,
               marginBottom: 5,
-              fontSize:
-                course.name.length > 12 ? Math.min(44, (width - 2 * space.gutter) / 7.7) : 44,
+              fontSize: preview
+                ? 32
+                : name.length > 12
+                  ? Math.min(44, (width - 2 * space.gutter) / 7.7)
+                  : 44,
             }}
             adjustsFontSizeToFit
-            numberOfLines={1}
+            numberOfLines={preview ? 3 : 1}
           >
-            {course.name}
+            {name}
           </Txt>
           <Txt variant="caption" style={{ fontSize: width < 360 ? 12.5 : 14, fontFamily: 'Body' }}>
-            {course.location} · {count} holes · Par {layout(count, card).par}
-            {card && (active || profile) ? ' · ' + card.tee + '\u00a0tees' : ''}
+            {preview
+              ? (preview.city ? preview.city + ', NE' : 'Nebraska') + ' · Preview only'
+              : course.location + ' · ' + count + ' holes · Par ' + layout(count, card).par}
+            {!preview && card && (active || profile || nearest)
+              ? ' · ' + card.tee + '\u00a0tees'
+              : ''}
           </Txt>
         </View>
       </View>
       <Tap
         style={s.action}
-        onPress={() => (active ? router.push('/active-round') : router.navigate('/play'))}
+        onPress={() => {
+          if (active) router.push('/active-round');
+          else if (preview) setPicker(preview);
+          else setup(card ?? home);
+        }}
       >
         <Gold />
         <Txt variant="strong" color={c.navy} style={{ fontSize: 16, flex: 1 }}>
-          {active ? 'Resume round · Hole ' + (active.index + 1) : 'Start round'}
+          {active
+            ? 'Resume round · Hole ' + (active.index + 1)
+            : preview
+              ? 'Preview course'
+              : 'Start round'}
         </Txt>
         <View>
           <ArrowRight color={c.navy} size={22} />
         </View>
       </Tap>
+      {preview && (
+        <Tap
+          style={{ alignItems: 'center', justifyContent: 'center' }}
+          onPress={() => setPicker(null)}
+        >
+          <Txt color={c.lightGold}>Choose a playable course</Txt>
+        </Tap>
+      )}
+      {picker !== undefined && !active && (
+        <CoursePicker
+          card={home}
+          initialPreview={picker ?? undefined}
+          select={setup}
+          close={() => setPicker(undefined)}
+          scoutOnly={false}
+        />
+      )}
     </View>
   );
 }
