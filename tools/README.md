@@ -19,3 +19,13 @@ npm.cmd run check
 2. Check each command before proceeding. The first pass computes a padded square around each course and downloads an aerial and a floating-point raster. The second pass filters OSM ways to these bounds. The third pass uses specific 2025 [USDA NAIP](https://planetarycomputer.microsoft.com/dataset/naip) items for locations where older imagery missed features. Never save temporary access URLs.
 3. The builder outputs a JPEG and JSON per preview and regenerates the Metro registry. Each printed row gives the site ID, matched greens, building count and estimated tree count. Only generated files and scripts belong in version control. Do not distribute raw downloads or the working cache.
 4. Review the asset diff, alignment at tee and green, navigator and ruler behavior, storage impact and [device checklist](../docs/TESTING.md). An automated geometry pass cannot confirm that the imagery is current or that a course is operating.
+
+## Playable course photographs
+
+The preview pipeline skips playable listings. For Willow Lakes, Benson Park, Bay Hills and Ashland the original terrain and scenery JSON moved to `assets/course` when the courses gained scorecards. To reproduce their higher resolution photos from the repository root, set `$packages` as above and run the following command.
+
+```powershell
+uv run @packages python tools/recent_aerials.py --playable
+```
+
+The command takes bounds from each checked-in JSON file and caches the 4,096-pixel USDA NAIP mosaic and optimized JPEG under `.expo/coverage`. Check the resulting `<course-slug>.jpg` against the routes before copying it into `assets/course`. Use a fresh cache if the bounds or source items change.

@@ -1,11 +1,13 @@
 """Refresh sites where the general basemap predates visible course features."""
 
+import argparse
 import json
+from pathlib import Path
 
 import numpy as np
 import rasterio
 import requests
-from course_maps import CACHE
+from course_maps import CACHE, project
 from PIL import Image
 from rasterio.enums import Resampling
 from rasterio.transform import from_bounds
@@ -23,11 +25,24 @@ ITEMS = {
     ],
     "1350301893": ["ne_m_4210004_se_14_030_20250814"],
 }
+COURSES = {
+    "willow-lakes": [
+        "ne_m_4109557_nw_15_030_20250913",
+        "ne_m_4109557_ne_15_030_20250913",
+        "ne_m_4109549_sw_15_030_20250913",
+        "ne_m_4109549_se_15_030_20250913",
+    ],
+    "benson-park": ["ne_m_4109648_se_14_030_20250913"],
+    "bay-hills": ["ne_m_4109557_sw_15_030_20250913"],
+    "ashland": [
+        "ne_m_4109661_se_14_030_20250915",
+        "ne_m_4009605_ne_14_030_20250915",
+    ],
+}
 API = "https://planetarycomputer.microsoft.com/api"
 
 
-def refresh(site, items, bounds):
-    size = 2048
+def refresh(site, items, bounds, size=2048):
     transform = from_bounds(*bounds, size, size)
     pixels = np.zeros((3, size, size), dtype=np.uint8)
     for item in items:
@@ -60,8 +75,27 @@ def refresh(site, items, bounds):
     )
 
 
+def course_bounds(slug):
+    area = json.loads(Path(f"assets/course/{slug}.json").read_text())["area"]
+    west, north = project(area["west"], area["north"])
+    east, south = project(
+        area["west"] + area["longitude"], area["north"] - area["latitude"]
+    )
+    return west, south, east, north
+
+
 if __name__ == "__main__":
-    frames = json.loads((CACHE / "boxes.json").read_text())
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--playable", action="store_true", help="Build 4096 px course photos"
+    )
+    playable = parser.parse_args().playable
+    CACHE.mkdir(parents=True, exist_ok=True)
+    frames = (
+        {slug: course_bounds(slug) for slug in COURSES}
+        if playable
+        else json.loads((CACHE / "boxes.json").read_text())
+    )
     failed = []
     with rasterio.Env(
         CPL_VSIL_CURL_USE_HEAD="NO",
@@ -69,11 +103,16 @@ if __name__ == "__main__":
         GDAL_HTTP_TIMEOUT=45,
         GDAL_HTTP_MAX_RETRY=2,
     ):
-        for key, items in ITEMS.items():
-            if key not in frames or (CACHE / (key + "-naip.jpg")).exists():
+        for key, items in (COURSES if playable else ITEMS).items():
+            if key not in frames:
                 continue
             try:
-                refresh(key, items, frames[key])
+                photo = CACHE / (key + "-naip.jpg")
+                if not photo.exists():
+                    refresh(key, items, frames[key], 4096 if playable else 2048)
+                if playable:
+                    with Image.open(photo) as image:
+                        image.save(CACHE / (key + ".jpg"), quality=85, optimize=True)
             except (
                 OSError,
                 requests.RequestException,

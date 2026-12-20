@@ -177,7 +177,8 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniformMatrix4fv(matrix, false, frame.matrix as Float32Array);
       gl.uniform3f(foreground, frame.eye[0], frame.eye[2], frame.foreground);
-      gl.uniform1f(hazeScale, land.preview ? Math.min(1, 460 / frame.eye[1]) : 1);
+      // Keep the ground visible at whole-course zoom, including playable maps.
+      gl.uniform1f(hazeScale, 460 / Math.max(460, frame.eye[1]));
       bind(position);
       gl.uniform2f(pixel, 0, 0);
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);

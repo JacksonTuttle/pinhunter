@@ -18,9 +18,12 @@ test('Home includes every catalog center, even when the closest course only has 
   for (const site of catalog) {
     assert.deepEqual(nearestCourse(site), { site, miles: 0 });
   }
-  const willow = findCourses('Willow Lakes')[0]!.site;
-  const choice = nearestCourse({ latitude: willow.latitude + 0.001, longitude: willow.longitude });
-  assert.equal(choice?.site.id, willow.id);
+  const elmwood = findCourses('Elmwood Park')[0]!.site;
+  const choice = nearestCourse({
+    latitude: elmwood.latitude + 0.001,
+    longitude: elmwood.longitude,
+  });
+  assert.equal(choice?.site.id, elmwood.id);
   assert.ok(choice && choice.miles > 0 && choice.miles < 0.1 && !choice.site.card);
   assert.equal(nearestCourse({ latitude: NaN, longitude: 0 }), null);
 });
@@ -91,8 +94,8 @@ test('preview routes keep playable scorecards separate and use green edges only 
       assert.ok(point && separation(point, hole.pin) < 0.5, site.name);
     }
   }
-  assert.equal(count, 729);
-  assert.equal(matched, 703);
+  assert.equal(count, 657);
+  assert.equal(matched, 631);
 });
 
 test('the offline aerial and remote detail put each tee and route point in the same place', () => {

@@ -203,6 +203,22 @@ test('demo target, leave and direct distances stay independent on side misses an
   assert.deepEqual(shotDistances(ball, { x: 0, y: 344 }, pin), { shot: 30, left: 40, direct: 50 });
 });
 
+test('whole-course cameras preserve zoom and center on square and rectangular maps', () => {
+  for (const card of cards) {
+    const { land } = mapHoles(card)[0]!;
+    const { width, depth } = land.area;
+    const focus = { x: width / 2, z: depth / 2 };
+    const range = Math.max(width, depth) * 0.85;
+    const camera = bounded({ land, wholeCourse: true, focus, range, yaw: 0, pitch: 50 * degrees });
+    assert.equal(camera.range, range);
+    assert.equal(bounded({ ...camera, range: range * 1.1 }).range, range * 1.1);
+    const frame = cameraFrame(camera, 375, 375);
+    const center = frame.pick(187.5, 187.5);
+    assert.ok(center && separation(center, focus) < 0.1);
+    assert.equal(bounded({ ...camera, wholeCourse: false }).range, 680);
+  }
+});
+
 test('the projected pin and a custom aim survive opening the panel and changing camera angles', () => {
   for (const card of cards)
     mapHoles(card).forEach((hole, i) => {
@@ -214,6 +230,7 @@ test('the projected pin and a custom aim survive opening the panel and changing 
         [320, 337, 0],
         [393, 594, 59],
         [393, 680, 59],
+        [430, 800, 59],
       ] as const) {
         const base = overview(hole, width, height, top);
         const tilted = { ...base, yaw: base.yaw + 0.24, pitch: base.pitch - 5 * degrees };

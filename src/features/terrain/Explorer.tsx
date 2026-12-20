@@ -650,7 +650,9 @@ function MapView({
           <Txt variant="caption" color={c.secondary}>
             {hole.land.preview
               ? 'Public aerial photography and USGS elevation with OpenStreetMap routes, buildings and water where mapped. Tree positions are estimated from the image. Tree and building heights are illustrative. Routes and green positions are approximate. No verified scorecard or daily pins.'
-              : 'September 2025 USDA aerial photography over USGS terrain. Trees and buildings are estimated from 2016 lidar and mapped footprints. Water edges and channel widths are approximate. Features may have changed or be missing. The route, tee and flag positions are approximate. Changing tees changes scorecard yards only. Aiming and shots are simulated.'}
+              : hole.land.scenery
+                ? 'September 2025 USDA aerial photography over USGS terrain. Tree locations are estimated from imagery. Water and building footprints are approximate and heights are illustrative. Tees change published lengths only. The mapped green center is not the daily pin.'
+                : 'September 2025 USDA aerial photography over USGS terrain. Trees and buildings are estimated from 2016 lidar and mapped footprints. Water edges and channel widths are approximate. Features may have changed or be missing. The route, tee and flag positions are approximate. Changing tees changes scorecard yards only. Aiming and shots are simulated.'}
           </Txt>
           <Tap
             style={styles.row}

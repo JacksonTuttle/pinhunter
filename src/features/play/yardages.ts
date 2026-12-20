@@ -1,10 +1,76 @@
 // Omaha metro scorecards. See docs/COURSE_DATA.md for sources and cross-checks.
 // Stored cards reference this edition. Keep its data intact when adding later editions.
 export const tees = ['Black', 'White', 'Gold', 'Red'] as const;
-const goodmanTees = ['Blue', 'White', 'Gold', 'Red'] as const;
-export type Tee = (typeof tees)[number] | (typeof goodmanTees)[number];
+const blueTees = ['Blue', 'White', 'Gold', 'Red'] as const;
+const willowTees = ['Black', 'Blue', 'White', 'Green'] as const;
+export const courses = {
+  'eagle-hills-2026': {
+    id: 184522769,
+    name: 'Eagle Hills',
+    fullName: 'Eagle Hills Golf Course',
+    location: 'Papillion, NE',
+    tees: tees,
+    source: 'https://www.papillion.org/364/Course-Layout',
+    credit: 'City of Papillion',
+  },
+  'tara-hills-2026': {
+    id: 184516754,
+    name: 'Tara Hills',
+    fullName: 'Tara Hills Golf Course',
+    location: 'Papillion, NE',
+    tees: tees,
+    source: 'https://www.papillion.org/442/Course-Layout',
+    credit: 'City of Papillion',
+  },
+  'johnny-goodman-2026': {
+    id: 184258394,
+    name: 'Johnny Goodman',
+    fullName: 'Johnny Goodman Golf Course',
+    location: 'Omaha, NE',
+    tees: blueTees,
+    source: 'https://www.nebgolf.org/course-directory/johnny-goodman-golf-course/',
+    credit: 'Nebraska Golf Association',
+  },
+  'willow-lakes-2026': {
+    id: 189014298,
+    name: 'Willow Lakes',
+    fullName: 'Willow Lakes Golf Course',
+    location: 'Bellevue, NE',
+    tees: willowTees,
+    source: 'https://www.nebgolf.org/course-directory/willow-lakes-golf-course/',
+    credit: 'Nebraska Golf Association',
+  },
+  'benson-park-2026': {
+    id: 186260134,
+    name: 'Benson Park',
+    fullName: 'Benson Park Golf Course',
+    location: 'Omaha, NE',
+    tees: blueTees,
+    source: 'https://www.nebgolf.org/course-directory/benson-golf-course/',
+    credit: 'Nebraska Golf Association',
+  },
+  'bay-hills-2026': {
+    id: 978566328,
+    name: 'Bay Hills',
+    fullName: 'Bay Hills Golf Club',
+    location: 'Plattsmouth, NE',
+    tees: blueTees,
+    source: 'https://www.nebgolf.org/course-directory/bay-hills-golf-club/',
+    credit: 'Nebraska Golf Association',
+  },
+  'ashland-2026': {
+    id: 321231225,
+    name: 'Ashland',
+    fullName: 'Ashland Golf Club',
+    location: 'Ashland, NE',
+    tees: tees,
+    source: 'https://www.nebgolf.org/course-directory/ashland-golf-club/',
+    credit: 'Nebraska Golf Association',
+  },
+} as const;
+export type Tee = (typeof courses)[keyof typeof courses]['tees'][number];
 export interface Card {
-  readonly version: 'eagle-hills-2026' | 'tara-hills-2026' | 'johnny-goodman-2026';
+  readonly version: keyof typeof courses;
   readonly tee: Tee;
   readonly short11: boolean;
 }
@@ -13,14 +79,27 @@ export interface Hole {
   readonly yards: number;
 }
 
-export const defaultCard: Card = { version: 'eagle-hills-2026', tee: 'Black', short11: false };
-
-export const taraCard: Card = { ...defaultCard, version: 'tara-hills-2026' };
-
-export const goodmanCard: Card = { version: 'johnny-goodman-2026', tee: 'Blue', short11: false };
-export const cards = [defaultCard, taraCard, goodmanCard];
+function firstTee(version: Card['version']): Card {
+  return { version, tee: courses[version].tees[0], short11: false };
+}
+export const defaultCard = firstTee('eagle-hills-2026');
+export const taraCard = firstTee('tara-hills-2026');
+export const goodmanCard = firstTee('johnny-goodman-2026');
+export const willowCard = firstTee('willow-lakes-2026');
+export const bensonCard = firstTee('benson-park-2026');
+export const bayCard = firstTee('bay-hills-2026');
+export const ashlandCard = firstTee('ashland-2026');
+export const cards = [
+  defaultCard,
+  taraCard,
+  goodmanCard,
+  willowCard,
+  bensonCard,
+  bayCard,
+  ashlandCard,
+];
 export function teesFor(card: Card): readonly Tee[] {
-  return card.version === goodmanCard.version ? goodmanTees : tees;
+  return courses[card.version].tees;
 }
 
 export function selectCard(base: Card, preferred?: string): Card {
@@ -107,6 +186,91 @@ const goodman = [
   [3, 138, 122, 115, 107],
   [4, 442, 411, 394, 295],
 ] as const;
+// Willow Lakes. Par, Black, Blue, White, Green.
+const willowRows = [
+  [4, 425, 400, 378, 300],
+  [4, 380, 341, 330, 307],
+  [3, 166, 158, 128, 122],
+  [5, 510, 485, 448, 423],
+  [4, 391, 369, 353, 255],
+  [4, 426, 391, 367, 357],
+  [3, 194, 157, 140, 123],
+  [4, 420, 380, 365, 352],
+  [5, 526, 484, 474, 407],
+  [4, 460, 425, 400, 305],
+  [3, 192, 164, 149, 138],
+  [5, 514, 475, 452, 401],
+  [5, 553, 498, 471, 445],
+  [4, 463, 381, 351, 336],
+  [3, 174, 161, 147, 141],
+  [3, 180, 152, 138, 123],
+  [4, 338, 318, 312, 300],
+  [5, 538, 509, 470, 453],
+] as const;
+// Benson Park. Par, Blue, White, Gold, Red.
+const bensonRows = [
+  [4, 439, 385, 308, 308],
+  [4, 395, 350, 350, 301],
+  [5, 505, 484, 419, 401],
+  [3, 178, 163, 148, 148],
+  [4, 469, 443, 378, 359],
+  [3, 145, 120, 120, 100],
+  [4, 368, 368, 325, 283],
+  [5, 478, 478, 451, 438],
+  [4, 390, 374, 248, 248],
+  [4, 425, 425, 402, 402],
+  [5, 460, 460, 438, 374],
+  [4, 364, 327, 284, 260],
+  [3, 193, 170, 149, 149],
+  [4, 411, 387, 305, 267],
+  [5, 561, 532, 435, 405],
+  [3, 158, 132, 132, 103],
+  [4, 415, 395, 289, 289],
+  [4, 348, 325, 325, 311],
+] as const;
+// Bay Hills. Par, Blue, White, Gold, Red.
+// Red 4 uses the independently listed 269, consistent with both published totals.
+const bayRows = [
+  [4, 360, 337, 315, 285],
+  [4, 387, 345, 329, 285],
+  [5, 465, 452, 400, 357],
+  [4, 319, 303, 292, 269],
+  [4, 385, 373, 346, 295],
+  [5, 544, 522, 450, 389],
+  [3, 161, 146, 123, 96],
+  [4, 341, 318, 280, 228],
+  [3, 229, 208, 160, 139],
+  [5, 526, 512, 504, 421],
+  [3, 178, 145, 137, 130],
+  [4, 330, 320, 313, 252],
+  [4, 374, 360, 343, 323],
+  [4, 385, 365, 355, 279],
+  [4, 407, 388, 369, 274],
+  [5, 500, 465, 440, 415],
+  [3, 181, 153, 126, 111],
+  [4, 339, 316, 306, 255],
+] as const;
+// Ashland. Par, Black, White, Gold, Red.
+const ashlandRows = [
+  [5, 439, 424, 390, 312],
+  [3, 156, 141, 134, 129],
+  [5, 528, 486, 441, 391],
+  [4, 418, 404, 391, 314],
+  [4, 346, 335, 330, 323],
+  [4, 407, 394, 380, 310],
+  [4, 320, 305, 290, 286],
+  [4, 371, 359, 345, 282],
+  [3, 179, 142, 130, 126],
+  [4, 372, 355, 341, 285],
+  [3, 185, 166, 150, 146],
+  [5, 493, 481, 467, 403],
+  [3, 166, 155, 100, 100],
+  [4, 380, 365, 348, 271],
+  [3, 192, 178, 164, 159],
+  [4, 375, 358, 339, 266],
+  [5, 501, 481, 459, 390],
+  [4, 414, 404, 385, 323],
+] as const;
 const alternate11 = [499, 460, 420, 392] as const;
 type Row = readonly [number, number, number, number, number];
 function build(source: readonly Row[], base: Card, alternate = false) {
@@ -126,6 +290,10 @@ const published = {
   'eagle-hills-2026': build(rows, defaultCard),
   'tara-hills-2026': build(tara, taraCard),
   'johnny-goodman-2026': build(goodman, goodmanCard),
+  'willow-lakes-2026': build(willowRows, willowCard),
+  'benson-park-2026': build(bensonRows, bensonCard),
+  'bay-hills-2026': build(bayRows, bayCard),
+  'ashland-2026': build(ashlandRows, ashlandCard),
 } satisfies Record<Card['version'], Map<Tee, readonly Hole[]>>;
 const short = build(rows, defaultCard, true);
 

@@ -2,7 +2,13 @@ import { goodmanRoutes } from './goodmanRoutes.ts';
 import { goodmanElevation } from './goodmanElevation.ts';
 import { taraRoutes } from './taraRoutes.ts';
 import { taraElevation } from './taraElevation.ts';
-import type { Card } from '../play/yardages.ts';
+import { courses, type Card } from '../play/yardages.ts';
+import { outlines } from '../courses/outlines.ts';
+import { decodeHeights, routeLines, type MapPack } from './mapPack.ts';
+import willowMap from '../../../assets/course/willow-lakes.json' with { type: 'json' };
+import bensonMap from '../../../assets/course/benson-park.json' with { type: 'json' };
+import bayMap from '../../../assets/course/bay-hills.json' with { type: 'json' };
+import ashlandMap from '../../../assets/course/ashland.json' with { type: 'json' };
 import { elevation } from './elevation.ts';
 import { routes } from './routes.ts';
 import type { Point } from '../play/geometry.ts';
@@ -29,9 +35,7 @@ export const interpolate = (a: Ground, b: Ground, t: number) => ({
   z: mix(a.z, b.z, t),
 });
 
-export interface PreviewScenery {
-  photo: number;
-  naip?: boolean;
+export interface Scenery {
   base: number;
   buildings: [number, number[], number[]][];
   crowns: string[];
@@ -48,7 +52,7 @@ function surface(area: typeof eagleBounds, rows: string[]) {
 export function groundSurface(
   area: typeof eagleBounds,
   samples: Float32Array,
-  preview?: PreviewScenery,
+  scenery?: Scenery | (Scenery & { photo: number; naip?: boolean }),
 ) {
   const gridSize = Math.sqrt(samples.length);
   if (!Number.isInteger(gridSize) || gridSize < 2) throw new Error('Invalid terrain grid');
@@ -81,7 +85,8 @@ export function groundSurface(
       g = v - j;
     return f + g <= 1 ? a + f * (b - a) + g * (c - a) : d + (1 - f) * (c - d) + (1 - g) * (b - d);
   }
-  return { area, gridSize, heightAt, preview };
+  const preview = scenery && 'photo' in scenery ? scenery : undefined;
+  return { area, gridSize, heightAt, scenery, preview };
 }
 export const eagle = surface(eagleBounds, elevation);
 export const { area, gridSize, heightAt } = eagle;
@@ -90,7 +95,7 @@ export const goodman = surface(
   { west: -96.078, north: 41.205, longitude: 0.023, latitude: 0.017, width: 1929.3, depth: 1888.0 },
   goodmanElevation,
 );
-const tara = surface(
+export const tara = surface(
   { west: -96.066, north: 41.184, longitude: 0.026, latitude: 0.018, width: 2182, depth: 1999 },
   taraElevation,
 );
@@ -129,10 +134,40 @@ export function mappedRoutes(
   });
 }
 export const holes = mappedRoutes(eagle, routes);
+
+// JSON imports infer a mixed array for each roof. Check the tuple before meshing it.
+type CoursePack = Omit<MapPack, 'buildings'> & { buildings: (number | number[])[][] };
+function publishedMap(version: Card['version'], pack: CoursePack) {
+  const { area, heights, greens, buildings, ...scenery } = pack;
+  if (
+    !buildings.every(
+      (roof): roof is Scenery['buildings'][number] =>
+        roof.length === 3 &&
+        typeof roof[0] === 'number' &&
+        Array.isArray(roof[1]) &&
+        Array.isArray(roof[2]),
+    )
+  )
+    throw new Error('Invalid building data: ' + version);
+  const land = groundSurface(area, decodeHeights(heights), { ...scenery, buildings });
+  const lines = routeLines(outlines[courses[version].id] ?? [], greens);
+  if (lines.length !== 18 || lines.some((line) => !line.green || line.boundary.length < 3))
+    throw new Error('Incomplete course map: ' + version);
+  return { land, holes: mappedRoutes(land, lines) };
+}
+
+export const { land: willow, holes: willowHoles } = publishedMap('willow-lakes-2026', willowMap);
+export const { land: benson, holes: bensonHoles } = publishedMap('benson-park-2026', bensonMap);
+export const { land: bay, holes: bayHoles } = publishedMap('bay-hills-2026', bayMap);
+export const { land: ashland, holes: ashlandHoles } = publishedMap('ashland-2026', ashlandMap);
 const layouts = {
   'eagle-hills-2026': holes,
   'tara-hills-2026': mappedRoutes(tara, taraRoutes),
   'johnny-goodman-2026': mappedRoutes(goodman, goodmanRoutes),
+  'willow-lakes-2026': willowHoles,
+  'benson-park-2026': bensonHoles,
+  'bay-hills-2026': bayHoles,
+  'ashland-2026': ashlandHoles,
 } satisfies Record<Card['version'], typeof holes>;
 export const mapHoles = (card?: Card) => (card ? layouts[card.version] : holes);
 export type MappedHole = (typeof holes)[number];
@@ -184,6 +219,6 @@ export function earthUrl(h: MappedHole) {
   const lat = area.north - (p.z / area.depth) * area.latitude;
   const lon = area.west + (p.x / area.width) * area.longitude;
   const bearing = ((h.bearing * 180) / Math.PI + 360) % 360;
-  const base = h.land.preview?.base ?? 290;
+  const base = h.land.scenery?.base ?? 290;
   return `https://earth.google.com/web/@${lat.toFixed(7)},${lon.toFixed(7)},${(base + heightAt(p)).toFixed(1)}a,${Math.round(h.length * 1.25)}d,35y,${bearing.toFixed(1)}h,45t,0r`;
 }

@@ -17,6 +17,11 @@ import {
   defaultCard,
   taraCard,
   goodmanCard,
+  cards,
+  ashlandCard,
+  bayCard,
+  bensonCard,
+  willowCard,
   teesFor,
   selectCard,
   tees,
@@ -80,13 +85,13 @@ test('Tara Hills stays independent through storage, alternate 11 and same-hole f
   assert.equal(forecast(other, active, 'fairway').specific, false);
   assert.equal(forecast(other, { ...active, card: defaultCard }, 'fairway').specific, true);
 });
-test('search and optional device sorting keep three playable courses and preview-only sites distinct', () => {
+test('search and optional device sorting keep playable courses and preview-only sites distinct', () => {
   assert.equal(catalog.length, new Set(catalog.map((s) => s.id)).size);
   assert.deepEqual(
     findCourses('')
       .filter((r) => r.site.card)
       .map((r) => r.site.card),
-    [defaultCard, goodmanCard, taraCard],
+    [ashlandCard, bayCard, bensonCard, defaultCard, goodmanCard, taraCard, willowCard],
   );
   assert.equal(findCourses('  hills TARA  ')[0]?.site.card, taraCard);
   assert.equal(findCourses('nowhere here').length, 0);
@@ -126,8 +131,8 @@ test('every online hole preview fits the rotated image with a visible tee and gr
   }
   assert.equal(ids.size, 729);
 });
-test('all maps fit doglegs and undo aim on all 54 holes across phone sizes', () => {
-  for (const card of [defaultCard, taraCard, goodmanCard]) {
+test('all maps fit doglegs and undo aim on all playable holes across phone sizes', () => {
+  for (const card of cards) {
     const holes = mapHoles(card);
     assert.equal(new Set(holes.map((h) => h.green)).size, 18);
     assert.equal(new Set(holes.map(earthUrl)).size, 18);
@@ -158,7 +163,7 @@ test('all maps fit doglegs and undo aim on all 54 holes across phone sizes', () 
 });
 test('green anchors survive 360° orbits and pitch changes, including Eagle Hills 7', () => {
   assert.equal(mapHoles(defaultCard)[6]!.green, 1227473406);
-  for (const card of [defaultCard, taraCard, goodmanCard])
+  for (const card of cards)
     for (const h of mapHoles(card)) {
       const pose = preset(h, 'Green');
       for (let n = 0; n < 12; n++)

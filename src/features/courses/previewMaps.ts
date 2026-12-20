@@ -118,10 +118,6 @@ export const previewMaps: Record<number, { photo: number; load: () => PreviewPac
     photo: require('../../../assets/previews/186249517.jpg'),
     load: () => require('../../../assets/previews/186249517.json'),
   },
-  186260134: {
-    photo: require('../../../assets/previews/186260134.jpg'),
-    load: () => require('../../../assets/previews/186260134.json'),
-  },
   186579161: {
     photo: require('../../../assets/previews/186579161.jpg'),
     load: () => require('../../../assets/previews/186579161.json'),
@@ -133,10 +129,6 @@ export const previewMaps: Record<number, { photo: number; load: () => PreviewPac
   188169177: {
     photo: require('../../../assets/previews/188169177.jpg'),
     load: () => require('../../../assets/previews/188169177.json'),
-  },
-  189014298: {
-    photo: require('../../../assets/previews/189014298.jpg'),
-    load: () => require('../../../assets/previews/189014298.json'),
   },
   207409824: {
     photo: require('../../../assets/previews/207409824.jpg'),
@@ -213,10 +205,6 @@ export const previewMaps: Record<number, { photo: number; load: () => PreviewPac
   321229567: {
     photo: require('../../../assets/previews/321229567.jpg'),
     load: () => require('../../../assets/previews/321229567.json'),
-  },
-  321231225: {
-    photo: require('../../../assets/previews/321231225.jpg'),
-    load: () => require('../../../assets/previews/321231225.json'),
   },
   323264639: {
     photo: require('../../../assets/previews/323264639.jpg'),
@@ -505,10 +493,6 @@ export const previewMaps: Record<number, { photo: number; load: () => PreviewPac
   907610866: {
     photo: require('../../../assets/previews/907610866.jpg'),
     load: () => require('../../../assets/previews/907610866.json'),
-  },
-  978566328: {
-    photo: require('../../../assets/previews/978566328.jpg'),
-    load: () => require('../../../assets/previews/978566328.json'),
   },
   1025614187: {
     photo: require('../../../assets/previews/1025614187.jpg'),

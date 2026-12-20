@@ -2,13 +2,14 @@ import { Alert, Linking, StyleSheet, View } from 'react-native';
 import { Tap, Txt, styles, Options } from '@/ui/components';
 import { ExternalLink } from '@/ui/icons';
 import { colors as c } from '@/ui/theme';
-import { type Card, type Tee, teesFor, holesFor, layout, teeLabel } from './yardages';
+import { type Card, type Tee, courses, teesFor, holesFor, layout, teeLabel } from './yardages';
 
 const swatch: Record<Tee, string> = {
   Black: '#03090F',
   Blue: '#58A6FF',
   White: '#FFF',
   Gold: '#E5B858',
+  Green: '#54B583',
   Red: '#EE6359',
 };
 
@@ -124,6 +125,7 @@ export function YardageGuide({
 }) {
   const tees = teesFor(card);
   const columns = tees.map((tee) => layout(count, { ...card, tee }));
+  const course = courses[card.version];
   const active = tees.indexOf(card.tee);
   const line = (label: string, values: (number | string)[], summary = false) => (
     <View key={label} style={s.line}>
@@ -195,24 +197,23 @@ export function YardageGuide({
           </View>
         ))}
       {count === 18 && line('Total', [columns[0]!.par, ...columns.map((col) => col.yards)], true)}
+      {card.version === 'bay-hills-2026' && (
+        <Txt variant="caption" color={c.secondary}>
+          Hole 4 · Red tees. We use 269 yd from Golfify, which matches the published totals. The
+          Nebraska Golf Association lists 369 yd. Check the tee sign before playing.
+        </Txt>
+      )}
       <Tap
         style={styles.row}
         onPress={() =>
-          void Linking.openURL(
-            card.version === 'johnny-goodman-2026'
-              ? 'https://www.nebgolf.org/course-directory/johnny-goodman-golf-course/'
-              : card.version === 'tara-hills-2026'
-                ? 'https://www.papillion.org/442/Course-Layout'
-                : 'https://www.papillion.org/364/Course-Layout',
-          ).catch(() => Alert.alert('Couldn’t open course layout'))
+          void Linking.openURL(course.source).catch(() =>
+            Alert.alert('Couldn’t open course layout'),
+          )
         }
       >
         <Txt variant="caption" color={c.lightGold} style={{ flexShrink: 1 }}>
-          {card.version === 'johnny-goodman-2026'
-            ? 'Nebraska Golf Association · Johnny Goodman'
-            : 'City of Papillion · ' +
-              (card.version === 'tara-hills-2026' ? 'Tara Hills' : 'Eagle Hills') +
-              ' layout'}
+          {course.credit} · {course.name}
+          {course.credit === 'City of Papillion' ? ' layout' : ''}
         </Txt>
         <ExternalLink color={c.lightGold} size={15} />
       </Tap>

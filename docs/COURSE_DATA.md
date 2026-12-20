@@ -37,11 +37,25 @@ The [Nebraska Golf Association hole table](https://www.nebgolf.org/course-direct
 | Gold  | 2,917 | 2,869 | 5,786 |
 | Red   | 2,503 | 2,288 | 4,791 |
 
+## Additional Omaha-area scorecards
+
+The Nebraska Golf Association tables below supply hole order, pars, tee colors and yardages for four 2026 editions. Checked December 19, 2026. The [scorecard tests](../tests/metro.test.ts) compare every hole, each nine and the totals. The first listed tee is the default.
+
+| Course                                                                             | Par | 18-hole lengths in yards                             |
+| ---------------------------------------------------------------------------------- | --: | ---------------------------------------------------- |
+| [Willow Lakes](https://www.nebgolf.org/course-directory/willow-lakes-golf-course/) |  72 | Black 6,850 · Blue 6,248 · White 5,873 · Green 5,288 |
+| [Benson Park](https://www.nebgolf.org/course-directory/benson-golf-course/)        |  72 | Blue 6,702 · White 6,318 · Gold 5,506 · Red 5,146    |
+| [Bay Hills](https://www.nebgolf.org/course-directory/bay-hills-golf-club/)         |  72 | Blue 6,411 · White 6,028 · Gold 5,588 · Red 4,803    |
+| [Ashland](https://www.nebgolf.org/course-directory/ashland-golf-club/)             |  71 | Black 6,242 · White 5,933 · Gold 5,584 · Red 4,816   |
+
+- The [Willow Lakes comparison card](https://www.golfusainfo.com/clubs/willow-lakes-golf-course-bellevue-ne/) uses different tee names. We use the association’s colors. [Benson Park](https://18birdies.com/golf-courses/club/b49ea430-86ac-11e4-8c28-020000005b00/benson-park-championship-golf-course) also lists a 6,702-yard layout. [Ashland Golf Club](https://www.ashlandgolfclub.com/golf/course) confirms par 71 and 6,242 yards.
+- **Bay Hills, hole 4 from Red** uses 269 yards from [Golfify](https://www.golfify.io/courses/bay-hills-golf-course). The [association](https://www.nebgolf.org/course-directory/bay-hills-golf-club/) lists 369 for that hole. Only 269 adds up to its published 2,343-yard front nine and 4,803-yard total. The yardage guide calls out the discrepancy. Verify against the tee sign.
+
 ## Nebraska discovery
 
 The [directory](../src/features/courses/nebraska.ts) and [preview routes](../src/features/courses/outlines.ts) derive from the [Geofabrik Nebraska extract](https://download.geofabrik.de/north-america/us/nebraska.html) of © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), December 19, 2026. These data and the playable course routes are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The directory uses named golf course ways, approximate bounds centers, and available address cities. It omits practice ranges, mini golf, duplicate names and some subdivisions. It is incomplete and does not certify public access or operating status.
 
-Beyond the three playable courses, 50 sites have 729 numbered routes. Each set contains exactly 9 or 18 ways with consecutive unique hole references and every route node inside the site polygon. Another 88 sites have an overview. All 138 support map measurements. These are scouting estimates only. A mapped route never supplies a published tee length, par, scorecard or live GPS.
+Beyond the seven playable courses, 46 sites have 657 numbered routes. Each set contains exactly 9 or 18 ways with consecutive unique hole references and every route node inside the site polygon. Another 88 sites have an overview. All 134 previews support map measurements. These are scouting estimates only. A mapped route never supplies a published tee length, par, scorecard or live GPS.
 
 ### Preview maps
 
@@ -53,7 +67,7 @@ The [map builder](../tools/build_previews.py) reduces a 2,048-pixel aerial to 1,
 
 The [scenery importer](../tools/preview_scenery.py) uses © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ways from the Nebraska extract dated December 19, 2026. Supply the derived geographic data under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Water triangles follow the ground mesh. Channel widths are estimated at 4, 6 and 12 metres for streams, canals and rivers. Building heights use mapped heights, levels at three metres each or a five-metre illustration. Candidate canopy locations use dark green aerial contrast outside mapped water, roofs and golf features. Ten-metre tree heights are illustrative. Water, buildings and tree positions can be missing or misclassified. Do not use them to judge clearance or hazard boundaries.
 
-A green match requires one mapped polygon of 50–2,200 square metres containing its centroid and within two metres of the route end. **703 of 729** preview routes matched. They use that centroid with estimated front and back intersections. The other 26 show only an estimated center at the route end. None establishes the daily pin. Overviews have no numbered flags and use two user-selected points.
+A green match requires one mapped polygon of 50–2,200 square metres containing its centroid and within two metres of the route end. **631 of 657** preview routes matched. They use that centroid with estimated front and back intersections. The other 26 show only an estimated center at the route end. None establishes the daily pin. Overviews have no numbered flags and use two user-selected points.
 
 ### Extending coverage
 
@@ -61,9 +75,17 @@ A green match requires one mapped polygon of 50–2,200 square metres containing
 2. Generate the [aerial and terrain files](../tools/README.md). Verify bounds, map alignment, elevation changes and visible features. Check numbered holes and unresolved green matches. Keep incomplete courses in preview.
 3. To enable a playable round, independently check published pars, lengths, tees and any course variations. Review each route, green and tee location. Add a versioned card, map and site link together. Test persistence, scoring, estimates, GPS, graphics fallback and field alignment. Keep every prior edition readable.
 
-The 54 playable holes use the separate local assets below.
+The 126 playable holes use the local assets below.
 
 ## Bundled maps
+
+### Willow Lakes, Benson Park, Bay Hills and Ashland
+
+The [course assets](../assets/course) retain the December 19 square bounds and 161 × 161 USGS terrain, green outlines, water, roofs and aerial canopy estimates described in [Preview maps](#preview-maps). The [numbered paths](../src/features/courses/outlines.ts) use their original OSM way IDs. All 72 holes have distinct mapped green outlines. Trees are inferred from the earlier imagery. Water and roof geometry depend on OSM coverage. Heights are illustrative. GPS and feature alignment still need field checks.
+
+The [aerial script](../tools/recent_aerials.py) lists the eight [USDA NAIP items](https://planetarycomputer.microsoft.com/dataset/naip) and reprojects the 30 cm source imagery to 4,096 × 4,096 pixels over those bounds for both views. Willow Lakes (189014298), Benson Park (186260134) and Bay Hills (978566328) use September 13, 2025 imagery. Ashland (321231225) uses September 15, 2025 imagery.
+
+### Tara Hills, Johnny Goodman and shared layers
 
 Tara Hills covers west −96.066, south 41.166, east −96.040 and north 41.184 (2,182 × 1,999 local metres). The [4096² photo](../assets/course/tara-hills.jpg) uses September 13, 2025 USDA NAIP items `ne_m_4109656_sw_14_030_20250913` and `ne_m_4109656_se_14_030_20250913` from the same source below. [Elevation](../src/features/terrain/taraElevation.ts) uses the same USGS 3DEP format. [Hole paths](../src/features/terrain/taraRoutes.ts) use OSM ways 1588420666 through 1588420683.
 
@@ -73,11 +95,11 @@ Johnny Goodman covers west −96.078, south 41.188, east −96.055 and north 41.
 
 The [additional canopy and roof data](../src/features/terrain/neighborhoods.ts) use [USGS National Map lidar](https://apps.nationalmap.gov/downloader/) project `NE_Eastern_Nebraska_UA_LiDAR_2016_B16`. Tara Hills uses tiles 720510 and 725510. Johnny Goodman uses 720515 and 720520. First returns in Nebraska State Plane US survey feet were gridded at 672 × 611 and compared with 3DEP ground elevation. Local maxima above four metres were filtered by neighboring heights, footprint and water masks, aerial color and route proximity. The base-36 canopy format matches Eagle Hills. Roof heights use the 65th percentile of surface heights inside mapped footprints. Roof pitches, facade details and crown shapes are illustrative. The camera can hide very close foreground trees at low angles.
 
-The [water mesh](../src/features/terrain/water.ts) for all three courses and the additional building footprints derive from the [Geofabrik Nebraska extract](https://download.geofabrik.de/north-america/us/nebraska.html) dated December 18, 2026, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Distribute these derived data under the same terms. Water uses nearby mapped polygons plus estimated widths of 4 m for stream lines, 6 m for canals and 12 m for rivers. Channels include Applewood Creek and West Papillion Creek. Water triangles follow the ground grid. Seven base-36 digits encode local x and z in decimetres (three each) and capped shore distance in sixths of a metre (one). Indices use three digits each.
+The [water mesh](../src/features/terrain/water.ts) for Eagle Hills, Tara Hills and Johnny Goodman and the additional building footprints derive from the [Geofabrik Nebraska extract](https://download.geofabrik.de/north-america/us/nebraska.html) dated December 18, 2026, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Distribute these derived data under the same terms. Water uses nearby mapped polygons plus estimated widths of 4 m for stream lines, 6 m for canals and 12 m for rivers. Channels include Applewood Creek and West Papillion Creek. Water triangles follow the ground grid. Seven base-36 digits encode local x and z in decimetres (three each) and capped shore distance in sixths of a metre (one). Indices use three digits each.
 
 These layers may omit, misplace or misclassify features. They do not establish current tree cover, hazard boundaries, water levels or clearance. The pin chart samples 65 points on the mapped tee-to-center route with the vertical scale enlarged. It describes terrain independently of the golfer and shot target.
 
-All three playable courses use the centroid of the mapped green polygon at the end of each route. The data store the source green way ID alongside each hole. Eagle Hills Hole 7 uses green 1227473406. These markers approximate green centers. The actual hole cut changes.
+All seven playable courses use the centroid of the mapped green polygon at the end of each route. The data store the source green way ID alongside each hole. Eagle Hills Hole 7 uses green 1227473406. These markers approximate green centers. The actual hole cut changes.
 
 Scout and GPS use the intersections of the approach line with the mapped green outline for front and back. In demo play, apply the mapped depths on either side of center to the simulated ball’s direct distance. The center stays consistent with the selected tee and demo shots. Clamp the front reading at zero. Legacy practice layouts have no matched green edges. No mode supplies a verified daily pin.
 

@@ -2,7 +2,7 @@
 
 ## Course access and equipment
 
-- Start with Eagle Hills. Offer Tara Hills and Johnny Goodman with separate published scorecards and supported tee colors. Retain the selected course during reload, corrections and history. Show approximate green centers consistently at every camera angle.
+- Start with Eagle Hills. Offer Tara Hills, Johnny Goodman, Willow Lakes, Benson Park, Bay Hills and Ashland with separate published scorecards and supported tee colors. Keep the whole-course ruler available when a preview gains scoring. Retain the selected course during reload, corrections and history. Show approximate green centers consistently at every camera angle.
 - Offer opt-in foreground GPS during published rounds. Label front, center and back as estimates to the mapped green. Keep scorecard length independent. Suppress stale, inaccurate and off-route fixes. Stop updates off screen. Never save fixes or use them for shot tracking. Keep scoring available when GPS fails.
 - Search Nebraska listings by course name or available city. Use a single foreground position with permission to find the closest listing on Home. Require a tap before prompting. Keep location optional and ephemeral. Preserve the active round first, then use the closest available listing or fall back to the saved course or Eagle Hills. Keep nearby selection separate from profile defaults.
 - Start a new bag with 14 clubs including a putter. Keep saved sets intact. In Profile, Stats or during play, offer a dropdown of unused clubs by type, custom names, removal and optional carry estimates. Preserve previous shots. Compare only known carries and keep personal distances separate from demo estimates.

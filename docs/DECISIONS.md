@@ -73,3 +73,7 @@ Score edits continue to autosave. Finishing changes ownership of the draft, so w
 ## 015 · Separate equipment from distance estimates
 
 Start with a full set of club names. Store a missing carry explicitly so golfers can choose a club without inventing yardage. Only known carries participate in comparisons. A personal bag never inherits the mock golfer’s estimates. Keep older bags and shot names intact.
+
+## 016 · Promote mapped courses to playable editions
+
+Use the same site ID for discovery, an immutable scorecard edition for saved play and a separate green match for each numbered route. Check tee columns and both nines before enabling rounds. Retain source discrepancies in the yardage guide and course notes. The 161 × 161 terrain format supports published play when all greens are matched. Share the decoder with previews and reuse the existing map extent when replacing imagery. Keep the two-point overview and support old scouting links. Scorecard yardages, mapped estimates and foreground GPS readings remain separate.

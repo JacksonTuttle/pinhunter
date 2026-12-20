@@ -37,7 +37,7 @@ test('distances around a bend are independent of the card, tee color and straigh
   assert.equal(next.remaining, measured.remaining);
 });
 
-test('all 54 routes place reachable layups on the path at the requested direct yardage', () => {
+test('all playable routes place reachable layups on the path at the requested direct yardage', () => {
   for (const card of cards)
     for (const hole of mapHoles(card)) {
       const { tee, pin } = hole;

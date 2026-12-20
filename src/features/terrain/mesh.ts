@@ -5,7 +5,7 @@ import { goodmanBuildings, goodmanCrowns, taraBuildings, taraCrowns } from './ne
 import { eagleWater, goodmanWater, taraWater } from './water.ts';
 
 function scenery(land: typeof eagle) {
-  if (land.preview) return land.preview;
+  if (land.scenery) return land.scenery;
   if (land === eagle) return { buildings: eagleBuildings, crowns, water: eagleWater };
   if (land === goodman)
     return { buildings: goodmanBuildings, crowns: goodmanCrowns, water: goodmanWater };
@@ -163,7 +163,7 @@ export function terrain(land = eagle) {
       quad(wall, wall + 1, wall + 2, wall + 3);
     }
   }
-  // Canopy locations come from lidar in play and aerial classification in previews.
+  // Canopy locations come from lidar or aerial classification depending on the course.
   for (let i = 0; i < trees.length; i += 5) {
     const x = (parseInt(trees.slice(i, i + 2), 36) * area.width) / 672;
     const z = (parseInt(trees.slice(i + 2, i + 4), 36) * area.depth) / 611;

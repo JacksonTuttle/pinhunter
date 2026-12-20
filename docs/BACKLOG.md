@@ -10,11 +10,11 @@
 - [x] Add searchable Nebraska listings with optional foreground distance sorting and online previews.
 - [x] Show the nearest listed course on Home with permission, preserving resume and profile defaults. Add offline terrain and aerial scouting for all 141 listings, including two-point measurements on course overviews.
 - [ ] Complete missing hole routes and green outlines. Cross-check published tees and pars, then promote reviewed courses from preview to full scoring and GPS. Start with mapped Omaha-area courses. Confirm on-site alignment and audit the directory for missing and closed sites.
-- [x] Add 3D scouting and a separate in-round terrain view with 54 approximate routes. Keep demo shot coordinates out of GPS history.
+- [x] Add 3D scouting and a separate in-round terrain view with 126 approximate playable routes. Keep demo shot coordinates out of GPS history.
 - [x] Offer a customizable local golfer, external Earth links and direct score corrections.
 - [x] Add direct scoring from Play, one-tap choices, continuous entry, a previous-hole correction shortcut and a scorecard with results by hole.
 - [x] Measure a carry and the next approach in 2D, 3D and foreground GPS with route-based layups and personal carry comparisons.
-- [x] Make flags and yardage labels tappable, preserve both shot distances while adjusting the camera or club panel, and add 3D aim lock. Extend mapped water and estimated tree and building geometry across the three playable courses.
+- [x] Make flags and yardage labels tappable, preserve both shot distances while adjusting the camera or club panel, and add 3D aim lock. Extend mapped water and estimated tree and building geometry across playable courses.
 - [ ] Compare on-site bunker carries and layup targets with field measurements. Check which tee each mapped starting point represents.
 - [ ] Check 3D alignment with verified tees and pins. Profile GPU memory and frame time through repeated flyovers, app backgrounding and low-memory events.
 - [ ] Add calibration and baselines before offering dispersion heatmaps, handicap progression or strokes gained. Provide licensed video and swing review in Phase 8.
@@ -41,7 +41,9 @@
 ## Research and later delivery
 
 - [x] Add Johnny Goodman, course-specific tee options and an opt-in green view that discards device positions.
-- [ ] Compare GPS yardages on a physical iPhone against independently measured markers on all three courses. Include reduced precision, denial, interrupted play, battery drain and route overlap.
+- [x] Add Willow Lakes, Benson Park, Bay Hills and Ashland with versioned scorecards, 2025 aerials, mapped greens, optional GPS and a course overview in Scout.
+- [ ] Reconcile hole order and missing green outlines at the remaining Omaha-area previews before enabling scoring. Confirm Bay Hills hole 4 from Red on site.
+- [ ] Compare GPS yardages on a physical iPhone against independently measured markers on all seven courses. Include reduced precision, denial, interrupted play, battery drain and route overlap.
 - [ ] Compare native Google Maps 3D coverage, license, attribution, latency and cost with a lightweight map fallback. Obtain authorization before provisioning.
 - [ ] Define Firestore access rules and emulator tests for private profiles and shared competitions. Verify concurrent edits and duplicate uploads.
 - [ ] Build deterministic format and handicap tests before publishing live standings. Add reusable team templates and per-hole rules.

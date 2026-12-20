@@ -1,5 +1,5 @@
 import { outlines } from './outlines.ts';
-import { defaultCard, taraCard, goodmanCard, type Card } from '../play/yardages.ts';
+import { cards, courses, type Card } from '../play/yardages.ts';
 import { nebraska } from './nebraska.ts';
 
 export interface Coordinates {
@@ -14,20 +14,19 @@ export interface Site extends Coordinates {
   holes?: number[][];
 }
 
-const playable = new Map([
-  [184522769, defaultCard],
-  [184516754, taraCard],
-  [184258394, goodmanCard],
-]);
-export const catalog: Site[] = nebraska.map(([id, name, latitude, longitude, city]) => ({
-  id,
-  name,
-  latitude,
-  longitude,
-  city,
-  card: playable.get(id),
-  holes: outlines[id],
-}));
+const playable = new Map<number, Card>(cards.map((card) => [courses[card.version].id, card]));
+export const catalog: Site[] = nebraska.map(([id, name, latitude, longitude, city]) => {
+  const card = playable.get(id);
+  return {
+    id,
+    name,
+    latitude,
+    longitude,
+    city: city ?? (card ? courses[card.version].location.split(',')[0] : undefined),
+    card,
+    holes: outlines[id],
+  };
+});
 const rad = Math.PI / 180;
 export function milesBetween(a: Coordinates, b: Coordinates) {
   const lat = (b.latitude - a.latitude) * rad,

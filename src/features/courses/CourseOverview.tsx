@@ -19,12 +19,13 @@ interface Gesture {
 }
 
 export function CourseOverview({ land, top }: { land: Land; top: number }) {
-  const side = land.area.width;
+  const { width: east, depth: south } = land.area;
   const initial = {
     land,
-    focus: { x: side / 2, z: side / 2 },
+    wholeCourse: true,
+    focus: { x: east / 2, z: south / 2 },
     pitch: 50 * degrees,
-    range: side * 0.85,
+    range: Math.max(east, south) * 0.85,
     yaw: 0,
   };
   const [camera, move] = useState<Camera>(initial);
@@ -39,8 +40,8 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
   const frame = cameraFrame(camera, width, width);
   const scale = width / camera.range;
   const center = {
-    x: width / 2 + (side / 2 - camera.focus.x) * scale,
-    y: width / 2 + (side / 2 - camera.focus.z) * scale,
+    x: width / 2 + (east / 2 - camera.focus.x) * scale,
+    y: width / 2 + (south / 2 - camera.focus.z) * scale,
     visible: true,
   };
   const project = (p: Ground) =>
@@ -91,7 +92,7 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
           z: camera.focus.z + (e.locationY - width / 2) / scale,
         }
       : frame.pick(e.locationX, e.locationY);
-    if (p && p.x >= 0 && p.z >= 0 && p.x <= side && p.z <= side) mark(a && !b ? [a, p] : [p]);
+    if (p && p.x >= 0 && p.z >= 0 && p.x <= east && p.z <= south) mark(a && !b ? [a, p] : [p]);
   }
   return (
     <ScrollView
@@ -132,7 +133,7 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
               {flat ? (
                 <OverheadPhoto
                   land={land}
-                  frame={{ center, angle: 0, width: side * scale, height: side * scale }}
+                  frame={{ center, angle: 0, width: east * scale, height: south * scale }}
                 />
               ) : (
                 <Surface frame={frame} onFail={unavailable} />
@@ -212,9 +213,9 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
           {flat ? 'Drag to pan.' : 'Drag to orbit and tilt. Pan with two fingers.'} Pinch to zoom.
         </Txt>
         <Txt variant="caption" color={c.secondary}>
-          {land.preview?.naip ? 'USDA NAIP' : 'USGS imagery'} · USGS terrain · © OpenStreetMap
-          contributors. Water, buildings and trees are approximate. Heights of trees and buildings
-          are illustrative.
+          {land.preview && !land.preview.naip ? 'USGS imagery' : 'USDA NAIP'} · USGS terrain · ©
+          OpenStreetMap contributors. Water, buildings and trees are approximate. Heights of trees
+          and buildings are illustrative.
         </Txt>
       </View>
     </ScrollView>

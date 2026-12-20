@@ -13,6 +13,7 @@ import {
 
 export interface Camera {
   land: Land;
+  wholeCourse?: boolean;
   focus: Ground;
   yaw: number;
   pitch: number;
@@ -24,11 +25,14 @@ export const degrees = Math.PI / 180;
 export function bounded(c: Camera): Camera {
   const { area } = c.land;
   return {
-    land: c.land,
+    ...c,
     focus: { x: clamp(c.focus.x, 90, area.width - 90), z: clamp(c.focus.z, 90, area.depth - 90) },
-    range: clamp(c.range, 28, c.land.preview ? area.width * 1.1 : 680),
+    range: clamp(
+      c.range,
+      28,
+      c.wholeCourse || c.land.preview ? Math.max(area.width, area.depth) * 1.1 : 680,
+    ),
     pitch: clamp(c.pitch, 18 * degrees, 86 * degrees),
-    yaw: c.yaw,
   };
 }
 // Back the low camera up a little if a ridge would hide the green. Compare
@@ -146,7 +150,8 @@ export function cameraFrame(c: Camera, width: number, height: number, top = 0) {
     f.z + reach * Math.cos(yaw),
   );
   const view = mat4.lookAt(mat4.create(), eye, [f.x, ground, f.z], [0, 1, 0]);
-  const far = c.land.preview ? Math.max(2800, area.width * 2.5) : 2800;
+  const far =
+    c.wholeCourse || c.land.preview ? Math.max(2800, area.width * 2.5, area.depth * 2.5) : 2800;
   const projection = mat4.perspective(mat4.create(), 2 * Math.atan(0.5), width / height, 1, far);
   // Leave space below the header at the lower tee and ball angles. Put the
   // offset in the matrix so rendering, picking and the flag always agree.
@@ -162,14 +167,15 @@ export function cameraFrame(c: Camera, width: number, height: number, top = 0) {
     };
   }
   function pick(x: number, y: number): Ground | null {
-    const inv = mat4.invert(mat4.create(), matrix);
-    if (!inv) return null;
-    const q = vec3.transformMat4(
-      vec3.create(),
-      [(x / width) * 2 - 1, 1 - (y / height) * 2, 0],
-      inv,
-    );
-    const ray = vec3.normalize(vec3.create(), vec3.subtract(q, q, eye));
+    // Rotate a camera-space direction back into world space. Subtracting two
+    // nearby Float32 world points loses precision on long, low-angle shots.
+    const right = ((x / width) * 2 - 1) / projection[0];
+    const up = (1 - (y / height) * 2 + projection[9]) / projection[5];
+    const ray = vec3.normalize(vec3.create(), [
+      right * view[0] + up * view[1] - view[2],
+      right * view[4] + up * view[5] - view[6],
+      right * view[8] + up * view[9] - view[10],
+    ]);
     const at = (d: number) => ({ x: eye[0] + d * ray[0], z: eye[2] + d * ray[2] });
     const above = (d: number) => eye[1] + ray[1] * d > heightAt(at(d));
     for (let end = 4; end < far; end += 4) {

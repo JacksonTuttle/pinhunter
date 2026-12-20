@@ -1,5 +1,5 @@
 import type { Direction } from './accuracy.ts';
-import { defaultCard, holesFor, type Card } from './yardages.ts';
+import { courses, defaultCard, holesFor, type Card } from './yardages.ts';
 import type { Point } from './geometry.ts';
 export interface DemoShot {
   club: string;
@@ -37,21 +37,9 @@ export interface InProgress extends Round {
   index: number;
 }
 
-export const course = {
-  name: 'Eagle Hills',
-  fullName: 'Eagle Hills Golf Course',
-  location: 'Papillion, NE',
-};
-
-const tara = { ...course, name: 'Tara Hills', fullName: 'Tara Hills Golf Course' };
+export const course = courses[defaultCard.version];
 export function courseFor(card?: Card) {
-  if (card?.version === 'johnny-goodman-2026')
-    return {
-      name: 'Johnny Goodman',
-      fullName: 'Johnny Goodman Golf Course',
-      location: 'Omaha, NE',
-    };
-  return card?.version === 'tara-hills-2026' ? tara : course;
+  return card ? courses[card.version] : course;
 }
 export function totals(round: Round, offset = 0, end = round.scores.length) {
   const scores = round.scores.slice(offset, end);
