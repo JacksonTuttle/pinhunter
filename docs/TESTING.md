@@ -28,13 +28,22 @@ The check script runs TypeScript, ESLint with warnings treated as errors, Pretti
 
 Use the [launch instructions](../README.md). Keep sample and entered scores clearly distinguishable.
 
-1. Open the QR from the [launch guide](../README.md) using Expo Go. Check the right photo edge, profile and notification, 8.0 handicap and club carries. Inspect smaller phones, Dynamic Island, screen-reader labels, larger text, glare and reduced motion.
+1. Open the QR from the [launch guide](../README.md) using Expo Go. Check the right photo edge, profile and notifications. Verify the 8.0 estimate and demo bag under **Stats → View demo stats**. Inspect smaller phones, Dynamic Island, screen-reader labels, larger text, glare and reduced motion.
 2. Select Play, select Eagle Hills, choose Front 9 and start. The tab bar should disappear. The first hole from Black should show 384 yards, a simulated 290-yard shot and 94 yards left. Drag the white ring sideways and check both distances. Switch perspectives and verify the distances stay fixed.
 3. Reset aim, choose a 7-iron and verify 185 yards with 199 left. Tap the shot distance to check Hole 1 at 384, 357, 319 and 285 yards. Swipe the panel or use its handle. Save and undo a demo shot. Confirm strokes stay unchanged.
 4. Enter strokes, putts, a fairway miss and a green hit. Leave unanswered fields on another hole. Revisit a hole, exit with the header arrow, lock and unlock and reload with Metro available. Resume from Home. Disconnect Wi-Fi after launch and try scoring, then reconnect before reloading.
-5. Review, edit and save. Check history, saved shots, accuracy denominators, bar totals, date labels and the local-only filter. Check nine versus eighteen and the period and putting controls. Par on the full course is 72 with 36 default putts. Confirm discard only removes the current draft.
+5. Review, edit and save. Check history, saved shots, accuracy denominators, bar totals, date labels and the three history sources. Check nine versus eighteen and the period and putting controls. Par on the full course is 72 with 36 default putts. Confirm discard only removes the current draft.
 6. Create an event, try its local code, leave and rejoin. Save and reuse a format. Check the example four-team leaderboard and previous results. No registration should leave the device.
 7. Open each drill, complete and undo a step, and complete the plan. Starting another session should retain the earned 50 minutes. Confirm the video placeholder has no false playback affordance.
+
+## Profile and score history
+
+1. Check a clean installation for empty personal stats and history. Open **View demo stats** and a demo scorecard. Confirm no edit or practice controls. Back out and verify personal filters and saved rounds are unchanged.
+2. Set a name, Tara Hills and White tees. Try an invalid handicap, zero, a plus value, then a blank. Cancel an edit and reload. Check the name, avatar and default course. Edit the bag and check the demo bag independently.
+3. Start a Tara Hills front nine. Change the profile to Johnny Goodman and Blue tees mid-round. Reload and resume on the saved hole at Tara Hills. Save as practice. Check the new home course and that the round appears only under Practice.
+4. Clear the practice checkbox from the saved card and correct a score. Reload and confirm only that nine counts on Home and in Stats. Change the length to 18 and check for an empty state. Recheck practice classification and corrections on an older save.
+
+`tests/profile.test.ts` checks the v1 snapshot, input validation, source selection, corrections and exclusion of practice rounds from recommendations. Edge touch checks covered phone widths from 320 to 430 pixels. The [profile](previews/profile.png) and [stats](previews/personal-stats.png) captures use test entries in an isolated session.
 
 ## Quick scoring checks
 
@@ -77,10 +86,11 @@ On Windows the initial implementation was checked with Node 24, the automated su
 ## Aerial maps, courses and bags
 
 1. In Play open Courses. Decline location, search for Tara Hills and verify 6,160 yards and par 70 from Black. Confirm no alternate 11. Open the picker with a simulated or real Papillion location and check distance sorting. Closing the picker clears the position. Confirm the stored snapshot contains no coordinates.
+   - On a compact iPhone, keep the keyboard open and type **Tara** one letter at a time. Add a character for no matches, then clear. Verify the field stays fixed and focused and the first match stays above the keyboard. Scroll the list, change the query and check results start at the top. Test the keyboard’s Search key, dragging to dismiss and tapping a result with the keyboard still open. Returning from a preview should restore the query without reopening the keyboard.
 2. Open Willow Lakes, preview holes 1, 6 and 18, then return to overview. Test offline errors and retry. Search Elmwood Park for the overview-only flow. No preview can create a round. Check that picking a different course during an active round only starts scouting.
 3. Scout Eagle Hills 7. Toggle 2D and 3D, select the flag and rotate a full circle at different pitches. Check the base on the same green. Test touch aiming, 2D reset, 3D pan and zoom, rotation, camera presets, Reduce Motion and scoring with a failed renderer.
 4. Mark left and short, switch to a hit, toggle off, record a miss without direction, correct another answer and reload. Check GIR alone on par 3. Confirm historical diagonals remain in the chart.
-5. Record a shot, edit the bag through the club list and check the previous club name. Test add, delete, duplicate names, 14 clubs, invalid carry, cancel, save and reset. Verify Profile and Stats after reload. Repeat with the keyboard open and large text on a small iPhone.
+5. Open a fresh bag and check 14 names, a putter and empty personal carries. Replace 5-wood with 7-wood. Check that Driver is excluded. Remove a club, add a custom one, reject a duplicate and test 0, 501, blank and valid carry. Save, reload and confirm earlier shot names and a previous short bag stay intact. Try manual aim and measuring with all carries blank. Check cancel, reset, Profile and Stats. Repeat with the keyboard and large text on a small iPhone.
 6. `tests/coursePacks.test.ts` checks both map transforms, green picking from 36 angles per hole, all 729 preview transforms, catalog sorting, Tara Hills and Johnny Goodman yardages, forecasting boundaries and bag validation. A browser geolocation override tests the UI, while on-device permission prompts, GPU performance and field accuracy require physical testing.
 
 ## Johnny Goodman and foreground GPS
@@ -97,3 +107,18 @@ On Windows the initial implementation was checked with Node 24, the automated su
 2. Choose a 125-yard approach. Switch between 2D and 3D, change the camera, then tap and drag the marker. Check the same point stays on the ground and the scene remains visible after resizing. Stop measuring, move the golfer, measure again and switch holes. The ruler should close. Confirm no changes to a saved round.
 3. In a published round, use a simulated browser position on Johnny Goodman Hole 1 at 41.197057, −96.067788 with 4 m accuracy. Start GPS and measure. Move to 41.1969, −96.0676. The first distance changes, the second stays fixed. Simulate poor accuracy or expiry and verify that no ruler or distance remains visible. Recover, score and advance. Check that the next hole has no target, and the local snapshot has no position or target.
 4. Exercise 320 × 568, larger text and reduced motion. Check target adjustment with VoiceOver on device. [Automated coverage](../tests/measure.test.ts) checks route crossings, map bounds, projections, club comparisons and GPS updates across the three courses.
+
+## Pin inspection and terrain
+
+1. Start Eagle Hills 1 on Black with the demo bag. Tap the white ring and each aerial number. Check **Landing zone** shows Driver, 290 to target and 94 left. Tap the flag and **Left to pin** for 369 front, 384 center and 397 back. Verify **Shot details** still shows both legs. Save the drive and check 78, 94 and 107. Undo and choose **Aim at pin**. The ring now opens green distances. Reset to Driver and drag the ring off the green.
+   - At 320 × 568 try a 360-yard test carry in both views. Tap the ring 24 yards short, then tap the pennant. Expect separate landing and green readings even with overlapping touch areas. Repeat with aim locked. Check no shot is added and no aim changes on inspection.
+2. Switch to 3D, swipe up the club panel and orbit, tilt, pinch and switch cameras. Check the flag base against green center and both yardages against the previous view. Tap the flag and ring. Lock aim, tap clear ground and confirm the yardages stay fixed. Unlock, tap to aim and return to 2D. Collapse the panel and verify both numbers and Score. Repeat on a small iPhone with larger text, VoiceOver and interrupted play.
+3. In Scout inspect Tara Hills 5 from the tee, Johnny Goodman 1 and 16, and Eagle Hills 16. Check tree clearance, roofs, water, hills and flag alignment. Open the pin details, measure a layup and reopen the flag in both views. Check that the profile stays fixed and the ruler retains its ground point. Confirm the round remains unchanged.
+4. [Terrain tests](../tests/terrain.test.ts) exercise all three meshes, low camera views across all holes, the panel sizes and tap rejection. Check frame times, GPU memory and mapped features on site before relying on the preview.
+5. On Johnny Goodman 1 in Scout, check 325, 332 and 340 from the mapped tee. Measuring around the bend leaves the direct reading unchanged. With an accepted GPS fix, tap the center marker during a measurement. Verify closing preserves the layup and poor accuracy removes the numbers. [Distance tests](../tests/greenDistance.test.ts) cover all 54 greens, all tee colors, side approaches and missing boundaries.
+
+## Interrupted saves and 3D recovery
+
+1. In an isolated test session, reject local writes while changing putts in continuous entry. Verify a single visible **Retry save** and a separate **Next hole**. Retry once while storage is still unavailable. Restore writes and retry in place. Reload and verify the putt count.
+2. Repeat during final review with **Practice round**. Force a failed **Finish & save**, then restore writes and retry. Verify a single completed card and no active draft on reload. [Repository tests](../tests/progress.test.ts) cover retries and write ordering.
+3. Force renderer initialization to fail with tee yardages expanded at 320 × 568. Verify the heading clears GPS and Caddie. Reach 2D, retry and Earth by scrolling. Check Score and return to 2D with the same round. Repeat on larger screens.

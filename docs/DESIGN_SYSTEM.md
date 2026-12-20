@@ -1,23 +1,28 @@
-# Design system
+# Design system implementation reference
+
+Follow [DESIGN.md](../DESIGN.md) for the permanent brand, interaction, data and accessibility standards. This page describes current patterns and implementation details. See the [screen audit](DESIGN_AUDIT.md) for differences and proposed changes. The older combined previews predate the personal profile and separate demo history.
 
 The reference screens pair an editorial golf landscape with compact, one-handed controls. Compare the [Home and Play preview](previews/home-play.png) and [remaining tabs](previews/stats-events-training.png). These are browser captures of the running interface, without iOS system chrome.
 
 ## Palette
 
-Use `src/ui/theme.ts` for the shared palette.
+Use [theme.ts](../src/ui/theme.ts) for the shared palette, type, spacing and radii. [Components](../src/ui/components.tsx) owns text, tap targets, actions, options, metrics and page structure. [Sheet](../src/ui/Sheet.tsx) owns modal layout. [Brand](../src/ui/Brand.tsx) owns the pennant, wordmark and caddie bag.
 
-| Token      | Value     | Application                    |
-| ---------- | --------- | ------------------------------ |
-| Background | `#07131D` | Base and photo fade            |
-| Surface    | `#0E202C` | Segments and sheets            |
-| Elevated   | `#162B38` | Selected controls              |
-| Champagne  | `#D9BE89` | Primary action and active tab  |
-| Light gold | `#F0D9AA` | Accents and highlights         |
-| Primary    | `#F8F6EF` | Main text                      |
-| Secondary  | `#ABBBCA` | Context and inactive tabs      |
-| Forest     | `#176B50` | Team identity                  |
-| Blue       | `#8DBDCA` | Trend and projected line       |
-| Mint       | `#94D4B6` | Confirmed hits and GPS quality |
+| Token      | Value                | Application                        |
+| ---------- | -------------------- | ---------------------------------- |
+| Background | `#07131D`            | Base and photo fade                |
+| Surface    | `#0E202C`            | Segments and sheets                |
+| Elevated   | `#162B38`            | Selected controls                  |
+| Champagne  | `#D9BE89`            | Primary action and active tab      |
+| Light gold | `#F0D9AA`            | Accents and highlights             |
+| Primary    | `#F8F6EF`            | Main text                          |
+| Secondary  | `#ABBBCA`            | Context and inactive tabs          |
+| Forest     | `#176B50`            | Team identity                      |
+| Blue       | `#8DBDCA`            | Trend and projected line           |
+| Mint       | `#94D4B6`            | Confirmed hits and GPS quality     |
+| Danger     | `#FFADA4`            | Error text and destructive actions |
+| Stroke     | `#30404E`            | Quiet separators                   |
+| Overlay    | `rgba(8,19,29,0.82)` | Contrast over maps                 |
 
 ## Type and layout
 
@@ -29,16 +34,32 @@ Use full-width imagery outside the 22-point text gutter. Place gradients behind 
 
 - Keep five equal tabs and reserve gold for selection. The standalone round replaces the tab bar. Position controls below the top inset and above the bottom inset. Scroll sheets when height is limited.
 - Maintain at least 44-point touch targets. Pair icons with accessible labels and checked or selected states. The white aiming ring has a 64-point interaction area and adjustable screen reader actions. The chart has previous and next controls in addition to touch selection.
-- Use subtle selection haptics when supported. Reduce Motion suppresses stack, tab, modal and panel transitions. Check large type, glare, VoiceOver, safe areas and the Dynamic Island on hardware.
+- The current `Tap` wrapper requests selection haptics on every handled press. The [design standard](../DESIGN.md) calls for more selective feedback. Reduce Motion suppresses stack, tab, modal and panel transitions. Check large type, glare, VoiceOver, safe areas and the Dynamic Island on hardware.
 - Keep projected shot markers legible independent of the photograph. Do not imply that the ellipse represents a calibrated player distribution. See [artwork provenance](ARTWORK.md).
 
+## Personal screens
+
+Keep the Home photo full width. Use a person icon until setup, then show the saved initial. Offer profile or bag setup below the metrics without blocking play. Use dashes for missing averages and a count when no handicap is set. The [profile editor](previews/profile.png) pairs the selected course with a checkmark and highlighted border. Keep the preferred tee picker consistent with Play.
+
+Keep [personal stats](previews/personal-stats.png) separate from the demo screen. Both previews use test entries. Show no demo badge on personal scorecards. Use a labeled checkbox during review and on saved cards to identify practice rounds.
+
 ## Score entry and review
+
+Place a save warning and **Retry save** below the current sheet title. Keep the advance action separate. A failed finish replaces the review action with **Retry save** and keeps all scores visible. During a final write, protect the snapshot from changes and show **Saving…**.
 
 Keep par in the center of five large score choices. Show a number and a golf term together. Fill the selected stroke count in champagne and outline the selected putt count. Preserve 44-point minimum targets. Keep the primary action above the bottom inset while additional scores and optional stats scroll.
 
 Use mint circles for scores under par and gold squares for scores over par. Double the outline for differences of two or more. Pair shapes with text and a spoken result. Identify the unfinished hole as a draft. See [entry and review](previews/scoring.png).
 
 ## Yardages and direction
+
+For course search, use the sheet’s fixed header for the field and **Near me**. Keep the sheet at its expanded height through typing, clearing and empty results. Scroll only the results beneath the header. Use the native keyboard insets and allow one-tap selection with the keyboard open.
+
+An off-green target opens **Landing zone** with the club, demo label and two yardages. Emphasize the shot to the target and show the remaining approach alongside it. Reserve front, center and back for the flag, the panel’s **Left to pin** control and targets on the green.
+
+The [club picker](previews/club-picker.png) opens from an aligned list of names and optional carries. Use a chevron for the name, a numeric field for carry and a dash for unknown yardage. Group available options by club type. Keep custom names and removal in the picker.
+
+The [green readout](previews/green-distances.png) puts the direct center estimate in light gold between front and back. Show the distance source, unit and daily pin limitation together. Move layup, elevation and aim controls under **Shot details**. The GPS marker opens the same scalable reading while a valid position is available.
 
 Label the selected tee with its color name and a highlighted border. Display the published yardage separately from simulated targets. Show two circular targets in scoring. Use a neutral center when unanswered. A mint check confirms a hit and the four arrows mark left, right, long above and short below. Use 44-point controls with explicit accessibility labels and show the selected result in text. Hide fairway on par 3s. Keep the three-by-three historical chart in Stats for older diagonal entries. A miss can be left unspecified. The center of the results chart counts hits. The eight surrounding values use misses as the denominator.
 
@@ -49,5 +70,7 @@ In the [GPS view](previews/green-gps.png), give the center reading priority, kee
 Use a champagne crosshair with a 64-point drag area for [Measure](previews/measure.png). The solid first leg ends at the target. A dashed line runs from there to the green center. Keep estimates and the nearest carry in a fixed bar below the map. The expanded bar shows available layups and the carry difference. Treat demo club data and device accuracy as separate labels.
 
 ## 3D course controls
+
+Keep **To target** and **Left to pin** side by side beside the club. Use light gold for the approach remaining. Keep both numbers and Score available when collapsed. In active 3D play a filled padlock indicates locked aim. Tappable flags share a 54 × 52 point area around the pole and pennant. The pin sheet separates demo and Scout distances. Use a mint tee-to-green profile with a gold endpoint, spoken net change and explicit vertical scale notice.
 
 Use translucent navy controls over the terrain. Give the selected camera a champagne fill, preserve visible data credits and keep scoring independent of the camera. The golfer is an upright, customizable marker projected onto the surface. Drag to orbit and tilt, pinch to zoom or select pan. Use a map, golfer and flag for the camera stops, plus and minus for zoom, a globe for Earth and a golf bag for the caddie. Keep spoken labels, selected state, the 2D/3D switch and the visible demo badge. Place gesture help under info. Reduce Motion skips animated camera transitions and hides the automated flyover.

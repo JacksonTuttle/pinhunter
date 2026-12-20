@@ -5,7 +5,9 @@
 - Start with Eagle Hills. Offer Tara Hills and Johnny Goodman with separate published scorecards and supported tee colors. Retain the selected course during reload, corrections and history. Show approximate green centers consistently at every camera angle.
 - Offer opt-in foreground GPS during published rounds. Label front, center and back as estimates to the mapped green. Keep scorecard length independent. Suppress stale, inaccurate and off-route fixes. Stop updates off screen. Never save fixes or use them for shot tracking. Keep scoring available when GPS fails.
 - Search Nebraska listings by course name or available city. Let golfers request foreground location to sort by proximity. Keep location optional and ephemeral. Label online scouting separately from playable courses.
-- Edit the bag in Profile, Stats or during play. Allow adding, renaming and removing clubs and editing estimated carry. Preserve previous shots and refresh suggestions after saving.
+- Start a new bag with 14 clubs including a putter. Keep saved sets intact. In Profile, Stats or during play, offer a dropdown of unused clubs by type, custom names, removal and optional carry estimates. Preserve previous shots. Compare only known carries and keep personal distances separate from demo estimates.
+- A flag tap opens front, center and back with the direct center estimate emphasized. Use the current ball in demo play, the placed golfer in Scout and a reliable fix for GPS. State when the daily pin is unknown. Keep shot legs, elevation and aim actions under **Shot details**.
+- Tapping an off-green landing zone or an aerial shot label shows the selected club and both planned distances. A target on the mapped green opens green distances. Inspecting the plan leaves aim, shots and scores unchanged.
 
 ## First playable version
 
@@ -13,7 +15,7 @@ The primary user wants to log a round one-handed and understand progress afterwa
 
 | Area     | Acceptance criteria                                                                                                                                                    |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Home     | Show an identifiable course, obvious mock labeling, recent scorecards, a fixed estimated handicap and an action that changes when a round is active.                   |
+| Home     | Show the home or active course, recent personal scorecards, optional self-reported handicap and an action that changes when a round is active.                         |
 | Stats    | Filter 9 and 18 holes separately. Calculate stroke and putting averages and best gross score for selected completed rounds. Show editable carry estimates.             |
 | Play     | Support one solo front nine or full eighteen at a time. Retain edits across tab changes and reloads, allow corrections, confirm discard, and keep finished scorecards. |
 | Events   | Explain sample formats and allow reversible local participation without making a booking.                                                                              |
@@ -21,6 +23,12 @@ The primary user wants to log a round one-handed and understand progress afterwa
 | Shared   | Maintain a centered Play tab, large controls, high contrast and useful accessibility labels. Never require a course API or service key for initial use.                |
 
 Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. New rounds use the [published layout](COURSE_DATA.md). Preserve the original practice layout on unversioned rounds. Promotional illustrations, shot positions and sample rounds remain demos. The mock golfer has an estimated handicap of 8.0, a 290-yard driver and a 185-yard 7-iron. No handicap certification or live GPS accuracy is implied.
+
+## Personal profile and history
+
+- Play without signing in or completing setup. Let each installation save one display name, home course, preferred tee and optional self-reported handicap. Keep previous rounds and active play intact. Offer Eagle Hills by default.
+- Use completed personal rounds on Home and in Stats. Default to the most recent personal round length. Display empty states until scores are available. Keep the mock name, fixed estimate and sample rounds in separate demo views. Only show locally created upcoming events on Home.
+- Let the player mark a round as practice during review or on a saved scorecard. Keep these records editable and reversible in a separate history. Exclude them from personal statistics, caddie forecasts and training suggestions.
 
 ## Phase 2 acceptance
 
@@ -36,6 +44,7 @@ Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. 
 - Explore 18 mapped routes per playable course in **Play → Scout in 3D** without creating or changing a round. Include orbit, pitch, zoom, pan, camera stops, an optional flyover and an external Google Earth link for each hole.
 - Show an original golfer marker in scouting and active play. Retain clothing and skin choices locally. Keep walking in scouting independent of demo shots.
 - Offer terrain as a view during play. Tapping it should adjust the existing target. Preserve the round, aiming coordinates and manual scores when switching views. Keep scoring available if graphics fail.
+- Keep the flag anchored at mapped green center. Let golfers inspect the flag and yardages without moving their target. Show both demo shot legs at every panel height, allow locking aim during camera moves, and keep Scout measurements independent. Display a labeled elevation profile and approximate trees, buildings and water where data supports them.
 - Allow direct correction of visited holes and local completed records. Sample rounds stay read-only. Retain shot history and update affected totals.
 - Credit [data sources](COURSE_DATA.md) and label uncertainty. Keep simulated targets and scouting independent of device position. Validate performance on iPhones before treating this as production-ready.
 
@@ -45,6 +54,7 @@ Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. 
 - Make common stroke totals relative to par and putt counts available in one tap. Support 1–20 strokes, 0 through the stroke total for putts, and optional fairway and green answers. An ace starts with zero putts.
 - Show the running total through the selected hole in entry. Exclude the trailing draft from completed totals. Include every hole in final review.
 - Keep the advance action visible. Allow quick correction of the previous hole without moving the active hole. Separate confirmed discard from routine scoring.
+- Keep retry above the active sheet’s scrolling content. Stay in review if finishing fails and open the completed card only after a successful local write. Preserve access to 2D and Score if the terrain renderer fails.
 
 ## Yardages and personal shot patterns
 

@@ -5,12 +5,15 @@
 - [x] Ship the five redesigned tabs, full-screen demo, club selector, manual accuracy, local event tools, illustrated drills and weekly progress in the workspace.
 - [x] Test v1 compatibility and projection math. Verify browser workflows at 320, 375, 393 and 430 points with reduced motion coverage.
 - [x] Add Tara Hills, 2D aerial aiming, camera-anchored flags, four-way scoring targets and local bag editing.
+- [x] Keep failed saves recoverable in the active sheet. Confirm the final write before leaving review and reserve a scrollable recovery area for 3D failures.
+- [x] Offer a 14-club starter set, replacement picker and optional personal carries. Show direct front, center and back estimates before shot details.
 - [x] Add searchable Nebraska listings with optional foreground distance sorting and online previews.
 - [ ] Expand coverage using checked course scorecards and local map data. Verify route changes and green centers with course staff. Audit the directory for missing and closed sites.
 - [x] Add 3D scouting and a separate in-round terrain view with 54 approximate routes. Keep demo shot coordinates out of GPS history.
 - [x] Offer a customizable local golfer, external Earth links and direct score corrections.
 - [x] Add direct scoring from Play, one-tap choices, continuous entry, a previous-hole correction shortcut and a scorecard with results by hole.
 - [x] Measure a carry and the next approach in 2D, 3D and foreground GPS with route-based layups and personal carry comparisons.
+- [x] Make flags and yardage labels tappable, preserve both shot distances while adjusting the camera or club panel, and add 3D aim lock. Extend mapped water and estimated tree and building geometry across the three playable courses.
 - [ ] Compare on-site bunker carries and layup targets with field measurements. Check which tee each mapped starting point represents.
 - [ ] Check 3D alignment with verified tees and pins. Profile GPU memory and frame time through repeated flyovers, app backgrounding and low-memory events.
 - [ ] Add calibration and baselines before offering dispersion heatmaps, handicap progression or strokes gained. Provide licensed video and swing review in Phase 8.
@@ -30,7 +33,8 @@
 - [ ] Compare forecasts prospectively against later recorded outcomes. Check sample size, calibration by tee and hole, and improvement over the golfer’s overall rate. Add club and approach distance once measured shots are available.
 - [ ] Add recovery and export for damaged local saves, revision-aware edits and durable writes per round. Simulate interrupted saves and low storage.
 - [ ] Add player groups, a separate back nine, measured shot locations, verified club results and penalty details. Write tests for exceptional scores and abandoned holes.
-- [ ] Extend the local-only Stats filter into separate demo and real histories before enabling real accounts. Add integration tests for tabs, scorecard and save recovery to the regular test suite.
+- [x] Save a local golfer profile, home course and preferred tee. Separate personal scores, practice rounds and read-only demos across Home, Stats and History.
+- [ ] Add integration tests for tabs, scorecard and save recovery to the regular test suite.
 - [ ] Recheck lint plugin support for ESLint 10 and remove temporary npm overrides once upstream versions include fixes.
 
 ## Research and later delivery

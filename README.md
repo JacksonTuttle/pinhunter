@@ -6,6 +6,15 @@ This version runs locally with Expo SDK 58, React Native 0.88, Expo Router and s
 
 [Home and active Play](docs/previews/home-play.png) · [Layups in Scout and GPS](docs/previews/measure.png) · [Johnny Goodman and GPS with a test location](docs/previews/green-gps.png) · [Aerial play and score targets](docs/previews/targets.png) · [Hole 7 from above and on the green](docs/previews/hole-7.png) · [Course finder and bag editor](docs/previews/courses.png) · [Tee yardages](docs/previews/yardages.png) · [Miss patterns](docs/previews/misses.png) · [Caddie and tracers](docs/previews/caddie.png) · [Quick scoring](docs/previews/scoring.png) · [Watch the Hole 16 flyover](docs/previews/flyover.mp4) · [3D scouting and play](docs/previews/terrain.png) · [Stats, Events and Training](docs/previews/stats-events-training.png)
 
+## Your game
+
+See the [profile editor](docs/previews/profile.png) and [personal stats](docs/previews/personal-stats.png) with test entries. The earlier Home and Stats previews above show the previous demo layout.
+
+1. Choose **Set up profile** on Home or open the avatar to edit your name, home course, preferred tees and optional handicap. These settings live on this device. You can play without a profile. Changing your defaults leaves any active round and saved scorecards on their original tees.
+2. **Home** and **Stats** start with your completed rounds. They show the length you most recently saved, with nine and eighteen holes counted separately. A handicap is self-reported and only changes when you edit it. Until you add one, Home shows the number of rounds for that length.
+3. To keep a test scorecard without counting it, check **Practice round** during review or on a saved scorecard. Find it under **Home → Recent rounds → See all → Practice**. Uncheck it there to include it again. Previously entered rounds count unless marked as practice.
+4. **Stats → View demo stats** and **Round history → Demo** show the sample golfer and read-only example rounds separately. Simulated shot planning during play never changes your stroke count.
+
 ## Run on an iPhone
 
 Use Node.js 24 and npm. From the project directory in Windows PowerShell, run the following on a fresh checkout.
@@ -20,13 +29,15 @@ npm.cmd start
 2. [Sign into the same Expo account](https://expo.dev/changelog/expo-go-57-login) in the CLI and Expo Go. If you signed in after starting Metro, restart it with Ctrl+C and `npm.cmd start`.
 3. Connect the PC and iPhone to the same trusted Wi-Fi network. Scan the terminal QR with the iPhone Camera, open Expo Go and allow local network access. Keep the terminal running.
 4. In **Play → Courses**, choose Eagle Hills, Tara Hills or Johnny Goodman. Tap **Scout in 3D**. Drag to orbit and tilt, pinch to zoom and pan with two fingers. Tap the ground to move your golfer. Select a hole at the bottom, fly the route or open it in Google Earth with the globe icon. Use **2D** for overhead photography. The info button includes golfer customization.
-5. Try **Play → Front 9**, choose your tee and tap **Start round**. Drag the white ring, tap the club to change it, or tap the shot distance to compare tees. Use **Score** to enter a hole. The back arrow leaves play with progress saved. Resume from Home or Play. Use **3D** to explore the current hole and tap to aim. Your golfer follows saved demo shots. Tap the hole number to correct a score. Review and save on the last hole.
+5. Try **Play → Front 9**, choose your tee and tap **Start round**. Drag the white ring, tap the club to change it, or tap **To target** to compare tees. Use **Score** to enter a hole. The back arrow leaves play with progress saved. Resume from Home or Play. Use **3D** to explore the current hole and tap to aim. Your golfer follows saved demo shots. Tap the hole number to correct a score. Review and save on the last hole.
 
 If the phone cannot connect, check LAN access for Expo Go and Node on your private network. Guest networks and VPNs can isolate devices. Check `npx.cmd expo whoami` for login problems. If a future iOS client drops SDK 58, follow [Expo’s SDK upgrade guide](https://docs.expo.dev/workflow/upgrading-expo-sdk-walkthrough/). Use `npm.cmd start -- --clear` when restarting with a clean Metro cache.
 
 ## Find a course
 
-**Play → Courses** searches 141 Nebraska listings. **Near me** requests foreground location only on tap. The app sorts by approximate straight-line distance on the device and discards the position when the picker closes. You can also search by name or available city without permission. During a round the picker offers scouting while preserving your card.
+**Play → Courses** searches 141 Nebraska listings by name or available city. The search field stays at the top as results change. On iPhone, press **Search** or drag the list to dismiss the keyboard. Tap a result directly to select or preview it.
+
+**Near me** requests foreground location only on tap. The app sorts by approximate straight-line distance on the device and discards the position when the picker closes. Search works without permission. During a round the picker offers scouting while preserving your card.
 
 - Eagle Hills, Tara Hills and Johnny Goodman have bundled 2D aerial photography, 3D terrain and scorecards.
 - Another 50 courses have online 2D previews for 729 mapped holes. Pick a number to see the route from tee to green. The map icon returns to the overview.
@@ -34,9 +45,17 @@ If the phone cannot connect, check LAN access for Expo Go and Node on your priva
 
 ## Edit your bag
 
-Open **Profile → Edit bag**, **Stats → Edit bag**, or tap your club during play and choose **Edit bag**. Change names and estimated carry in yards, add or remove clubs, then **Save bag**. Suggestions use the new carries. Past shots keep their club names. **Reset** restores the demo list in the editor. Leaving without saving discards edits.
+Open **Profile → Edit bag**, **Stats → Edit bag**, or your club during play → **Edit bag**. New bags start with 14 clubs, including a putter. Tap a club name to [choose an available replacement](docs/previews/club-picker.png), enter a custom name or remove it. **Add club** appears when you have room. Existing bags keep their saved clubs.
+
+Enter your estimated carries in yards or leave them blank for manual aim. A swap clears that slot’s carry. **Save bag** uses only the distances you entered. Earlier shots keep their original club names. **Reset to demo bag** takes effect when you save. Back discards the draft.
 
 ## Yardages and shot planning
+
+- Tap an off-green landing ring in 2D or 3D for the selected club, distance to the target and distance left from there to green center. Both aerial yardage labels inspect the same target. Drag the ring in 2D to adjust aim.
+- Tap the flag or **Left to pin** for [front, center and back](docs/previews/green-distances.png). The large number is the direct distance from the demo ball to mapped green center. Today’s cup location is unknown. A target on the mapped green also opens this view. Inspecting either marker keeps your aim in place.
+- Open **Shot details** for both legs, elevation, **Aim at pin** and club reset. On Eagle Hills 1 from Black, the demo ball starts 384 yards from center. A 290-yard drive would leave 94 yards. Moving the target previews the shot. Saving the demo shot advances the ball.
+- In [3D play](docs/previews/play3d.png), tap the ground to aim and drag to rotate or tilt. Use the padlock to freeze the aim while exploring. Both yardages stay visible when the club panel changes height. The lock resets when you leave 3D, change holes or move the demo ball.
+- In Scout, tap the flag for distances from the placed golfer. **Shot details** shows both legs of an active measurement and elevation along the mapped route. With GPS active, tap the center marker for distances from your current accepted position. Try [Tara Hills 5 from the tee](docs/previews/tara-tee.png) for a lower view across the pond. Trees, buildings and water coverage are approximate on all three playable courses.
 
 - **Play → Yardages** compares all four tees. The default is Black at Eagle Hills and Tara Hills, Blue at Johnny Goodman. At Eagle Hills the 18-hole lengths are Black 6,515, White 5,934, Gold 5,282 and Red 4,615 yards. Choose a tee before starting. Hole 11 also has a shorter option that reduces the total by 30 yards. Check the tee sign.
 - Tap the hole yardage during play for the table. At Eagle Hills change Hole 11 in that table or while scoring it before recording a shot on 11 or advancing past it. Scouting can preview a different tee without editing your round. Older rounds retain the original demo layout.
@@ -84,7 +103,9 @@ The caddie is an early statistical model based on self-reported results. It has 
 | Events   | Create events, try local codes, save formats and RSVP. The 2v2v2v2 standings and completed example are static demos.                   |
 | Training | Follow a suggested drill, track three practice categories and work toward a weekly goal. Video and swing analysis are future features. |
 
-The demo estimate is fixed at 8.0. Default driver and 7-iron carries are 290 and 185 yards. Choose **My rounds only** in Stats to exclude samples. Local progress remains on this installation. Events, codes and RSVPs do not contact anyone. Clearing app storage can erase progress.
+The demo estimate is fixed at 8.0. The demo bag includes a 290-yard driver and 185-yard 7-iron. Planning uses these labeled estimates until you save a personal bag. Local progress remains on this installation. Events, codes and RSVPs do not contact anyone. Clearing app storage can erase progress.
+
+If saving fails, keep PinHunter open and use **Retry save** in the current sheet. A failed final save keeps the review open until you retry or return to play. If 3D fails, choose **View in 2D**. Score remains available.
 
 The 3D preview uses a [local terrain model](docs/COURSE_DATA.md) with approximate trees, roofs, routes and flags. The globe button opens an external Google Earth link to the selected hole. Target distances, simulated shot positions, ellipses and tracers use demo geometry. Measured shot tracking, multiplayer and cloud sync remain on the [roadmap](docs/ROADMAP.md).
 
@@ -106,4 +127,4 @@ No environment variables or backend credentials are required. Optionally copy `.
 - [Contributor instructions](AGENTS.md) and [testing](docs/TESTING.md)
 - [Product requirements](docs/PRODUCT_REQUIREMENTS.md), [roadmap](docs/ROADMAP.md) and [backlog](docs/BACKLOG.md)
 - [Architecture](docs/ARCHITECTURE.md), [storage](docs/DATABASE.md) and [decisions](docs/DECISIONS.md)
-- [Design system](docs/DESIGN_SYSTEM.md) and [course artwork](docs/ARTWORK.md)
+- [Design standard](DESIGN.md), [current components and tokens](docs/DESIGN_SYSTEM.md), [screen audit and proposed plan](docs/DESIGN_AUDIT.md) and [course artwork](docs/ARTWORK.md)

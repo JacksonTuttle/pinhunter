@@ -30,4 +30,4 @@ Landscape wide 3:2 cinematic sports photography. A single adult male golfer view
 
 ## Terrain and golfer
 
-See [course data and credits](COURSE_DATA.md) for 2D photography, online previews and the two bundled 3D surfaces. The golfer, golf bag, cap and flag are original vector shapes with a choice of polo and skin colors.
+See [course data and credits](COURSE_DATA.md) for 2D photography, online previews and all three bundled 3D surfaces. Canopies, pitched roofs, facade shading and water highlights are original procedural illustrations. The golfer, golf bag, cap and flag are original vector shapes with a choice of polo and skin colors. The [Tara Hills tee](previews/tara-tee.png), [active 3D](previews/play3d.png) and [green distances](previews/green-distances.png) previews are browser captures with a simulated golfer. The [club picker](previews/club-picker.png) shows the starter set in the same browser. Older captures, including the [earlier pin sheet](previews/pin-card.png), show previous controls and terrain.

@@ -61,3 +61,15 @@ Use an explicit foreground watch, ephemeral readings and automatic expiry. No ba
 ## 012 · Use ground coordinates for the ruler
 
 Keep the ruler separate from the scorecard-scaled demo plane. A bunker carry and the approach remaining after a layup depend on their endpoints, particularly around a dogleg. Use a shared horizontal distance calculation for both views. A club comparison describes a difference from a saved or sample carry. It has no knowledge of the current lie, hazards or shot outcome.
+
+## 013 · Separate personal history, practice and demos
+
+Store one optional golfer profile with local progress. A preferred course and tee initialize new rounds. A saved scorecard always retains its own layout. Bundled examples have separate entry points and never fill gaps in personal stats. Older local records have no reliable signal of whether the player was testing. Keep them eligible by default and allow a reversible practice flag. Simulated shots are independent of manual scoring.
+
+## 014 · Keep a failed finish recoverable
+
+Score edits continue to autosave. Finishing changes ownership of the draft, so wait for the serialized snapshot write before publishing the result and navigating. Leave review open after a failed finish. A retry derives one card from the same active round.
+
+## 015 · Separate equipment from distance estimates
+
+Start with a full set of club names. Store a missing carry explicitly so golfers can choose a club without inventing yardage. Only known carries participate in comparisons. A personal bag never inherits the mock golfer’s estimates. Keep older bags and shot names intact.

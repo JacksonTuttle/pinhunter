@@ -20,9 +20,13 @@ The entry point is `expo-router/entry`. `src/app/_layout.tsx` hosts an app-wide 
 ## Data flow
 
 1. `GameProvider` reads a validated snapshot through `ProgressRepository`. The app waits for the read before showing an editable round. A read failure leaves stored data untouched.
-2. `useGame` supplies the snapshot, an immutable functional update and a newest-first list of saved rounds followed by samples. Only local progress is written. Derived metrics are computed from completed results.
+2. `useGame` supplies the validated snapshot and an immutable functional update. `play/history.ts` selects a single source for each view. Personal history excludes practice and sample cards. Only demo views request the bundled examples. The scorecard route resolves sample IDs as read-only. Training and Caddie share the personal eligibility check.
 3. Play setup creates an in-progress record. Each newly visited hole defaults to par and two putts. The cursor can move to an existing score or append the next hole. Review requires reaching the last hole. Finishing replaces the draft and prepends one result in a single state update.
-4. The repository serializes writes. A failed write leaves the session in memory and presents retry. See [storage](DATABASE.md) for limits.
+4. The repository serializes writes. An autosave failure leaves the session in memory. `SheetNotice` places Retry in the foreground sheet when present, otherwise below the navigator. Review locks during the final write. `saveCompletedRound` builds the next snapshot from the current draft. The provider publishes it only after the write succeeds and skips a redundant autosave. See [storage](DATABASE.md) for limits.
+
+## Profile and defaults
+
+`/edit-profile` keeps edits in memory until Save. The home card supplies the course and preferred tee for a fresh setup. Actual rounds own their card, including the optional short 11th. Home and Stats use the most recently saved personal round length by default. `/demo-stats` uses the same charts with a separate data source, filters and demo bag. Closing it restores the personal view.
 
 ## Score entry
 
@@ -35,6 +39,7 @@ The entry point is `expo-router/entry`. `src/app/_layout.tsx` hosts an app-wide 
 - `/active-round` is a root stack route. Leaving it preserves `data.active`. Finishing replaces the route with the saved scorecard. The menu opens an accessible native modal with a scrollable body. The main panel supports a tap or swipe to collapse and a yardage button for comparing tees.
 - `CourseViewProps` is the presentation contract. It accepts a mapped hole, positions, club carry and callbacks independently of game state. `geometry.ts` defines a demo coordinate plane in yards. `overhead.ts` fits the entire route and reverses rotated photo taps into demo coordinates. The origin is the tee, positive x is right, positive y is toward the pin. Straight-line distances use the same coordinates in both perspectives.
 - The ring moves within 60 yards either side and from tee to pin depth. A selected club starts on the line toward the green, limited to remaining distance. The golfer can move the aim freely. Selecting a new club or resetting restores that line. An illustrative ellipse scales with carry. It conveys no measured probability. The 3D view projects the path through the camera.
+- Both maps distinguish the landing point from the flag when their touch areas overlap. On inspection, `targetOnGreen` projects the selected target onto the course and checks the same green boundary used by the distance reader. Only the exact center qualifies on legacy layouts. The landing sheet reads `shotDistances` without changing the target or recording a shot.
 - Saving a demo shot appends its club and landing and moves the simulated ball. Undo returns to the previous landing. Only the score editor changes strokes and putts. View, sheet position and an unsaved target are temporary.
 - `scheduleModel.ts` merges persisted local competitions and demo fixtures. Codes search this device only. `practice.ts` selects a drill from unfinished work and the most recent local scorecard using explicit rules. `metrics.ts` derives the selected round group, scoring buckets and accuracy from answered holes.
 
@@ -53,11 +58,15 @@ The entry point is `expo-router/entry`. `src/app/_layout.tsx` hosts an app-wide 
 
 The selected edition chooses a surface, map bounds, photo and green-centered routes. The camera carries its surface through pan, orbit and flyover. Ground height uses the same triangles as the GL mesh. A second draw call places the flag in the same frame using the same camera matrix. The 2D photo and aiming layer share one transform.
 
+The camera matrix includes the low-angle header offset. The tee and ball presets check the line of sight to the pin against the ground before settling on a range. The terrain draw also uses packed water triangles, estimated canopy positions and building footprints. The vertex attributes distinguish textured surfaces from water, walls, crowns and trunks. These visual details never enter the picking or distance calculations.
+
+`shotDistances` derives both legs and the direct distance in the demo yard plane. For published rounds, `demoGreen` applies mapped edge offsets along the ball’s approach to that direct distance. Legacy rounds show the demo center alone. Scout and accepted GPS fixes use `mappedGreen` with horizontal map distances. `GreenNumbers` presents all three readings. `PinDistances` samples the fixed tee-to-green terrain profile only when Shot details opens. Camera gestures, panel changes and inspecting a flag leave the target unchanged.
+
 ## Discovery and equipment
 
 - `courses/catalog.ts` indexes local course centers, linked playable cards and optional route sets. The picker requests a one-time fix through `services/nearby.ts` only after **Near me**. Sorting uses great-circle distance. The picker releases the fix on close. No position enters the repository, imagery service or shot model.
 - `courses/holePreview.ts` projects public way coordinates into Web Mercator, requests a square aerial and rotates both the raster and its line into tee-up orientation. Public previews never generate scorecards. An unavailable image can be retried independently.
-- `/bag` keeps a private draft. Save validates the full list, orders it by carry and updates the game provider. The club selector, Stats and Profile use the same bag. A changed list refreshes suggested aim while keeping shot history intact.
+- `/bag` keeps a private draft. A new draft borrows the 14 starter names only. `availableClubs` excludes names already in the draft. Save validates the list, orders known carries longest first and keeps manual clubs in their relative order. Selecting a manual club preserves aim. The club selector, Stats and Profile use the saved bag. The ruler ignores blank carries. Editing never rewrites historical shots.
 
 ## Map measurements
 
