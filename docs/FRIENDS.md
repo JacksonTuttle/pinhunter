@@ -1,0 +1,20 @@
+# Friends and playing status
+
+Play, scoring and saved rounds work without a login. The developer build offers separate test accounts in **Profile → Friends**. An Expo login only connects the Expo tools. The local golfer, bag, history and active round belong to this installation and remain visible on it after social sign-out. Never use a shared device to test with real golf records.
+
+## Try two golfers on one computer
+
+1. Use Node 24 and Java 25 on the terminal path. Start `npm.cmd run friends:dev` from the project directory. This starts the [Auth](https://firebase.google.com/docs/emulator-suite/connect_auth) and [Firestore](https://firebase.google.com/docs/emulator-suite/connect_firestore) emulators for `demo-pinhunter`. The CLI may download emulator binaries on first use. No cloud project or Firebase login is needed.
+2. Run `npm.cmd run web` in another terminal or use the existing Expo server. Open the localhost URL in two **separate browser profiles** so each has its own local golf save. Use one regular and one private window for a quick test.
+3. Open **Profile → Friends → Create account** in each. Use made-up display names, unique addresses ending in `@example.test` and disposable passwords. The emulators use HTTP. Never enter real credentials. Keep both ports on loopback.
+4. Select and copy the second golfer’s friend code. Send a request from the first golfer and accept it on the second. Confirm neither golfer sees activity by default. Turn on **Share when I play** for the first golfer. Start a round on a published course. Check **Friends** and **Home** on the other screen. Stop sharing, finish or remove the friend to clear the indicator.
+5. Run `npm.cmd run friends:test` with the emulators running. Expected denied operations exercise authorization. Stop the emulator terminal with Ctrl+C to discard test accounts and links. Reloading the app clears sign-in and sharing. You can sign in again while the emulator is still running. If a request times out after creating an account, try Sign in with the same test address. The identity may already exist.
+
+The commands in [package.json](../package.json) use [firebase.json](../firebase.json) and [local rules](../firestore.rules). Auth runs on 127.0.0.1 port 9099 and Firestore on port 8088. On an iOS Simulator running on the emulator host, use `EXPO_PUBLIC_FRIENDS_EMULATOR_HOST=127.0.0.1` in the Expo process. The default setup cannot reach these services from a physical phone. Production builds disable the test login.
+
+## Privacy and data
+
+- [The adapter](../src/services/friends.ts) keeps credentials out of game storage. Sessions use memory. Signed-in users can get a display name at an exact code (`golfers/{uid}`). Profile listing is denied. The friend code is the test account ID and grants no access by itself.
+- A `links/{sender}:{recipient}` document holds the two IDs and pending or accepted state. Only the recipient may accept. Either participant may remove it. While signed in and foregrounded, the development client uses Firestore Lite to check its own links and accepted friends’ status every five seconds. A failed refresh hides activity and offers a retry. Evaluate cost and scale before any production rollout.
+- [The provider](../src/features/friends/FriendsProvider.tsx) sends a server timestamp to `playing/{uid}` once a minute only during an opted-in, foreground, active published round outside practice. Accepted friends can read it. Older signals stop displaying after three minutes on the next successful refresh. A clean stop tries to delete the record. An abrupt disconnect may leave the old timestamp in the emulator. No course, location, strokes or shot history are included.
+- Activity is in-app only. Before any real rollout, address account recovery and deletion, device ownership, moderation and blocking, rate limits, server-side expiry, durable session handling, network interruption and consent for any notifications. Cloud synchronization, production provisioning and deployment remain separate decisions.

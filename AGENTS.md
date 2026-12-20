@@ -6,7 +6,7 @@ Build an original iPhone-first golf companion. Prioritize outdoor readability, f
 
 - Keep Home, Stats, Play, Events and Training in that order. Play stays in the center with the same icon size as the other tabs. Highlight only the current tab. Active play lives outside the tabs.
 - Start from Eagle Hills Golf Course in Papillion, Nebraska. Label all unverified course and sample data. Preserve the mock golfer’s 8.0 estimate, 290-yard driver and 185-yard 7-iron unless product requirements change.
-- Follow the [nine phases](docs/ROADMAP.md). Keep the local course renderer replaceable. All shot coordinates currently use demo yards and are unrelated to GPS.
+- Follow the [nine phases](docs/ROADMAP.md). Keep the local course renderer replaceable. Saved map coordinates always use demo yards. For explicitly marked GPS shots store only the [summary](docs/DATABASE.md). Never persist a device fix, location timestamp or route history.
 - Never present fictional positions, trajectories, weather or statistics as measured or live. Never simulate an AI response. Keep estimates visually distinct.
 
 ## Design requirements
@@ -29,7 +29,7 @@ Build an original iPhone-first golf companion. Prioritize outdoor readability, f
 - Follow [architecture](docs/ARCHITECTURE.md). Keep routes thin, features under `src/features`, pure scoring and statistics separate, and reusable primitives in `src/ui`. Use strict TypeScript, named domain types and narrow unknown input. Respect the checked-in ESLint and Prettier settings.
 - Use `@/` for app imports. For pure modules that run directly under Node tests, use explicit relative `.ts` imports without Metro or React Native dependencies.
 - Route persistence through a repository. Validate stored data before use. Preserve existing rounds during upgrades. Add tests for scoring, derived metrics, migrations and failure cases.
-- Introduce SDKs behind service interfaces when needed. Keep OpenAI calls and secrets on a backend. Never log credentials, commit local environment files or expose secrets through `EXPO_PUBLIC_`. Continue using fixtures until integrations are authorized.
+- Introduce SDKs behind service interfaces when needed. Keep OpenAI calls and secrets on a backend. Never log credentials, commit local environment files or expose secrets through `EXPO_PUBLIC_`. Use the [local Friends emulators](docs/FRIENDS.md) with disposable credentials only. Keep social presence opt-in and independent of scoring. Continue using fixtures for other unapproved integrations.
 
 ## Keep documentation current
 

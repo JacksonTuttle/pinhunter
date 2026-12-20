@@ -2,7 +2,7 @@
 
 An iPhone-first golf app for tracking rounds, reviewing scores and practicing between games. The long-term vision includes AI-powered golf GPS, 3D course visualization, shot tracking and tournament management.
 
-This version runs locally with Expo SDK 58, React Native 0.88, Expo Router and strict TypeScript. Play solo at seven courses in the Omaha area. Scout in 3D combines public aerial photography, elevation and approximate routes. New rounds use [published yardages](docs/COURSE_DATA.md) for the selected tee. An optional foreground GPS view estimates distances to the mapped green. Promotional illustrations, simulated shots, sample rounds, example events and starting golfer metrics are fictional. Daily tee and pin distances require on-course verification.
+This version runs locally with Expo SDK 58, React Native 0.88, Expo Router and strict TypeScript. Play solo at nine courses in the Omaha area. Scout in 3D combines public aerial photography, elevation and approximate routes. New rounds use [published yardages](docs/COURSE_DATA.md) for the selected tee. An optional foreground GPS view estimates distances to the mapped green. Promotional illustrations, simulated shots, sample rounds, example events and starting golfer metrics are fictional. Daily tee and pin distances require on-course verification.
 
 [Home and active Play](docs/previews/home-play.png) · [Layups in Scout and GPS](docs/previews/measure.png) · [Johnny Goodman and GPS with a test location](docs/previews/green-gps.png) · [Aerial play and score targets](docs/previews/targets.png) · [Hole 7 from above and on the green](docs/previews/hole-7.png) · [Course finder and bag editor](docs/previews/courses.png) · [Tee yardages](docs/previews/yardages.png) · [Miss patterns](docs/previews/misses.png) · [Caddie and tracers](docs/previews/caddie.png) · [Quick scoring](docs/previews/scoring.png) · [Watch the Hole 16 flyover](docs/previews/flyover.mp4) · [3D scouting and play](docs/previews/terrain.png) · [Stats, Events and Training](docs/previews/stats-events-training.png)
 
@@ -14,6 +14,10 @@ See [Resume on Home](docs/previews/quality/home-resume.png), [a single scorecard
 2. **Home** and **Stats** start with your completed rounds. They show the length you most recently saved, with nine and eighteen holes counted separately. One result shows score, strokes to par and putts. Stats shows trends across two or more dates. Open **History** from Stats to see the selected length and range. Your handicap is self-reported. During play, Home counts only confirmed holes.
 3. To keep a test scorecard without counting it, check **Practice round** during review or on a saved scorecard. Find it under **Home → Recent rounds → See all → Practice**. If you only have practice rounds, tap **Practice** directly on Home. Uncheck it there to include it again. Previously entered rounds count unless marked as practice.
 4. **Stats → View demo stats** and **Round history → Demo** show the sample golfer and read-only example rounds separately. Simulated shot planning during play never changes your stroke count.
+
+## Friends and sign-in
+
+Personal golf works offline without a login. **Profile → Friends** uses a separate [local test service](docs/FRIENDS.md). Use disposable credentials, exchange friend codes and accept a request. With **Share when I play** enabled, accepted friends can see [Playing now on Home](docs/previews/quality/friend-activity.png) during a foreground round. The service receives no course, score or location. There are no production accounts, cloud saves or push alerts.
 
 ## Run on an iPhone
 
@@ -29,7 +33,7 @@ npm.cmd start
 2. [Sign into the same Expo account](https://expo.dev/changelog/expo-go-57-login) in the CLI and Expo Go. If you signed in after starting Metro, restart it with Ctrl+C and `npm.cmd start`.
 3. Connect the PC and iPhone to the same trusted Wi-Fi network. Scan the terminal QR with the iPhone Camera, open Expo Go and allow local network access. Keep the terminal running.
 4. In **Play → Courses**, select a course marked **Play**. Tap **Scout in 3D**. Drag to orbit and tilt, pinch to zoom and pan with two fingers. Tap the ground to move your golfer. Select a hole at the bottom or use **2D** for overhead photography. The info button beside the camera controls opens five-yard adjustments, golfer customization and Google Earth. In **Course overview**, tap two points or choose **Start at map center** below the map and move either endpoint using compass directions.
-5. Try **Play → Front 9**, choose your tee and tap **Start round**. Rounds start and resume in **3D**. Tap the ground to aim or **2D** for the overhead photo and draggable white ring. Tap **3D** to return. Your choice stays in place between holes and when you stop GPS. Tap the club to change it or **To target** to compare tees. Use **Score** to enter a hole. The back arrow leaves play with progress saved. Resume from Home or Play. Your golfer follows saved demo shots. Tap the hole number to correct a score. Review and save on the last hole.
+5. Try **Play → Front 9**, choose your tee and tap **Start round**. Rounds default to **3D** unless you choose GPS. Tap the ground to aim or **2D** for the overhead photo and draggable white ring. Tap **3D** to return. Your choice stays in place between holes and when you stop GPS. Tap the club to change it or **To target** to compare tees. Use **Score** to enter a hole. The back arrow leaves play with progress saved. Resume from Home or Play. Your golfer follows saved demo shots. Tap the hole number to correct a score. Review and save on the last hole.
 
 If the phone cannot connect, check LAN access for Expo Go and Node on your private network. Guest networks and VPNs can isolate devices. Check `npx.cmd expo whoami` for login problems. If a future iOS client drops SDK 58, follow [Expo’s SDK upgrade guide](https://docs.expo.dev/workflow/upgrading-expo-sdk-walkthrough/). Use `npm.cmd start -- --clear` when restarting with a clean Metro cache.
 
@@ -43,16 +47,16 @@ On **Home**, tap **Find nearest course** to allow location. Once authorized, Hom
 
 The picker’s **Near me** sorts the same directory on request. Search works without permission. Locations stay in memory and never enter the scorecard. During a round the picker offers scouting while preserving your card.
 
-- Play 9 or 18 holes at Eagle Hills, Tara Hills, Johnny Goodman, Willow Lakes, Benson Park, Bay Hills or Ashland. All seven support scorekeeping, 2D and 3D scouting, and optional GPS. During a round tap **GPS → Start GPS** for estimated front, center and back distances.
-- Another 46 have **Explore in 3D** for 657 numbered holes. Choose a hole, switch to **2D**, fly the route or measure a layup. Tap the flag for map estimates. An unmatched green shows only an estimated center at the route end.
+- Play 9 or 18 holes at Eagle Hills, Tara Hills, Johnny Goodman, Willow Lakes, Benson Park, Bay Hills, Ashland, River Wilds or Quarry Oaks. All nine support scorekeeping, 2D and 3D scouting, and optional GPS. During a round tap **GPS → Start GPS** for estimated front, center and back distances.
+- Another 44 have **Explore in 3D** for 621 numbered holes. Choose a hole, switch to **2D**, fly the route or measure a layup. Tap the flag for map estimates. An unmatched green shows only an estimated center at the route end.
 - The other 88 have 2D and 3D course overviews. Tap two points to estimate the straight-line distance and elevation change. In Scout, tap the hole number and choose **Course overview** to use the same tool on any numbered course.
-- All 141 listings have bundled maps. The picker can also request a closer aerial from USGS for a zoom or individual hole. The 134 previews have no scoring or live GPS. See [sources and limits](docs/COURSE_DATA.md).
+- All 141 listings have bundled maps. The picker can also request a closer aerial from USGS for a zoom or individual hole. The 132 previews have no scoring or live GPS. See [sources and limits](docs/COURSE_DATA.md).
 
 ## Edit your bag
 
 Open **Profile → Edit bag**, **Stats → Edit bag**, or your club during play → **Edit bag**. New bags start with 14 clubs, including a putter. Tap a club name to [choose an available replacement](docs/previews/club-picker.png), enter a custom name or remove it. **Add club** appears when you have room. Existing bags keep their saved clubs.
 
-Enter your estimated carries in yards or leave them blank for manual aim. A swap clears that slot’s carry. **Save bag** uses only the distances you entered. Earlier shots keep their original club names. **Reset to demo bag** takes effect when you save. Back discards the draft.
+Enter your estimated carries in yards or leave them blank for manual aim. A swap clears that slot’s carry. **Save bag** uses only the distances you entered. Earlier shots keep their original club names. **Reset to demo bag** takes effect when you save. If you leave with unsaved changes, choose whether to keep editing or discard them.
 
 ## Yardages and shot planning
 
@@ -62,7 +66,7 @@ Enter your estimated carries in yards or leave them blank for manual aim. A swap
 - Open **Shot details** for both legs, elevation, **Aim at pin** and club reset. On Eagle Hills 1 from Black, the demo ball starts 384 yards from center. A 290-yard drive would leave 94 yards. Moving the target previews the shot. Saving the demo shot advances the ball.
 - In [3D play](docs/previews/play3d.png), tap the ground to aim and drag to rotate or tilt. Use the padlock to freeze the aim while exploring. Both yardages stay visible when the club panel changes height. The lock resets when you leave 3D, change holes or move the demo ball.
 - In Scout, tap the flag for distances from the placed golfer. **Shot details** shows both legs of an active measurement and elevation along the mapped route. With GPS active, tap the center marker for distances from your current accepted position. Try [Tara Hills 5 from the tee](docs/previews/tara-tee.png) for a lower view across the pond. Trees, buildings and water coverage are approximate on every course.
-- Try Eagle Hills 1 in **Scout in 3D**. The [tee view](docs/previews/tall-grass.png) shows the cut of the fairway, darker rough and clumps of tall grass. The [green view](docs/previews/bunker-depth.png) shows how the ground drops from the grass lip to the sand. All seven playable courses use these details, with [partial coverage elsewhere](docs/COURSE_DATA.md#grass-and-bunker-surfaces). Grass height and bunker depth are illustrative. The elevation profile, yardages and club comparison still use the same data.
+- Try Eagle Hills 1 in **Scout in 3D**. The [tee view](docs/previews/tall-grass.png) shows the cut of the fairway, darker rough and clumps of tall grass. The [green view](docs/previews/bunker-depth.png) shows how the ground drops from the grass lip to the sand. All nine playable courses use these details, with [partial coverage elsewhere](docs/COURSE_DATA.md#grass-and-bunker-surfaces). Grass height and bunker depth are illustrative. The elevation profile, yardages and club comparison still use the same data.
 
 - **Play → Yardages** compares all four tees. Black is the default at Eagle Hills, Tara Hills, Willow Lakes and Ashland. Johnny Goodman, Benson Park and Bay Hills start on Blue. At Eagle Hills the 18-hole lengths are Black 6,515, White 5,934, Gold 5,282 and Red 4,615 yards. Choose a tee before starting. Hole 11 also has a shorter option that reduces the total by 30 yards. Check the tee sign.
 - Tap the hole yardage during play for the table. At Eagle Hills change Hole 11 in that table or while scoring it before recording a shot on 11 or advancing past it. Scouting can preview a different tee without editing your round. Older rounds retain the original demo layout.
@@ -84,6 +88,15 @@ The ruler uses horizontal map distances. Scout uses a single approximate tee per
 In a round on a published course, tap **GPS → Start GPS**. With foreground location permission, the aerial shows your position, the mapped green and estimated front, center and back yards along the line to its center. Tap the green marker or the fixed yardages to see larger numbers without changing a layup. Drag the crosshair to move your target. The GPS accuracy label reflects the device reading only. Green outlines may be outdated and the cup moves.
 
 Distances disappear when a reading is 15 seconds old, reports more than 10 m uncertainty or falls over 100 m from the selected route. Check the hole number if you are off the route. **Score** works without a fix. Closing the score sheet restarts the watch. **Stop GPS** returns to simulated aiming. Leaving the screen or backgrounding the app pauses updates. No position history is saved or shared with the caddie.
+
+## Track a GPS shot
+
+1. In [Play](docs/previews/quality/play-setup.png) choose **GPS → Start with GPS** or **Resume with GPS**. Home can resume the GPS view in the same session. After a restart choose GPS again.
+2. Tap **Track GPS shot**, select a club and **Mark start** at the ball. Walk to the next lie. Tap **Finish shot** and [review the estimate](docs/previews/quality/gps-shot.png) before **Save GPS shot**. Finish on the same hole before leaving GPS. Use **Undo last shot** for an error.
+3. Mark shots in order from the tee. In **Score → Accuracy**, confirm or correct fairway and green estimates. Skipped strokes and penalties can affect eligibility. Strokes and putts remain manual. Stats averages saved GPS totals by club, including roll. Carry settings stay unchanged. Raw positions stay in memory.
+4. Away from the course, use **Play → Try shot tracking without GPS**. Start at Tee, switch to Left rough, finish, then repeat from there to Green. [Practice](docs/previews/quality/shot-practice.png) uses sample locations and leaves your history untouched.
+
+The previews above use test accounts and simulated browser readings. No field measurements are shown.
 
 ## Enter scores on the course
 
@@ -115,11 +128,11 @@ The caddie is an early statistical model based on self-reported results. It has 
 | Events   | Create events, try local codes, save formats and RSVP. Sample events, codes and standings are labeled Demo.                                  |
 | Training | Follow a suggested drill, track completed steps and earn planned minutes toward a weekly goal. Video and swing analysis are future features. |
 
-The demo estimate is fixed at 8.0. The demo bag includes a 290-yard driver and 185-yard 7-iron. Planning uses these labeled estimates until you save a personal bag. Local progress remains on this installation. Events, codes and RSVPs do not contact anyone. Clearing app storage can erase progress.
+The demo estimate is fixed at 8.0. The demo bag includes a 290-yard driver and 185-yard 7-iron. Planning uses these labeled estimates until you save a personal bag. Local progress remains on this installation. Events, codes and RSVPs do not contact anyone. If the primary save is unreadable, retry or restore a validated local backup when offered. Restoration archives damaged data first. Clearing app storage can erase both copies.
 
 If saving fails, keep PinHunter open and use **Retry save** in the current sheet. A failed final save keeps the review open until you retry or return to play. If 3D fails, choose **View in 2D**. Score remains available.
 
-The 3D preview uses a [local terrain model](docs/COURSE_DATA.md) with approximate trees, roofs, routes and flags. The globe button opens an external Google Earth link to the selected hole. Target distances, simulated shot positions, ellipses and tracers use demo geometry. Measured shot tracking, multiplayer and cloud sync remain on the [roadmap](docs/ROADMAP.md).
+The 3D preview uses a [local terrain model](docs/COURSE_DATA.md) with approximate trees, roofs, routes and flags. The globe button opens an external Google Earth link to the selected hole. Target distances, simulated shot positions, ellipses and tracers use demo geometry. Automatic swing detection, multiplayer and cloud sync remain on the [roadmap](docs/ROADMAP.md).
 
 ## Development
 

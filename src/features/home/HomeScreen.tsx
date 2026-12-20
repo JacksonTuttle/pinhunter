@@ -14,9 +14,13 @@ import { RoundFigures } from '../stats/RoundFigures';
 import { CourseHero, HomeBar } from './CourseHero';
 import { EventRow, useSchedule } from '../events/Schedule';
 import { isLocalEvent } from '../events/scheduleModel';
+import { useFriends } from '../friends/FriendsProvider';
 
 export default function HomeScreen() {
   const { data } = useGame();
+  const { links } = useFriends();
+  const playing = links.filter((link) => link.playing);
+  const incoming = links.filter((link) => link.kind === 'incoming').length;
   const header = useCompactHeader();
   const rounds = roundHistory(data.rounds);
   const practiceOnly = !rounds.length && roundHistory(data.rounds, 'Practice').length > 0;
@@ -56,6 +60,21 @@ export default function HomeScreen() {
               {handicap !== undefined && (
                 <Txt variant="caption" color={c.secondary}>
                   Handicap {handicapLabel(handicap)} · Self-reported
+                </Txt>
+              )}
+            </View>
+          )}
+          {!!(playing.length || incoming) && (
+            <View>
+              <Section title="Friends" action="View" onPress={() => router.push('/friends')} />
+              {playing.map((friend) => (
+                <Txt key={friend.id} color={c.mint}>
+                  {friend.name} · Playing now
+                </Txt>
+              ))}
+              {!!incoming && (
+                <Txt color={c.lightGold}>
+                  {incoming} friend {incoming === 1 ? 'request' : 'requests'}
                 </Txt>
               )}
             </View>

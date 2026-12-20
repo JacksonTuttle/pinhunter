@@ -53,6 +53,12 @@ Use [compact headers](../src/ui/useCompactHeader.ts) on long personal pages. Kee
 
 Keep personal results separate from the demo screen. Show no demo badge on personal scorecards. Use a labeled checkbox during review and on saved cards to identify practice rounds.
 
+## Play setup and forms
+
+Use a course portrait, a single length selection, applicable tees and the map or GPS choice in [Play](previews/quality/play-setup.png). Keep the primary action above the tab bar and scroll the remaining content. Label GPS actions explicitly. The [shot sheet](previews/quality/gps-shot.png) pairs club and total yards with uncertainty, tentative results and one save action. Keep carry settings distinct.
+
+Use [draft navigation](../src/ui/useDraft.tsx) for profile and bag edits. Keep invalid input visible through retry, provide Done on iOS numeric keyboards and ask before leaving unsaved work. Render [friend activity](previews/quality/friend-activity.png) only when relevant, with text for the status and a link to manage sharing.
+
 ## Score entry and review
 
 Place a save warning and **Retry save** below the current sheet title. Keep the advance action separate. A failed finish replaces the review action with **Retry save** and keeps all scores visible. During a final write, protect the snapshot from changes and show **Saving…**.
@@ -75,7 +81,7 @@ The [club picker](previews/club-picker.png) opens from an aligned list of names 
 
 The [green readout](previews/green-distances.png) puts the direct center estimate in light gold between front and back. Show the distance source, unit and daily pin limitation together. Move layup, elevation and aim controls under **Shot details**. The GPS marker and fixed green readings open the same scalable sheet while a valid position is available. If the ruler covers the marker, a stationary tap on the dot still opens the sheet. Dragging the crosshair moves the ruler.
 
-Label the selected tee with its color name and a highlighted border. Display the published yardage separately from simulated targets. Show two circular targets in scoring. Use a neutral center when unanswered. A mint check confirms a hit and the four arrows mark left, right, long above and short below. Use 44-point controls with explicit accessibility labels and show the selected result in text. Hide fairway on par 3s. Keep the three-by-three historical chart in Stats for older diagonal entries. A miss can be left unspecified. The center of the results chart counts hits. The eight surrounding values use misses as the denominator.
+Label the selected tee with its published name and a highlighted border. Display the published yardage separately from simulated targets. Show two circular targets in scoring. Use a neutral center when unanswered. A mint check confirms a hit and the four arrows mark left, right, long above and short below. Use 44-point controls with explicit accessibility labels and show the selected result in text. Hide fairway on par 3s. Keep the three-by-three historical chart in Stats for older diagonal entries. A miss can be left unspecified. The center of the results chart counts hits. The eight surrounding values use misses as the denominator.
 
 Use a solid cyan stroke for the planned shot and a dashed gold stroke for a possible miss. Show text for the leading direction, sample size and uncertainty in Caddie. Keep the toggle and scoring controls available without requiring a drag or a gesture.
 

@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function mine(uid) { return signed() && request.auth.uid == uid; }
+    function accepted(a,b) {
+      let key = a + ':' + b;
+      let path = /databases/$(database)/documents/links/$(key);
+      return exists(path) && get(path).data.state == 'accepted';
+    }
+
+    match /golfers/{uid} {
+      allow get: if signed();
+      allow create, update: if mine(uid)
+        && request.resource.data.keys().hasOnly(['name'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 32;
+    }
+    match /links/{key} {
+      function participant() {
+        return signed() && (resource.data.sender == request.auth.uid || resource.data.recipient == request.auth.uid);
+      }
+      function invitation() {
+        let data = request.resource.data;
+        let reverse = data.recipient + ':' + data.sender;
+        return mine(data.sender) && data.recipient is string
+          && data.recipient.matches('^[A-Za-z0-9_-]{10,128}$')
+          && data.recipient != data.sender
+          && data.state == 'pending'
+          && data.keys().hasOnly(['sender','recipient','state'])
+          && key == data.sender + ':' + data.recipient
+          && exists(/databases/$(database)/documents/golfers/$(data.sender))
+          && exists(/databases/$(database)/documents/golfers/$(data.recipient))
+          && !exists(/databases/$(database)/documents/links/$(reverse));
+      }
+      allow read, delete: if participant();
+      allow create: if invitation();
+      allow update: if mine(resource.data.recipient)
+        && resource.data.state == 'pending' && request.resource.data.state == 'accepted'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state']);
+    }
+    match /playing/{uid} {
+      allow get: if signed() && (mine(uid) || accepted(request.auth.uid,uid) || accepted(uid,request.auth.uid));
+      allow create, update: if mine(uid)
+        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time;
+      allow delete: if mine(uid);
+    }
+  }
+}

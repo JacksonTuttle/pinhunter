@@ -57,6 +57,12 @@ export default function Profile() {
         </View>
       )}
       <View style={styles.line} />
+      <Tap style={styles.between} onPress={() => router.push('/friends')}>
+        <Txt variant="strong" style={{ flex: 1 }}>
+          Friends
+        </Txt>
+        <ChevronRight size={18} color={c.lightGold} />
+      </Tap>
       <GolferStyle />
       <View style={styles.line} />
       <View style={styles.group}>

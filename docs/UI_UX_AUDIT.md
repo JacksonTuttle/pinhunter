@@ -33,6 +33,14 @@ Browser checks used isolated test entries at 320 × 568, 375 × 667, 393 × 852 
 
 [ShotReadings](../src/features/play/ShotReadings.tsx) previews an [estimated drive](previews/quality/drive-left.png) and offers [confirmation in Score](previews/quality/confirm-results.png). Checks at four browser widths covered manual overrides, unanswered fields, separate stroke and putt controls and scrolling with enlarged text. See [shot accuracy checks](TESTING.md#shot-accuracy) for device follow-up. Both captures use simulated landings.
 
+### Play, recovery and friends
+
+- **Q10–Q12** · [Setup](previews/quality/play-setup.png) offers direct GPS start and resume. The [shot tracker](../src/features/play/GpsTracker.tsx) includes an isolated [practice route](previews/quality/shot-practice.png). [Draft navigation](../src/ui/useDraft.tsx) guards profile and bag edits. A rejected event write left the draft open and a retry created one event. A damaged snapshot restored from its local backup. Check iOS swipe dismissal and Done on device.
+- **Q21–Q22** · Local events precede sample competition. Training features the next drill once, identifies planned minutes and removes the inactive video affordance. Time-zone behavior and real event delivery still require review.
+- [Friends](../src/features/friends/FriendsScreen.tsx) and [sharing](../src/features/friends/FriendsProvider.tsx) use disposable test accounts. Two isolated browsers exercised opt-in status, [Home activity](previews/quality/friend-activity.png), removal and logout. Activity is unavailable in production.
+
+Checks used 320 × 568 through 430 × 932 browser viewports, sample positions and local emulators. Native keyboard, VoiceOver, background behavior, field accuracy and battery use remain open. The tables below record the original findings.
+
 ## How to read the findings
 
 - **Severity** describes harm. **Critical** risks incorrect durable scores or unrecoverable data. **High** blocks an important task for some users or materially misrepresents data. **Medium** adds friction or weakens confidence with a usable workaround. **Low** is polish or an opportunity.

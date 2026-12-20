@@ -8,6 +8,7 @@ import { Loading } from '@/ui/components';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GameProvider } from '@/services/GameProvider';
+import { FriendsProvider } from '@/features/friends/FriendsProvider';
 import { colors } from '@/ui/theme';
 import { useReducedMotion } from '@/ui/useReducedMotion';
 
@@ -25,18 +26,20 @@ export default function RootLayout() {
   if (!ready && !error) return <Loading />;
   return (
     <GameProvider>
-      <StatusBar style="light" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          animation: reduceMotion ? 'none' : 'default',
-          contentStyle: { backgroundColor: colors.navy },
-        }}
-      >
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="scout" options={{ gestureEnabled: false }} />
-        <Stack.Screen name="active-round" options={{ gestureEnabled: false }} />
-      </Stack>
+      <FriendsProvider>
+        <StatusBar style="light" />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            animation: reduceMotion ? 'none' : 'default',
+            contentStyle: { backgroundColor: colors.navy },
+          }}
+        >
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="scout" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="active-round" options={{ gestureEnabled: false }} />
+        </Stack>
+      </FriendsProvider>
     </GameProvider>
   );
 }

@@ -100,6 +100,9 @@ Preserve navy, pearl, champagne, mint and the planned blue path. Use semantic pa
 - Use the [quality checks](../src/features/play/greenDistance.ts) for age, accuracy, route and mapped edges. Hide unreliable distances and dependent measurements immediately. Explain the reason. Keep Stop GPS, recovery and Score accessible. Recalculate any restored target from the fresh position.
 - Keep the existing replaceable renderer. Draw on meaningful changes, release textures and subscriptions, preserve the 2D fallback and stop optional work when covered. Measure cold and warm load, list scrolling, gesture responsiveness, memory, heat and battery on hardware. Compare like-for-like on the same course, settings and device before changing sampling or detail.
 
+- Require distinct start and finish actions for a tracked shot. Put total distance, uncertainty and club together. Separate GPS results, practice and map simulations. Keep manual corrections available. A ruler or camera change must preserve an in-progress start.
+- Friend activity requires mutual acceptance and opt-in sharing. Hide stale status, keep sign-out and removal reachable and explain session duration and device-local data. Never attach course details, scores or location to an activity signal.
+
 ## Acceptance before delivery
 
 - Follow [testing](TESTING.md) and run `npm.cmd run check`. Record the route, state, device or browser, viewport, OS, appearance, text size, motion setting, result and remaining risks. Capture relevant before and after states with test data only.

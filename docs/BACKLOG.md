@@ -10,7 +10,7 @@
 - [x] Add searchable Nebraska listings with optional foreground distance sorting and online previews.
 - [x] Show the nearest listed course on Home with permission, preserving resume and profile defaults. Add offline terrain and aerial scouting for all 141 listings, including two-point measurements on course overviews.
 - [ ] Complete missing hole routes and green outlines. Cross-check published tees and pars, then promote reviewed courses from preview to full scoring and GPS. Start with mapped Omaha-area courses. Confirm on-site alignment and audit the directory for missing and closed sites.
-- [x] Add 3D scouting and a separate in-round terrain view with 126 approximate playable routes. Keep demo shot coordinates out of GPS history.
+- [x] Add 3D scouting and a separate in-round terrain view with 162 approximate playable routes. Keep demo shot coordinates out of GPS history.
 - [x] Open new and resumed rounds in 3D, preserve the chosen perspective across holes and defer terrain loading during direct score entry.
 - [x] Offer a customizable local golfer, external Earth links and direct score corrections.
 - [x] Add direct scoring from Play, one-tap choices, continuous entry, a previous-hole correction shortcut and a scorecard with results by hole.
@@ -41,7 +41,9 @@
 - [x] Recover from unavailable scorecard and map links, correct miss instructions and separate demo labels from saved activity.
 - [x] Add visible selection marks, adaptable score rows, map adjustments, delayed loading states and selective feedback. Track the remaining device checks in the [interaction follow-up](UI_UX_AUDIT.md#interaction-follow-up).
 - [x] Show confirmed progress on Home, distinguish single results from trends, and carry Stats filters into History. Pilot [compact headers](UI_UX_AUDIT.md#personal-screens) on Home, Stats, History and Profile.
-- [ ] Add recovery and export for damaged local saves, revision-aware edits and durable writes per round. Simulate interrupted saves and low storage.
+- [x] Open Play directly in GPS by choice and support start and finish marks, GPS shot summaries, confirmed results, separate club totals and a no-location rehearsal.
+- [x] Restore a validated local backup on request, archive the damaged original and guard edits to profile, bag and events.
+- [ ] Add independent export for damaged local saves, revision-aware edits and durable writes per round. Simulate interrupted saves and low storage.
 - [ ] Add player groups, a separate back nine, measured shot locations, verified club results and penalty details. Write tests for exceptional scores and abandoned holes.
 - [x] Save a local golfer profile, home course and preferred tee. Separate personal scores, practice rounds and read-only demos across Home, Stats and History.
 - [ ] Add integration tests for tabs, scorecard and save recovery to the regular test suite.
@@ -52,8 +54,12 @@
 - [x] Add Johnny Goodman, course-specific tee options and an opt-in green view that discards device positions.
 - [x] Add Willow Lakes, Benson Park, Bay Hills and Ashland with versioned scorecards, 2025 aerials, mapped greens, optional GPS and a course overview in Scout.
 - [ ] Reconcile hole order and missing green outlines at the remaining Omaha-area previews before enabling scoring. Confirm Bay Hills hole 4 from Red on site.
-- [ ] Compare GPS yardages on a physical iPhone against independently measured markers on all seven courses. Include reduced precision, denial, interrupted play, battery drain and route overlap.
+- [ ] Compare GPS yardages on a physical iPhone against independently measured markers on all nine courses. Include reduced precision, denial, interrupted play, battery drain and route overlap.
 - [ ] Compare native Google Maps 3D coverage, license, attribution, latency and cost with a lightweight map fallback. Obtain authorization before provisioning.
+- [x] Add River Wilds and Quarry Oaks. Verify all eight tee columns and 36 mapped greens. Keep River Wilds 10 fairway manual.
+- [ ] Verify route and fairway at River Wilds 10 and starting tees at Quarry Oaks 9. Upgrade aerials if newer sources align.
+- [x] Test email accounts, friend codes, mutual acceptance, removal and opt-in activity using [local emulators](FRIENDS.md).
+- [ ] Before production social access, address recovery, abuse controls, account deletion, round ownership, privacy review, on-device authentication, stale presence cleanup and notification consent.
 - [ ] Define Firestore access rules and emulator tests for private profiles and shared competitions. Verify concurrent edits and duplicate uploads.
 - [ ] Build deterministic format and handicap tests before publishing live standings. Add reusable team templates and per-hole rules.
 - [ ] Define strokes gained baselines, dispersion confidence and training outcome metrics. Evaluate club choices and aim simulations with held-out rounds.

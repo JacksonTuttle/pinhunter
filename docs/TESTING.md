@@ -44,7 +44,7 @@ Use the [launch instructions](../README.md). Keep sample and entered scores clea
 4. Enter strokes, putts, a fairway miss and a green hit. Leave unanswered fields on another hole. Revisit a hole, exit with the header arrow, lock and unlock and reload with Metro available. Resume from Home. Disconnect Wi-Fi after launch and try scoring, then reconnect before reloading.
 5. Review, edit and save. Check history, saved shots, accuracy denominators, bar totals, date labels and the three history sources. Check nine versus eighteen and the period and putting controls. Par on the full course is 72 with 36 default putts. Confirm discard only removes the current draft.
 6. Create an event, try its local code, leave and rejoin. Save and reuse a format. Check the example four-team leaderboard and previous results. No registration should leave the device.
-7. Open each drill, complete and undo a step, and complete the plan. Starting another session should retain the earned 50 minutes. Confirm the video placeholder has no false playback affordance.
+7. Open each drill, complete and undo a step, and complete the plan. Starting another session should retain the earned 50 minutes. Confirm the featured drill appears once, with the next step and planned minutes. No inactive video control should appear.
 
 ## Selection, scoring and map controls
 
@@ -94,6 +94,14 @@ The Windows Edge pass covered phone viewports from 320 × 568 to 430 × 932, inc
 
 The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pixels, score entry, older drafts, published tee choices, reload, correction, filters, tracer toggles, 3D play and saving. The [miss chart](previews/misses.png) and [caddie](previews/caddie.png) use test answers in a disposable browser session. Physical alignment, iPhone behavior and predictive performance on new rounds remain unverified.
 
+## GPS shots and social testing
+
+1. Start in **Play → Try shot tracking without GPS**. Mark Tee, finish at Left rough, mark another club and finish at Green. Check estimated results and verify the local snapshot is untouched on exit. Repeat on a compact viewport.
+2. On a published round choose **GPS → Start with GPS**. Test denial and restart. With an accepted fix, mark a start, use the ruler, lose reception and try finishing. Wait for another accepted position beyond the combined error radii. Save once, undo, then save again. Review the ordered mark summaries in the scorecard. Confirm a suggestion and override it. Check that strokes, putts and bag carries stay unchanged.
+3. Resume from Home in the same session, stop GPS and restart the app. Confirm no automatic location watch on restart. Inspect main and backup for the absence of coordinates or location timestamps. Save as personal, then mark as practice. Check totals by club in Stats before and after the change.
+4. Follow [Friends](FRIENDS.md) for the emulator test and two-browser walkthrough. Confirm status is absent for pending requests, practice and sharing off. Check removal, background, network loss and stale expiry. Delay sign-in by more than ten seconds, check the error and retry. If registration succeeded during the delay, use Sign in. Verify game storage on sign-out.
+5. Use an isolated save. Reject profile, bag and event writes, retry and check for a single edit. Leave a dirty draft and test both choices. Corrupt only the primary after saving, retry and restore. Check that the archived bytes match. Repeat with an unreadable copy and with an intervening edit. [Round tools tests](../tests/roundTools.test.ts) cover measurement thresholds, summary validation, club totals and restore safeguards.
+
 ## Shot accuracy
 
 1. Start Eagle Hills 1 on Black with the demo bag. Move the 290-yard target left seven five-yard steps in 3D. Expect **Fairway missed left** in Track shot. Save, switch to 2D and mark the next shot on the green. Before confirming, check that the accuracy controls remain unanswered.
@@ -101,7 +109,7 @@ The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pix
 3. On Eagle Hills 3, mark the first shot 35 yards beyond green center. Switch views and check that the target remains reachable. Expect **Green missed long**, no fairway and no change in strokes. Reload, then add a chip onto the green. The GIR miss should remain. On a par 5, check an early green on shot 2 and a layup followed by a miss on shot 3.
 4. Place a landing on a boundary and check for a manual call. Original demo layouts should show no estimates. On a phone, check thumb reach, scroll access to both dials, VoiceOver confirmation labels and separation from GPS.
 
-[Automated coverage](../tests/shotAccuracy.test.ts) includes all 126 playable holes, adjacent and split fairways, angle of approach, eligibility, storage and confirmed percentages. Windows touch-browser checks used isolated test scores and simulated landings. Physical map alignment remains unverified.
+[Automated coverage](../tests/shotAccuracy.test.ts) includes all 162 playable holes, adjacent and split fairways, angle of approach, eligibility, storage and confirmed percentages. Windows touch-browser checks used isolated test scores and simulated landings. Physical map alignment remains unverified.
 
 ## Phase 3 preview
 
@@ -140,7 +148,7 @@ On Windows the initial implementation was checked with Node 24, the automated su
 
 ## Omaha-area rounds and course overviews
 
-1. Search for Willow Lakes, Benson Park, Bay Hills and Ashland. Compare each tee and both nines with [the source notes](COURSE_DATA.md#additional-omaha-area-scorecards). Confirm the Red yardage note at Bay Hills. Pick Green at Willow Lakes and switch to Benson Park. Expect Blue. Return to Willow Lakes and test Green as a saved profile preference.
+1. Search for Willow Lakes, Benson Park, Bay Hills, Ashland, River Wilds and Quarry Oaks. Compare each tee and both nines with [the source notes](COURSE_DATA.md#additional-omaha-area-scorecards). Confirm the Red yardage note at Bay Hills. Pick Green at Willow Lakes and switch to Benson Park. Expect Blue. Return to Willow Lakes and test Green as a saved profile preference.
 2. At Willow Lakes use a simulated position at 41.127422, −95.945673 with 3 m accuracy. Pick Green. The first hole is 300 yards on the card. In **GPS → Start GPS**, expect about 340, 352 and 364 yards from that position. Measure a layup, score, reload and resume after moving to another course. Confirm the original round, tee, hole and score survive and GPS waits for a new request.
 3. Open `/scout?preview=189014298&hole=5` and confirm Willow Lakes 6. Choose **Course overview**, tap two points, switch between 2D and 3D and verify the distance holds. Check zoom and reset on a rectangular course such as Eagle Hills. Return to a numbered hole. Simulate failed 3D rendering and use the 2D fallback.
 4. [Metro tests](../tests/metro.test.ts) check the 288 tee yardages, par, hole order, terrain and storage. Repeat field checks on an iPhone before relying on these estimates.
@@ -158,7 +166,7 @@ On Windows the initial implementation was checked with Node 24, the automated su
 1. Scout Johnny Goodman Hole 1 with location denied. From the default map golfer, choose Measure. Expect about 254 yards to the target and 100 left, with the Blue scorecard still showing 375. Open the distance bar and compare the demo 3-wood carry of 260. Save a custom 254-yard club and repeat.
 2. Choose a 125-yard approach. Switch between 2D and 3D, change the camera, then tap and drag the marker. Check the same point stays on the ground and the scene remains visible after resizing. Stop measuring, move the golfer, measure again and switch holes. The ruler should close. Confirm no changes to a saved round.
 3. In a published round, use a simulated browser position on Johnny Goodman Hole 1 at 41.197057, −96.067788 with 4 m accuracy. Start GPS and measure. Move to 41.1969, −96.0676. The first distance changes, the second stays fixed. Simulate poor accuracy or expiry and verify that no ruler or distance remains visible. Recover, score and advance. Check that the next hole has no target, and the local snapshot has no position or target.
-4. Exercise 320 × 568, larger text and reduced motion. Check target adjustment with VoiceOver on device. [Automated coverage](../tests/measure.test.ts) checks route crossings, map bounds, projections, club comparisons and GPS updates across the seven playable courses.
+4. Exercise 320 × 568, larger text and reduced motion. Check target adjustment with VoiceOver on device. [Automated coverage](../tests/measure.test.ts) checks route crossings, map bounds, projections, club comparisons and GPS updates across the nine playable courses.
 
 ## Landing zone and club carry
 

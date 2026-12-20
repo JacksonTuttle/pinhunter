@@ -85,3 +85,11 @@ The elevation grid is too coarse to show a bunker lip. Subdivide the cells aroun
 ## 018 · Confirm accuracy inferred from demo shots
 
 A marked landing can describe a plan or a real result. The player decides which estimates to count. Keep tracking separate from the scorecard, calculate suggestions locally and accept each only for an unanswered field. Corrections always win. Preserve the original landing bounds and store the optional distance beyond center separately so existing rounds need no migration. GPS remains a foreground distance aid.
+
+## 019 · Save GPS summaries and isolate social testing
+
+Use a single foreground location watch for yardages and explicit two-point marks. A completed mark records horizontal distance, uncertainty, club and tentative outcomes. Raw fixes never enter the repository. Keep the practice route transient and preserve scorekeeping through location failures.
+
+Keep a best-effort local copy beside the primary save. A user-requested restore checks for intervening changes and archives the damaged bytes before replacement. Both copies share device storage limits.
+
+Test social identity independently in the [Firebase emulators](FRIENDS.md). Solo play stays usable without a session. Friends see a recent activity signal only by mutual acceptance and separate opt-in. Production auth and round sync require their own ownership and privacy review.
