@@ -2,7 +2,7 @@
 
 Design for the moment a golfer looks down between shots. They should know which hole they are playing, how far they have to go and how to record a score with one hand. At home, help them understand their own game.
 
-This is the standing standard for new and revised UI. [Design system](docs/DESIGN_SYSTEM.md) records the current implementation. [Design audit and proposed work](docs/DESIGN_AUDIT.md) tracks the gaps. The audit is a proposal. It does not authorize a redesign.
+Use this brand standard together with the [UI and native experience standards](docs/UI_UX_STANDARDS.md). [Design system](docs/DESIGN_SYSTEM.md) records the current implementation. [Current audit and implementation plan](docs/UI_UX_AUDIT.md) tracks the gaps. The audit is a proposal. It does not authorize a redesign.
 
 ## What makes it PinHunter
 

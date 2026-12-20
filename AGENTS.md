@@ -11,9 +11,9 @@ Build an original iPhone-first golf companion. Prioritize outdoor readability, f
 
 ## Design requirements
 
-- Read and follow [DESIGN.md](DESIGN.md) before any user-facing work, including copy, navigation, maps, charts and interaction states. It is the permanent visual and interaction standard. [Design system](docs/DESIGN_SYSTEM.md) describes current components and tokens. Earlier previews illustrate past work.
+- Read [DESIGN.md](DESIGN.md) and [UI and native experience standards](docs/UI_UX_STANDARDS.md) at the start of every development session. Follow both for UI, copy, navigation, maps, charts, accessibility, preferences, location, loading and recovery. [Design system](docs/DESIGN_SYSTEM.md) describes current components and tokens. Earlier previews illustrate past work.
 - Give each screen one primary task. Use the shared controls and tokens in `src/ui`, preserve the original brand and keep demo data out of personal results. Design loading, empty, error, offline and success behavior alongside the main flow.
-- Present a prioritized plan and obtain the owner’s approval before major redesign implementation. [The screen audit](docs/DESIGN_AUDIT.md) records proposals and evidence. Its presence does not constitute approval.
+- Present a prioritized plan and obtain the owner’s approval before major redesign implementation. Use the [current audit and implementation plan](docs/UI_UX_AUDIT.md) for priorities and evidence. The plan does not constitute approval.
 - Verify compact and large iPhone layouts, larger type, touch targets, VoiceOver, reduced motion and interrupted play as applicable. Report browser checks and physical device results separately.
 
 ## Working in this repository
@@ -33,4 +33,4 @@ Build an original iPhone-first golf companion. Prioritize outdoor readability, f
 
 ## Keep documentation current
 
-Update README for setup or user-visible changes, requirements and backlog for scope, architecture and decisions for structural changes, database for storage changes, DESIGN.md for approved design standards, the design system for shared UI and testing for new verification steps. Keep roadmap milestones honest about shipped functionality. Record asset provenance and any mock-data limitations. Update this guide if conventions change.
+Update README for setup or user-visible changes, requirements and backlog for scope, architecture and decisions for structural changes, database for storage changes, DESIGN.md for brand decisions, docs/UI_UX_STANDARDS.md for standing experience and native quality requirements, the design system for shared UI and testing for new verification steps. Keep roadmap milestones honest about shipped functionality. Record asset provenance and any mock-data limitations. Update this guide if conventions change.

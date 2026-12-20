@@ -24,6 +24,16 @@ The check script runs TypeScript, ESLint with warnings treated as errors, Pretti
 
 - `tests/yardages.test.ts` compares all 72 tee values, par, nine-hole sums, the short option, versioned saves and old shot bounds. `tests/accuracy.test.ts` checks directional answers, corrections, invalid data, sample exclusion, missing results, estimate thresholds, tie handling and projected paths.
 
+## UI and native quality review
+
+Follow the [standing standards](UI_UX_STANDARDS.md) for every affected screen. Record the build, device or browser, viewport, OS, appearance, text size, motion setting, steps and outcome. Keep browser results separate from physical iPhone evidence. Use disposable data for failure injection. The first two cases below reproduce [open issues Q01 and Q02](UI_UX_AUDIT.md#first-two-fixes) on the audited revision. Their expected outcomes are targets for the proposed fixes.
+
+1. On Play → Front 9 → Enter scores, keep entry open and double-tap Next hole in the same spot. Expect hole 2, one completed hole and an editable score. Change putts immediately, advance deliberately, correct the previous hole and reload. Repeat at the transition to review, with VoiceOver and during a delayed write. Verify one completed scorecard after retry.
+2. Use the [Johnny Goodman 1 test position](../tests/greenDistance.test.ts) in a test session. Choose Blue, GPS, Start GPS and Measure. Try 75, 100, 125 and 150 yards left. Reopen the details after each selection. Tap the center and edges of the green marker with details open and closed. Expect the green sheet and unchanged target. Drag the ruler separately. Repeat at 320 × 568, 375 × 667, 393 × 852 and 430 × 932. Check weak accuracy, expiry, loss of focus, recovery and Stop GPS.
+3. Exercise Back, edge swipe, backdrop, Close and return focus on a long record, a dirty editor and a sheet. Inspect first, middle and last fields with text and numeric keyboards. Test the longest supported name, two-digit scores, shortcuts for dismissal, enlarged text, reduced motion and the smallest safe area. Check at least one validation failure and retry.
+4. Compare default, selected, pressed, disabled and error states over bright and dark imagery. Check source, units, core readings, controls and text scaling. Record unsupported appearance modes as open gaps. Verify a cold start offline on a standalone test build separately from loss of connection after Metro loads.
+5. Compare foreground GPS, ordinary scoring and repeated 3D flyovers on the same iPhone, route, brightness and test duration. Record OS, build, elapsed time, battery change, heat, fix quality, frame responsiveness and memory. Check subscription cleanup after Stop, lock, background and navigation. Keep coordinates out of reports.
+
 ## Physical iPhone checklist
 
 Use the [launch instructions](../README.md). Keep sample and entered scores clearly distinguishable.

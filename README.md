@@ -135,4 +135,5 @@ No environment variables or backend credentials are required. Optionally copy `.
 - [Contributor instructions](AGENTS.md) and [testing](docs/TESTING.md)
 - [Product requirements](docs/PRODUCT_REQUIREMENTS.md), [roadmap](docs/ROADMAP.md) and [backlog](docs/BACKLOG.md)
 - [Architecture](docs/ARCHITECTURE.md), [storage](docs/DATABASE.md) and [decisions](docs/DECISIONS.md)
-- [Design standard](DESIGN.md), [current components and tokens](docs/DESIGN_SYSTEM.md), [screen audit and proposed plan](docs/DESIGN_AUDIT.md) and [course artwork](docs/ARTWORK.md)
+- [Brand and design](DESIGN.md), [UI and native experience standards](docs/UI_UX_STANDARDS.md) and [current audit and implementation plan](docs/UI_UX_AUDIT.md)
+- [Current components and tokens](docs/DESIGN_SYSTEM.md), [earlier screen audit](docs/DESIGN_AUDIT.md) and [course artwork](docs/ARTWORK.md)

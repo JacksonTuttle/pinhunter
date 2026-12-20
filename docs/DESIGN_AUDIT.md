@@ -1,5 +1,7 @@
 # PinHunter screen audit and proposed redesign
 
+**Historical review of `9742733`.** Use the [current audit and implementation plan](UI_UX_AUDIT.md) for new work and the [UI and native experience standards](UI_UX_STANDARDS.md) for acceptance. The priority labels below belong to this earlier review.
+
 **Follow-up** · P0 is implemented in the workspace. The current sheet owns save recovery, final review waits for storage and 3D recovery scrolls below the map controls. The requested [club picker](previews/club-picker.png) and [green readout](previews/green-distances.png) also address specific findings below. P1–P3 remain proposals. The original observations and captures below document the starting point.
 
 Reviewed the December 19, 2026 working tree based on `9742733`, including the uncommitted profile, history, yardage and terrain work. [DESIGN.md](../DESIGN.md) sets the enduring standard. [Current components and tokens](DESIGN_SYSTEM.md) describes the starting point.

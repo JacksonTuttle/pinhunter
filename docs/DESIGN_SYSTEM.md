@@ -1,6 +1,6 @@
 # Design system implementation reference
 
-Follow [DESIGN.md](../DESIGN.md) for the permanent brand, interaction, data and accessibility standards. This page describes current patterns and implementation details. See the [screen audit](DESIGN_AUDIT.md) for differences and proposed changes. The older combined previews predate the personal profile and separate demo history.
+Follow [DESIGN.md](../DESIGN.md) and the [UI and native experience standards](UI_UX_STANDARDS.md). This page describes current patterns and implementation details. See the [current audit](UI_UX_AUDIT.md) for differences and proposed changes. The older combined previews predate the personal profile and separate demo history.
 
 The reference screens pair an editorial golf landscape with compact, one-handed controls. Compare the [Home and Play preview](previews/home-play.png) and [remaining tabs](previews/stats-events-training.png). These are browser captures of the running interface, without iOS system chrome.
 
