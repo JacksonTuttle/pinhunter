@@ -27,6 +27,7 @@ import {
   bounded,
   cameraFrame,
   flight,
+  flyover,
   overview,
   preset,
   transition,
@@ -196,6 +197,19 @@ test('orbit, pan, pinch, flight and reset keep a usable camera', () => {
   );
   assert.ok(separation(flight(h, 1).focus, h.pin) < 1e-5);
   assert.ok(separation(flight(h, 0).focus, base.focus) < 1e-5);
+});
+
+test('a flyover visits the green and returns to the tee even when started at the ball', () => {
+  for (const hole of cards.flatMap(mapHoles)) {
+    const start = preset(hole, 'Ball', along(hole, 0.52));
+    const sample = flyover(hole, start, overview(hole, 375, 667, 20));
+    assert.deepEqual(sample(0), start);
+    assert.deepEqual(sample(0.95), preset(hole, 'Green'));
+    const returning = sample(0.99);
+    assert.ok(separation(returning.focus, hole.tee) < separation(hole.pin, hole.tee));
+    assert.ok(separation(returning.focus, hole.pin) > 0);
+    assert.deepEqual(sample(1), preset(hole, 'Tee'));
+  }
 });
 
 test('golfer appearance is optional, validated and saved independently of rounds', () => {

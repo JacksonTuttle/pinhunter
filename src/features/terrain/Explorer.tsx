@@ -49,7 +49,7 @@ import {
   degrees,
   preset,
   transition,
-  flight,
+  flyover,
   type Camera,
   type Stop,
 } from './camera';
@@ -248,14 +248,10 @@ function MapView({
       return;
     }
     setStop(null);
-    animate(
-      8500,
-      (t) => (t < 0.1 ? transition(cam, opening, t * 10) : flight(hole, (t - 0.1) / 0.9, opening)),
-      () => {
-        setStop('Green');
-        setFlying(false);
-      },
-    );
+    animate(8500, flyover(hole, cam, opening), () => {
+      setStop('Tee');
+      setFlying(false);
+    });
     setFlying(true);
   }
   function adjust(next: Partial<Camera>) {
@@ -547,7 +543,7 @@ function MapView({
           </Tap>
           {!flat && (
             <View style={[styles.row, s.glass, { gap: 0, padding: 2 }]}>
-              {(['Hole', play ? 'Ball' : 'Tee', 'Green'] as const).map((place) => (
+              {(['Hole', following ? 'Ball' : 'Tee', 'Green'] as const).map((place) => (
                 <Tap
                   key={place}
                   style={[

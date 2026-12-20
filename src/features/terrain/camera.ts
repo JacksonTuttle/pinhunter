@@ -137,6 +137,24 @@ export function flight(h: MappedHole, t: number, base = preset(h, 'Hole')): Came
       ? transition(glide, preset(h, 'Green'), (t - 0.75) / 0.25)
       : glide;
 }
+
+// The animation clock eases at both ends. Keep the return in the same
+// animation so pausing or changing holes cancels the entire sequence.
+export function flyover(hole: MappedHole, from: Camera, opening: Camera) {
+  const green = preset(hole, 'Green');
+  const tee = preset(hole, 'Tee');
+  return (t: number) => {
+    if (t < 0.1) return transition(from, opening, t / 0.1);
+    if (t < 0.94) return flight(hole, (t - 0.1) / 0.84, opening);
+    if (t < 0.97) return green;
+    if (t >= 1) return tee;
+    // Ease out of the green view and lift above the fairway on the way back.
+    const progress = (t - 0.97) / 0.03;
+    const back = transition(green, tee, progress * progress);
+    back.range += Math.sin(Math.PI * progress * progress) * hole.length * 0.2;
+    return back;
+  };
+}
 export function pan(c: Camera, dx: number, dy: number, height: number): Camera {
   const m = c.range / height;
   const side = -dx * m,
