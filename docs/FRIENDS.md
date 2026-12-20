@@ -1,6 +1,6 @@
 # Friends and playing status
 
-Play, scoring and saved rounds work without a login. The developer build offers separate test accounts in **Profile → Friends**. An Expo login only connects the Expo tools. The local golfer, bag, history and active round belong to this installation and remain visible on it after social sign-out. Never use a shared device to test with real golf records.
+Play, scoring and saved rounds work without a login. When configured for local testing, **Profile → Friends · Sign in** offers email and password sign-in or test account creation. The display name is local profile information. No login is required to save it. An Expo login only connects the Expo tools. The local golfer, bag, history and active round belong to this installation and remain visible on it after social sign-out. Never use a shared device to test with real golf records.
 
 ## Try two golfers on one computer
 

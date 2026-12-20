@@ -6,7 +6,15 @@ import { Divider, Metric, Tap, Txt, styles } from '@/ui/components';
 import { ChevronDown, ChevronUp, ChevronRight } from '@/ui/icons';
 import { distance, tee } from './geometry';
 import { holesFor, layout, teeLabel, type Hole } from './yardages';
-import { relativeLabel, shotEnd, totals, type Score, type Round, type InProgress } from './golf';
+import {
+  courseIndex,
+  relativeLabel,
+  shotEnd,
+  totals,
+  type Score,
+  type Round,
+  type InProgress,
+} from './golf';
 import { cardSummary, resultName } from './scoring';
 
 export function Scorecard({
@@ -19,6 +27,7 @@ export function Scorecard({
   inProgress?: boolean;
 }) {
   const { scores, card } = round;
+  const first = courseIndex(round, 0);
   const holes = holesFor(card);
   const { strokes, relative, putts, count } = cardSummary(round, inProgress);
   const sections = [0, 9].filter((start) => start < scores.length);
@@ -28,9 +37,11 @@ export function Scorecard({
         {card
           ? teeLabel(card) +
             ' · ' +
-            layout('length' in round ? round.length : scores.length, card).yards.toLocaleString(
-              'en-US',
-            ) +
+            layout(
+              'length' in round ? round.length : scores.length,
+              card,
+              round.startHole,
+            ).yards.toLocaleString('en-US') +
             ' yd'
           : 'Original demo · Practice layout'}
       </Txt>
@@ -43,8 +54,8 @@ export function Scorecard({
       </View>
       {inProgress && (
         <Txt variant="caption" color={c.secondary}>
-          {count ? `Totals through hole ${count}` : 'No completed holes yet'} · Hole {scores.length}{' '}
-          in progress
+          {count ? `Totals through hole ${first + count}` : 'No completed holes yet'} · Hole{' '}
+          {first + scores.length} in progress
         </Txt>
       )}
       {sections.map((start) => {
@@ -54,7 +65,7 @@ export function Scorecard({
         return (
           <View key={start}>
             <View style={[styles.between, { marginBottom: 8, flexWrap: 'wrap' }]}>
-              <Txt variant="heading">{start === 0 ? 'Front nine' : 'Back nine'}</Txt>
+              <Txt variant="heading">{first + start === 0 ? 'Front nine' : 'Back nine'}</Txt>
               {counted.length > 0 && (
                 <Txt variant="caption" color={c.lightGold}>
                   Par {subtotal.par} · {subtotal.strokes}{' '}
@@ -80,13 +91,13 @@ export function Scorecard({
             </View>
             {nine.map((score, i) => (
               <HoleRow
-                hole={holes[start + i]!}
+                hole={holes[first + start + i]!}
                 showYards={!!card}
                 key={start + i}
-                index={start + i}
+                index={first + start + i}
                 score={score}
                 draft={start + i >= count}
-                onEdit={onEdit}
+                onEdit={onEdit ? () => onEdit(start + i) : undefined}
               />
             ))}
             <View style={styles.line} />
@@ -98,7 +109,7 @@ export function Scorecard({
           Tap a hole to edit your score or stats.
         </Txt>
       )}
-      <HoleDetails scores={scores} />
+      <HoleDetails scores={scores} first={first} />
     </View>
   );
 }
@@ -116,7 +127,7 @@ function HoleRow({
   hole: Hole;
   showYards: boolean;
   draft: boolean;
-  onEdit?: (index: number) => void;
+  onEdit?: () => void;
 }) {
   const { par, yards } = hole;
   const delta = score.strokes - par;
@@ -173,7 +184,7 @@ function HoleRow({
     draft ? 'draft' : resultName(score.strokes, par),
   ].join(', ');
   return onEdit ? (
-    <Tap accessibilityLabel={'Edit ' + label} onPress={() => onEdit(index)}>
+    <Tap accessibilityLabel={'Edit ' + label} onPress={onEdit}>
       {row}
     </Tap>
   ) : (
@@ -183,7 +194,7 @@ function HoleRow({
   );
 }
 
-function HoleDetails({ scores }: { scores: Score[] }) {
+function HoleDetails({ scores, first }: { scores: Score[]; first: number }) {
   const [open, setOpen] = useState(false);
   const details = scores
     .map((score, i) => ({ score, i }))
@@ -208,7 +219,7 @@ function HoleDetails({ scores }: { scores: Score[] }) {
       {open &&
         details.map(({ score, i }) => (
           <View key={i} style={{ gap: 5 }}>
-            <Txt variant="strong">Hole {i + 1}</Txt>
+            <Txt variant="strong">Hole {first + i + 1}</Txt>
             {score.fairway !== undefined && (
               <Txt variant="caption" color={c.secondary}>
                 {describe(score, 'fairway')}

@@ -174,7 +174,7 @@ function HoleMap({
       />
       <Tap
         accessibilityLabel="Check pin distance"
-        accessibilityValue={{ text: 'Demo, ' + direct + ' yards from ball' }}
+        accessibilityValue={{ text: 'Map estimate, ' + direct + ' yards to center' }}
         onPress={inspectPin}
         style={{ position: 'absolute', left: end.x - 20, top: end.y - 39, width: 54, height: 52 }}
       />

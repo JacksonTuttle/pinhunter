@@ -2,7 +2,14 @@ import { useState } from 'react';
 import { Correction } from '@/features/play/ScoreEntry';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Scorecard } from '@/features/play/Scorecard';
-import { courseFor, dateLabel, correctScore, isDemo } from '@/features/play/golf';
+import {
+  courseFor,
+  courseIndex,
+  roundLabel,
+  dateLabel,
+  correctScore,
+  isDemo,
+} from '@/features/play/golf';
 import { findScorecard } from '@/features/play/history';
 import { PracticeToggle } from '@/features/play/PracticeToggle';
 import { useGame } from '@/services/GameProvider';
@@ -25,7 +32,7 @@ export default function RoundDetail() {
       {round ? (
         <>
           <Txt variant="strong">
-            {dateLabel(round.date)} · {round.scores.length} holes ·{' '}
+            {dateLabel(round.date)} · {roundLabel(round)} ·{' '}
             {local ? (data.profile?.name ?? 'Your round') : 'Demo round'}
           </Txt>
           {local && (
@@ -43,7 +50,7 @@ export default function RoundDetail() {
           {local && editing !== null && (
             <Correction
               selected={round.card}
-              index={editing}
+              index={courseIndex(round, editing)}
               initial={round.scores[editing]!}
               cancel={close}
               save={(score) => {

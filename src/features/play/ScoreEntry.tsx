@@ -16,6 +16,7 @@ import { Sheet } from '@/ui/Sheet';
 import { colors as c, radius, space } from '@/ui/theme';
 import { useGame } from '@/services/GameProvider';
 import {
+  courseIndex,
   editHole,
   canChooseEleven,
   chooseEleven,
@@ -57,6 +58,7 @@ export function ScoreEntry({
   const { update } = useGame();
   const { fontScale } = useWindowDimensions();
   const { scores, index, length } = round;
+  const hole = courseIndex(round, index);
   const last = index === length - 1;
   const result = totals(round, 0, index + 1);
   const change = (fn: (current: InProgress) => InProgress) =>
@@ -72,7 +74,7 @@ export function ScoreEntry({
   return (
     <Sheet
       scrollKey={index}
-      title={<HoleTitle index={index} selected={round.card} card={card} />}
+      title={<HoleTitle index={hole} selected={round.card} card={card} />}
       close={close}
       footer={
         <View style={styles.row}>
@@ -91,7 +93,11 @@ export function ScoreEntry({
         </View>
       }
     >
-      <View style={s.progress} accessible accessibilityLabel={`Hole ${index + 1} of ${length}`}>
+      <View
+        style={s.progress}
+        accessible
+        accessibilityLabel={`Hole ${hole + 1}, ${index + 1} of ${length}`}
+      >
         {Array.from({ length }, (_, i) => (
           <View
             key={i}
@@ -106,17 +112,11 @@ export function ScoreEntry({
           />
         ))}
       </View>
-      {fontScale > 1.5 && <HoleDetails index={index} selected={round.card} />}
-      {index === 10 && round.card && canChooseEleven(round) && (
-        <Eleventh
-          card={round.card}
-          select={({ short11 }) => change((r) => chooseEleven(r, short11))}
-        />
-      )}
+      {fontScale > 1.5 && <HoleDetails index={hole} selected={round.card} />}
       <ScoreFields
         key={index}
         selected={round.card}
-        index={index}
+        index={hole}
         score={scores[index]!}
         change={(fn) => change((r) => editHole(r, fn(r.scores[index]!)))}
         showStats={showStats}
@@ -126,7 +126,7 @@ export function ScoreEntry({
         <Txt variant="caption" color={c.secondary} accessibilityLiveRegion="polite">
           {result.strokes} {result.strokes === 1 ? 'stroke' : 'strokes'} ·{' '}
           <Txt variant="caption" color={c.lightGold}>
-            {relativeLabel(result.relative)} thru {index + 1}
+            {relativeLabel(result.relative)} thru {index + 1} {index === 0 ? 'hole' : 'holes'}
           </Txt>
         </Txt>
         {!last && (
@@ -149,6 +149,12 @@ export function ScoreEntry({
           </Tap>
         )}
       </View>
+      {hole === 10 && round.card && canChooseEleven(round) && (
+        <Eleventh
+          card={round.card}
+          select={({ short11 }) => change((r) => chooseEleven(r, short11))}
+        />
+      )}
     </Sheet>
   );
 }
@@ -212,7 +218,7 @@ export function Correction({
   const [showStats, setShowStats] = useState(
     initial.fairway !== undefined ||
       initial.gir !== undefined ||
-      !!initial.shots?.length ||
+      (__DEV__ && !!initial.shots?.length) ||
       !!initial.gpsShots?.length,
   );
   return (
@@ -304,7 +310,7 @@ function ScoreFields({
                 style={{ textAlign: 'right', flexShrink: 1 }}
               >
                 {summary ||
-                  (selected && (score.shots?.length || score.gpsShots?.length)
+                  (selected && ((__DEV__ && score.shots?.length) || score.gpsShots?.length)
                     ? 'Review shots'
                     : 'Optional')}
               </Txt>
@@ -320,7 +326,7 @@ function ScoreFields({
           <ShotReadings
             card={selected}
             index={index}
-            shots={score.shots}
+            shots={__DEV__ ? score.shots : undefined}
             entry={{ score, change }}
           />
         )}

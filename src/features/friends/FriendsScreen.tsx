@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
-import { TextInput, View, StyleSheet, Switch, Platform } from 'react-native';
+import { TextInput, View, StyleSheet, Switch } from 'react-native';
 import { Button, Screen, Txt, Tap, styles, Options } from '@/ui/components';
 import { colors as c, space } from '@/ui/theme';
-import { useFriends } from './FriendsProvider';
+import { canTestAccounts, useFriends } from './FriendsProvider';
 import { useGame } from '@/services/GameProvider';
 
 function message(error: unknown) {
@@ -58,17 +58,13 @@ export default function FriendsScreen() {
       {error}
     </Txt>
   ) : null;
-  const available =
-    __DEV__ &&
-    (Platform.OS === 'web'
-      ? typeof window !== 'undefined' &&
-        ['localhost', '127.0.0.1'].includes(window.location.hostname)
-      : !!process.env.EXPO_PUBLIC_FRIENDS_EMULATOR_HOST);
+  const available = canTestAccounts();
   return (
     <Screen title="Friends" compactTitle="Friends" demo={false} back>
       {!available ? (
         <Txt color={c.secondary}>
-          Friend accounts are in local testing. Play and saved rounds are available on this device.
+          Friends is in testing. Email and password sign-in is unavailable in this build. You can
+          play and save rounds on this device without an account.
         </Txt>
       ) : (
         <>

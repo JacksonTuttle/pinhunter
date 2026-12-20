@@ -2,7 +2,7 @@ import { isCard, type Card } from '../play/yardages.ts';
 
 export interface GolferProfile {
   name: string;
-  home: Card;
+  home?: Card;
   handicap?: number;
 }
 
@@ -41,9 +41,9 @@ export function validProfile(value: unknown): value is GolferProfile {
     value !== null &&
     'name' in value &&
     validName(value.name) &&
-    'home' in value &&
-    isCard(value.home) &&
-    !value.home.short11 &&
+    (!('home' in value) ||
+      value.home === undefined ||
+      (isCard(value.home) && !value.home.short11)) &&
     (!('handicap' in value) || value.handicap === undefined || validHandicap(value.handicap))
   );
 }

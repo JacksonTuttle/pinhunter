@@ -634,7 +634,11 @@ function MapView({
             ) : (
               <MapSteps
                 label="Move aim"
-                value={`Demo · ${distances.shot} yd to target · ${distances.left} yd left to pin`}
+                value={
+                  distances.left
+                    ? `Plan · ${distances.shot} yd to target · ${distances.left} yd left to center`
+                    : `Plan · ${distances.direct} yd to center`
+                }
                 step={(direction) => {
                   const point = stepAim(play.target, play.yards + play.beyond, direction);
                   return distance(point, play.target) > 0 ? point : null;
@@ -690,7 +694,7 @@ function MapView({
           <Txt>
             {!flat && 'Drag to orbit and tilt. Pinch to zoom. Use two fingers to pan. '}
             {play
-              ? 'Tap the course to aim a demo shot. Lock aim to explore without moving the target. Tap the ring for landing distances or the flag for the green.'
+              ? 'Tap the course to plan a shot. Lock aim to explore without moving the target. Tap the ring for landing distances or the flag for the green.'
               : mark
                 ? 'Tap the ground to move your target.'
                 : 'Tap the ground to place your golfer.'}

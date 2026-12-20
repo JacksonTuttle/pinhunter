@@ -1,5 +1,5 @@
 import { distribution, outcome, type Direction, type Outcome, type Target } from './accuracy.ts';
-import { isPersonal, type Round, type InProgress } from './golf.ts';
+import { courseIndex, isPersonal, type Round, type InProgress } from './golf.ts';
 import { holesFor } from './yardages.ts';
 
 export const minimum = 5;
@@ -8,7 +8,7 @@ const recentLimit = 40;
 // A transparent, local baseline for a binary outcome. The Beta(1,1) prior
 // contributes one hit and one miss. Direction is conditional on a miss.
 export function forecast(rounds: Round[], active: InProgress, key: Target) {
-  const index = active.index;
+  const index = courseIndex(active, active.index);
   const recent: Outcome[] = [],
     same: Outcome[] = [];
   function collect(round: Round, end: number) {
@@ -18,17 +18,17 @@ export function forecast(rounds: Round[], active: InProgress, key: Target) {
       if (!value) continue;
       if (recent.length < recentLimit) recent.push(value);
       if (
-        i === index &&
+        courseIndex(round, i) === index &&
         round.card.tee === active.card.tee &&
         round.card.version === active.card.version &&
-        (i !== 10 || round.card.short11 === active.card.short11) &&
+        (index !== 10 || round.card.short11 === active.card.short11) &&
         same.length < recentLimit
       )
         same.push(value);
     }
   }
   if (key === 'gir' || holesFor(active.card)[index]!.par !== 3) {
-    collect(active, index);
+    collect(active, active.index);
     for (const round of rounds) {
       if (round.id !== active.id) collect(round, round.scores.length);
       if (same.length >= recentLimit) break;

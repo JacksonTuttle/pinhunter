@@ -1,4 +1,5 @@
 import { interpolate, type Ground, type MappedHole } from './land.ts';
+import { defaultLeave } from '../play/geometry.ts';
 import { closestCarry, type Club } from '../play/bag.ts';
 
 // Local WGS84 east/north scale compensates for rounded map dimensions.
@@ -43,7 +44,7 @@ export function layupPoint(hole: MappedHole, from: Ground, leave: number): Groun
 
 export function initialMark(hole: MappedHole, from: Ground) {
   const direct = mapYards(from, hole.pin, hole);
-  return layupPoint(hole, from, Math.min(100, direct / 2)) ?? interpolate(from, hole.pin, 0.5);
+  return layupPoint(hole, from, defaultLeave(direct)) ?? interpolate(from, hole.pin, 0.5);
 }
 
 export const leaveOptions = [75, 100, 125, 150] as const;

@@ -1,4 +1,4 @@
-import type { Score, Round } from './golf.ts';
+import { courseIndex, type Score, type Round } from './golf.ts';
 import { holesFor } from './yardages.ts';
 
 export type Target = 'fairway' | 'gir';
@@ -37,7 +37,7 @@ export function outcome(round: Round, index: number, key: Target): Outcome | und
   if (
     !score ||
     score[key] === undefined ||
-    (key === 'fairway' && holesFor(round.card)[index]!.par === 3)
+    (key === 'fairway' && holesFor(round.card)[courseIndex(round, index)]!.par === 3)
   )
     return;
   return score[key] ? 'Hit' : (score[missKey[key]] ?? 'Unspecified');

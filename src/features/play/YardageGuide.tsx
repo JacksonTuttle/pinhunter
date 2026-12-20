@@ -17,10 +17,12 @@ export function TeePicker({
   card,
   select,
   count,
+  startHole = 1,
 }: {
   card: Card;
   select: (card: Card) => void;
   count?: number;
+  startHole?: 1 | 10;
 }) {
   return (
     <View style={[styles.row, { alignItems: 'stretch', gap: 6 }]}>
@@ -33,7 +35,9 @@ export function TeePicker({
             haptic={!active}
             accessibilityLabel={tee + ' tees'}
             accessibilityState={{ selected: active }}
-            accessibilityValue={count ? { text: layout(count, next).yards + ' yards' } : undefined}
+            accessibilityValue={
+              count ? { text: layout(count, next, startHole).yards + ' yards' } : undefined
+            }
             style={[s.pill, active && s.selected]}
             onPress={() => select(next)}
           >
@@ -56,7 +60,7 @@ export function TeePicker({
                 maxFontSizeMultiplier={1.25}
                 color={active ? c.lightGold : c.secondary}
               >
-                {layout(count, next).yards.toLocaleString('en-US')}
+                {layout(count, next, startHole).yards.toLocaleString('en-US')}
               </Txt>
             )}
           </Tap>
@@ -122,14 +126,16 @@ export function YardageGuide({
   select,
   chooseShort,
   count = 18,
+  startHole = 1,
 }: {
   card: Card;
   chooseShort?: (short: boolean) => void;
   select?: (card: Card) => void;
   count?: number;
+  startHole?: 1 | 10;
 }) {
   const tees = teesFor(card);
-  const columns = tees.map((tee) => layout(count, { ...card, tee }));
+  const columns = tees.map((tee) => layout(count, { ...card, tee }, startHole));
   const course = courses[card.version];
   const active = tees.indexOf(card.tee);
   const line = (label: string, values: (number | string)[], summary = false) => (
@@ -167,13 +173,13 @@ export function YardageGuide({
       </Txt>
       {select && <TeePicker card={card} select={select} />}
       {card.version === 'eagle-hills-2026' &&
-        count === 18 &&
+        (count === 18 || startHole === 10) &&
         (select || chooseShort ? (
           <Eleventh card={card} select={select ?? ((c) => chooseShort?.(c.short11))} />
         ) : (
           <Txt variant="caption" color={c.lightGold}>
-            Hole 11 · {card.short11 ? 'Short' : 'Standard'} · {columns[active]!.holes[10]!.yards}{' '}
-            yd. Also listed at {holesFor({ ...card, short11: !card.short11 })[10]!.yards} yd.
+            Hole 11 · {card.short11 ? 'Short' : 'Standard'} · {holesFor(card)[10]!.yards} yd. Also
+            listed at {holesFor({ ...card, short11: !card.short11 })[10]!.yards} yd.
           </Txt>
         ))}
       {[0, 9]
@@ -184,13 +190,13 @@ export function YardageGuide({
             {columns[0]!.holes
               .slice(start, start + 9)
               .map((h, i) =>
-                line(String(i + start + 1), [
+                line(String(i + start + startHole), [
                   h.par,
                   ...columns.map((col) => col.holes[i + start]!.yards),
                 ]),
               )}
             {line(
-              start ? 'In' : 'Out',
+              start || startHole === 10 ? 'In' : 'Out',
               [
                 columns[0]!.holes.slice(start, start + 9).reduce((sum, h) => sum + h.par, 0),
                 ...columns.map((col) =>
@@ -202,7 +208,7 @@ export function YardageGuide({
           </View>
         ))}
       {count === 18 && line('Total', [columns[0]!.par, ...columns.map((col) => col.yards)], true)}
-      {card.version === 'bay-hills-2026' && (
+      {startHole === 1 && card.version === 'bay-hills-2026' && (
         <Txt variant="caption" color={c.secondary}>
           Hole 4 · Red tees. We use 269 yd from Golfify, which matches the published totals. The
           Nebraska Golf Association lists 369 yd. Check the tee sign before playing.

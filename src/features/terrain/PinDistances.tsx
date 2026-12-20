@@ -10,7 +10,7 @@ import { along, type MappedHole } from './land';
 
 interface Props {
   hole: MappedHole;
-  source: 'Ball' | 'Golfer';
+  source: 'Ball' | 'Tee' | 'Golfer';
   yards: GreenYards;
   legs?: { shot: number; left: number };
   children: ReactNode;
@@ -24,7 +24,9 @@ export function PinDistances({ hole, source, yards, legs, children }: Props) {
       <GreenSummary
         yards={yards}
         routeEnd={!!hole.land.preview && !hole.green}
-        source={source === 'Ball' ? 'From demo ball' : 'From Scout golfer'}
+        source={
+          source === 'Ball' ? 'From demo ball' : source === 'Tee' ? 'From tee' : 'From Scout golfer'
+        }
       />
       <View style={styles.line} />
       <Tap

@@ -15,7 +15,7 @@ import { previewMaps } from '../courses/previewMaps';
 import { useNearestCourse } from './useNearestCourse';
 import { CoursePortrait } from '../terrain/OverheadPhoto';
 import { mapHoles } from '../terrain/land';
-import { courseFor, relativeLabel } from '../play/golf';
+import { courseFor, courseIndex, relativeLabel, roundLabel } from '../play/golf';
 import { cardSummary } from '../play/scoring';
 
 export function HomeBar({ compact }: { compact: boolean }) {
@@ -102,7 +102,7 @@ export function CourseHero() {
             style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
           />
         ) : (
-          <CoursePortrait hole={mapHoles(card)[active?.index ?? 0]!} />
+          <CoursePortrait hole={mapHoles(card)[active ? courseIndex(active, active.index) : 0]!} />
         )}
         <LinearGradient
           style={StyleSheet.absoluteFill}
@@ -161,7 +161,11 @@ export function CourseHero() {
           <Txt variant="caption" style={{ fontSize: width < 360 ? 12.5 : 14, fontFamily: 'Body' }}>
             {preview
               ? (preview.city ? preview.city + ', NE' : 'Nebraska') + ' · Preview only'
-              : course.location + ' · ' + count + ' holes · Par ' + layout(count, card).par}
+              : course.location +
+                ' · ' +
+                (active ? roundLabel(active) : '18 holes') +
+                ' · Par ' +
+                layout(count, card, active?.startHole).par}
             {!preview && card && (active || profile || nearest)
               ? ' · ' + card.tee + '\u00a0tees'
               : ''}
@@ -170,7 +174,7 @@ export function CourseHero() {
             <Txt variant="strong" color={c.lightGold} style={{ marginTop: space.sm }}>
               {confirmed.strokes} {confirmed.strokes === 1 ? 'stroke' : 'strokes'} ·{' '}
               {confirmed.relative === 0 ? 'Even' : relativeLabel(confirmed.relative)} through{' '}
-              {confirmed.count}
+              {confirmed.count} {confirmed.count === 1 ? 'hole' : 'holes'}
             </Txt>
           )}
         </View>
@@ -187,7 +191,7 @@ export function CourseHero() {
           {active
             ? (gpsRound === active.id ? 'Resume GPS' : 'Resume round') +
               ' · Hole ' +
-              (active.index + 1)
+              (courseIndex(active, active.index) + 1)
             : preview
               ? 'Preview course'
               : 'Start round'}

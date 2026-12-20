@@ -11,9 +11,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Tap, Txt, styles } from '@/ui/components';
 import { ChevronDown, ChevronUp, PencilLine, ChevronRight } from '@/ui/icons';
-import { colors as c } from '@/ui/theme';
+import { colors as c, space } from '@/ui/theme';
 import { useReducedMotion } from '@/ui/useReducedMotion';
 
+import type { GreenYards } from './greenDistance';
 import { type Card } from './yardages';
 import { carryDifference, type Club, type CarryClub } from './bag';
 import { TeeDistances } from './YardageGuide';
@@ -35,12 +36,13 @@ interface Props {
   match?: CarryClub;
   shot: number;
   left: number;
+  green: GreenYards;
   inspectPin: () => void;
   card: Card | undefined;
   index: number;
   select: () => void;
   score: () => void;
-  track: () => void;
+  track?: () => void;
 }
 export function RoundPanel({
   recap,
@@ -49,6 +51,7 @@ export function RoundPanel({
   match,
   shot,
   left,
+  green,
   inspectPin,
   card,
   index,
@@ -65,11 +68,15 @@ export function RoundPanel({
       ? match
         ? 'Try ' + compactName(match.name)
         : 'Manual aim'
-      : (demoBag ? 'Demo ' : 'Carry ') + club.yards + ' yd';
+      : (demoBag ? 'Demo ' : 'Carry ') + club.yards + '\u00a0yd';
   const clubValue = match
     ? (club.name !== match.name ? `Selected ${club.name}. ` : '') +
       `Closest ${demoBag ? 'demo' : 'saved'} carry, ${match.name}, ${match.yards} yards, ${carryDifference(match.yards, shot)}`
     : `${club.name}, ${carry}`;
+  const toCenter = !left;
+  const summaryYards = toCenter
+    ? green.center + ' yd to center'
+    : shot + ' yd · ' + left + ' yd left';
   const [level, setLevel] = useState(1);
   const change = useMemo(
     () => (next: number) => {
@@ -119,9 +126,7 @@ export function RoundPanel({
           <Tap
             accessibilityLabel={level ? 'Collapse controls' : 'Show controls'}
             accessibilityValue={
-              !level
-                ? { text: `${clubValue}, demo shot ${shot} yards, ${left} yards left to pin` }
-                : undefined
+              !level ? { text: `${clubValue}, planned ${summaryYards}` } : undefined
             }
             accessibilityState={{ expanded: !!level }}
             onPress={() => change(level ? 0 : 1)}
@@ -147,7 +152,7 @@ export function RoundPanel({
                   maxFontSizeMultiplier={1.2}
                   style={{ textAlign: 'center', maxWidth: '100%' }}
                 >
-                  {shot} yd · {left} yd left
+                  {summaryYards}
                 </Txt>
               </>
             )}
@@ -178,7 +183,7 @@ export function RoundPanel({
       </View>
       {level > 0 && (
         <>
-          <View style={[styles.row, { gap: small ? 5 : 9 }]}>
+          <View style={[styles.row, { gap: small ? 5 : 9, minHeight: 64 }]}>
             <Tap
               accessibilityLabel="Select club"
               accessibilityValue={{ text: clubValue }}
@@ -205,56 +210,108 @@ export function RoundPanel({
               <ChevronDown size={16} color={c.secondary} />
             </Tap>
             <View style={s.divider} />
-            <Tap
-              accessibilityLabel="Shot and tee yardages"
-              accessibilityValue={{ text: 'Demo shot, ' + shot + ' yards to target' }}
-              accessibilityState={{ expanded: level === 2 }}
-              style={[styles.row, { flex: 1, gap: 2, justifyContent: 'center' }]}
-              onPress={() => change(level === 2 ? 1 : 2)}
-            >
-              <View style={{ alignItems: 'center', flexShrink: 1 }}>
-                <Txt
-                  variant="caption"
-                  color={c.secondary}
-                  maxFontSizeMultiplier={1.2}
-                  style={{ fontSize: 11, textAlign: 'center', maxWidth: '100%' }}
+            {toCenter ? (
+              <>
+                <Tap
+                  accessibilityLabel="Pin yardages"
+                  accessibilityValue={{
+                    text:
+                      'Estimated yards to center, ' +
+                      green.center +
+                      (green.front === undefined
+                        ? ''
+                        : ', front ' + green.front + ', back ' + green.back),
+                  }}
+                  style={{ flex: 1.7, alignItems: 'center', justifyContent: 'center' }}
+                  onPress={inspectPin}
                 >
-                  To target
-                </Txt>
-                <Txt
-                  variant="number"
-                  maxFontSizeMultiplier={1.2}
-                  style={{ fontSize: small ? 19 : 23, textAlign: 'center', maxWidth: '100%' }}
+                  <Txt variant="caption" color={c.secondary}>
+                    Green center
+                  </Txt>
+                  <Txt variant="number" color={c.lightGold} maxFontSizeMultiplier={1.3}>
+                    {green.center} yd
+                  </Txt>
+                  {green.front !== undefined && green.back !== undefined && (
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        flexWrap: 'wrap',
+                        justifyContent: 'center',
+                        columnGap: space.sm,
+                      }}
+                    >
+                      <Txt variant="caption" color={c.secondary}>
+                        Front {green.front}
+                      </Txt>
+                      <Txt variant="caption" color={c.secondary}>
+                        Back {green.back}
+                      </Txt>
+                    </View>
+                  )}
+                </Tap>
+                <Tap
+                  accessibilityLabel="Tee yardages"
+                  accessibilityState={{ expanded: level === 2 }}
+                  style={{ alignItems: 'center', justifyContent: 'center' }}
+                  onPress={() => change(level === 2 ? 1 : 2)}
                 >
-                  {shot} yd
-                </Txt>
-              </View>
-              <Arrow color={c.secondary} size={15} />
-            </Tap>
-            <View style={s.divider} />
-            <Tap
-              accessibilityLabel="Pin yardages"
-              accessibilityValue={{ text: 'Demo, ' + left + ' yards left to pin' }}
-              onPress={inspectPin}
-              style={{ flex: 0.84, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <Txt
-                variant="caption"
-                maxFontSizeMultiplier={1.2}
-                color={c.secondary}
-                style={{ fontSize: 11, textAlign: 'center', maxWidth: '100%' }}
-              >
-                Left to pin
-              </Txt>
-              <Txt
-                variant="number"
-                maxFontSizeMultiplier={1.2}
-                color={c.lightGold}
-                style={{ fontSize: small ? 19 : 23, textAlign: 'center', maxWidth: '100%' }}
-              >
-                {left} yd
-              </Txt>
-            </Tap>
+                  <Arrow color={c.secondary} size={17} />
+                </Tap>
+              </>
+            ) : (
+              <>
+                <Tap
+                  accessibilityLabel="Shot and tee yardages"
+                  accessibilityValue={{ text: 'Planned shot, ' + shot + ' yards to target' }}
+                  accessibilityState={{ expanded: level === 2 }}
+                  style={[styles.row, { flex: 1, gap: 2, justifyContent: 'center' }]}
+                  onPress={() => change(level === 2 ? 1 : 2)}
+                >
+                  <View style={{ alignItems: 'center', flexShrink: 1 }}>
+                    <Txt
+                      variant="caption"
+                      color={c.secondary}
+                      maxFontSizeMultiplier={1.2}
+                      style={{ fontSize: 11, textAlign: 'center', maxWidth: '100%' }}
+                    >
+                      To target
+                    </Txt>
+                    <Txt
+                      variant="number"
+                      maxFontSizeMultiplier={1.2}
+                      style={{ fontSize: small ? 19 : 23, textAlign: 'center', maxWidth: '100%' }}
+                    >
+                      {shot} yd
+                    </Txt>
+                  </View>
+                  <Arrow color={c.secondary} size={15} />
+                </Tap>
+                <View style={s.divider} />
+                <Tap
+                  accessibilityLabel="Pin yardages"
+                  accessibilityValue={{ text: 'Plan, ' + left + ' yards left to center' }}
+                  onPress={inspectPin}
+                  style={{ flex: 0.84, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Txt
+                    variant="caption"
+                    maxFontSizeMultiplier={1.2}
+                    color={c.secondary}
+                    style={{ fontSize: 11, textAlign: 'center', maxWidth: '100%' }}
+                  >
+                    Left to center
+                  </Txt>
+                  <Txt
+                    variant="number"
+                    maxFontSizeMultiplier={1.2}
+                    color={c.lightGold}
+                    style={{ fontSize: small ? 19 : 23, textAlign: 'center', maxWidth: '100%' }}
+                  >
+                    {left} yd
+                  </Txt>
+                </Tap>
+              </>
+            )}
           </View>
           {level === 2 && (
             <View style={{ paddingTop: 9, gap: 6 }}>
@@ -267,9 +324,11 @@ export function RoundPanel({
             </View>
           )}
           <View style={[styles.row, { marginTop: 13, gap: 12 }]}>
-            <View style={{ flex: 1 }}>
-              <Button secondary label="Track shot" onPress={track} />
-            </View>
+            {track && (
+              <View style={{ flex: 1 }}>
+                <Button secondary label="Demo shot" onPress={track} />
+              </View>
+            )}
             <View style={{ flex: 1 }}>
               <Button label="Score" onPress={score} />
             </View>

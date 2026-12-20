@@ -7,6 +7,7 @@ import { holesFor, isCard, type Hole } from '../features/play/yardages.ts';
 import { validLook, type Appearance } from '../features/terrain/appearance.ts';
 import { validEvent, type Competition } from '../features/events/scheduleModel.ts';
 import {
+  courseIndex,
   finish,
   type InProgress,
   type Round,
@@ -81,26 +82,28 @@ function validScore(score: Score, { yards, par }: Hole, mapped: boolean) {
   );
 }
 
-function validRound(round: Round) {
+function validRound(round: Round, length: number) {
   return (
     round &&
+    (length === 9 || length === 18) &&
+    (round.startHole === undefined || (round.startHole === 10 && length === 9 && !!round.card)) &&
+    !(round.card?.short11 && length === 9 && !round.startHole) &&
     typeof round.id === 'string' &&
     (round.practice === undefined || typeof round.practice === 'boolean') &&
     typeof round.date === 'string' &&
     Number.isFinite(Date.parse(round.date)) &&
     Array.isArray(round.scores) &&
-    round.scores.length <= 18 &&
+    round.scores.length <= length &&
     (round.card === undefined || isCard(round.card)) &&
-    round.scores.every((score, i) => validScore(score, holesFor(round.card)[i]!, !!round.card))
+    round.scores.every((score, i) =>
+      validScore(score, holesFor(round.card)[courseIndex(round, i)]!, !!round.card),
+    )
   );
 }
 
 function validActive(round: InProgress) {
   return (
-    validRound(round) &&
-    !(round.card?.short11 && round.length === 9) &&
-    (round.length === 9 || round.length === 18) &&
-    round.scores.length <= round.length &&
+    validRound(round, round?.length) &&
     Number.isInteger(round.index) &&
     round.index >= 0 &&
     round.index < round.scores.length
@@ -137,12 +140,7 @@ export function decode(raw: string | null): Progress {
     !strings(data.steps) ||
     typeof data.seenEvents !== 'boolean' ||
     !Array.isArray(data.rounds) ||
-    !data.rounds.every(
-      (r) =>
-        validRound(r) &&
-        [9, 18].includes(r.scores.length) &&
-        !(r.card?.short11 && r.scores.length === 9),
-    ) ||
+    !data.rounds.every((r) => validRound(r, r?.scores?.length)) ||
     (data.active !== null && !validActive(data.active))
   ) {
     throw new Error('Invalid local progress');

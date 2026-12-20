@@ -396,8 +396,8 @@ export function holesFor(card: Card | undefined): readonly Hole[] {
   return layout;
 }
 
-export function layout(count: number, card: Card | undefined) {
-  const holes = holesFor(card).slice(0, count);
+export function layout(count: number, card: Card | undefined, startHole: 1 | 10 = 1) {
+  const holes = holesFor(card).slice(startHole - 1, startHole - 1 + count);
   return {
     holes,
     par: holes.reduce((n, h) => n + h.par, 0),

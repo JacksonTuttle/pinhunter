@@ -16,27 +16,27 @@
 
 The primary user wants to log a round one-handed and understand progress afterward. Keep Expo Go available for development. Provide a signed [internal iPhone preview](IPHONE_PREVIEW.md) for testing offline launch, solo scoring, bundled maps and foreground GPS away from the development computer. The eventual release target is the Apple App Store through EAS Build.
 
-| Area     | Acceptance criteria                                                                                                                                                    |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Home     | Show the active or nearest course, recent personal scorecards, optional self-reported handicap and an appropriate Resume, Start or Preview action.                     |
-| Stats    | Filter 9 and 18 holes separately. Calculate stroke and putting averages and best gross score for selected completed rounds. Show editable carry estimates.             |
-| Play     | Support one solo front nine or full eighteen at a time. Retain edits across tab changes and reloads, allow corrections, confirm discard, and keep finished scorecards. |
-| Events   | Explain sample formats and allow reversible local participation without making a booking.                                                                              |
-| Training | Provide concrete drills with a visible completion count and locally saved checks.                                                                                      |
-| Shared   | Maintain a centered Play tab, large controls, high contrast and useful accessibility labels. Never require a course API or service key for initial use.                |
+| Area     | Acceptance criteria                                                                                                                                                   |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home     | Show the active or nearest course, recent personal scorecards, optional self-reported handicap and an appropriate Resume, Start or Preview action.                    |
+| Stats    | Filter 9 and 18 holes separately. Calculate stroke and putting averages and best gross score for selected completed rounds. Show editable carry estimates.            |
+| Play     | Support a solo front nine, back nine or full eighteen. Retain edits across tab changes and reloads, allow corrections, confirm discard, and keep finished scorecards. |
+| Events   | Explain sample formats and allow reversible local participation without making a booking.                                                                             |
+| Training | Provide concrete drills with a visible completion count and locally saved checks.                                                                                     |
+| Shared   | Maintain a centered Play tab, large controls, high contrast and useful accessibility labels. Never require a course API or service key for initial use.               |
 
 Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. New rounds use the [published layout](COURSE_DATA.md). Preserve the original practice layout on unversioned rounds. Promotional illustrations, shot positions and sample rounds remain demos. The mock golfer has an estimated handicap of 8.0, a 290-yard driver and a 185-yard 7-iron. No handicap certification or live GPS accuracy is implied.
 
 ## Personal profile and history
 
-- Play without signing in or completing setup. Let each installation save one display name, home course, preferred tee and optional self-reported handicap. Keep previous rounds and active play intact. Offer Eagle Hills by default.
+- Play without signing in or completing setup. Ask only for a display name and optional self-reported handicap. Pick course and tees in Play. Allow optional defaults after setup. Keep local profiles separate from email and password sign-in for Friends tests. Keep previous rounds and active play intact. Offer Eagle Hills by default.
 - Use completed personal rounds on Home and in Stats. Default to the most recent personal round length. Offer a next step when the selected length has no results. Show score, strokes to par and putts for one round. Draw a trend only when results span at least two dates. Carry the Stats source, length and range into History. On resume, show totals only for confirmed holes. Keep the mock name, fixed estimate and sample rounds in separate demo views. Only show locally created upcoming events on Home.
 - Let the player mark a round as practice during review or on a saved scorecard. Keep these records editable and reversible in a separate history. Exclude them from personal statistics, caddie forecasts and training suggestions.
 
 ## Phase 2 acceptance
 
 - Home should preserve the course image across the entire screen width and lead with course, start or resume, three compact metrics, recent rounds and upcoming events. Profile and notifications remain reachable from the avatar.
-- During play, show an immersive, labeled local demo without tabs. The aim point must remain consistent across views. Offer club selection, simulated ball movement and undo, published yardages, accessible scoring, exit and resume. Show the current hole’s overhead aerial photograph in 2D.
+- During play, show the course without tabs. Limit simulated shot entry, undo and sample GPS rehearsal to development. Keep GPS tracking available in release builds. The aim point must remain consistent across views. Offer club selection, published yardages, accessible scoring, exit and resume. Show the current hole’s overhead aerial photograph in 2D.
 - Analytics should distinguish demo from entered rounds, compare dates and show actual fairway and green answers. Show empty states when handicap history, measured dispersion, strokes gained or outcome data is absent.
 - Event creation, codes, templates and RSVPs are local. The active and completed competitions are labeled fixtures. Live results and invitations remain future work.
 - Practice suggestions use saved responses and progress. Finishing a drill credits its planned minutes toward a 50-minute week. Instructional videos and swing analysis remain clearly marked as future features.
@@ -55,6 +55,9 @@ Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. 
 - Credit [data sources](COURSE_DATA.md) and label uncertainty. Keep simulated targets and scouting independent of device position. Validate performance on iPhones before treating this as production-ready.
 
 ## One-handed scoring
+
+- Front 9 covers holes 1–9, Back 9 covers 10–18 and Full 18 covers 1–18. Keep the course hole numbers and tee lengths through play, recovery, correction, review and history. Group both nines under nine-hole statistics.
+- Aim at mapped center starting on shot one of a par 3, shot two of a par 4 and shot three of a par 5. Count completed shot marks independently of editable scores. Show the center distance with available front and back readings in place of a zero-yard remainder. Allow manual layups and preserve aim during inspection. GPS uses the current accepted fix. Never derive a position from a saved distance.
 
 - Start or resume the same round through **Enter scores** with continuous entry enabled. During play, **Score** opens entry even when the controls are collapsed. Let golfers choose whether to keep the editor open between holes.
 - Make common stroke totals relative to par and putt counts available in one tap. Support 1–20 strokes, 0 through the stroke total for putts, and optional fairway and green answers. An ace starts with zero putts.

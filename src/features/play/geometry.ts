@@ -78,6 +78,29 @@ export function shotDistances(ball: Point, target: Point, pin: Point) {
   };
 }
 
+// An approach is due on shot 1, 2 or 3 for par 3, 4 or 5. Use recorded
+// landings, never the editable stroke total (which starts at par).
+export function defaultTarget(
+  ball: Point,
+  pin: Point,
+  carry: number | null,
+  par: number,
+  completed: number,
+) {
+  if (completed >= par - 3) return pin;
+  const direct = distance(ball, pin);
+  // Use the ruler's layup when a club would reach the flag early, there
+  // is no carry yet, or this is the second shot of a three-shot hole.
+  const layup = direct - defaultLeave(direct);
+  const planned =
+    carry === null || carry >= direct ? layup : completed > 0 ? Math.min(carry, layup) : carry;
+  return clubTarget(ball, pin, planned);
+}
+
+export function defaultLeave(direct: number) {
+  return Math.min(100, direct / 2);
+}
+
 export function clubTarget(ball: Point, pin: Point, carry: number | null): Point {
   if (carry === null) return pin;
   const t = Math.min(1, carry / (distance(ball, pin) || 1));

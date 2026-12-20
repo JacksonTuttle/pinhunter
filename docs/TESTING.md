@@ -70,10 +70,19 @@ Use the [launch instructions](../README.md). Keep sample and entered scores clea
 - Create an event and reload. Check its detail, code, RSVP and Home row. Only example events and codes should carry Demo labels. Open a sample scorecard from History and confirm it stays read-only.
 - Finish a drill, reload and confirm its planned minutes count toward the weekly goal without a page-wide Demo label.
 
+## Round format and approach aim
+
+1. On a new profile, save just a name. Confirm Play works offline and opening Friends explains sign-in availability. Check that an older tee preference survives a name edit and that clearing it preserves existing cards.
+2. Try each length. On Eagle Hills Black, Back 9 opens hole 10 at 427 yd. Verify 3,323 yd total and only holes 10–18 in Yardages. Switch to short 11 for 3,293 yd. Verify the new length in Score. Reload, correct hole 10 and finish on 18. Check nine scores, par 36 and the Back 9 label in History.
+3. In Expo Go use **Demo shot**. On Black 1, save a 290-yard drive and expect 94 yd to center. On 3 expect 155 yd from the tee. On standard 11, save 290 yd, confirm the layup leaves 100 and save it. Expect 100 yd directly to center. Aim elsewhere and inspect the flag, open Score and switch perspectives. Verify the override survives. Undo and confirm score and putts stay unchanged.
+4. In a release export check that the rehearsal link and demo-shot controls are absent and that opening `/shot-practice` returns to Play. Verify one-tap Score in both views. On hardware check that GPS still offers real tracking and usable scoring with location denied. Stop GPS and verify that tee estimates remain separate from GPS.
+
+[Round format tests](../tests/roundFormat.test.ts) exercise all published tees, invalid saves, recovery, corrections, comparable history and automatic approach aim. All checks below involving demo shots or sample GPS positions use a development build.
+
 ## Profile and score history
 
 1. Check a clean installation for empty personal stats and history. Open **View demo stats** and a demo scorecard. Confirm no edit or practice controls. Back out and verify personal filters and saved rounds are unchanged.
-2. Set a name, Tara Hills and White tees. Try an invalid handicap, zero, a plus value, then a blank. Cancel an edit and reload. Check the name, avatar and default course. Edit the bag and check the demo bag independently.
+2. Save a name, then set Tara Hills and White tees under **Edit profile → Round defaults**. Try an invalid handicap, zero, a plus value, then a blank. Cancel an edit and reload. Check the name, avatar and default course. Edit the bag and check the demo bag independently.
 3. Start a Tara Hills front nine. Change the profile to Johnny Goodman and Blue tees mid-round. Reload and resume on the saved hole at Tara Hills. Save as practice. Check the new home course and that the round appears only under Practice.
 4. Clear the practice checkbox from the saved card and correct a score. Reload and confirm only that nine counts on Home and in Stats. Change the length to 18 and check for an empty state. Recheck practice classification and corrections on an older save. Confirm Practice on Home when no personal rounds remain.
 
@@ -112,7 +121,7 @@ The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pix
 
 ## Shot accuracy
 
-1. Start Eagle Hills 1 on Black with the demo bag. Move the 290-yard target left seven five-yard steps in 3D. Expect **Fairway missed left** in Track shot. Save, switch to 2D and mark the next shot on the green. Before confirming, check that the accuracy controls remain unanswered.
+1. Start Eagle Hills 1 on Black with the demo bag. Move the 290-yard target left seven five-yard steps in 3D. Expect **Fairway missed left** in Demo shot. Save, switch to 2D and mark the next shot on the green. Before confirming, check that the accuracy controls remain unanswered.
 2. Confirm just one result in Score. Correct it manually, undo a demo shot and reload. The correction should remain. Skip the other answer and check that it stays out of personal percentages. Test a saved correction with Cancel and Save. Preserve older diagonal and unspecified misses.
 3. On Eagle Hills 3, mark the first shot 35 yards beyond green center. Switch views and check that the target remains reachable. Expect **Green missed long**, no fairway and no change in strokes. Reload, then add a chip onto the green. The GIR miss should remain. On a par 5, check an early green on shot 2 and a layup followed by a miss on shot 3.
 4. Place a landing on a boundary and check for a manual call. Original demo layouts should show no estimates. On a phone, check thumb reach, scroll access to both dials, VoiceOver confirmation labels and separation from GPS.

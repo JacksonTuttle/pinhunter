@@ -21,6 +21,7 @@ import { ScoreEntry, Correction } from './ScoreEntry';
 import { ShotReadings } from './ShotReadings';
 import { Scorecard } from './Scorecard';
 import {
+  courseIndex,
   canChooseEleven,
   chooseEleven,
   editHole,
@@ -39,7 +40,15 @@ import { missColor } from './Tracer';
 import { CaddieBag } from '@/ui/Brand';
 import { holesFor, teeLabel } from './yardages';
 import { YardageGuide } from './YardageGuide';
-import { clubTarget, distance, maxBeyondCenter, shotDistances, tee, type Point } from './geometry';
+import {
+  clubTarget,
+  defaultTarget,
+  distance,
+  maxBeyondCenter,
+  shotDistances,
+  tee,
+  type Point,
+} from './geometry';
 
 type Menu =
   | 'landing'
@@ -96,7 +105,8 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
   const { width, fontScale } = useWindowDimensions();
   const { top } = useSafeAreaInsets();
   const compact = width < 360 || fontScale > 1.18;
-  const { index, scores } = round;
+  const { index: slot, scores } = round;
+  const index = courseIndex(round, slot);
   const holes = holesFor(round.card);
   const { yards, par } = holes[index]!;
   const short = index === 10 && round.card?.short11;
@@ -108,12 +118,16 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
       : round.card && index !== 10
         ? round.card.tee + ' tees'
         : teeLabel(round.card);
-  const shots = scores[index]!.shots ?? [];
-  const ball = shots.length ? shotEnd(shots.at(-1)!) : tee;
-  const beyond = round.card ? maxBeyondCenter : 0;
+  const current = scores[slot]!;
+  const gpsCount = current.gpsShots?.length ?? 0;
+  const testing = __DEV__ && !gpsCount;
+  const shots = testing ? (current.shots ?? []) : [];
+  const completedShots = gpsCount || shots.length;
+  const lastShot = shots.at(-1);
+  const ball = useMemo(() => (lastShot ? shotEnd(lastShot) : tee), [lastShot]);
   const pin = { x: 0, y: yards };
-  const remaining = distance(ball, pin);
   const hole = mapHoles(round.card)[index]!;
+  const beyond = round.card ? maxBeyondCenter : 0;
   const [gps, showGps] = useState(!startInScoring && !!round.card && gpsRound === round.id);
   function setGps(enabled: boolean) {
     showGps(enabled);
@@ -123,13 +137,14 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
   const [showStats, setShowStats] = useState(true);
   const [editing, setEditing] = useState<number | null>(null);
   const bag = data.bag ?? golfer.clubs;
-  const suggested = useMemo(() => recommendClub(bag, remaining), [bag, remaining]);
-  const [selection, setSelection] = useState<Club | null>(suggested);
-  const [target, setTarget] = useState(() => clubTarget(ball, pin, suggested.yards));
-  const cursor = index + '-' + shots.length + '-' + yards;
+  const suggested = recommendClub(bag, distance(ball, pin));
+  const initialTarget = () => defaultTarget(ball, pin, suggested.yards, par, completedShots);
+  const [selection, setSelection] = useState<Club | null>(null);
+  const [target, setTarget] = useState(initialTarget);
+  const cursor = [index, shots.length, completedShots, yards].join('-');
   const [showTraces, toggleTraces] = useState(true);
   const [focus, setFocus] = useState<Target | null>(null);
-  const kind = focus ?? (par === 3 || shots.length ? 'gir' : 'fairway');
+  const kind = focus ?? (par === 3 || completedShots ? 'gir' : 'fairway');
   const model = useMemo(() => forecast(data.rounds, round, kind), [data.rounds, round, kind]);
   const traces = { enabled: showTraces && !!round.card, miss: model.miss?.direction };
   const [lastCursor, setLastCursor] = useState(cursor);
@@ -138,16 +153,17 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
     setLastCursor(cursor);
     setLastBag(bag);
     setFocus(null);
-    setSelection(suggested);
-    setTarget(clubTarget(ball, pin, suggested.yards));
+    setSelection(null);
+    setTarget(initialTarget());
   } else if (bag !== lastBag) {
     // Saving a carry from the landing sheet should keep the spot under the ring.
     setLastBag(bag);
     setSelection(null);
   }
   const tally = cardSummary(round, true);
-  const previous = scores[index - 1];
+  const previous = scores[slot - 1];
   const { shot, left, direct } = shotDistances(ball, target, pin);
+  const green = round.card ? demoGreen(hole, ball, yards) : { center: direct };
   const match = closestCarry(bag, shot);
   const club = selection ?? match ?? suggested;
   function aim(point: Point) {
@@ -171,8 +187,11 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
     router.push('/bag');
   }
   function saveShots(next: DemoShot[]) {
+    if (!testing) return;
     update((d) =>
-      d.active?.id === round.id && d.active.index === index
+      d.active?.id === round.id &&
+      d.active.index === slot &&
+      (d.active.scores[slot]?.shots?.length ?? 0) === shots.length
         ? { ...d, active: editHole(d.active, { shots: next }) }
         : d,
     );
@@ -212,7 +231,10 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           inspectTarget={inspectTarget}
           carry={club.yards}
           hole={hole}
-          onReset={resetAim}
+          onReset={() => {
+            setSelection(null);
+            setTarget(initialTarget());
+          }}
         />
       )}
       <View style={[styles.row, s.header, { top: Math.max(10, top), gap: compact ? 4 : 9 }]}>
@@ -271,11 +293,17 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           </Tap>
         ) : (
           <Tap
-            accessibilityLabel="About simulated shots"
+            accessibilityLabel="About map yardages"
             onPress={() => setMenu('info')}
             style={{ justifyContent: 'center' }}
           >
-            <Demo compact />
+            {testing || !round.card ? (
+              <Demo compact />
+            ) : (
+              <Txt variant="caption" color={c.lightGold}>
+                Tee plan
+              </Txt>
+            )}
           </Tap>
         )}
       </View>
@@ -355,11 +383,11 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
       {!gps && (
         <RoundPanel
           recap={
-            previous && tally.count === index
+            previous && tally.count === slot
               ? {
                   last: `Hole ${index} · ${resultName(previous.strokes, holes[index - 1]!.par, true)}`,
                   total: `${relativeLabel(tally.relative)} thru ${tally.count}`,
-                  edit: () => setEditing(index - 1),
+                  edit: () => setEditing(slot - 1),
                   card: () => setMenu('card'),
                 }
               : undefined
@@ -369,10 +397,11 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           match={match}
           shot={shot}
           left={left}
+          green={green}
           inspectPin={inspectPin}
           select={() => setMenu('clubs')}
           score={() => setMenu('score')}
-          track={() => setMenu('tracking')}
+          track={testing ? () => setMenu('tracking') : undefined}
           card={round.card}
           index={index}
         />
@@ -380,7 +409,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
       {menu === 'landing' && (
         <Sheet title="Landing zone" close={close}>
           <Txt variant="caption" color={c.secondary} style={{ textAlign: 'center' }}>
-            Simulated shot
+            {shots.length ? 'From demo ball' : 'From tee · Map estimate'}
           </Txt>
           <View style={styles.metrics}>
             <Metric label="To target" value={shot + ' yd'} accent />
@@ -431,9 +460,9 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
       {menu === 'pin' && (
         <Sheet title={'Hole ' + (index + 1) + ' · Green'} close={close}>
           <PinDistances
-            source="Ball"
+            source={shots.length || !round.card ? 'Ball' : 'Tee'}
             hole={hole}
-            yards={round.card ? demoGreen(hole, ball, yards) : { center: direct }}
+            yards={green}
             legs={{ shot, left }}
           >
             <Button
@@ -476,7 +505,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
               accessibilityState={{ selected: item.name === club.name }}
               onPress={() => {
                 setSelection(item);
-                if (item.yards !== null) setTarget(clubTarget(ball, pin, item.yards));
+                if (left && item.yards !== null) setTarget(clubTarget(ball, pin, item.yards));
                 close();
               }}
             >
@@ -502,6 +531,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           <YardageGuide
             card={round.card}
             count={round.length}
+            startHole={round.startHole}
             chooseShort={
               canChooseEleven(round)
                 ? (short11) =>
@@ -516,33 +546,30 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
         </Sheet>
       )}
       {menu === 'info' && (
-        <Sheet title="Simulated shots" close={close}>
+        <Sheet title="Map yardages" close={close}>
           <Txt>
-            Score saves your own strokes and putts. Mark where each shot finished to see estimated
-            fairway and green results. Only confirm them in Score if they match your play. To leave
-            a round out of your stats, mark it as practice during review.
+            Tap the flag for front, center and back. The flag marks the mapped center. Check the
+            daily pin on the course.
           </Txt>
           <Txt>
-            Tap to aim. Drag to rotate in 3D or switch to 2D to drag the white ring. The club
-            follows the closest carry in your bag. Clubs without a carry stay on manual aim. Tap the
-            ring to check your shot and the approach left. Tap the flag for front, center and back.
-            Tap the hole number to review scores or discard a round.{' '}
-            {round.card
-              ? 'Tap the shot distance to see tee yardages.'
-              : 'Open Yardages in Play to see the published tees.'}
+            Tap to plan a layup or drag the ring in 2D. The club follows the closest carry in your
+            bag. Use Score for strokes, putts and optional accuracy.
           </Txt>
           <Txt color={c.secondary}>
-            Aerial photos show the actual hole. The route and green center are approximate.{' '}
             {round.card
-              ? 'The header shows the published length for your tee.'
-              : 'This older round keeps the original practice layout.'}{' '}
-            The golfer, target, remaining yards and shots are simulated. Check daily markers and pin
-            positions on site. {round.card ? 'Tap GPS for green estimates.' : ''}
+              ? 'Map distances start at the selected tee. Start GPS for estimates from your position and to track shots.'
+              : 'This older round uses the original practice layout.'}
           </Txt>
+          {testing && (
+            <Txt color={c.secondary}>
+              Demo shots move a simulated ball for testing. Scores stay separate. Mark test rounds
+              as practice to leave them out of your stats.
+            </Txt>
+          )}
           <Button label="Back to the hole" onPress={close} />
         </Sheet>
       )}
-      {menu === 'tracking' && (
+      {testing && menu === 'tracking' && (
         <Sheet title="Track a demo shot" close={close}>
           <Txt variant="heading">
             {club.name} · {shot} yd
@@ -593,7 +620,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
       {editing !== null ? (
         <Correction
           selected={round.card}
-          index={editing}
+          index={courseIndex(round, editing)}
           initial={scores[editing]!}
           cancel={() => setEditing(null)}
           save={(score) => {

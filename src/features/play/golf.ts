@@ -30,6 +30,8 @@ export interface Score {
 
 export type Length = 9 | 18;
 export interface Round {
+  /** Only a back nine starts at 10. Older cards start at 1. */
+  startHole?: 10;
   practice?: boolean;
   card?: Card;
   id: string;
@@ -50,6 +52,16 @@ export interface InProgress extends Round {
   index: number;
 }
 
+// Scores are always packed from zero. Maps and published cards use the full course.
+export function courseIndex(round: Round, scoreIndex: number) {
+  return (round.startHole ?? 1) - 1 + scoreIndex;
+}
+
+export function roundLabel(round: Round | InProgress) {
+  const count = 'length' in round ? round.length : round.scores.length;
+  return count === 18 ? 'Full 18' : round.startHole === 10 ? 'Back 9' : 'Front 9';
+}
+
 export const course = courses[defaultCard.version];
 export function courseFor(card?: Card) {
   return card ? courses[card.version] : course;
@@ -59,7 +71,7 @@ export function totals(round: Round, offset = 0, end = round.scores.length) {
   const strokes = scores.reduce((n, s) => n + s.strokes, 0);
   const putts = scores.reduce((n, s) => n + s.putts, 0);
   const par = holesFor(round.card)
-    .slice(offset, offset + scores.length)
+    .slice(courseIndex(round, offset), courseIndex(round, offset + scores.length))
     .reduce((n, h) => n + h.par, 0);
   return { strokes, putts, par, relative: strokes - par };
 }
@@ -72,9 +84,23 @@ function defaultScore(index: number, card: Card | undefined): Score {
   return { strokes: holesFor(card)[index]!.par, putts: 2 };
 }
 
-export function startRound(length: Length, date: string, selected: Card = defaultCard): InProgress {
-  const card = length === 9 ? { ...selected, short11: false } : selected;
-  return { card, length, id: 'local-' + date, date, index: 0, scores: [defaultScore(0, card)] };
+export function startRound(
+  length: Length,
+  date: string,
+  selected: Card = defaultCard,
+  startHole: 1 | 10 = 1,
+): InProgress {
+  if (length === 18 && startHole !== 1) throw new Error('Full rounds start on hole 1');
+  const card = length === 9 && startHole === 1 ? { ...selected, short11: false } : selected;
+  return {
+    card,
+    length,
+    id: 'local-' + date,
+    date,
+    index: 0,
+    ...(startHole === 10 ? { startHole } : {}),
+    scores: [defaultScore(startHole - 1, card)],
+  };
 }
 
 export function moveTo(round: InProgress, index: number): InProgress {
@@ -82,18 +108,19 @@ export function moveTo(round: InProgress, index: number): InProgress {
     return round;
   const scores =
     index === round.scores.length
-      ? [...round.scores, defaultScore(index, round.card)]
+      ? [...round.scores, defaultScore(courseIndex(round, index), round.card)]
       : round.scores;
   return { ...round, index, scores };
 }
 
 export function canChooseEleven(round: InProgress) {
+  const slot = 10 - courseIndex(round, 0);
   return (
     round.card?.version === defaultCard.version &&
-    round.length === 18 &&
-    round.scores.length <= 11 &&
-    !round.scores[10]?.gpsShots?.length &&
-    !round.scores[10]?.shots?.length
+    slot < round.length &&
+    round.scores.length <= slot + 1 &&
+    !round.scores[slot]?.gpsShots?.length &&
+    !round.scores[slot]?.shots?.length
   );
 }
 
@@ -156,6 +183,7 @@ export function finish(round: InProgress): Round {
     id,
     date,
     scores,
+    ...(round.startHole ? { startHole: round.startHole } : {}),
     ...(round.card ? { card: round.card } : {}),
     ...(round.practice ? { practice: true } : {}),
   };

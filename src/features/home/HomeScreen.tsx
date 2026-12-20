@@ -103,7 +103,7 @@ export default function HomeScreen() {
                 <Txt variant="caption" color={c.secondary}>
                   {data.profile
                     ? 'Use your carry distances to plan shots.'
-                    : 'Save your name, home course and tees.'}
+                    : 'Save your name and optional handicap.'}
                 </Txt>
               </View>
               <ChevronRight size={18} color={c.gold} />

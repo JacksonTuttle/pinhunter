@@ -5,7 +5,7 @@ import { ChevronRight } from '@/ui/icons';
 import { CoursePortrait } from '../terrain/OverheadPhoto';
 import { mapHoles } from '../terrain/land';
 import { colors as c } from '@/ui/theme';
-import { type Round, courseFor, dateLabel, totals, isDemo } from './golf';
+import { type Round, courseFor, courseIndex, roundLabel, dateLabel, totals, isDemo } from './golf';
 
 export function RoundList({ rounds }: { rounds: Round[] }) {
   const { width, fontScale } = useWindowDimensions();
@@ -25,8 +25,8 @@ export function RoundList({ rounds }: { rounds: Round[] }) {
               ', ' +
               dateLabel(r.date) +
               ', ' +
-              r.scores.length +
-              ' holes, ' +
+              roundLabel(r) +
+              ', ' +
               strokes +
               ' strokes, ' +
               label
@@ -36,7 +36,10 @@ export function RoundList({ rounds }: { rounds: Round[] }) {
             <View
               style={{ width: compact ? 52 : 74, height: 43, overflow: 'hidden', borderRadius: 5 }}
             >
-              <CoursePortrait thumbnail hole={mapHoles(r.card)[(i * 7 + 1) % 18]!} />
+              <CoursePortrait
+                thumbnail
+                hole={mapHoles(r.card)[courseIndex(r, (i * 7 + 1) % r.scores.length)]!}
+              />
             </View>
             <View
               style={[
@@ -54,7 +57,7 @@ export function RoundList({ rounds }: { rounds: Round[] }) {
                   {course.name}
                 </Txt>
                 <Txt variant="caption" style={{ fontSize: 12 }} color={c.secondary}>
-                  {dateLabel(r.date)} · {r.scores.length} holes
+                  {dateLabel(r.date)} · {roundLabel(r)}
                   {label === 'Your round' ? '' : ' · ' + label}
                 </Txt>
               </View>

@@ -13,7 +13,7 @@ import { CoursePortrait } from '../terrain/OverheadPhoto';
 import { Sheet } from '@/ui/Sheet';
 import { cards, defaultCard, selectCard, layout, teeLabel, type Card } from './yardages';
 import { TeePicker, YardageGuide } from './YardageGuide';
-import { courseFor, relativeLabel, startRound, type Length } from './golf';
+import { courseFor, courseIndex, relativeLabel, roundLabel, startRound } from './golf';
 import { cardSummary } from './scoring';
 
 export default function PlayScreen() {
@@ -29,7 +29,7 @@ function RoundSetup({ home }: { home: Card }) {
     gpsRound,
     setGpsRound,
   } = useGame();
-  const [length, setLength] = useState<Length>(18);
+  const [format, setFormat] = useState<'Front 9' | 'Back 9' | 'Full 18'>('Full 18');
   const [picker, showPicker] = useState(false);
   const { top } = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
@@ -43,7 +43,10 @@ function RoundSetup({ home }: { home: Card }) {
       if (active) chooseGps(!!active.card && active.id === gpsRound);
     }, [active, gpsRound]),
   );
-  const count = active?.length ?? length;
+  const count = active?.length ?? (format === 'Full 18' ? 18 : 9);
+  const startHole = active ? (active.startHole ?? 1) : format === 'Back 9' ? 10 : 1;
+  const opening = active ? courseIndex(active, active.index) : startHole - 1;
+  const frontOnly = count === 9 && startHole === 1;
   const { fromHome } = useLocalSearchParams<{ fromHome?: string }>();
   const requested = cards.find((candidate) => candidate.version === fromHome);
   const [selection, select] = useState(() => (requested ? selectCard(requested, home.tee) : home));
@@ -56,19 +59,24 @@ function RoundSetup({ home }: { home: Card }) {
     }, [active, fromHome, home.tee, requested]),
   );
   const [guide, showGuide] = useState(false);
-  const card = active?.card ?? (count === 9 ? { ...selection, short11: false } : selection);
+  const card = active?.card ?? (frontOnly ? { ...selection, short11: false } : selection);
   const course = courseFor(active ? active.card : card);
   const scout = (choice: typeof card) =>
     router.push({
       pathname: '/scout',
-      params: { version: choice.version, tee: choice.tee, short11: choice.short11 ? '1' : '0' },
+      params: {
+        hole: String(choice.version === card.version ? opening : 0),
+        version: choice.version,
+        tee: choice.tee,
+        short11: choice.short11 ? '1' : '0',
+      },
     });
-  const { par, yards } = layout(count, card);
+  const { par, yards } = layout(count, card, startHole);
   const completed = active && cardSummary(active, true);
   function start(entry: 'play' | 'scores') {
     if (launching.current) return;
     launching.current = true;
-    const round = active ?? startRound(count, new Date().toISOString(), card);
+    const round = active ?? startRound(count, new Date().toISOString(), card, startHole);
     if (!active) update((d) => (d.active ? d : { ...d, active: round }));
     setGpsRound(entry === 'play' && prefersGps && canGps ? round.id : null);
     router.push(
@@ -90,7 +98,7 @@ function RoundSetup({ home }: { home: Card }) {
         contentContainerStyle={{ paddingBottom: 30 }}
       >
         <View style={{ backgroundColor: c.navy, overflow: 'hidden' }}>
-          <CoursePortrait hole={mapHoles(active ? active.card : card)[active?.index ?? 0]!} />
+          <CoursePortrait hole={mapHoles(active ? active.card : card)[opening]!} />
           <LinearGradient
             style={StyleSheet.absoluteFill}
             colors={['#04101BBB', '#04101B40', c.navy]}
@@ -118,7 +126,7 @@ function RoundSetup({ home }: { home: Card }) {
             <Txt variant="caption">
               {course.location} ·{' '}
               {active
-                ? teeLabel(active.card) + ' · ' + count + ' holes'
+                ? teeLabel(active.card) + ' · ' + roundLabel(active)
                 : 'Par ' + par + ' · ' + yards.toLocaleString('en-US') + ' yd'}
             </Txt>
           </View>
@@ -126,23 +134,23 @@ function RoundSetup({ home }: { home: Card }) {
         <View style={[styles.content, { paddingTop: space.lg, gap: space.md }]}>
           {active && completed ? (
             <View style={styles.group}>
-              <Txt variant="heading">Hole {active.index + 1}</Txt>
+              <Txt variant="heading">Hole {opening + 1}</Txt>
               <Txt color={c.lightGold}>
                 {completed.count
                   ? completed.strokes +
                     ' strokes · ' +
                     relativeLabel(completed.relative) +
                     ' through ' +
-                    completed.count
+                    completed.count +
+                    (completed.count === 1 ? ' hole' : ' holes')
                   : 'Ready to tee off'}
               </Txt>
             </View>
           ) : (
             <Options
-              options={[9, 18] as const}
-              selected={length}
-              label={(n) => (n === 9 ? 'Front 9' : 'Full 18')}
-              onSelect={setLength}
+              options={['Front 9', 'Back 9', 'Full 18'] as const}
+              selected={format}
+              onSelect={setFormat}
             />
           )}
           <View style={{ gap: space.xs }}>
@@ -151,8 +159,10 @@ function RoundSetup({ home }: { home: Card }) {
               action="Yardages"
               onPress={() => showGuide(true)}
             />
-            {!active && <TeePicker count={count} card={card} select={select} />}
-            {!active && count === 18 && card.short11 && (
+            {!active && (
+              <TeePicker startHole={startHole} count={count} card={card} select={select} />
+            )}
+            {!active && !frontOnly && card.short11 && (
               <Txt variant="caption" color={c.lightGold}>
                 Short Hole 11 · {yards.toLocaleString('en-US')} yd
               </Txt>
@@ -168,7 +178,7 @@ function RoundSetup({ home }: { home: Card }) {
               <Txt variant="caption" color={c.secondary}>
                 {prefersGps
                   ? 'Uses your location while playing for green distances. Mark shots yourself.'
-                  : 'Explore in 3D or 2D. Demo shots stay separate from your score.'}
+                  : 'Plan from the tee in 3D or 2D. Tap the flag for green distances.'}
               </Txt>
             </View>
           ) : (
@@ -190,7 +200,7 @@ function RoundSetup({ home }: { home: Card }) {
               </Txt>
             </Tap>
           </View>
-          {canGps && (
+          {__DEV__ && canGps && (
             <Tap
               style={[styles.between, { minHeight: 44 }]}
               onPress={() => router.push('/shot-practice')}
@@ -236,7 +246,12 @@ function RoundSetup({ home }: { home: Card }) {
           close={() => showGuide(false)}
           footer={<Button label="Done" onPress={() => showGuide(false)} />}
         >
-          <YardageGuide card={card} count={count} select={active?.card ? undefined : select} />
+          <YardageGuide
+            startHole={startHole}
+            card={card}
+            count={count}
+            select={active?.card ? undefined : select}
+          />
         </Sheet>
       )}
     </View>

@@ -1,7 +1,17 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { useGame } from '@/services/GameProvider';
 import type { Friends, Link, Member } from '@/services/friends';
+
+export function canTestAccounts() {
+  return (
+    __DEV__ &&
+    (Platform.OS === 'web'
+      ? typeof window !== 'undefined' &&
+        ['localhost', '127.0.0.1'].includes(window.location.hostname)
+      : !!process.env.EXPO_PUBLIC_FRIENDS_EMULATOR_HOST)
+  );
+}
 
 let attemptId = 0;
 async function client() {

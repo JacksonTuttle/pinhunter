@@ -1,3 +1,4 @@
+import { courseIndex } from '@/features/play/golf';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   createContext,
@@ -71,8 +72,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
             <>
               <Txt>
                 Backup on this device · {backup.rounds.length} saved rounds
-                {backup.active ? ' · Hole ' + (backup.active.index + 1) + ' in progress' : ''}.
-                Restoring keeps a copy of the unreadable file. Recent edits may be missing.
+                {backup.active
+                  ? ' · Hole ' +
+                    (courseIndex(backup.active, backup.active.index) + 1) +
+                    ' in progress'
+                  : ''}
+                . Restoring keeps a copy of the unreadable file. Recent edits may be missing.
               </Txt>
               <Button
                 disabled={restoring}

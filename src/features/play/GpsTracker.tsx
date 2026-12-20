@@ -9,7 +9,7 @@ import { mapHoles, toGround, type MappedHole } from '../terrain/land';
 import { freshMark, measureShot, type GpsShot, type ShotMark } from './gpsShots';
 import { ShotReadings } from './ShotReadings';
 import { defaultCard, holesFor, type Card } from './yardages';
-import { editHole, maxStrokes, type InProgress } from './golf';
+import { courseIndex, editHole, maxStrokes, type InProgress } from './golf';
 
 type Props = {
   card: Card;
@@ -185,7 +185,7 @@ export function GpsTracker({
   return (
     <Tracker
       card={round.card}
-      index={round.index}
+      index={courseIndex(round, round.index)}
       hole={hole}
       mark={mark}
       shots={shots}
