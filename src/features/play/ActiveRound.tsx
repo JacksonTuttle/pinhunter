@@ -1,6 +1,6 @@
 import { GreenView, GreenInfo } from './GreenView';
 import { demoGreen, targetOnGreen } from './greenDistance';
-import { recommendClub } from './bag';
+import { carryDifference, closestCarry, recommendClub, type Club } from './bag';
 import { mapHoles } from '@/features/terrain/land';
 import { Explorer } from '@/features/terrain/Explorer';
 import { PinDistances } from '@/features/terrain/PinDistances';
@@ -36,7 +36,7 @@ import { missColor } from './Tracer';
 import { CaddieBag } from '@/ui/Brand';
 import { holesFor, teeLabel } from './yardages';
 import { YardageGuide } from './YardageGuide';
-import { clubTarget, distance, shotDistances, tee } from './geometry';
+import { clubTarget, distance, shotDistances, tee, type Point } from './geometry';
 
 type Menu =
   | 'landing'
@@ -133,9 +133,9 @@ function HoleView({
   const [showStats, setShowStats] = useState(true);
   const [editing, setEditing] = useState<number | null>(null);
   const bag = data.bag ?? golfer.clubs;
-  const suggested = recommendClub(bag, remaining);
-  const [club, setClub] = useState(suggested);
-  const [target, setTarget] = useState(() => clubTarget(ball, pin, club.yards));
+  const suggested = useMemo(() => recommendClub(bag, remaining), [bag, remaining]);
+  const [selection, setSelection] = useState<Club | null>(suggested);
+  const [target, setTarget] = useState(() => clubTarget(ball, pin, suggested.yards));
   const cursor = index + '-' + shots.length + '-' + yards;
   const [showTraces, toggleTraces] = useState(true);
   const [focus, setFocus] = useState<Target | null>(null);
@@ -144,20 +144,39 @@ function HoleView({
   const traces = { enabled: showTraces && !!round.card, miss: model.miss?.direction };
   const [lastCursor, setLastCursor] = useState(cursor);
   const [lastBag, setLastBag] = useState(bag);
-  if (lastCursor !== cursor || bag !== lastBag) {
-    setLastBag(bag);
+  if (lastCursor !== cursor) {
     setLastCursor(cursor);
+    setLastBag(bag);
     setFocus(null);
-    setClub(suggested);
+    setSelection(suggested);
     setTarget(clubTarget(ball, pin, suggested.yards));
+  } else if (bag !== lastBag) {
+    // Saving a carry from the landing sheet should keep the spot under the ring.
+    setLastBag(bag);
+    setSelection(null);
   }
   const tally = cardSummary(round, true);
   const previous = scores[index - 1];
   const { shot, left, direct } = shotDistances(ball, target, pin);
+  const match = closestCarry(bag, shot);
+  const club = selection ?? match ?? suggested;
+  function aim(point: Point) {
+    setTarget(point);
+    // An explicitly selected club with no carry needs manual aiming.
+    if (selection && selection.yards !== null) setSelection(null);
+  }
+  function resetAim() {
+    setSelection(club);
+    setTarget(clubTarget(ball, pin, club.yards));
+  }
   const inspectPin = () => setMenu('pin');
   const inspectTarget = () =>
     setMenu(targetOnGreen(round.card ? hole : undefined, target, yards) ? 'pin' : 'landing');
   const close = () => setMenu(null);
+  function editBag() {
+    close();
+    router.push('/bag');
+  }
   function saveShots(next: DemoShot[]) {
     update((d) =>
       d.active?.id === round.id ? { ...d, active: editHole(d.active, { shots: next }) } : d,
@@ -180,7 +199,7 @@ function HoleView({
           index={index}
           top={top}
           exit={() => setExplore(false)}
-          play={{ traces, ball, target, yards, aim: setTarget, inspectPin, inspectTarget }}
+          play={{ traces, ball, target, yards, aim, inspectPin, inspectTarget }}
         />
       ) : (
         <CourseView
@@ -191,12 +210,12 @@ function HoleView({
           pin={pin}
           yards={yards}
           target={target}
-          onTarget={setTarget}
+          onTarget={aim}
           inspectPin={inspectPin}
           inspectTarget={inspectTarget}
           carry={club.yards}
           hole={hole}
-          onReset={() => setTarget(clubTarget(ball, pin, club.yards))}
+          onReset={resetAim}
         />
       )}
       <View style={[styles.row, s.header, { top: Math.max(10, top), gap: compact ? 4 : 9 }]}>
@@ -350,7 +369,9 @@ function HoleView({
                 }
               : undefined
           }
-          club={club.name}
+          club={club}
+          demoBag={!data.bag}
+          match={match}
           shot={shot}
           left={left}
           inspectPin={inspectPin}
@@ -364,13 +385,52 @@ function HoleView({
       {menu === 'landing' && (
         <Sheet title="Landing zone" close={close}>
           <Txt variant="caption" color={c.secondary} style={{ textAlign: 'center' }}>
-            {club.name} · Demo shot
+            Simulated shot
           </Txt>
           <View style={styles.metrics}>
             <Metric label="To target" value={shot + ' yd'} accent />
             <Divider />
             <Metric label="Left to center" value={left + ' yd'} />
           </View>
+          {match ? (
+            <>
+              <View style={{ gap: 4, alignItems: 'center' }}>
+                <Txt variant="caption" color={c.secondary}>
+                  {data.bag ? 'Closest carry in my bag' : 'Closest demo carry'}
+                </Txt>
+                <Txt variant="heading" style={{ textAlign: 'center' }}>
+                  {match.name} · {match.yards} yd
+                </Txt>
+                <Txt variant="strong" color={c.lightGold}>
+                  {carryDifference(match.yards, shot)}
+                </Txt>
+              </View>
+              {club.name !== match.name && (
+                <>
+                  <Txt variant="caption" color={c.secondary}>
+                    Selected · {club.name}
+                  </Txt>
+                  <Button
+                    label={'Use ' + match.name}
+                    onPress={() => {
+                      setSelection(null);
+                      close();
+                    }}
+                  />
+                </>
+              )}
+            </>
+          ) : shot ? (
+            <>
+              <Txt>{club.name} · Manual aim</Txt>
+              <Txt variant="caption" color={c.secondary}>
+                Add carry distances to get a club suggestion for this target.
+              </Txt>
+              <Button label="Edit bag" secondary onPress={editBag} />
+            </>
+          ) : (
+            <Txt>Move the target away from the ball to compare clubs.</Txt>
+          )}
         </Sheet>
       )}
       {menu === 'pin' && (
@@ -384,7 +444,7 @@ function HoleView({
             <Button
               label="Aim at pin"
               onPress={() => {
-                setTarget(pin);
+                aim(pin);
                 close();
               }}
             />
@@ -393,7 +453,7 @@ function HoleView({
                 label={'Reset to ' + club.name}
                 secondary
                 onPress={() => {
-                  setTarget(clubTarget(ball, pin, club.yards));
+                  resetAim();
                   close();
                 }}
               />
@@ -407,13 +467,7 @@ function HoleView({
             <Txt variant="caption" color={c.secondary}>
               {data.bag ? 'My carry' : 'Demo carry'} · yd
             </Txt>
-            <Tap
-              style={{ justifyContent: 'center' }}
-              onPress={() => {
-                close();
-                router.push('/bag');
-              }}
-            >
+            <Tap style={{ justifyContent: 'center' }} onPress={editBag}>
               <Txt variant="strong" color={c.lightGold}>
                 Edit bag
               </Txt>
@@ -425,7 +479,7 @@ function HoleView({
               style={styles.between}
               accessibilityState={{ selected: item.name === club.name }}
               onPress={() => {
-                setClub(item);
+                setSelection(item);
                 if (item.yards !== null) setTarget(clubTarget(ball, pin, item.yards));
                 close();
               }}
@@ -472,7 +526,8 @@ function HoleView({
             round out of your stats, mark it as practice during review.
           </Txt>
           <Txt>
-            Tap to aim or drag the white ring. Tap the ring to check your shot and the approach
+            Tap to aim or drag the white ring. The club follows the closest carry in your bag. Clubs
+            without a carry stay on manual aim. Tap the ring to check your shot and the approach
             left. Tap the flag for front, center and back. Tap the hole number to review scores or
             discard a round.{' '}
             {round.card

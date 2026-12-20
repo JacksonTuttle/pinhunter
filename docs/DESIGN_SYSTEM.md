@@ -57,7 +57,7 @@ For course search, use the sheet’s fixed header for the field and **Near me**.
 
 On Home, keep active play above location suggestions. Use the actual course aerial for the nearest result. Leave **Find nearest course** available without permission, and use the same line to refresh the estimated distance. Match the action to the listing. Preview-only courses lead to the map with a separate text action to choose a playable course. Keep scouting estimates and the absence of a scorecard visible.
 
-An off-green target opens **Landing zone** with the club, demo label and two yardages. Emphasize the shot to the target and show the remaining approach alongside it. Reserve front, center and back for the flag, the panel’s **Left to pin** control and targets on the green.
+Update the club selector and carry alongside both yardages as the target moves. Use familiar wedge abbreviations in the compact selector and full names for speech and inspection. An off-green target opens **Landing zone** with the closest carry, its source, the difference from the target and both shot legs. Distinguish a manual selection and offer to use the suggested club in place. Emphasize the shot to the target and show the remaining approach alongside it. Reserve front, center and back for the flag, the panel’s **Left to pin** control and targets on the green.
 
 The [club picker](previews/club-picker.png) opens from an aligned list of names and optional carries. Use a chevron for the name, a numeric field for carry and a dash for unknown yardage. Group available options by club type. Keep custom names and removal in the picker.
 

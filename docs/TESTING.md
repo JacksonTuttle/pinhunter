@@ -119,6 +119,12 @@ On Windows the initial implementation was checked with Node 24, the automated su
 3. In a published round, use a simulated browser position on Johnny Goodman Hole 1 at 41.197057, −96.067788 with 4 m accuracy. Start GPS and measure. Move to 41.1969, −96.0676. The first distance changes, the second stays fixed. Simulate poor accuracy or expiry and verify that no ruler or distance remains visible. Recover, score and advance. Check that the next hole has no target, and the local snapshot has no position or target.
 4. Exercise 320 × 568, larger text and reduced motion. Check target adjustment with VoiceOver on device. [Automated coverage](../tests/measure.test.ts) checks route crossings, map bounds, projections, club comparisons and GPS updates across the seven playable courses.
 
+## Landing zone and club carry
+
+1. In active play at Eagle Hills 1 on Black, tap or drag to 185 yards with the demo bag. Check 7-iron and 199 yards left. Move to 142 and check PW. In 3D, try a new target, then lock aim and tap elsewhere. Club, target and both distances should stay fixed until you unlock and move the target. Check collapsed controls and the accessible club value.
+2. Save a bag with a 181-yard 7-iron and an empty putter carry. Aim 185 yards. Expect the 7-iron and **4 yd short** in Landing zone. Choose the putter, then move the ring. Confirm manual selection remains. Use the suggested club in the sheet and check the ring stays put. Save a demo shot and check the next comparison starts at the new ball. Undo and inspect the original score.
+3. With all personal carries blank, inspect a landing spot and use **Edit bag** to add a distance. Check the target stays fixed and the comparison uses only your saved data. Compare Scout and GPS measurements with the same bag. [Club tests](../tests/clubAim.test.ts) cover midpoint ties, both legs and missing estimates.
+
 ## Pin inspection and terrain
 
 1. Start Eagle Hills 1 on Black with the demo bag. Tap the white ring and each aerial number. Check **Landing zone** shows Driver, 290 to target and 94 left. Tap the flag and **Left to pin** for 369 front, 384 center and 397 back. Verify **Shot details** still shows both legs. Save the drive and check 78, 94 and 107. Undo and choose **Aim at pin**. The ring now opens green distances. Reset to Driver and drag the ring off the green.

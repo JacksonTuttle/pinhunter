@@ -2,6 +2,7 @@ export interface Club {
   name: string;
   yards: number | null;
 }
+export type CarryClub = Club & { yards: number };
 export const maxClubs = 14;
 const numbered = (kind: string, numbers: number[]) => numbers.map((n) => n + '-' + kind);
 const catalog = [
@@ -31,7 +32,7 @@ export function availableClubs(others: readonly string[]) {
     .filter(({ names }) => names.length);
 }
 
-export function hasCarry(club: Club): club is Club & { yards: number } {
+export function hasCarry(club: Club): club is CarryClub {
   return club.yards !== null;
 }
 
@@ -66,4 +67,25 @@ export function recommendClub(bag: readonly Club[], remaining: number) {
   const sorted = bag.filter(hasCarry).sort((a, b) => b.yards - a.yards);
   // With no carry estimates, start in manual aim with the first club in the bag.
   return sorted.find((club) => club.yards <= remaining + 5) ?? sorted.at(-1) ?? bag[0]!;
+}
+
+// Compare the displayed first leg, independently of how much is left to the green.
+export function closestCarry(bag: readonly Club[], yards: number) {
+  if (!Number.isFinite(yards) || yards <= 0) return undefined;
+  let closest: CarryClub | undefined;
+  let gap = Infinity;
+  for (const club of bag) {
+    if (!hasCarry(club)) continue;
+    const difference = Math.abs(club.yards - yards);
+    if (difference < gap || (difference === gap && closest && club.yards < closest.yards)) {
+      closest = club;
+      gap = difference;
+    }
+  }
+  return closest;
+}
+
+export function carryDifference(carry: number, target: number) {
+  const gap = carry - target;
+  return gap === 0 ? 'Same carry' : Math.abs(gap) + (gap > 0 ? ' yd long' : ' yd short');
 }

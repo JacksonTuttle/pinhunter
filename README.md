@@ -56,7 +56,8 @@ Enter your estimated carries in yards or leave them blank for manual aim. A swap
 
 ## Yardages and shot planning
 
-- Tap an off-green landing ring in 2D or 3D for the selected club, distance to the target and distance left from there to green center. Both aerial yardage labels inspect the same target. Drag the ring in 2D to adjust aim.
+- Tap a landing spot in 2D or 3D, or drag the white ring in 2D. The club selector follows the closest carry to that spot from your current ball. Tap the ring or either aerial number for [Landing zone](docs/previews/landing-club.png), including how far that carry falls short or long and how much you’d have left to center.
+- The comparison uses your saved carries and favors the shorter one in a tie. With no personal bag, it uses labeled demo distances. A manually chosen club without a carry stays selected as you aim. Tap the ring to use a suggested club at the same spot or add a missing carry. Wind, elevation, lie and roll are outside this comparison.
 - Tap the flag or **Left to pin** for [front, center and back](docs/previews/green-distances.png). The large number is the direct distance from the demo ball to mapped green center. Today’s cup location is unknown. A target on the mapped green also opens this view. Inspecting either marker keeps your aim in place.
 - Open **Shot details** for both legs, elevation, **Aim at pin** and club reset. On Eagle Hills 1 from Black, the demo ball starts 384 yards from center. A 290-yard drive would leave 94 yards. Moving the target previews the shot. Saving the demo shot advances the ball.
 - In [3D play](docs/previews/play3d.png), tap the ground to aim and drag to rotate or tilt. Use the padlock to freeze the aim while exploring. Both yardages stay visible when the club panel changes height. The lock resets when you leave 3D, change holes or move the demo ball.

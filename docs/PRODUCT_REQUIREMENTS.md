@@ -7,7 +7,7 @@
 - Search Nebraska listings by course name or available city. Use a single foreground position with permission to find the closest listing on Home. Require a tap before prompting. Keep location optional and ephemeral. Preserve the active round first, then use the closest available listing or fall back to the saved course or Eagle Hills. Keep nearby selection separate from profile defaults.
 - Start a new bag with 14 clubs including a putter. Keep saved sets intact. In Profile, Stats or during play, offer a dropdown of unused clubs by type, custom names, removal and optional carry estimates. Preserve previous shots. Compare only known carries and keep personal distances separate from demo estimates.
 - A flag tap opens front, center and back with the direct center estimate emphasized. Use the current ball in demo play, the placed golfer in Scout and a reliable fix for GPS. State when the daily pin is unknown. Keep shot legs, elevation and aim actions under **Shot details**.
-- Tapping an off-green landing zone or an aerial shot label shows the selected club and both planned distances. A target on the mapped green opens green distances. Inspecting the plan leaves aim, shots and scores unchanged.
+- Match the club to the nearest known carry from ball to target as the golfer aims in 2D and 3D. Keep manual clubs selectable. Tapping an off-green landing zone or an aerial shot label shows the comparison, carry difference and both planned distances. A target on the mapped green opens green distances. Inspecting the plan leaves aim, shots and scores unchanged.
 
 ## First playable version
 

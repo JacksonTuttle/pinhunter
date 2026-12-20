@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { golfer } from '@/data/mock';
+import { carryDifference } from '../play/bag';
 import { useGame } from '@/services/GameProvider';
 import { Tap, Txt, feedback, styles } from '@/ui/components';
 import { Ruler, ChevronDown, ChevronUp, X } from '@/ui/icons';
@@ -155,9 +156,8 @@ export function MeasureBar({ hole, from, mark, move, close }: Plan & { close: ()
   const compact = width < 365 || fontScale > 1.15;
   const [details, setDetails] = useState(false);
   const { toTarget, remaining, closest } = measureShot(hole, from, mark, data.bag ?? golfer.clubs);
-  const gap = closest ? closest.yards - toTarget : 0;
-  const difference =
-    gap === 0 ? 'Same carry' : Math.abs(gap) + (gap > 0 ? ' yd long' : ' yd short');
+  const difference = closest ? carryDifference(closest.yards, toTarget) : '';
+  const noMatch = toTarget ? 'No carries' : 'At target';
   const Chevron = details ? ChevronDown : ChevronUp;
   const choices = !details
     ? []
@@ -174,7 +174,7 @@ export function MeasureBar({ hole, from, mark, move, close }: Plan & { close: ()
               `About ${toTarget} yards to target, ${remaining} left to center. ` +
               (closest
                 ? `Nearest ${data.bag ? 'saved' : 'demo'} carry, ${closest.name}, ${difference}`
-                : 'No saved carries'),
+                : noMatch),
           }}
           onPress={() => setDetails(!details)}
         >
@@ -218,7 +218,7 @@ export function MeasureBar({ hole, from, mark, move, close }: Plan & { close: ()
               style={{ fontSize: 11 }}
               color={c.secondary}
             >
-              {!closest ? 'No carries' : data.bag ? difference : 'Demo bag'}
+              {!closest ? noMatch : data.bag ? difference : 'Demo bag'}
             </Txt>
           </View>
           <Chevron size={17} color={c.lightGold} />
@@ -265,7 +265,9 @@ export function MeasureBar({ hole, from, mark, move, close }: Plan & { close: ()
           <Txt variant="caption" color={c.secondary} maxFontSizeMultiplier={1.2}>
             {closest
               ? `Nearest carry · ${closest.name} · ${closest.yards} yd · ${difference}`
-              : 'Add carry distances in Edit bag to compare clubs.'}
+              : !toTarget
+                ? 'Move the target to compare clubs.'
+                : 'Add carry distances in Edit bag to compare clubs.'}
           </Txt>
         </View>
       )}

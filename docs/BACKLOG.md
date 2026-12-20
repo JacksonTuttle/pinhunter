@@ -14,6 +14,7 @@
 - [x] Offer a customizable local golfer, external Earth links and direct score corrections.
 - [x] Add direct scoring from Play, one-tap choices, continuous entry, a previous-hole correction shortcut and a scorecard with results by hole.
 - [x] Measure a carry and the next approach in 2D, 3D and foreground GPS with route-based layups and personal carry comparisons.
+- [x] Update the club as the landing zone moves, show the carry difference on inspection and preserve manual aim for clubs without a carry.
 - [x] Make flags and yardage labels tappable, preserve both shot distances while adjusting the camera or club panel, and add 3D aim lock. Extend mapped water and estimated tree and building geometry across playable courses.
 - [ ] Compare on-site bunker carries and layup targets with field measurements. Check which tee each mapped starting point represents.
 - [ ] Check 3D alignment with verified tees and pins. Profile GPU memory and frame time through repeated flyovers, app backgrounding and low-memory events.

@@ -9,14 +9,19 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 import { Button, Tap, Txt, styles } from '@/ui/components';
 import { ChevronDown, ChevronUp, PencilLine, ChevronRight } from '@/ui/icons';
 import { colors as c } from '@/ui/theme';
 import { useReducedMotion } from '@/ui/useReducedMotion';
 
 import { type Card } from './yardages';
+import { carryDifference, type Club, type CarryClub } from './bag';
 import { TeeDistances } from './YardageGuide';
+
+// Use familiar wedge markings in the narrow selector. The sheet reads the full name.
+function compactName(name: string) {
+  return name.replace(/^(Pitching|Gap|Sand|Lob) wedge$/, (_, kind: string) => kind[0] + 'W');
+}
 
 interface Props {
   recap?: {
@@ -25,7 +30,9 @@ interface Props {
     edit: () => void;
     card: () => void;
   };
-  club: string;
+  club: Club;
+  demoBag: boolean;
+  match?: CarryClub;
   shot: number;
   left: number;
   inspectPin: () => void;
@@ -38,6 +45,8 @@ interface Props {
 export function RoundPanel({
   recap,
   club,
+  demoBag,
+  match,
   shot,
   left,
   inspectPin,
@@ -51,6 +60,16 @@ export function RoundPanel({
   const { width, fontScale } = useWindowDimensions();
   const reduce = useReducedMotion();
   const small = width < 390 || fontScale > 1.12;
+  const carry =
+    club.yards === null
+      ? match
+        ? 'Try ' + compactName(match.name)
+        : 'Manual aim'
+      : (demoBag ? 'Demo ' : 'Carry ') + club.yards + ' yd';
+  const clubValue = match
+    ? (club.name !== match.name ? `Selected ${club.name}. ` : '') +
+      `Closest ${demoBag ? 'demo' : 'saved'} carry, ${match.name}, ${match.yards} yards, ${carryDifference(match.yards, shot)}`
+    : `${club.name}, ${carry}`;
   const [level, setLevel] = useState(1);
   const change = useMemo(
     () => (next: number) => {
@@ -99,7 +118,7 @@ export function RoundPanel({
             accessibilityLabel={level ? 'Collapse controls' : 'Show controls'}
             accessibilityValue={
               !level
-                ? { text: `${club}, demo shot ${shot} yards, ${left} yards left to pin` }
+                ? { text: `${clubValue}, demo shot ${shot} yards, ${left} yards left to pin` }
                 : undefined
             }
             accessibilityState={{ expanded: !!level }}
@@ -120,7 +139,7 @@ export function RoundPanel({
                   maxFontSizeMultiplier={1.15}
                   style={{ fontSize: 11 }}
                 >
-                  Demo · {club}
+                  {demoBag ? 'Demo' : 'My bag'} · {club.name}
                 </Txt>
                 <Txt
                   variant="caption"
@@ -160,25 +179,33 @@ export function RoundPanel({
       {level > 0 && (
         <>
           <View style={[styles.row, { gap: small ? 5 : 9 }]}>
-            <Tap accessibilityLabel="Select club" style={[styles.row, s.club]} onPress={select}>
-              {!small && (
-                <Svg width={21} height={22} viewBox="0 0 24 24" aria-hidden>
-                  <Path
-                    d="M8 16C1 16 0 10 6 7Q11 4 20 5Q22 15 10 16ZM9 16L10 22"
-                    stroke={c.secondary}
-                    strokeWidth={2}
-                    fill="none"
-                  />
-                </Svg>
-              )}
-              <Txt
-                maxFontSizeMultiplier={1.28}
-                variant="strong"
-                numberOfLines={2}
-                style={{ flexShrink: 1, fontSize: small ? 13 : 15 }}
-              >
-                {club}
-              </Txt>
+            <Tap
+              accessibilityLabel="Select club"
+              accessibilityValue={{ text: clubValue }}
+              style={[styles.row, s.club]}
+              onPress={select}
+            >
+              <View style={{ flex: 1, alignItems: 'center', gap: 2 }}>
+                <Txt
+                  maxFontSizeMultiplier={1.28}
+                  variant="strong"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={{ fontSize: small ? 13 : 15 }}
+                >
+                  {compactName(club.name)}
+                </Txt>
+                <Txt
+                  variant="caption"
+                  color={c.secondary}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  maxFontSizeMultiplier={1.2}
+                  style={{ fontSize: small ? 11 : 12 }}
+                >
+                  {carry}
+                </Txt>
+              </View>
               <ChevronDown size={16} color={c.secondary} />
             </Tap>
             <View style={s.divider} />
@@ -272,10 +299,10 @@ const s = StyleSheet.create({
   grip: { alignItems: 'center', paddingTop: 12, gap: 9 },
   divider: { width: 1, height: 32, backgroundColor: c.stroke },
   club: {
-    flex: 1.1,
+    flex: 1.22,
     borderRadius: 8,
     backgroundColor: c.elevated,
-    paddingHorizontal: 10,
+    paddingHorizontal: 6,
     justifyContent: 'center',
     paddingVertical: 5,
   },
