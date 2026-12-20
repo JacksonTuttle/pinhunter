@@ -46,7 +46,7 @@ Collect optional self-reported misses without requiring GPS. Start with a local 
 
 ## 009 · Course discovery and aerial play
 
-The [directory](COURSE_DATA.md) separates playable cards, mapped previews and overview-only locations. Only courses with a checked scorecard and bundled terrain can start a round. Other aerial previews request USGS imagery on demand. Missing connectivity or a denied location request leaves local search, play and score recovery intact. Use [Expo Location](https://docs.expo.dev/versions/latest/sdk/location/) for optional foreground sorting. No background updates or player location history.
+The [directory](COURSE_DATA.md) separates playable cards, mapped previews and overview-only locations. Bundle aerial and terrain assets for every listing so scouting works offline once installed. Optional picker close-ups request USGS imagery on demand. Only courses with a checked scorecard and reviewed maps can start a round. Home and the picker use [Expo Location](https://docs.expo.dev/versions/latest/sdk/location/) for optional foreground proximity. A nearby preview cannot displace an active round or overwrite profile defaults. No background updates or player location history.
 
 ## 010 · Fast scoring and equipment
 

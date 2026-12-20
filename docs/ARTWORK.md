@@ -1,5 +1,7 @@
 # Course artwork
 
+Home uses the selected course’s aerial for a nearest result. The 138 additional [preview maps](COURSE_DATA.md#preview-maps) use public aerials, elevation and derived OSM geometry. See the map notes for acquisition, processing, credits and limitations. A nearby listing does not identify the golfer’s position on the image.
+
 The default Home hero uses [fairway.jpg](../assets/fairway.jpg), a fictional landscape generated with the built-in imagegen tool and encoded as JPEG for the app. It is not a survey, a photograph of Eagle Hills, or evidence of any hole geometry. The PinHunter mark, [app icon](../assets/icon.png) and UI illustrations use original vector geometry.
 
 The active Home hero, round thumbnails and Play setup use close crops of the selected course’s [USDA NAIP aerial](COURSE_DATA.md). The flag, caddie bag and golfer marker are original vector drawings. The [green preview](previews/green-gps.png) uses a test location in a browser. The earlier flyover clip shows a previous visual treatment.

@@ -55,6 +55,8 @@ Use mint circles for scores under par and gold squares for scores over par. Doub
 
 For course search, use the sheet’s fixed header for the field and **Near me**. Keep the sheet at its expanded height through typing, clearing and empty results. Scroll only the results beneath the header. Use the native keyboard insets and allow one-tap selection with the keyboard open.
 
+On Home, keep active play above location suggestions. Use the actual course aerial for the nearest result. Leave **Find nearest course** available without permission, and use the same line to refresh the estimated distance. Match the action to the listing. Preview-only courses lead to the map with a separate text action to choose a playable course. Keep scouting estimates and the absence of a scorecard visible.
+
 An off-green target opens **Landing zone** with the club, demo label and two yardages. Emphasize the shot to the target and show the remaining approach alongside it. Reserve front, center and back for the flag, the panel’s **Left to pin** control and targets on the green.
 
 The [club picker](previews/club-picker.png) opens from an aligned list of names and optional carries. Use a chevron for the name, a numeric field for carry and a dash for unknown yardage. Group available options by club type. Keep custom names and removal in the picker.

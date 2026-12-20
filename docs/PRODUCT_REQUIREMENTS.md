@@ -4,7 +4,7 @@
 
 - Start with Eagle Hills. Offer Tara Hills and Johnny Goodman with separate published scorecards and supported tee colors. Retain the selected course during reload, corrections and history. Show approximate green centers consistently at every camera angle.
 - Offer opt-in foreground GPS during published rounds. Label front, center and back as estimates to the mapped green. Keep scorecard length independent. Suppress stale, inaccurate and off-route fixes. Stop updates off screen. Never save fixes or use them for shot tracking. Keep scoring available when GPS fails.
-- Search Nebraska listings by course name or available city. Let golfers request foreground location to sort by proximity. Keep location optional and ephemeral. Label online scouting separately from playable courses.
+- Search Nebraska listings by course name or available city. Use a single foreground position with permission to find the closest listing on Home. Require a tap before prompting. Keep location optional and ephemeral. Preserve the active round first, then use the closest available listing or fall back to the saved course or Eagle Hills. Keep nearby selection separate from profile defaults.
 - Start a new bag with 14 clubs including a putter. Keep saved sets intact. In Profile, Stats or during play, offer a dropdown of unused clubs by type, custom names, removal and optional carry estimates. Preserve previous shots. Compare only known carries and keep personal distances separate from demo estimates.
 - A flag tap opens front, center and back with the direct center estimate emphasized. Use the current ball in demo play, the placed golfer in Scout and a reliable fix for GPS. State when the daily pin is unknown. Keep shot legs, elevation and aim actions under **Shot details**.
 - Tapping an off-green landing zone or an aerial shot label shows the selected club and both planned distances. A target on the mapped green opens green distances. Inspecting the plan leaves aim, shots and scores unchanged.
@@ -15,7 +15,7 @@ The primary user wants to log a round one-handed and understand progress afterwa
 
 | Area     | Acceptance criteria                                                                                                                                                    |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Home     | Show the home or active course, recent personal scorecards, optional self-reported handicap and an action that changes when a round is active.                         |
+| Home     | Show the active or nearest course, recent personal scorecards, optional self-reported handicap and an appropriate Resume, Start or Preview action.                     |
 | Stats    | Filter 9 and 18 holes separately. Calculate stroke and putting averages and best gross score for selected completed rounds. Show editable carry estimates.             |
 | Play     | Support one solo front nine or full eighteen at a time. Retain edits across tab changes and reloads, allow corrections, confirm discard, and keep finished scorecards. |
 | Events   | Explain sample formats and allow reversible local participation without making a booking.                                                                              |
@@ -40,6 +40,8 @@ Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. 
 - Retain Phase 1 data, Expo Go compatibility, strict TypeScript, accessible controls and reduced motion. Follow the [nine-phase roadmap](ROADMAP.md).
 
 ## Phase 3 preview
+
+- Give each catalog listing a 2D aerial and 3D terrain. Support two-point measurements without claiming a hole layout. Offer hole scouting only on complete numbered routes. Withhold green edges without a matched boundary. Preview maps never unlock scores or on-course GPS.
 
 - Explore 18 mapped routes per playable course in **Play → Scout in 3D** without creating or changing a round. Include orbit, pitch, zoom, pan, camera stops, an optional flyover and an external Google Earth link for each hole.
 - Show an original golfer marker in scouting and active play. Retain clothing and skin choices locally. Keep walking in scouting independent of demo shots.

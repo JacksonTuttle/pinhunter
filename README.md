@@ -35,13 +35,18 @@ If the phone cannot connect, check LAN access for Expo Go and Node on your priva
 
 ## Find a course
 
+[Home near Willow Lakes](docs/previews/nearby-home.png) · [Willow Lakes 6 in 3D](docs/previews/willow-lakes-6.png) · [GrayBull overview](docs/previews/graybull.png). Browser previews use a simulated location.
+
 **Play → Courses** searches 141 Nebraska listings by name or available city. The search field stays at the top as results change. On iPhone, press **Search** or drag the list to dismiss the keyboard. Tap a result directly to select or preview it.
 
-**Near me** requests foreground location only on tap. The app sorts by approximate straight-line distance on the device and discards the position when the picker closes. Search works without permission. During a round the picker offers scouting while preserving your card.
+On **Home**, tap **Find nearest course** to allow location. Once authorized, Home checks the closest listing when you return. Tap the distance to refresh. Distances are approximate straight lines to course centers. A round in progress always takes priority. Without location, your saved course or Eagle Hills is available. Choosing a nearby course leaves your profile unchanged.
+
+The picker’s **Near me** sorts the same directory on request. Search works without permission. Locations stay in memory and never enter the scorecard. During a round the picker offers scouting while preserving your card.
 
 - Eagle Hills, Tara Hills and Johnny Goodman have bundled 2D aerial photography, 3D terrain and scorecards.
-- Another 50 courses have online 2D previews for 729 mapped holes. Pick a number to see the route from tee to green. The map icon returns to the overview.
-- The remaining 88 have online course overviews. Preview imagery comes from [USGS](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer). Requests contain public map bounds. Coverage and route positions are approximate. See [sources and limits](docs/COURSE_DATA.md).
+- Another 50 have **Explore in 3D** for 729 numbered holes. Choose a hole, switch to **2D**, fly the route or measure a layup. Tap the flag for map estimates. An unmatched green shows only an estimated center at the route end.
+- The other 88 have 2D and 3D course overviews. Tap two points to estimate the straight-line distance and elevation change. On numbered previews, tap the hole number and choose **Course overview** to use the same tool.
+- All 141 listings have bundled maps. The picker can also request a closer aerial from USGS for a zoom or individual hole. The 138 previews have no scoring or live GPS. See [sources and limits](docs/COURSE_DATA.md).
 
 ## Edit your bag
 

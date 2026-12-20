@@ -8,7 +8,8 @@
 - [x] Keep failed saves recoverable in the active sheet. Confirm the final write before leaving review and reserve a scrollable recovery area for 3D failures.
 - [x] Offer a 14-club starter set, replacement picker and optional personal carries. Show direct front, center and back estimates before shot details.
 - [x] Add searchable Nebraska listings with optional foreground distance sorting and online previews.
-- [ ] Expand coverage using checked course scorecards and local map data. Verify route changes and green centers with course staff. Audit the directory for missing and closed sites.
+- [x] Show the nearest listed course on Home with permission, preserving resume and profile defaults. Add offline terrain and aerial scouting for all 141 listings, including two-point measurements on course overviews.
+- [ ] Complete missing hole routes and green outlines. Cross-check published tees and pars, then promote reviewed courses from preview to full scoring and GPS. Start with mapped Omaha-area courses. Confirm on-site alignment and audit the directory for missing and closed sites.
 - [x] Add 3D scouting and a separate in-round terrain view with 54 approximate routes. Keep demo shot coordinates out of GPS history.
 - [x] Offer a customizable local golfer, external Earth links and direct score corrections.
 - [x] Add direct scoring from Play, one-tap choices, continuous entry, a previous-hole correction shortcut and a scorecard with results by hole.
