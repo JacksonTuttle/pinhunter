@@ -1,4 +1,5 @@
 import { ShortGameTotals } from './ShortGameFields';
+import { ScoreMark, scoreColor } from './ScoreMark';
 import { countSummary } from './shortGame';
 import { describe } from './accuracy';
 import { useState } from 'react';
@@ -133,13 +134,9 @@ function HoleRow({
   onEdit?: () => void;
 }) {
   const { par, yards } = hole;
-  const delta = score.strokes - par;
   const { fontScale } = useWindowDimensions();
-  const accent = draft ? c.lightGold : delta < 0 ? c.mint : delta > 0 ? c.lightGold : c.pearl;
-  const shape = { borderRadius: delta < 0 ? 40 : 5, borderColor: accent };
+  const accent = draft ? c.lightGold : scoreColor(score.strokes - par);
   const name = draft ? 'Draft' : resultName(score.strokes, par, true);
-  const marked = !!delta && !draft;
-  const double = marked && Math.abs(delta) > 1;
   const row = (
     <View style={[s.row, draft && s.draft]}>
       <Txt variant="strong" style={s.cell} maxFontSizeMultiplier={1.45}>
@@ -154,20 +151,7 @@ function HoleRow({
         </Txt>
       )}
       <View style={s.markCell}>
-        <View style={[s.mark, shape, double && s.outline]}>
-          <View
-            style={[
-              s.mark,
-              shape,
-              marked && s.outline,
-              { minWidth: Math.min(36, 28 * fontScale), minHeight: Math.min(36, 28 * fontScale) },
-            ]}
-          >
-            <Txt variant="strong" color={accent} maxFontSizeMultiplier={1.35}>
-              {score.strokes}
-            </Txt>
-          </View>
-        </View>
+        <ScoreMark strokes={score.strokes} par={par} scale={fontScale} draft={draft} />
       </View>
       <Txt variant="body" style={s.cell} maxFontSizeMultiplier={1.45}>
         {score.putts}
@@ -269,7 +253,5 @@ const s = StyleSheet.create({
   cell: { flex: 1, textAlign: 'center' },
   result: { flex: 1.5, textAlign: 'center' },
   markCell: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  mark: { alignItems: 'center', justifyContent: 'center' },
-  outline: { padding: 2, borderWidth: 1.25 },
   draft: { backgroundColor: '#D9B76D0E' },
 });

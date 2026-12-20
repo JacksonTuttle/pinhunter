@@ -69,7 +69,7 @@ Advancing or going back guards the same direction for 400 ms after the next hole
 
 Keep par in the center of five large score choices when space permits. Reflow into fewer columns as text grows. Keep each number with its golf term and allow room for two digits in the full picker. Fill the selected stroke count in champagne and outline the selected putt count. Preserve 44-point minimum targets. Keep the primary action above the bottom inset while additional scores and optional stats scroll.
 
-Use mint circles for scores under par and gold squares for scores over par. Double the outline for differences of two or more. Pair shapes with text and a spoken result. Identify the unfinished hole as a draft. See [entry and review](previews/scoring.png).
+Use [ScoreMark](../src/features/play/ScoreMark.tsx) for [quick picks](previews/score-marks.png) and scorecard rows. Mint circles mark scores under par and gold squares mark scores over par. Double the outline for differences of two or more. Leave par and unfinished drafts unmarked. Use navy ink on the selected champagne button. Pair shapes with text and a spoken result. See [entry and review](previews/scoring.png).
 
 ## Yardages and direction
 

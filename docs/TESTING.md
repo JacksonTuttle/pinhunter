@@ -94,7 +94,7 @@ Use the [launch instructions](../README.md). Keep sample and entered scores clea
 
 ## Quick scoring checks
 
-1. Select **Play → Front 9 → Enter scores**. Verify that **Keep open** is checked. Pick 3 strokes and 1 putt. Advance to the par 4. Confirm that par stays centered and the editor stays open.
+1. Select **Play → Front 9 → Enter scores**. Verify that **Keep open** is checked. On a par 4, check the [quick picks](previews/score-marks.png) from left to right for a double circle, circle, plain par, square and double square. Check that the selected outline stays clear on champagne and that enlarged text keeps each label with its number. Pick 3 strokes and 1 putt. Advance to the par 4. Confirm that par stays centered and the editor stays open.
 2. Leave the second hole at par and two putts. On the third, verify that fairway is absent and a hole in one sets putts to zero. Go back one hole and check for 7 strokes through two. Return to the third hole and verify the ace is intact.
 3. Test **All scores** and **All putts** up to 20. Lower the score and check that putts stay within bounds. Toggle a green answer twice to clear it. Close and reload, then resume through **Enter scores**.
 4. Clear **Keep open**, advance and tap the pencil. Cancel a change, then save a correction. Check the active hole and its shots. Collapse controls and confirm **Score** stays available. Check discard cancellation from the scorecard.

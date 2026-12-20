@@ -1,4 +1,5 @@
 import { OutcomeTarget } from './OutcomeTarget';
+import { ScoreMark } from './ScoreMark';
 import { ShotResults, useShotReview } from './ShotReadings';
 import { shotQuestions } from './shotHints';
 import { ShortGameFields } from './ShortGameFields';
@@ -423,13 +424,17 @@ function NumberPicker({
         onPress={() => select(value)}
       >
         {picked && strokes && <Gold />}
-        <Txt
-          variant="number"
-          color={picked ? (strokes ? c.navy : c.lightGold) : c.pearl}
-          style={{ fontSize: caption ? 28 : 19 }}
-        >
-          {value}
-        </Txt>
+        {caption ? (
+          <ScoreMark strokes={value} par={par} scale={scale} quick selected={picked} />
+        ) : (
+          <Txt
+            variant="number"
+            color={picked ? (strokes ? c.navy : c.lightGold) : c.pearl}
+            style={{ fontSize: 19 }}
+          >
+            {value}
+          </Txt>
+        )}
         {caption && (
           <Txt
             variant="caption"
