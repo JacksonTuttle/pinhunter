@@ -1,5 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
+import { GpsTracker } from './GpsTracker';
+import type { InProgress } from './golf';
 import { Pressable, View, StyleSheet } from 'react-native';
 import Svg, { Circle, Path, Polygon } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -251,11 +253,13 @@ function GreenMap({
   );
 }
 export function GreenView({
+  round,
   hole,
   paused,
   score,
   stop,
 }: {
+  round: InProgress;
   hole: MappedHole;
   paused: boolean;
   score: () => void;
@@ -350,6 +354,9 @@ export function GreenView({
             <GreenNumbers yards={null} fixed />
           </>
         )}
+        <View style={mark && live ? { display: 'none' } : undefined}>
+          <GpsTracker round={round} hole={hole} mark={live} />
+        </View>
         <View style={[styles.row, { gap: 12 }]}>
           <View style={{ flex: 1 }}>
             <Button label="Stop GPS" secondary onPress={stop} />

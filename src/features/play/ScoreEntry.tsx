@@ -210,7 +210,10 @@ export function Correction({
   const [draft, setDraft] = useState(initial);
   const { fontScale } = useWindowDimensions();
   const [showStats, setShowStats] = useState(
-    initial.fairway !== undefined || initial.gir !== undefined || !!initial.shots?.length,
+    initial.fairway !== undefined ||
+      initial.gir !== undefined ||
+      !!initial.shots?.length ||
+      !!initial.gpsShots?.length,
   );
   return (
     <Sheet
@@ -300,7 +303,10 @@ function ScoreFields({
                 color={summary ? c.lightGold : c.secondary}
                 style={{ textAlign: 'right', flexShrink: 1 }}
               >
-                {summary || (selected && score.shots?.length ? 'Review shots' : 'Optional')}
+                {summary ||
+                  (selected && (score.shots?.length || score.gpsShots?.length)
+                    ? 'Review shots'
+                    : 'Optional')}
               </Txt>
             )}
             {showStats ? (

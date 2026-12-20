@@ -131,6 +131,7 @@ export function greenReading(hole: MappedHole, fix: Fix, now: number) {
   return {
     status: 'ready',
     position,
+    timestamp,
     edges,
     accuracy,
     errorYards: Math.ceil(accuracy * yardsPerMeter),

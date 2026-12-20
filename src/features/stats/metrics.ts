@@ -22,6 +22,7 @@ export function breakdown(rounds: Round[]) {
   const greens: Outcome[] = [];
   const fairways: Outcome[] = [];
   const clubCounts = new Map<string, number>();
+  const gpsClubs = new Map<string, { total: number; count: number }>();
   for (const r of rounds)
     r.scores.forEach((score, i) => {
       const par = holesFor(r.card)[i]!.par;
@@ -33,6 +34,10 @@ export function breakdown(rounds: Round[]) {
       if (fairway) fairways.push(fairway);
       for (const shot of score.shots ?? [])
         clubCounts.set(shot.club, (clubCounts.get(shot.club) ?? 0) + 1);
+      for (const shot of score.gpsShots ?? []) {
+        const previous = gpsClubs.get(shot.club) ?? { total: 0, count: 0 };
+        gpsClubs.set(shot.club, { total: previous.total + shot.yards, count: previous.count + 1 });
+      }
     });
   const fairwayMisses = distribution(fairways),
     greenMisses = distribution(greens);
@@ -44,5 +49,6 @@ export function breakdown(rounds: Round[]) {
     fairwayMisses,
     greenMisses,
     clubCounts,
+    gpsClubs,
   };
 }

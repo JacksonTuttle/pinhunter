@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useDraft, KeyboardDone } from '@/ui/useDraft';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { useGame } from '@/services/GameProvider';
@@ -15,7 +16,7 @@ import { handicapLabel, nameLimit, readHandicap, validName } from './profile';
 export default function ProfileEditor() {
   const {
     data: { profile },
-    update,
+    commit,
   } = useGame();
   const [name, setName] = useState(profile?.name ?? '');
   const [home, setHome] = useState(profile?.home ?? defaultCard);
@@ -24,21 +25,30 @@ export default function ProfileEditor() {
   );
   const handicap = readHandicap(input);
   const valid = validName(name.trim()) && handicap !== null;
+  const editor = useDraft(
+    name !== (profile?.name ?? '') ||
+      home.version !== (profile?.home ?? defaultCard).version ||
+      home.tee !== (profile?.home ?? defaultCard).tee ||
+      input !== (profile?.handicap === undefined ? '' : handicapLabel(profile.handicap)),
+  );
 
   function save() {
     if (!valid || handicap === null) return;
-    update((d) => ({ ...d, profile: { name: name.trim(), home, handicap } }));
-    if (router.canGoBack()) router.back();
-    else router.replace('/profile');
+    void editor.submit(
+      () => commit((d) => ({ ...d, profile: { name: name.trim(), home, handicap } })),
+      () => (router.canGoBack() ? router.back() : router.replace('/profile')),
+    );
   }
 
   return (
     <Screen
       back
       title={profile ? 'Edit profile' : 'Set up profile'}
+      compactTitle="Profile"
       subtitle="Saved on this device"
       demo={false}
     >
+      <KeyboardDone id="profile-done" />
       <View style={{ gap: 8 }}>
         <Txt variant="strong">Display name</Txt>
         <TextInput
@@ -100,6 +110,7 @@ export default function ProfileEditor() {
         <TextInput
           accessibilityLabel="Handicap"
           keyboardType="numbers-and-punctuation"
+          inputAccessoryViewID="profile-done"
           autoCorrect={false}
           onChangeText={setInput}
           placeholder="Leave blank if unknown"
@@ -117,7 +128,12 @@ export default function ProfileEditor() {
             : 'Enter your own value. It stays fixed until you edit it.'}
         </Txt>
       </View>
-      <Button label="Save profile" onPress={save} disabled={!valid} />
+      {editor.footer}
+      <Button
+        label={editor.busy ? 'Saving…' : 'Save profile'}
+        onPress={save}
+        disabled={!valid || editor.busy}
+      />
     </Screen>
   );
 }

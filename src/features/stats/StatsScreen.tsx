@@ -50,7 +50,8 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
   const { width, fontScale } = useWindowDimensions();
   const narrow = width / fontScale < 365;
   const summary = stats(group, length);
-  const { buckets, fairway, gir, fairwayMisses, greenMisses, clubCounts } = breakdown(group);
+  const { buckets, fairway, gir, fairwayMisses, greenMisses, clubCounts, gpsClubs } =
+    breakdown(group);
   const bag = demo ? golfer.clubs : data.bag;
   const handicap = data.profile?.handicap;
   const history = () =>
@@ -260,6 +261,25 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
               : 'Customize your 14 clubs and enter your own carry distances.'}
         </Txt>
         {bag && <ClubDistances clubs={bag} />}
+        {!demo && gpsClubs.size > 0 && (
+          <View style={styles.group}>
+            <Txt variant="heading">GPS distances</Txt>
+            <Txt variant="caption" color={c.secondary}>
+              Estimated average total distance, including roll
+            </Txt>
+            {Array.from(gpsClubs, ([name, { total, count }]) => (
+              <View key={name} style={[styles.between, { flexWrap: 'wrap' }]}>
+                <View style={{ flexShrink: 1 }}>
+                  <Txt>{name}</Txt>
+                  <Txt variant="caption" color={c.secondary}>
+                    {count} {count === 1 ? 'shot' : 'shots'}
+                  </Txt>
+                </View>
+                <Txt variant="strong">≈{Math.round(total / count)} yd</Txt>
+              </View>
+            ))}
+          </View>
+        )}
         {clubCounts.size > 0 && (
           <Tap style={styles.row} onPress={() => setShowShots(true)}>
             <Txt variant="caption" color={c.gold}>

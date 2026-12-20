@@ -14,7 +14,8 @@ import { setOutcome, type Target } from './accuracy.ts';
 import { shotEnd, type DemoShot, type Score } from './golf.ts';
 import { holesFor, type Card } from './yardages.ts';
 
-type Result = 'Hit' | 'Left' | 'Right' | 'Short' | 'Long' | 'Unclear';
+export const results = ['Hit', 'Left', 'Right', 'Short', 'Long', 'Unclear'] as const;
+export type Result = (typeof results)[number];
 export interface ShotEstimate {
   field: Target;
   stroke: number;
@@ -89,16 +90,35 @@ function fairwayMap(hole: MappedHole) {
 }
 const maps = new WeakMap<MappedHole, ReturnType<typeof fairwayMap>>();
 
-function drive(hole: MappedHole, p: Ground): Result {
+function drive(hole: MappedHole, p: Ground, margin = edgeMargin): Result {
   const map = maps.get(hole) ?? fairwayMap(hole);
   maps.set(hole, map);
   if (!map.own.length) return 'Unclear';
   const edge = nearestEdge(p, map.own);
-  if (edge.distance <= edgeMargin) return 'Unclear';
+  if (edge.distance <= margin) return 'Unclear';
   if (!map.own.some((ring) => inside(p, ring))) return miss(edge.point, p, hole.bearing);
   // The surface may have a bunker, a tee or an internal exclusion.
   if (!inLayer(p, map.fairway) || inLayer(p, map.short) || inLayer(p, map.omit)) return 'Unclear';
+  if (
+    margin > edgeMargin &&
+    (nearestEdge(p, map.omit).distance <= margin || nearestEdge(p, map.short).distance <= margin)
+  )
+    return 'Unclear';
   return 'Hit';
+}
+
+export function landingResult(hole: MappedHole, from: Ground, point: Ground, accuracy: number) {
+  const margin = edgeMargin + accuracy;
+  const green: Result =
+    hole.boundary.length < 3 || nearestEdge(point, [hole.boundary]).distance <= margin
+      ? 'Unclear'
+      : inside(point, hole.boundary)
+        ? 'Hit'
+        : miss(hole.pin, point, heading(from, hole.pin));
+  return {
+    green,
+    fairway: green === 'Hit' || green === 'Unclear' ? undefined : drive(hole, point, margin),
+  };
 }
 
 export function shotEstimates(

@@ -188,7 +188,11 @@ function HoleDetails({ scores }: { scores: Score[] }) {
   const details = scores
     .map((score, i) => ({ score, i }))
     .filter(
-      ({ score }) => score.shots?.length || score.gir !== undefined || score.fairway !== undefined,
+      ({ score }) =>
+        score.shots?.length ||
+        score.gpsShots?.length ||
+        score.gir !== undefined ||
+        score.fairway !== undefined,
     );
   if (!details.length) return null;
   return (
@@ -215,6 +219,11 @@ function HoleDetails({ scores }: { scores: Score[] }) {
                 {score.gir ? 'Green in regulation' : describe(score, 'gir')}
               </Txt>
             )}
+            {score.gpsShots?.map((item, n) => (
+              <Txt key={'gps' + n} variant="caption" color={c.mint}>
+                GPS shot {n + 1} · {item.club} · {item.yards} yd ±{item.errorYards}
+              </Txt>
+            ))}
             {score.shots?.map((item, n) => (
               <Txt key={n} variant="caption" color={c.lightGold}>
                 Demo shot {n + 1} · {item.club} ·{' '}

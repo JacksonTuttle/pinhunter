@@ -58,6 +58,7 @@ export function HomeBar({ compact }: { compact: boolean }) {
 export function CourseHero() {
   const {
     data: { active, profile },
+    gpsRound,
   } = useGame();
   const { top } = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -184,7 +185,9 @@ export function CourseHero() {
       >
         <Txt variant="strong" color={c.navy} style={{ fontSize: 16, flex: 1 }}>
           {active
-            ? 'Resume round · Hole ' + (active.index + 1)
+            ? (gpsRound === active.id ? 'Resume GPS' : 'Resume round') +
+              ' · Hole ' +
+              (active.index + 1)
             : preview
               ? 'Preview course'
               : 'Start round'}

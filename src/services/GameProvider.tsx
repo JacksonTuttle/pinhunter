@@ -9,24 +9,31 @@ import {
   type Dispatch,
   type SetStateAction,
 } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Loading, Txt, styles } from '@/ui/components';
 import { SheetNotice } from '@/ui/Sheet';
 import { colors, space } from '@/ui/theme';
-import { createRepository, saveCompletedRound, type Progress } from './progress';
+import { saveCompletedRound, type Progress } from './progress';
+import { localRepository } from './recovery';
 
-const repository = createRepository(AsyncStorage);
+const repository = localRepository(AsyncStorage);
 const GameContext = createContext<{
   data: Progress;
   update: Dispatch<SetStateAction<Progress>>;
   finishRound: (id: string) => Promise<boolean>;
+  commit: (change: (data: Progress) => Progress) => Promise<boolean>;
   saveError: boolean;
+  gpsRound: string | null;
+  setGpsRound: (id: string | null) => void;
 } | null>(null);
 
 export function GameProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Progress | null>(null);
   const [failed, setFailed] = useState(false);
+  const [backup, setBackup] = useState<Progress | null>(null);
+  const [restoring, setRestoring] = useState(false);
+  const [restoreError, setRestoreError] = useState(false);
   const [attempt, retry] = useState(0);
   useEffect(() => {
     let current = true;
@@ -35,8 +42,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
       .then((value) => {
         if (current) setData(value);
       })
-      .catch(() => {
-        if (current) setFailed(true);
+      .catch(async () => {
+        const copy = await repository.available().catch(() => null);
+        if (current) {
+          setBackup(copy);
+          setFailed(true);
+        }
       });
     return () => {
       current = false;
@@ -45,18 +56,52 @@ export function GameProvider({ children }: { children: ReactNode }) {
   if (!data) {
     if (!failed) return <Loading label="Opening saved rounds" />;
     return (
-      <SafeAreaView
-        style={[styles.screen, styles.group, { padding: 24, justifyContent: 'center' }]}
-      >
-        <Txt variant="heading">Couldn’t read local scores</Txt>
-        <Txt>Your saved data has been left untouched. Try again before starting another round.</Txt>
-        <Button
-          label="Retry"
-          onPress={() => {
-            setFailed(false);
-            retry((n) => n + 1);
-          }}
-        />
+      <SafeAreaView style={styles.screen}>
+        <ScrollView
+          contentContainerStyle={[
+            styles.group,
+            { padding: space.xl, flexGrow: 1, justifyContent: 'center' },
+          ]}
+        >
+          <Txt variant="heading">Couldn’t read local scores</Txt>
+          <Txt>
+            Your saved data has been left untouched. Try again before starting another round.
+          </Txt>
+          {backup && (
+            <>
+              <Txt>
+                Backup on this device · {backup.rounds.length} saved rounds
+                {backup.active ? ' · Hole ' + (backup.active.index + 1) + ' in progress' : ''}.
+                Restoring keeps a copy of the unreadable file. Recent edits may be missing.
+              </Txt>
+              <Button
+                disabled={restoring}
+                label={restoring ? 'Restoring…' : 'Restore local backup'}
+                onPress={async () => {
+                  setRestoring(true);
+                  try {
+                    setData(await repository.restore());
+                  } catch {
+                    setRestoreError(true);
+                    setRestoring(false);
+                  }
+                }}
+              />
+              {restoreError && (
+                <Txt accessibilityRole="alert">Couldn’t restore. Check free space and retry.</Txt>
+              )}
+            </>
+          )}
+          <Button
+            disabled={restoring}
+            label="Retry"
+            onPress={() => {
+              setFailed(false);
+              setRestoreError(false);
+              retry((n) => n + 1);
+            }}
+          />
+        </ScrollView>
       </SafeAreaView>
     );
   }
@@ -65,6 +110,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
 function Session({ initial, children }: { initial: Progress; children: ReactNode }) {
   const [data, update] = useState(initial);
+  const [gpsRound, setGpsRound] = useState<string | null>(null);
   const [saveError, setSaveError] = useState(false);
   const [noticeInSheet, setNoticeInSheet] = useState(false);
   const persisted = useRef(initial);
@@ -88,6 +134,22 @@ function Session({ initial, children }: { initial: Progress; children: ReactNode
     };
   }, [data]);
 
+  async function commit(change: (current: Progress) => Progress) {
+    if (finishing.current) return false;
+    finishing.current = true;
+    try {
+      const next = change(data);
+      await repository.write(next);
+      persisted.current = next;
+      setSaveError(false);
+      update((current) => (current === data ? next : change(current)));
+      return true;
+    } catch {
+      return false;
+    } finally {
+      finishing.current = false;
+    }
+  }
   async function finishRound(id: string) {
     if (finishing.current || data.active?.id !== id) return false;
     finishing.current = true;
@@ -115,7 +177,9 @@ function Session({ initial, children }: { initial: Progress; children: ReactNode
     </View>
   );
   return (
-    <GameContext.Provider value={{ data, update, finishRound, saveError }}>
+    <GameContext.Provider
+      value={{ data, update, commit, finishRound, saveError, gpsRound, setGpsRound }}
+    >
       <SheetNotice.Provider value={saveError ? { notice, setVisible: setNoticeInSheet } : null}>
         {children}
       </SheetNotice.Provider>

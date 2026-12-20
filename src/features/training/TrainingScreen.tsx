@@ -4,7 +4,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import { drills } from '@/data/mock';
 import { useGame } from '@/services/GameProvider';
 import { Button, Screen, Tap, Txt, styles } from '@/ui/components';
-import { ArrowRight, ChevronRight, CircleCheck, Circle, Play } from '@/ui/icons';
+import { ArrowRight, ChevronRight, CircleCheck, Circle } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { photos } from '@/ui/photos';
 import { colors as c } from '@/ui/theme';
@@ -24,7 +24,7 @@ export default function TrainingScreen() {
   const done = drills.reduce((n, d) => n + completedSteps(d, data.steps), 0);
   const minutes = weekMinutes(data, new Date());
   return (
-    <Screen title="Training" demo={false}>
+    <Screen title="Training" compactTitle="Training" demo={false}>
       <Tap style={{ overflow: 'hidden', borderRadius: 10 }} onPress={() => setOpened(drill)}>
         <Image
           accessible={false}
@@ -36,7 +36,7 @@ export default function TrainingScreen() {
           style={{ padding: 16, gap: 5, minHeight: 190 }}
         >
           <Txt variant="label" color={c.lightGold}>
-            {done === total ? 'SESSION COMPLETE' : 'FEATURED DRILL'}
+            {done === total ? 'SESSION COMPLETE' : 'NEXT DRILL'}
           </Txt>
           <View style={{ flex: 1 }} />
           <View style={styles.between}>
@@ -51,10 +51,15 @@ export default function TrainingScreen() {
         </LinearGradient>
       </Tap>
       <Txt color={c.secondary}>{reason}</Txt>
+      {done < total && (
+        <Txt variant="strong" color={c.lightGold}>
+          {drill.steps.find((_, i) => !data.steps.includes(drill.id + i))}
+        </Txt>
+      )}
       <View style={{ gap: 10 }}>
         <View style={styles.between}>
           <Txt variant="heading" style={{ flex: 1 }}>
-            Weekly goal
+            Planned minutes
           </Txt>
           <Txt variant="strong" color={c.lightGold}>
             {minutes} / {goal} min
@@ -77,71 +82,58 @@ export default function TrainingScreen() {
       </View>
       <View>
         <View style={[styles.between, { paddingBottom: 6 }]}>
-          <Txt variant="heading">Practice plan</Txt>
+          <Txt variant="heading">Other drills</Txt>
           <Txt variant="caption" color={c.secondary}>
             {done} / {total} steps
           </Txt>
         </View>
-        {drills.map((d) => {
-          const count = completedSteps(d, data.steps);
-          const lesson = lessons[d.id]!;
-          return (
-            <Tap
-              key={d.id}
-              style={[
-                styles.row,
-                { gap: 12, paddingVertical: 12, borderBottomColor: c.stroke, borderBottomWidth: 1 },
-              ]}
-              onPress={() => setOpened(d)}
-            >
-              <Image
-                accessible={false}
-                source={lesson.photo}
-                style={{ width: 68, height: 50, borderRadius: 10 }}
-              />
-              <View style={{ flex: 1, gap: 4 }}>
-                <Txt variant="strong">{d.name}</Txt>
-                <Txt variant="caption" color={c.secondary}>
-                  {lesson.category} · {d.minutes} min
-                </Txt>
-              </View>
-              {count === d.steps.length ? (
-                <CircleCheck accessibilityLabel="Complete" size={21} color={c.mint} />
-              ) : (
-                <Txt variant="caption" color={c.secondary}>
-                  {count}/{d.steps.length}
-                </Txt>
-              )}
-              <ChevronRight size={16} color={c.secondary} />
-            </Tap>
-          );
-        })}
+        {drills
+          .filter((d) => d.id !== drill.id)
+          .map((d) => {
+            const count = completedSteps(d, data.steps);
+            const lesson = lessons[d.id]!;
+            return (
+              <Tap
+                key={d.id}
+                style={[
+                  styles.row,
+                  {
+                    gap: 12,
+                    paddingVertical: 12,
+                    borderBottomColor: c.stroke,
+                    borderBottomWidth: 1,
+                  },
+                ]}
+                onPress={() => setOpened(d)}
+              >
+                <Image
+                  accessible={false}
+                  source={lesson.photo}
+                  style={{ width: 68, height: 50, borderRadius: 10 }}
+                />
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Txt variant="strong">{d.name}</Txt>
+                  <Txt variant="caption" color={c.secondary}>
+                    {lesson.category} · {d.minutes} min
+                  </Txt>
+                </View>
+                {count === d.steps.length ? (
+                  <CircleCheck accessibilityLabel="Complete" size={21} color={c.mint} />
+                ) : (
+                  <Txt variant="caption" color={c.secondary}>
+                    {count}/{d.steps.length}
+                  </Txt>
+                )}
+                <ChevronRight size={16} color={c.secondary} />
+              </Tap>
+            );
+          })}
       </View>
       {done === total && (
         <Button label="Start a new session" onPress={() => update((d) => ({ ...d, steps: [] }))} />
       )}
-      <Txt variant="heading">Video lessons</Txt>
-      <View style={{ borderRadius: 10, overflow: 'hidden' }}>
-        <Image
-          accessible={false}
-          style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
-          source={photos.swing}
-        />
-        <LinearGradient
-          colors={['#08131D18', '#08131DEE']}
-          style={{ height: 156, padding: 16, justifyContent: 'flex-end', gap: 6 }}
-        >
-          <View style={styles.row}>
-            <Play color={c.lightGold} size={16} />
-            <Txt variant="label" color={c.lightGold}>
-              COMING SOON
-            </Txt>
-          </View>
-          <Txt variant="subheading">Building a balanced finish</Txt>
-        </LinearGradient>
-      </View>
       <Txt variant="caption" color={c.secondary}>
-        Swing analysis will be available in a future release.
+        Video lessons and swing analysis are planned for a future release.
       </Txt>
       {opened && (
         <Sheet title={opened.name} close={() => setOpened(null)}>

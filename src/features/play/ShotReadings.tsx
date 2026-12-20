@@ -4,7 +4,8 @@ import { Tap, Txt, styles } from '@/ui/components';
 import { colors as c, space } from '@/ui/theme';
 import { describe } from './accuracy';
 import { confirmEstimate, shotEstimates, type ShotEstimate } from './shotAccuracy';
-import type { Card } from './yardages';
+import { holesFor, type Card } from './yardages';
+import { gpsEstimates, type GpsShot } from './gpsShots';
 import type { DemoShot, Score } from './golf';
 
 function label({ field, result }: ShotEstimate) {
@@ -18,18 +19,35 @@ interface Props {
   card: Card | undefined;
   index: number;
   shots?: DemoShot[];
+  measured?: GpsShot[];
+  rehearsal?: boolean;
   entry?: { score: Score; change: (fn: (current: Score) => Score) => void };
 }
 
-export function ShotReadings({ card, index, shots, entry }: Props) {
-  const estimates = useMemo(() => shotEstimates(card, index, shots ?? []), [card, index, shots]);
+export function ShotReadings({
+  card,
+  index,
+  shots,
+  entry,
+  measured = entry?.score.gpsShots,
+  rehearsal,
+}: Props) {
+  const estimates = useMemo(
+    () =>
+      measured?.length
+        ? gpsEstimates(measured, holesFor(card)[index]!.par)
+        : shotEstimates(card, index, shots ?? []),
+    [card, index, shots, measured],
+  );
   if (!estimates.length) return null;
   return (
     <View style={{ gap: entry ? space.xs : space.sm }}>
       <Txt variant="caption" color={c.secondary}>
-        {entry
-          ? 'Demo estimates · Confirm only if your shots match.'
-          : 'Map estimates · Review in Score'}
+        {rehearsal
+          ? 'Sample results'
+          : entry
+            ? (measured?.length ? 'GPS' : 'Demo') + ' estimates · Confirm only if your shots match.'
+            : (measured?.length ? 'GPS' : 'Map') + ' estimates · Review in Score'}
       </Txt>
       {estimates.map((item) => {
         const { field, stroke, result } = item;
@@ -57,7 +75,12 @@ export function ShotReadings({ card, index, shots, entry }: Props) {
             key={field}
             style={styles.between}
             haptic
-            accessibilityLabel={'Confirm ' + title.toLowerCase() + ', demo shot ' + stroke}
+            accessibilityLabel={
+              'Confirm ' +
+              title.toLowerCase() +
+              (measured?.length ? ', GPS shot ' : ', demo shot ') +
+              stroke
+            }
             onPress={() => entry.change((old) => confirmEstimate(old, item))}
           >
             <Txt variant="strong" style={{ flex: 1 }}>

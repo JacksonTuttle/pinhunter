@@ -1,0 +1,92 @@
+import { mapYards } from '../terrain/measure.ts';
+import type { Ground, MappedHole } from '../terrain/land.ts';
+import { maxAgeMs, maxErrorMeters } from './greenDistance.ts';
+import { landingResult, results, type Result, type ShotEstimate } from './shotAccuracy.ts';
+
+export interface ShotMark {
+  position: Ground;
+  accuracy: number;
+  timestamp: number;
+}
+export interface GpsShot {
+  club: string;
+  yards: number;
+  errorYards: number;
+  green: Result;
+  fairway?: Result;
+}
+
+export function validGpsShot(value: unknown): value is GpsShot {
+  if (!value || typeof value !== 'object') return false;
+  const shot = value as Partial<GpsShot>;
+  return (
+    Object.keys(value).every((key) =>
+      ['club', 'yards', 'errorYards', 'green', 'fairway'].includes(key),
+    ) &&
+    typeof shot.club === 'string' &&
+    shot.club.trim().length > 0 &&
+    shot.club.length <= 28 &&
+    typeof shot.yards === 'number' &&
+    Number.isInteger(shot.yards) &&
+    shot.yards <= 1200 &&
+    typeof shot.errorYards === 'number' &&
+    Number.isInteger(shot.errorYards) &&
+    shot.errorYards >= 1 &&
+    shot.errorYards <= 22 &&
+    shot.yards > shot.errorYards &&
+    results.some((r) => r === shot.green) &&
+    (shot.fairway === undefined || results.includes(shot.fairway))
+  );
+}
+
+export function freshMark(mark: ShotMark, now: number) {
+  return (
+    mark.timestamp <= now &&
+    now - mark.timestamp < maxAgeMs &&
+    mark.accuracy > 0 &&
+    mark.accuracy <= maxErrorMeters &&
+    Number.isFinite(mark.position.x) &&
+    Number.isFinite(mark.position.z)
+  );
+}
+
+// Endpoints only live in the foreground tracker. Never spread a reading into storage.
+export function measureShot(
+  hole: MappedHole,
+  club: string,
+  start: ShotMark,
+  end: ShotMark,
+  now: number,
+) {
+  if (
+    !freshMark(end, now) ||
+    !freshMark(start, start.timestamp) ||
+    start.timestamp >= end.timestamp
+  )
+    return null;
+  const yards = Math.round(mapYards(start.position, end.position, hole));
+  const errorYards = Math.ceil((start.accuracy + end.accuracy) / 0.9144);
+  if (yards <= errorYards || yards > 1200) return null;
+  return {
+    club,
+    yards,
+    errorYards,
+    ...landingResult(hole, start.position, end.position, end.accuracy),
+  };
+}
+
+export function gpsEstimates(shots: GpsShot[], par: number) {
+  const out: ShotEstimate[] = [];
+  const drive = shots[0]?.fairway;
+  if (par > 3 && drive) out.push({ field: 'fairway', stroke: 1, result: drive });
+  const eligible = shots.slice(0, par - 2);
+  const hit = eligible.findIndex((s) => s.green === 'Hit');
+  if (hit >= 0) out.push({ field: 'gir', stroke: hit + 1, result: 'Hit' });
+  else if (eligible.length === par - 2)
+    out.push({
+      field: 'gir',
+      stroke: eligible.length,
+      result: eligible.some((s) => s.green === 'Unclear') ? 'Unclear' : eligible.at(-1)!.green,
+    });
+  return out;
+}

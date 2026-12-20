@@ -1,4 +1,5 @@
 import type { Direction } from './accuracy.ts';
+import type { GpsShot } from './gpsShots.ts';
 import { courses, defaultCard, holesFor, type Card } from './yardages.ts';
 import type { Point } from './geometry.ts';
 export interface DemoShot {
@@ -20,6 +21,7 @@ export interface Score {
   strokes: number;
   putts: number;
   shots?: DemoShot[];
+  gpsShots?: GpsShot[];
   fairway?: boolean;
   gir?: boolean;
   fairwayMiss?: Direction;
@@ -90,6 +92,7 @@ export function canChooseEleven(round: InProgress) {
     round.card?.version === defaultCard.version &&
     round.length === 18 &&
     round.scores.length <= 11 &&
+    !round.scores[10]?.gpsShots?.length &&
     !round.scores[10]?.shots?.length
   );
 }

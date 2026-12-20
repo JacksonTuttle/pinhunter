@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Image, StyleSheet, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Button, Options, Screen, Section, Tap, Txt, styles } from '@/ui/components';
@@ -20,7 +20,7 @@ import {
 } from './scheduleModel';
 
 export default function EventsScreen() {
-  const { data, update } = useGame();
+  const { data, update, commit } = useGame();
   const { upcoming, completed } = useSchedule();
   const [mode, setMode] = useState<'create' | 'join' | null>(null);
   const [template, setTemplate] = useState<string>(formats[0]);
@@ -38,39 +38,52 @@ export default function EventsScreen() {
     close();
     router.push({ pathname: '/event', params: { id: event.id } });
   }
-  function join() {
-    const event = upcoming.find((e) => e.code === code.trim().toUpperCase());
-    if (!event) return setError('Use an upcoming event code from this device.');
-    update((d) =>
-      d.attending.includes(event.id) ? d : { ...d, attending: [...d.attending, event.id] },
-    );
-    open(event);
-    setCode('');
-  }
-  function create() {
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
+  const intent = useRef<number | null>(null);
+  async function submit() {
+    if (lock.current) return;
+    const create = mode === 'create';
     const start = eventDate(date.trim());
-    if (!name.trim()) return setError('Give your event a name.');
-    if (!start) return setError('Enter today or a future date as YYYY-MM-DD.');
-    const now = Date.now();
-    const event = {
-      name: name.trim(),
-      date: start,
-      id: 'local-' + now,
-      code: now.toString(36).toUpperCase(),
-      format: template,
-      details: 'Your local event at Eagle Hills.',
-      holes,
-    };
-    update((d) => ({
+    if (create && !name.trim()) return setError('Give your event a name.');
+    if (create && !start) return setError('Enter today or a future date as YYYY-MM-DD.');
+    const now = intent.current ?? Date.now();
+    const event = create
+      ? {
+          name: name.trim(),
+          date: start!,
+          id: 'local-' + now,
+          code: now.toString(36).toUpperCase(),
+          format: template,
+          details: 'Your local event at Eagle Hills.',
+          holes,
+        }
+      : upcoming.find((e) => e.code === code.trim().toUpperCase());
+    if (!event) return setError('Use an upcoming event code from this device.');
+    lock.current = true;
+    intent.current = now;
+    setBusy(true);
+    setError('');
+    const saved = await commit((d) => ({
       ...d,
-      localEvents: [...(d.localEvents ?? []), event],
-      attending: [...d.attending, event.id],
+      ...(create && !d.localEvents?.some((e) => e.id === event.id)
+        ? { localEvents: [...(d.localEvents ?? []), event] }
+        : {}),
+      attending: d.attending.includes(event.id) ? d.attending : [...d.attending, event.id],
     }));
+    setBusy(false);
+    if (!saved) {
+      lock.current = false;
+      return setError('Couldn’t save. Keep your entry and try again.');
+    }
+    intent.current = null;
     open(event);
     setName('');
+    setCode('');
+    lock.current = false;
   }
   return (
-    <Screen title="Events" demo={false}>
+    <Screen title="Events" compactTitle="Events" demo={false}>
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
           <Button label="Create event" icon={Plus} onPress={() => setMode('create')} />
@@ -79,6 +92,15 @@ export default function EventsScreen() {
           <Button secondary label="Join with code" onPress={() => setMode('join')} />
         </View>
       </View>
+      <View>
+        <Section title="Your events" />
+        {upcoming.some(isLocalEvent) ? (
+          upcoming.filter(isLocalEvent).map((event) => <EventRow key={event.id} event={event} />)
+        ) : (
+          <Txt color={c.secondary}>No upcoming rounds. Create an event to plan your next game.</Txt>
+        )}
+      </View>
+      <Section title="Explore demo events" />
       <Tap style={{ overflow: 'hidden', borderRadius: 10 }} onPress={() => open(exhibition)}>
         <Image
           accessible={false}
@@ -91,7 +113,7 @@ export default function EventsScreen() {
         >
           <View style={styles.between}>
             <Txt variant="label" color={c.lightGold}>
-              ACTIVE · DEMO
+              SAMPLE MATCH
             </Txt>
             <Txt style={s.badge} variant="caption">
               2v2v2v2
@@ -109,14 +131,11 @@ export default function EventsScreen() {
           </View>
         </LinearGradient>
       </Tap>
-      <View>
-        <Section title="Upcoming" />
-        {upcoming.length ? (
-          upcoming.map((event) => <EventRow key={event.id} event={event} />)
-        ) : (
-          <Txt color={c.secondary}>No upcoming events.</Txt>
-        )}
-      </View>
+      {upcoming
+        .filter((e) => !isLocalEvent(e))
+        .map((event) => (
+          <EventRow key={event.id} event={event} />
+        ))}
       <View>
         <Section title="Completed" />
         {completed.map((event) => (
@@ -144,7 +163,11 @@ export default function EventsScreen() {
         )}
       </View>
       {mode && (
-        <Sheet title={mode === 'join' ? 'Join with code' : 'Create event'} close={close}>
+        <Sheet
+          busy={busy}
+          title={mode === 'join' ? 'Join with code' : 'Create event'}
+          close={close}
+        >
           <Txt variant="caption" color={c.secondary}>
             Events and codes stay on this device. Online play is coming later.
           </Txt>
@@ -159,6 +182,11 @@ export default function EventsScreen() {
                 onChangeText={setName}
                 style={s.input}
               />
+              {!!error && (
+                <Txt accessibilityRole="alert" color={c.danger}>
+                  {error}
+                </Txt>
+              )}
               <Txt variant="caption">Eagle Hills · 9 AM CT · YYYY-MM-DD</Txt>
               <TextInput
                 accessibilityLabel="Event date"
@@ -240,14 +268,15 @@ export default function EventsScreen() {
               )}
             </>
           )}
-          {!!error && (
+          {!!error && mode === 'join' && (
             <Txt accessibilityRole="alert" color={c.danger}>
               {error}
             </Txt>
           )}
           <Button
-            label={mode === 'create' ? 'Save event' : 'Join event'}
-            onPress={mode === 'join' ? join : create}
+            disabled={busy}
+            label={busy ? 'Saving…' : mode === 'create' ? 'Save event' : 'Join event'}
+            onPress={submit}
           />
         </Sheet>
       )}

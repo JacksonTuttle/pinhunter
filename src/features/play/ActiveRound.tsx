@@ -73,7 +73,7 @@ export default function ActiveRound() {
 }
 
 function HoleView({ round, startInScoring }: { round: InProgress; startInScoring: boolean }) {
-  const { update, data, finishRound, saveError } = useGame();
+  const { update, data, finishRound, saveError, gpsRound, setGpsRound } = useGame();
   // Direct score entry keeps the lightweight aerial behind the sheet until play begins.
   const [view, setView] = useState<'scores' | '3D' | '2D'>(startInScoring ? 'scores' : '3D');
   const [menu, setMenu] = useState<Menu>(startInScoring ? 'score' : null);
@@ -114,7 +114,11 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
   const pin = { x: 0, y: yards };
   const remaining = distance(ball, pin);
   const hole = mapHoles(round.card)[index]!;
-  const [gps, setGps] = useState(false);
+  const [gps, showGps] = useState(!startInScoring && !!round.card && gpsRound === round.id);
+  function setGps(enabled: boolean) {
+    showGps(enabled);
+    setGpsRound(enabled ? round.id : null);
+  }
   const [continuous, setContinuous] = useState(startInScoring);
   const [showStats, setShowStats] = useState(true);
   const [editing, setEditing] = useState<number | null>(null);
@@ -179,6 +183,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
       {gps ? (
         <GreenView
           key={hole.way}
+          round={round}
           hole={hole}
           paused={menu !== null || editing !== null}
           stop={() => setGps(false)}

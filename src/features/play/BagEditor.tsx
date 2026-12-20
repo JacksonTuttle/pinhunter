@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useDraft, KeyboardDone } from '@/ui/useDraft';
 import { useRef, useState } from 'react';
 import { Keyboard, StyleSheet, TextInput, View } from 'react-native';
 import { golfer } from '@/data/mock';
@@ -20,13 +21,14 @@ function draft(saved?: Club[]) {
 type ClubDraft = ReturnType<typeof draft>[number];
 
 export default function BagEditor() {
-  const { data, update } = useGame();
+  const { data, commit } = useGame();
   const [rows, setRows] = useState(() => draft(data.bag));
   const [reset, setReset] = useState(false);
   const [picker, setPicker] = useState<ClubDraft | 'new' | null>(null);
   const nextId = useRef(maxClubs);
   const clubs = rows.map(({ name, yards }) => ({ name, yards: yards ? Number(yards) : null }));
   const valid = validBag(clubs);
+  const editor = useDraft(reset || JSON.stringify(rows) !== JSON.stringify(draft(data.bag)));
   function edit(next: ClubDraft[]) {
     setReset(false);
     setRows(next);
@@ -42,12 +44,14 @@ export default function BagEditor() {
   function save() {
     if (!valid) return;
     const bag = reset ? undefined : clubs.sort((a, b) => (b.yards ?? 0) - (a.yards ?? 0));
-    update((d) => ({ ...d, bag }));
-    if (router.canGoBack()) router.back();
-    else router.replace('/profile');
+    void editor.submit(
+      () => commit((d) => ({ ...d, bag })),
+      () => (router.canGoBack() ? router.back() : router.replace('/profile')),
+    );
   }
   return (
-    <Screen back title="Edit bag" demo={false}>
+    <Screen back title="Edit bag" compactTitle="Edit bag" demo={false}>
+      <KeyboardDone id="bag-done" />
       <Txt color={c.secondary}>
         {reset
           ? 'Save to restore the demo bag. Editing a club starts your own set.'
@@ -93,6 +97,7 @@ export default function BagEditor() {
                   value={yards}
                   maxLength={3}
                   keyboardType="number-pad"
+                  inputAccessoryViewID="bag-done"
                   returnKeyType="done"
                   selectTextOnFocus
                   placeholder="—"
@@ -142,7 +147,12 @@ export default function BagEditor() {
           Use 1–500 yards or leave carry blank.
         </Txt>
       )}
-      <Button label="Save bag" disabled={!valid} onPress={save} />
+      {editor.footer}
+      <Button
+        label={editor.busy ? 'Saving…' : 'Save bag'}
+        disabled={!valid || editor.busy}
+        onPress={save}
+      />
       {picker && (
         <ClubPicker
           current={picker === 'new' ? undefined : picker.name}
