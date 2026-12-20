@@ -5,7 +5,7 @@ import { ChevronRight } from '@/ui/icons';
 import { CoursePortrait } from '../terrain/OverheadPhoto';
 import { mapHoles } from '../terrain/land';
 import { colors as c } from '@/ui/theme';
-import { type Round, courseFor, dateLabel, totals } from './golf';
+import { type Round, courseFor, dateLabel, totals, isDemo } from './golf';
 
 export function RoundList({ rounds }: { rounds: Round[] }) {
   const { width, fontScale } = useWindowDimensions();
@@ -13,7 +13,7 @@ export function RoundList({ rounds }: { rounds: Round[] }) {
   return (
     <View>
       {rounds.map((r, i) => {
-        const sample = r.id.startsWith('sample-');
+        const label = isDemo(r) ? 'Demo' : r.practice ? 'Practice' : 'Your round';
         const course = courseFor(r.card);
         const { strokes } = totals(r);
         return (
@@ -29,7 +29,7 @@ export function RoundList({ rounds }: { rounds: Round[] }) {
               ' holes, ' +
               strokes +
               ' strokes, ' +
-              (sample ? 'Demo' : 'Your round')
+              label
             }
             style={[styles.row, { gap: compact ? 7 : 12 }]}
           >
@@ -54,7 +54,8 @@ export function RoundList({ rounds }: { rounds: Round[] }) {
                   {course.name}
                 </Txt>
                 <Txt variant="caption" style={{ fontSize: 12 }} color={c.secondary}>
-                  {dateLabel(r.date)} · {r.scores.length} holes{sample ? '' : ' · Yours'}
+                  {dateLabel(r.date)} · {r.scores.length} holes
+                  {label === 'Your round' ? '' : ' · ' + label}
                 </Txt>
               </View>
               <Txt variant="number" style={{ fontSize: 21 }}>

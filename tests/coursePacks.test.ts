@@ -24,7 +24,7 @@ import {
   isCard,
 } from '../src/features/play/yardages.ts';
 import { decode, initialProgress } from '../src/services/progress.ts';
-import { validBag, recommendClub } from '../src/features/play/bag.ts';
+import { availableClubs, validBag, recommendClub } from '../src/features/play/bag.ts';
 import { golfer } from '../src/data/mock.ts';
 
 test('Tara Hills matches Nebraska Golf Association par, 72 tee lengths and totals', () => {
@@ -174,6 +174,32 @@ test('green anchors survive 360° orbits and pitch changes, including Eagle Hill
         }
     }
 });
+test('a full bag offers unused replacements and keeps unknown carries out of recommendations', () => {
+  const bag = golfer.clubs.map(({ name }) => ({ name, yards: null }));
+  assert.equal(bag.length, 14);
+  assert.equal(bag.at(-1)?.name, 'Putter');
+  assert.equal(validBag(golfer.clubs), true);
+  assert.deepEqual(decode(JSON.stringify({ ...initialProgress, bag })).bag, bag);
+  assert.equal(recommendClub(bag, 25).yards, null);
+  assert.equal(recommendClub([...bag.slice(1), { name: 'Driver', yards: 235 }], 205).yards, 235);
+  const all = availableClubs([]).flatMap(({ names }) => names);
+  assert.ok(bag.every(({ name }) => all.includes(name)));
+  const options = availableClubs(bag.map(({ name }) => name.toUpperCase())).flatMap(
+    ({ names }) => names,
+  );
+  assert.equal(new Set(options).size, options.length);
+  assert.ok(bag.every(({ name }) => !options.includes(name)));
+  assert.ok(['7-wood', '3-hybrid', '4-iron', '56° wedge'].every((name) => options.includes(name)));
+  assert.equal(validBag([{ name: 'Driver' }]), false);
+  assert.equal(
+    validBag([
+      { name: 'Putter', yards: null },
+      { name: 'putter', yards: 32 },
+    ]),
+    false,
+  );
+});
+
 test('bag edits guide new shots and preserve historical club names and legacy data', () => {
   const active = editHole(startRound(9, '2026-12-18'), {
     shots: [{ club: 'Driver', landing: { x: 0, y: 259 } }],

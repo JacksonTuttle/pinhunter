@@ -1,7 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { startRound } from '../src/features/play/golf.ts';
-import { createRepository, decode, initialProgress, toggle } from '../src/services/progress.ts';
+import { moveTo, startRound } from '../src/features/play/golf.ts';
+import {
+  createRepository,
+  decode,
+  initialProgress,
+  saveCompletedRound,
+  toggle,
+} from '../src/services/progress.ts';
 
 const active = startRound(9, '2026-12-18T09:00:00.000Z');
 
@@ -47,4 +53,31 @@ test('local writes are ordered even with slow or failed earlier saves', async ()
   assert.deepEqual(await repo.read(), latest);
   await Promise.all(writes);
   assert.equal(count, 3);
+});
+
+test('failed finish keeps the latest draft and retries exactly one completed card', async () => {
+  let round = active;
+  for (let index = 1; index < round.length; index++) round = moveTo(round, index);
+  const draft = { ...initialProgress, active: { ...round, practice: true } };
+  let stored = JSON.stringify(draft);
+  let fail = true;
+  const repo = createRepository({
+    async getItem() {
+      return stored;
+    },
+    async setItem(_, raw) {
+      if (fail) throw new Error('no storage');
+      stored = raw;
+    },
+  });
+  await assert.rejects(saveCompletedRound(repo, draft, round.id), /no storage/);
+  assert.deepEqual(await repo.read(), draft);
+  fail = false;
+  const saved = await saveCompletedRound(repo, draft, round.id);
+  assert.equal(saved.active, null);
+  assert.equal(saved.rounds.length, 1);
+  assert.deepEqual(saved.rounds[0]?.scores, round.scores);
+  assert.equal(saved.rounds[0]?.practice, true);
+  await assert.rejects(saveCompletedRound(repo, saved, round.id), /no longer active/);
+  assert.deepEqual(await repo.read(), saved);
 });

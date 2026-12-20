@@ -4,29 +4,25 @@ import { ScrollView, useWindowDimensions, View, StyleSheet } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import { useGame } from '@/services/GameProvider';
-import {
-  Background,
-  Button,
-  Demo,
-  Divider,
-  Metric,
-  Options,
-  Tap,
-  Txt,
-  styles,
-} from '@/ui/components';
+import { Background, Button, Divider, Metric, Options, Tap, Txt, styles } from '@/ui/components';
 import { MapPin, Globe, TableProperties } from '@/ui/icons';
 import { colors as c, space } from '@/ui/theme';
 import { CoursePicker } from '../courses/CoursePicker';
 import { mapHoles } from '../terrain/land';
 import { CoursePortrait } from '../terrain/OverheadPhoto';
 import { Sheet } from '@/ui/Sheet';
-import { defaultCard, selectCard, layout, teeLabel } from './yardages';
+import { defaultCard, selectCard, layout, teeLabel, type Card } from './yardages';
 import { TeePicker, YardageGuide } from './YardageGuide';
 import { courseFor, relativeLabel, startRound, type Length } from './golf';
 import { cardSummary } from './scoring';
 
 export default function PlayScreen() {
+  const { data } = useGame();
+  const home = data.profile?.home ?? defaultCard;
+  return <RoundSetup key={data.active?.id ?? home.version + home.tee} home={home} />;
+}
+
+function RoundSetup({ home }: { home: Card }) {
   const {
     data: { active },
     update,
@@ -38,7 +34,7 @@ export default function PlayScreen() {
   const short = height < 730;
   const compact = height < 610;
   const count = active?.length ?? length;
-  const [selection, select] = useState(defaultCard);
+  const [selection, select] = useState(home);
   const [guide, showGuide] = useState(false);
   const card = active?.card ?? (count === 9 ? { ...selection, short11: false } : selection);
   const course = courseFor(active ? active.card : card);
@@ -74,7 +70,9 @@ export default function PlayScreen() {
           />
           <View style={{ paddingHorizontal: space.gutter, paddingTop: Math.max(14, top) }}>
             <View style={styles.between}>
-              <Demo />
+              <Txt variant="label" color={c.lightGold}>
+                SOLO ROUND
+              </Txt>
               <Tap
                 style={[
                   styles.row,

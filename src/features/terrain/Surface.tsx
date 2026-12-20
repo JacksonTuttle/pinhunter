@@ -67,6 +67,13 @@ export function Surface({ frame, pin, onFail }: { pin: Ground; frame: Frame; onF
   useLayoutEffect(() => {
     if (ready) draw();
   }, [frame, ready, pin]);
+  // On iOS the GL drawable can finish resizing after the React layout pass
+  // (including the club panel animation). Redraw with the latest camera.
+  useEffect(() => {
+    if (!ready || Platform.OS !== 'ios') return;
+    const redraw = setTimeout(() => draw(), 220);
+    return () => clearTimeout(redraw);
+  }, [frame.width, frame.height, ready]);
   // Expo's web canvas resizes after the layout draw and clears the framebuffer.
   useEffect(() => {
     if (!ready || Platform.OS !== 'web' || !(gl?.canvas instanceof HTMLCanvasElement)) return;

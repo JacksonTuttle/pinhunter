@@ -1,7 +1,14 @@
 import type { Traces } from '../play/flightPath';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Linking, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import {
+  Alert,
+  Linking,
+  ScrollView,
+  StyleSheet,
+  View,
+  type GestureResponderEvent,
+} from 'react-native';
 import { Button, Tap, Txt, styles, feedback } from '@/ui/components';
 import {
   Globe,
@@ -20,12 +27,14 @@ import {
   ArrowUp,
   ArrowDown,
   ExternalLink,
+  Lock,
+  LockOpen,
 } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
-import { colors as c } from '@/ui/theme';
+import { colors as c, space } from '@/ui/theme';
 import { useReducedMotion } from '@/ui/useReducedMotion';
-import { distance, type Point } from '../play/geometry';
-import { eagle, type MappedHole, earthUrl, toGround, toDemo, type Ground } from './land';
+import { inLandingZone, localTap, prefersFlag, type Point } from '../play/geometry';
+import { type MappedHole, earthUrl, toGround, toDemo, type Ground } from './land';
 import {
   bounded,
   cameraFrame,
@@ -37,9 +46,11 @@ import {
   type Camera,
   type Stop,
 } from './camera';
-import { contact, drag } from './controls';
+import { contact, drag, isMapTap } from './controls';
 import { MeasureBar, MeasureButton, RulerOverlay } from './Ruler';
-import { initialMark, onMap } from './measure';
+import { initialMark, onMap, mapYards } from './measure';
+import { PinDistances } from './PinDistances';
+import { mappedGreen } from '../play/greenDistance';
 import { OverheadPhoto } from './OverheadPhoto';
 import { overhead } from './overhead';
 import { Surface } from './Surface';
@@ -51,7 +62,15 @@ interface Props {
   index: number;
   top: number;
   exit: () => void;
-  play?: { traces: Traces; ball: Point; target: Point; yards: number; aim: (point: Point) => void };
+  play?: {
+    traces: Traces;
+    ball: Point;
+    target: Point;
+    yards: number;
+    aim: (point: Point) => void;
+    inspectPin: () => void;
+    inspectTarget: () => void;
+  };
 }
 export function Explorer(props: Props) {
   const [walker, setWalker] = useState(props.hole.tee);
@@ -128,18 +147,21 @@ function MapView({
   const [stop, setStop] = useState<Stop | null>(initialStop);
   const [move, setMove] = useState(false);
   const [info, setInfo] = useState(false);
+  const [showPin, setShowPin] = useState(false);
   const [failed, setFailed] = useState(false);
   const unavailable = useCallback(() => setFailed(true), []);
   const [flying, setFlying] = useState(false);
   const raf = useRef(0);
   const reduce = useReducedMotion();
-  const frame = useMemo(() => cameraFrame(cam, width, height), [cam, width, height]);
-  const compact = height - top < 495;
+  const frame = useMemo(() => cameraFrame(cam, width, height, top), [cam, width, height, top]);
+  const [locked, setLocked] = useState(false);
+  const LockIcon = locked ? Lock : LockOpen;
   const activity = useRef<{
     from: ReturnType<typeof contact>;
     camera: Camera;
     count: number;
     tap: boolean;
+    started: number;
   } | null>(null);
   const stopAnimation = useCallback(() => {
     cancelAnimationFrame(raf.current);
@@ -148,6 +170,7 @@ function MapView({
   const [lastHole, setLastHole] = useState(index);
   const [lastBall, setLastBall] = useState(play?.ball);
   if (lastBall !== play?.ball) {
+    setLocked(false);
     setLastBall(play?.ball);
     setCam(initialCamera());
     setStop(initialStop);
@@ -159,6 +182,7 @@ function MapView({
     if (lastHole === index && lastBall === play?.ball && stop === 'Hole') setCam(opening);
   }
   if (lastHole !== index) {
+    setLocked(false);
     setLastHole(index);
     setCam(initialCamera());
     setStop(initialStop);
@@ -219,7 +243,8 @@ function MapView({
         from: contact(touches),
         camera: cam,
         count: touches.length,
-        tap: touches.length === 1,
+        tap: touches.length === 1 && !flying,
+        started: e.nativeEvent.timestamp,
       };
   }
   function changeGesture(e: GestureResponderEvent) {
@@ -228,7 +253,7 @@ function MapView({
     if (!active || !touches.length) return;
     const to = contact(touches);
     if (active.count !== touches.length) {
-      activity.current = { from: to, camera: cam, count: touches.length, tap: false };
+      activity.current = { ...active, from: to, camera: cam, count: touches.length, tap: false };
       return;
     }
     if (active.tap && Math.hypot(to.x - active.from.x, to.y - active.from.y) < 5) return;
@@ -239,10 +264,22 @@ function MapView({
   }
   const pick = (x: number, y: number) => (flat ? aerial.pick({ x, y }) : frame.pick(x, y));
   function finishGesture(e: GestureResponderEvent) {
-    const tap = activity.current?.tap;
+    const active = activity.current;
     activity.current = null;
-    if (!tap) return;
+    if (
+      !active?.tap ||
+      !isMapTap(active.from, e.nativeEvent, e.nativeEvent.timestamp - active.started)
+    )
+      return;
     const { locationX, locationY } = e.nativeEvent;
+    if (play) {
+      if (hitsTarget({ x: locationX, y: locationY })) {
+        e.preventDefault();
+        play.inspectTarget();
+        return;
+      }
+      if (locked) return;
+    }
     const p = pick(locationX, locationY);
     if (!p || !onMap(hole, p)) return;
     feedback();
@@ -261,9 +298,16 @@ function MapView({
   }
   const ModeIcon = move ? Move : Orbit;
   const canFly = !reduce && height - top > 365;
-  const hint = play
-    ? '≈' + Math.round(distance(play.target, { x: 0, y: play.yards })) + ' yd left'
-    : '';
+  const aim = play && toGround(hole, play.target, play.yards);
+  const pin = (flat ? aerial : frame).project(hole.pin);
+  function hitsTarget(tap: Point) {
+    const goal = aim && frame.project(aim);
+    return (
+      goal?.visible &&
+      inLandingZone(tap, goal, 35, 22) &&
+      !(pin.visible && prefersFlag(tap, pin, goal))
+    );
+  }
   function beginMeasure() {
     stopAnimation();
     const point = initialMark(hole, walker);
@@ -288,24 +332,22 @@ function MapView({
   }
   if (failed && !flat)
     return (
-      <View
-        style={{
-          flex: 1,
+      <ScrollView
+        style={{ flex: 1, marginTop: Math.max(top, 10) + (play ? 104 : 88) }}
+        contentContainerStyle={{
+          flexGrow: 1,
           justifyContent: 'center',
-          paddingHorizontal: 25,
-          paddingTop: top + 42,
-          gap: 10,
+          paddingHorizontal: space.gutter,
+          paddingBottom: space.lg,
+          gap: space.sm,
         }}
       >
         <Txt variant="heading">3D view unavailable</Txt>
-        <Txt variant="caption" color={c.secondary}>
-          You can still explore this hole in Google Earth or go back.
-        </Txt>
         <Button label="View in 2D" onPress={switchMode} />
-        <Button label="Retry 3D" onPress={() => setFailed(false)} />
+        <Button label="Retry 3D" secondary onPress={() => setFailed(false)} />
         <Button label="Open Google Earth" secondary onPress={earth} />
-        <Button label={play ? 'Back to play' : 'Back to setup'} secondary onPress={exit} />
-      </View>
+        {!play && <Button label="Back to setup" secondary onPress={exit} />}
+      </ScrollView>
     );
   return (
     <>
@@ -323,7 +365,7 @@ function MapView({
         hole={hole}
         hideRoute={!!mark}
         traces={play?.traces}
-        aim={play && toGround(hole, play.target, play.yards)}
+        aim={aim}
       />
       <LinearGradient
         pointerEvents="none"
@@ -336,6 +378,9 @@ function MapView({
         onStartShouldSetResponder={() => true}
         onResponderTerminationRequest={() => false}
         onResponderGrant={startGesture}
+        onResponderStart={({ nativeEvent }) => {
+          if (activity.current && nativeEvent.touches.length > 1) activity.current.tap = false;
+        }}
         onResponderMove={changeGesture}
         onResponderRelease={finishGesture}
         onResponderTerminate={() => {
@@ -362,15 +407,31 @@ function MapView({
                 { name: 'decrement' },
                 { name: 'left', label: 'Turn left' },
                 { name: 'right', label: 'Turn right' },
+                ...(play ? [{ name: 'landing', label: 'Check landing distances' }] : []),
               ]
         }
         onAccessibilityAction={(e) => {
           const name = e.nativeEvent.actionName;
-          if (name === 'left' || name === 'right')
+          if (name === 'landing') play?.inspectTarget();
+          else if (name === 'left' || name === 'right')
             adjust({ yaw: cam.yaw + (name === 'left' ? -1 : 1) * 30 * degrees });
           else adjust({ range: cam.range * (name === 'increment' ? 0.75 : 1.33) });
         }}
       />
+      {pin.visible && pin.x >= 0 && pin.x < width && pin.y > 0 && pin.y < height + 27 && (
+        <Tap
+          accessibilityLabel="Check pin distance"
+          onPress={({ nativeEvent: e }) => {
+            stopAnimation();
+            if (!play) return setShowPin(true);
+            const tap = localTap(e);
+            if (tap && hitsTarget({ x: pin.x - 20 + tap.x, y: pin.y - 39 + tap.y }))
+              play.inspectTarget();
+            else play.inspectPin();
+          }}
+          style={{ position: 'absolute', left: pin.x - 20, top: pin.y - 39, width: 54, height: 52 }}
+        />
+      )}
       {mark && (
         <RulerOverlay
           hole={hole}
@@ -457,11 +518,6 @@ function MapView({
         }}
         pointerEvents="box-none"
       >
-        {!compact && !!hint && (
-          <Txt maxFontSizeMultiplier={1.15} variant="caption" style={s.hint}>
-            {flying ? 'Flying to the green' : hint}
-          </Txt>
-        )}
         <View style={styles.row}>
           {!flat && (
             <View style={[styles.row, s.glass, { gap: 0, padding: 2 }]}>
@@ -501,6 +557,16 @@ function MapView({
             <Txt variant="strong">{flat ? '3D' : '2D'}</Txt>
           </Tap>
           {!play && !mark && <MeasureButton compact={!flat && width < 375} open={beginMeasure} />}
+          {play && (
+            <Tap
+              accessibilityLabel={locked ? 'Unlock aim' : 'Lock aim'}
+              accessibilityState={{ selected: locked }}
+              style={[s.glass, s.icon, locked && { backgroundColor: c.lightGold }]}
+              onPress={() => setLocked(!locked)}
+            >
+              <LockIcon size={19} color={locked ? c.navy : c.lightGold} />
+            </Tap>
+          )}
         </View>
         <Txt
           maxFontSizeMultiplier={1.15}
@@ -511,12 +577,37 @@ function MapView({
           USDA NAIP · USGS 3DEP · © OpenStreetMap contributors
         </Txt>
       </View>
+      {showPin && (
+        <Sheet title={'Hole ' + (index + 1) + ' · Green'} close={() => setShowPin(false)}>
+          <PinDistances
+            source="Golfer"
+            hole={hole}
+            yards={mappedGreen(hole, walker)}
+            legs={
+              mark
+                ? {
+                    shot: Math.round(mapYards(walker, mark, hole)),
+                    left: Math.round(mapYards(mark, hole.pin, hole)),
+                  }
+                : undefined
+            }
+          >
+            <Button
+              label={mark ? 'Back to measure' : 'Measure'}
+              onPress={() => {
+                setShowPin(false);
+                if (!mark) beginMeasure();
+              }}
+            />
+          </PinDistances>
+        </Sheet>
+      )}
       {info && (
         <Sheet title="Course explorer" close={() => setInfo(false)}>
           <Txt>
             {!flat && 'Drag to orbit and tilt. Pinch to zoom. Use two fingers to pan. '}
             {play
-              ? 'Tap the course to aim a demo shot.'
+              ? 'Tap the course to aim a demo shot. Lock aim to explore without moving the target. Tap the ring for landing distances or the flag for the green.'
               : mark
                 ? 'Tap the ground to move your target.'
                 : 'Tap the ground to place your golfer.'}
@@ -556,10 +647,11 @@ function MapView({
           <View style={styles.line} />
           <Txt variant="strong">About this map</Txt>
           <Txt variant="caption" color={c.secondary}>
-            September 2025 USDA aerial photography over USGS terrain.{' '}
-            {hole.land === eagle ? 'Tree and roof shapes are estimates from 2016 lidar. ' : ''} The
-            route, tee and flag positions are approximate. Changing tees changes scorecard yards
-            only. Aiming and shots are simulated.
+            September 2025 USDA aerial photography over USGS terrain. Trees and buildings are
+            estimated from 2016 lidar and mapped footprints. Water edges and channel widths are
+            approximate. Features may have changed or be missing. The route, tee and flag positions
+            are approximate. Changing tees changes scorecard yards only. Aiming and shots are
+            simulated.
           </Txt>
           <Tap
             style={styles.row}
@@ -588,10 +680,4 @@ const s = StyleSheet.create({
     backgroundColor: '#061621D9',
   },
   icon: { alignItems: 'center', justifyContent: 'center' },
-  hint: {
-    textShadowColor: '#001726',
-    textShadowRadius: 5,
-    textShadowOffset: { width: 0, height: 1 },
-    fontSize: 12,
-  },
 });

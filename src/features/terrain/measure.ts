@@ -1,5 +1,5 @@
 import { interpolate, type Ground, type MappedHole } from './land.ts';
-import type { Club } from '../play/bag.ts';
+import { hasCarry, type Club } from '../play/bag.ts';
 
 // Local WGS84 east/north scale compensates for rounded map dimensions.
 export function mapYards(a: Ground, b: Ground, hole: MappedHole) {
@@ -52,8 +52,9 @@ export function measureShot(hole: MappedHole, from: Ground, mark: Ground, bag: r
   const toTarget = Math.round(mapYards(from, mark, hole));
   const remaining = Math.round(mapYards(mark, hole.pin, hole));
   // Compare saved carries, with shorter clubs first on ties. No roll or shot prediction.
-  let closest: Club | undefined;
+  let closest: (Club & { yards: number }) | undefined;
   for (const club of bag) {
+    if (!hasCarry(club)) continue;
     if (
       !closest ||
       Math.abs(club.yards - toTarget) < Math.abs(closest.yards - toTarget) ||

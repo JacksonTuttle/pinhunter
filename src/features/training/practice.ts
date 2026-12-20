@@ -1,4 +1,5 @@
 import { drills } from '../../data/mock.ts';
+import { isPersonal } from '../play/golf.ts';
 import { type Progress, toggle } from '../../services/progress.ts';
 
 export type Drill = (typeof drills)[number];
@@ -31,7 +32,7 @@ export function weekMinutes(data: Progress, now: Date) {
 
 export function recommend(data: Progress) {
   const open = drills.filter((d) => completedSteps(d, data.steps) < d.steps.length);
-  const recent = data.rounds[0]?.scores ?? [];
+  const recent = data.rounds.find(isPersonal)?.scores ?? [];
   if (recent.some((s) => s.putts >= 3) && open.includes(drills[0]!))
     return { drill: drills[0]!, reason: 'You had a three-putt or more last round. Work on pace.' };
   if (recent.some((s) => s.fairway === false) && open.includes(drills[2]!))

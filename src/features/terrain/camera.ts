@@ -31,29 +31,49 @@ export function bounded(c: Camera): Camera {
     yaw: c.yaw,
   };
 }
+// Back the low camera up a little if a ridge would hide the green. Compare
+// the center ray through the projected cup with its first terrain hit.
+function clearRidge(camera: Camera, pin: Ground) {
+  let next = camera;
+  for (let i = 0; i < 6; i++) {
+    const frame = cameraFrame(next, 1, 1);
+    const p = frame.project(pin);
+    const hit = frame.pick(p.x, p.y);
+    if (hit && separation(hit, pin) < 0.5) break;
+    next = { ...next, range: next.range * 1.14 };
+  }
+  return next;
+}
 export function preset(h: MappedHole, stop: Stop, ball: Ground = h.tee): Camera {
   const length = separation(h.tee, h.pin);
-  const base = { land: h.land, yaw: h.bearing, pitch: 42 * degrees };
+  const base = { land: h.land, yaw: h.bearing, pitch: 34 * degrees };
   if (stop === 'Hole')
-    return { ...base, focus: interpolate(h.tee, h.pin, 0.3), range: length * 0.94 };
+    return { ...base, focus: interpolate(h.tee, h.pin, 0.34), range: length * 0.86 };
   if (stop === 'Green') return { ...base, focus: h.pin, range: 75, pitch: 55 * degrees };
   if (stop === 'Ball') {
     const remaining = separation(ball, h.pin);
-    return {
-      land: h.land,
-      yaw: remaining > 1 ? heading(ball, h.pin) : h.bearing,
-      pitch: 36 * degrees,
-      focus: interpolate(ball, h.pin, 0.27),
-      range: Math.max(35, remaining * 1.12),
-    };
+    const range = clamp(remaining * 0.78, 35, 102);
+    return clearRidge(
+      {
+        land: h.land,
+        yaw: remaining > 1 ? heading(ball, h.pin) : h.bearing,
+        pitch: 21 * degrees,
+        focus: interpolate(ball, h.pin, Math.min(0.36, (range * 0.36) / Math.max(1, remaining))),
+        range,
+      },
+      h.pin,
+    );
   }
   const from = h.tee;
-  return {
-    ...base,
-    focus: interpolate(from, h.pin, Math.min(0.3, 35 / Math.max(1, separation(from, h.pin)))),
-    range: 93,
-    pitch: 26 * degrees,
-  };
+  return clearRidge(
+    {
+      ...base,
+      focus: interpolate(from, h.pin, Math.min(0.3, 23 / Math.max(1, separation(from, h.pin)))),
+      range: 67,
+      pitch: 19 * degrees,
+    },
+    h.pin,
+  );
 }
 
 // Reframe doglegs and short screens without changing the actual hole path.
@@ -95,7 +115,7 @@ export function flight(h: MappedHole, t: number, base = preset(h, 'Hole')): Came
     focus: along(h, t),
     yaw: h.bearing + Math.sin(2 * Math.PI * t) * 0.22,
     range: clamp(h.length * 0.29, 65, 128),
-    pitch: 31 * degrees,
+    pitch: 24 * degrees,
   };
   return t < 0.21
     ? transition(base, glide, t / 0.21)
@@ -115,7 +135,7 @@ export function pan(c: Camera, dx: number, dy: number, height: number): Camera {
   });
 }
 
-export function cameraFrame(c: Camera, width: number, height: number) {
+export function cameraFrame(c: Camera, width: number, height: number, top = 0) {
   const { focus: f, yaw, pitch, range } = c;
   const { area, heightAt } = c.land;
   const ground = heightAt(f);
@@ -127,6 +147,10 @@ export function cameraFrame(c: Camera, width: number, height: number) {
   );
   const view = mat4.lookAt(mat4.create(), eye, [f.x, ground, f.z], [0, 1, 0]);
   const projection = mat4.perspective(mat4.create(), 2 * Math.atan(0.5), width / height, 1, 2800);
+  // Leave space below the header at the lower tee and ball angles. Put the
+  // offset in the matrix so rendering, picking and the flag always agree.
+  const lowAngle = clamp((34 - pitch / degrees) / 12, 0, 1);
+  projection[9] = lowAngle * 2 * clamp((top + 89) / height - 0.155, 0, 0.1);
   const matrix = mat4.multiply(mat4.create(), projection, view);
   function project(p: Ground, up = 0) {
     const v = vec3.transformMat4(vec3.create(), [p.x, heightAt(p) + up, p.z], matrix);
@@ -161,6 +185,7 @@ export function cameraFrame(c: Camera, width: number, height: number) {
     }
     return null;
   }
-  return { width, height, land: c.land, matrix, eye, project, pick };
+  const foreground = Math.min(39, reach * 0.59) * lowAngle;
+  return { width, height, land: c.land, matrix, eye, foreground, project, pick };
 }
 export type Frame = ReturnType<typeof cameraFrame>;

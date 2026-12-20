@@ -170,7 +170,11 @@ export function MeasureBar({ hole, from, mark, move, close }: Plan & { close: ()
           accessibilityLabel="Layups and club carry"
           accessibilityState={{ expanded: details }}
           accessibilityValue={{
-            text: `About ${toTarget} yards to target, ${remaining} left to center. Nearest ${data.bag ? 'saved' : 'demo'} carry, ${closest?.name}, ${difference}`,
+            text:
+              `About ${toTarget} yards to target, ${remaining} left to center. ` +
+              (closest
+                ? `Nearest ${data.bag ? 'saved' : 'demo'} carry, ${closest.name}, ${difference}`
+                : 'No saved carries'),
           }}
           onPress={() => setDetails(!details)}
         >
@@ -204,7 +208,7 @@ export function MeasureBar({ hole, from, mark, move, close }: Plan & { close: ()
           ))}
           <View style={{ flex: compact ? 1.45 : 1.23, gap: 3 }}>
             <Txt variant="strong" maxFontSizeMultiplier={1.2} numberOfLines={1}>
-              {closest?.name}
+              {closest?.name ?? '—'}
             </Txt>
             <Txt
               variant="caption"
@@ -214,7 +218,7 @@ export function MeasureBar({ hole, from, mark, move, close }: Plan & { close: ()
               style={{ fontSize: 11 }}
               color={c.secondary}
             >
-              {data.bag ? difference : 'Demo bag'}
+              {!closest ? 'No carries' : data.bag ? difference : 'Demo bag'}
             </Txt>
           </View>
           <Chevron size={17} color={c.lightGold} />
@@ -259,7 +263,9 @@ export function MeasureBar({ hole, from, mark, move, close }: Plan & { close: ()
             </View>
           )}
           <Txt variant="caption" color={c.secondary} maxFontSizeMultiplier={1.2}>
-            Nearest carry · {closest?.name} · {closest?.yards} yd · {difference}
+            {closest
+              ? `Nearest carry · ${closest.name} · ${closest.yards} yd · ${difference}`
+              : 'Add carry distances in Edit bag to compare clubs.'}
           </Txt>
         </View>
       )}

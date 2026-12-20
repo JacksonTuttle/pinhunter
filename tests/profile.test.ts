@@ -1,0 +1,125 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { samples } from '../src/data/mock.ts';
+import {
+  correctScore,
+  finish,
+  moveTo,
+  startRound,
+  type Length,
+} from '../src/features/play/golf.ts';
+import { forecast } from '../src/features/play/forecast.ts';
+import { findScorecard, latestLength, roundHistory } from '../src/features/play/history.ts';
+import { defaultCard, goodmanCard, selectCard, taraCard } from '../src/features/play/yardages.ts';
+import { handicapLabel, readHandicap, validProfile } from '../src/features/profile/profile.ts';
+import { breakdown, stats } from '../src/features/stats/metrics.ts';
+import { recommend } from '../src/features/training/practice.ts';
+import { createRepository, decode, initialProgress } from '../src/services/progress.ts';
+
+const profile = { name: 'Alex', home: selectCard(goodmanCard, 'White'), handicap: 12.4 };
+const date = '2026-12-18T12:00:00.000Z';
+
+function complete(length: Length) {
+  let round = startRound(length, date, taraCard);
+  for (let i = 1; i < length; i++) round = moveTo(round, i);
+  return round;
+}
+
+test('personal setup preserves old v1 rounds, bag and a draft with different tees', async () => {
+  const legacy = {
+    ...initialProgress,
+    bag: [{ name: 'Driver', yards: 254 }],
+    active: moveTo(startRound(9, date), 1),
+    rounds: [finish(complete(18))],
+  };
+  let raw = JSON.stringify(legacy);
+  const repo = createRepository({
+    async getItem() {
+      return raw;
+    },
+    async setItem(_, value) {
+      raw = value;
+    },
+  });
+  const before = await repo.read();
+  assert.deepEqual(before, legacy);
+  await repo.write({ ...before, profile });
+  const restored = await repo.read();
+  assert.deepEqual(restored, { ...legacy, profile });
+  assert.deepEqual(startRound(9, date, restored.profile?.home).card, profile.home);
+  assert.deepEqual(restored.active?.card, defaultCard);
+});
+
+test('optional handicaps accept zero, decimals and golf plus notation', () => {
+  assert.equal(readHandicap(' '), undefined);
+  for (const [text, expected] of [
+    ['0', '0.0'],
+    ['54', '54.0'],
+    [' 7,6 ', '7.6'],
+    ['+2.5', '+2.5'],
+  ] as const) {
+    const value = readHandicap(text);
+    assert.equal(typeof value, 'number');
+    assert.equal(handicapLabel(value!), expected);
+    assert.ok(validProfile({ ...profile, handicap: value }));
+  }
+  for (const text of ['5.33', '1e1', '54.1', '-2', '+10', 'NaN', '0xA'])
+    assert.equal(readHandicap(text), null);
+});
+
+test('invalid profile, unsupported tees or practice flags fail validation', () => {
+  assert.ok(validProfile({ name: 'José', home: taraCard }));
+  for (const bad of [
+    null,
+    {},
+    { name: ' ' },
+    { name: 'a'.repeat(33) },
+    { name: 'A\nB' },
+    { home: null },
+    { home: { ...goodmanCard, tee: 'Black' } },
+    { home: { ...defaultCard, short11: true } },
+    { handicap: 55 },
+    { handicap: '8.0' },
+    { handicap: 2.11 },
+  ]) {
+    const value = bad === null || Object.keys(bad).length === 0 ? bad : { ...profile, ...bad };
+    assert.throws(() => decode(JSON.stringify({ ...initialProgress, profile: value })));
+  }
+  const invalid = { ...complete(9), practice: 'false' };
+  assert.throws(() => decode(JSON.stringify({ ...initialProgress, active: invalid })));
+  assert.throws(() => decode(JSON.stringify({ ...initialProgress, rounds: [invalid] })));
+});
+
+test('personal, practice and demo scorecards stay separate before length and date filters', () => {
+  const nine = finish(complete(9));
+  const full = { ...finish(complete(18)), id: 'full' };
+  const practice = { ...finish(complete(18)), id: 'test', practice: true };
+  const saved = [practice, ...samples, nine, full];
+  assert.deepEqual(roundHistory([]), []);
+  assert.deepEqual(roundHistory(saved), [nine, full]);
+  assert.deepEqual(roundHistory(saved, 'Practice'), [practice]);
+  assert.deepEqual(roundHistory(saved, 'Demo'), samples);
+  assert.equal(latestLength(roundHistory(saved)), 9);
+  assert.equal(stats(roundHistory(saved), 18)?.average, '70.0');
+  assert.equal(findScorecard(saved, nine.id), nine);
+  assert.equal(findScorecard([{ ...nine, id: samples[0]!.id }], samples[0]!.id), samples[0]);
+  assert.equal(findScorecard(saved, 'unknown'), undefined);
+});
+
+test('practice survives review, reload and correction without influencing recommendations', () => {
+  const draft = { ...complete(9), practice: true };
+  const active = decode(JSON.stringify({ ...initialProgress, active: draft })).active!;
+  const finished = finish(active);
+  const edited = correctScore(finished, 0, { strokes: 5, putts: 2, fairway: false });
+  const saved = { ...edited, scores: edited.scores.map((s) => ({ ...s, gir: true })) };
+  const data = decode(JSON.stringify({ ...initialProgress, rounds: [saved] }));
+  assert.equal(data.rounds[0]?.practice, true);
+  assert.deepEqual(roundHistory(data.rounds), []);
+  const next = startRound(9, '2026-12-19T12:00:00.000Z', taraCard);
+  assert.equal(forecast(data.rounds, next, 'gir').hitChance, null);
+  assert.deepEqual(recommend(data), recommend(initialProgress));
+  const restored = [{ ...saved, practice: false }];
+  assert.equal(breakdown(roundHistory(restored)).gir.count, 9);
+  assert.notEqual(forecast(restored, next, 'gir').hitChance, null);
+  assert.equal(recommend({ ...data, rounds: restored }).drill.id, 'tee');
+});

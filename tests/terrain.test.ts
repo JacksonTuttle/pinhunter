@@ -1,4 +1,11 @@
-import { defaultCard, holesFor } from '../src/features/play/yardages.ts';
+import { cards, defaultCard, holesFor } from '../src/features/play/yardages.ts';
+import {
+  inLandingZone,
+  localTap,
+  prefersFlag,
+  shotDistances,
+  tee,
+} from '../src/features/play/geometry.ts';
 import { terrain } from '../src/features/terrain/mesh.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,6 +15,7 @@ import {
   earthUrl,
   heightAt,
   holes,
+  mapHoles,
   separation,
   toGround,
   toDemo,
@@ -21,7 +29,7 @@ import {
   transition,
   degrees,
 } from '../src/features/terrain/camera.ts';
-import { contact, drag } from '../src/features/terrain/controls.ts';
+import { contact, drag, isMapTap } from '../src/features/terrain/controls.ts';
 import {
   adjustScore,
   correctScore,
@@ -144,13 +152,90 @@ test('correcting an earlier score preserves the cursor and shot data and updates
   assert.equal(correctScore(original, 0, { ...old, strokes: 0 }), original);
 });
 
-test('indexed terrain, roofs and tree crowns generate finite vertices and valid triangles', () => {
-  const { vertices, indices } = terrain();
-  assert.ok(vertices.every(Number.isFinite));
-  assert.equal(vertices.length % 6, 0);
-  assert.equal(indices.length % 3, 0);
-  assert.ok(indices.every((index) => index < vertices.length / 6));
-  assert.ok(indices.at(-1)! > 0);
+for (const card of cards)
+  test(card.version + ' has terrain, water, buildings and trees with valid triangles', () => {
+    const land = mapHoles(card)[0]!.land;
+    const { vertices, indices } = terrain(land);
+    assert.ok(vertices.every(Number.isFinite));
+    assert.equal(vertices.length % 6, 0);
+    assert.equal(indices.length % 3, 0);
+    assert.ok(indices.every((index) => index < vertices.length / 6));
+    assert.ok(indices.at(-1)! > 0);
+    const materials = new Set<number>();
+    for (let i = 0; i < vertices.length; i += 6) {
+      const tag = vertices[i + 3]!;
+      if (tag >= 0) continue;
+      materials.add(Math.floor(-tag));
+      if (tag === -2) {
+        const y = land.heightAt({ x: vertices[i]!, z: vertices[i + 2]! });
+        assert.ok(Math.abs(vertices[i + 1]! - y - 0.12) < 0.005);
+      }
+    }
+    for (const tag of [2, 3, 5, 6]) assert.ok(materials.has(tag), 'Missing material ' + tag);
+  });
+
+test('a dropped move event or a long hold cannot turn a camera change into a tap', () => {
+  const start = contact([{ pageX: 120, pageY: 200 }]);
+  assert.equal(isMapTap(start, { pageX: 121, pageY: 203 }, 120), true);
+  assert.equal(isMapTap(start, { pageX: 155, pageY: 203 }, 120), false);
+  assert.equal(isMapTap(start, { pageX: 120, pageY: 200 }, 750), false);
+});
+
+test('overlapping hit areas keep the flag and off-green landing ring distinct', () => {
+  assert.deepEqual(localTap({ locationX: 0, locationY: 42 }), { x: 0, y: 42 });
+  assert.deepEqual(localTap({ offsetX: 18, offsetY: 46 }), { x: 18, y: 46 });
+  assert.equal(localTap({}), null);
+  const flag = { x: 160, y: 110 };
+  const aim = { x: 161, y: 121 };
+  assert.equal(prefersFlag(aim, flag, aim), false);
+  assert.equal(prefersFlag(flag, flag, aim), true);
+  assert.equal(prefersFlag({ x: 171, y: 89 }, flag, aim), true);
+  assert.equal(prefersFlag({ x: 160, y: 124 }, flag, aim), false);
+  assert.equal(inLandingZone({ x: 193, y: 121 }, aim, 35, 22), true);
+  assert.equal(inLandingZone({ x: 193, y: 142 }, aim, 35, 22), false);
+});
+
+test('demo target, leave and direct distances stay independent on side misses and after shots', () => {
+  const pin = { x: 0, y: 384 };
+  assert.deepEqual(shotDistances(tee, { x: 0, y: 290 }, pin), { shot: 290, left: 94, direct: 384 });
+  const ball = { x: 30, y: 344 };
+  assert.deepEqual(shotDistances(ball, pin, pin), { shot: 50, left: 0, direct: 50 });
+  assert.deepEqual(shotDistances(ball, { x: 0, y: 344 }, pin), { shot: 30, left: 40, direct: 50 });
+});
+
+test('the projected pin and a custom aim survive opening the panel and changing camera angles', () => {
+  for (const card of cards)
+    mapHoles(card).forEach((hole, i) => {
+      const yards = holesFor(card)[i]!.yards;
+      const target = { x: 10, y: yards * 0.65 },
+        pin = { x: 0, y: yards };
+      const original = shotDistances(tee, target, pin);
+      for (const [width, height, top] of [
+        [320, 337, 0],
+        [393, 594, 59],
+        [393, 680, 59],
+      ] as const) {
+        const base = overview(hole, width, height, top);
+        const tilted = { ...base, yaw: base.yaw + 0.24, pitch: base.pitch - 5 * degrees };
+        for (const pose of [base, tilted, preset(hole, 'Ball'), preset(hole, 'Tee')]) {
+          const frame = cameraFrame(pose, width, height, top);
+          const flag = frame.project(hole.pin);
+          assert.ok(flag.visible && flag.y > top + 55 && flag.y < height - 65);
+          const picked = frame.pick(flag.x, flag.y);
+          assert.ok(picked && separation(picked, hole.pin) < 0.3);
+          const aim = frame.project(toGround(hole, target, yards));
+          const ground = frame.pick(aim.x, aim.y);
+          assert.ok(ground);
+          const restored = toDemo(hole, ground, yards);
+          assert.ok(Math.hypot(target.x - restored.x, target.y - restored.y) < 0.4);
+          const result = shotDistances(tee, restored, pin);
+          assert.ok(
+            Math.abs(result.shot - original.shot) <= 1 &&
+              Math.abs(result.left - original.left) <= 1,
+          );
+        }
+      }
+    });
 });
 
 test('the ball camera frames the remaining shot on each hole, including side misses', () => {

@@ -2,22 +2,26 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   createContext,
   useContext,
+  useRef,
   useState,
   useEffect,
   type ReactNode,
   type Dispatch,
   type SetStateAction,
 } from 'react';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { samples } from '@/data/mock';
 import { Button, Loading, Txt, styles } from '@/ui/components';
-import { colors } from '@/ui/theme';
-import { createRepository, type Progress } from './progress';
+import { SheetNotice } from '@/ui/Sheet';
+import { colors, space } from '@/ui/theme';
+import { createRepository, saveCompletedRound, type Progress } from './progress';
 
 const repository = createRepository(AsyncStorage);
 const GameContext = createContext<{
   data: Progress;
   update: Dispatch<SetStateAction<Progress>>;
+  finishRound: (id: string) => Promise<boolean>;
+  saveError: boolean;
 } | null>(null);
 
 export function GameProvider({ children }: { children: ReactNode }) {
@@ -62,13 +66,19 @@ export function GameProvider({ children }: { children: ReactNode }) {
 function Session({ initial, children }: { initial: Progress; children: ReactNode }) {
   const [data, update] = useState(initial);
   const [saveError, setSaveError] = useState(false);
+  const [noticeInSheet, setNoticeInSheet] = useState(false);
+  const persisted = useRef(initial);
+  const finishing = useRef(false);
   useEffect(() => {
-    if (data === initial) return;
+    if (data === persisted.current) return;
     let current = true;
     repository
       .write(data)
       .then(() => {
-        if (current) setSaveError(false);
+        if (current) {
+          persisted.current = data;
+          setSaveError(false);
+        }
       })
       .catch(() => {
         if (current) setSaveError(true);
@@ -76,15 +86,45 @@ function Session({ initial, children }: { initial: Progress; children: ReactNode
     return () => {
       current = false;
     };
-  }, [data, initial]);
+  }, [data]);
 
+  async function finishRound(id: string) {
+    if (finishing.current || data.active?.id !== id) return false;
+    finishing.current = true;
+    try {
+      const next = await saveCompletedRound(repository, data, id);
+      persisted.current = next;
+      setSaveError(false);
+      update(next);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      finishing.current = false;
+    }
+  }
+
+  const notice = saveError && (
+    <View style={[styles.row, { flexWrap: 'wrap', paddingVertical: space.sm }]}>
+      <Txt accessibilityRole="alert" color={colors.danger} style={{ flexBasis: 156, flexGrow: 1 }}>
+        Changes aren’t saved. Keep PinHunter open.
+      </Txt>
+      <View style={{ flexGrow: 1 }}>
+        <Button label="Retry save" secondary onPress={() => update((d) => ({ ...d }))} />
+      </View>
+    </View>
+  );
   return (
-    <GameContext.Provider value={{ data, update }}>
-      {children}
-      {saveError && (
-        <SafeAreaView edges={['bottom']} style={{ backgroundColor: colors.slate, padding: 12 }}>
-          <Txt color={colors.danger}>Changes aren’t saved. Keep the app open.</Txt>
-          <Button label="Retry save" onPress={() => update((d) => ({ ...d }))} />
+    <GameContext.Provider value={{ data, update, finishRound, saveError }}>
+      <SheetNotice.Provider value={saveError ? { notice, setVisible: setNoticeInSheet } : null}>
+        {children}
+      </SheetNotice.Provider>
+      {saveError && !noticeInSheet && (
+        <SafeAreaView
+          edges={['bottom']}
+          style={{ backgroundColor: colors.slate, paddingHorizontal: space.lg }}
+        >
+          {notice}
         </SafeAreaView>
       )}
     </GameContext.Provider>
@@ -94,5 +134,5 @@ function Session({ initial, children }: { initial: Progress; children: ReactNode
 export function useGame() {
   const game = useContext(GameContext);
   if (!game) throw new Error('GameProvider is missing');
-  return { ...game, rounds: [...game.data.rounds, ...samples] };
+  return game;
 }

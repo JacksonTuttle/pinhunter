@@ -1,132 +1,275 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Keyboard, StyleSheet, TextInput, View } from 'react-native';
 import { golfer } from '@/data/mock';
 import { useGame } from '@/services/GameProvider';
 import { Button, Screen, Tap, Txt, styles } from '@/ui/components';
-import { Plus, Trash2, RotateCcw } from '@/ui/icons';
-import { colors as c } from '@/ui/theme';
-import { maxClubs, validBag, type Club } from './bag';
+import { ChevronDown, Plus, RotateCcw } from '@/ui/icons';
+import { Sheet } from '@/ui/Sheet';
+import { colors as c, radius, space, type } from '@/ui/theme';
+import { availableClubs, maxClubs, validBag, type Club } from './bag';
 
-function draft(clubs: Club[]) {
-  return clubs.map(({ name, yards }, id) => ({ name, yards: String(yards), id }));
+function draft(saved?: Club[]) {
+  // Only borrow the club names. The demo golfer's distances aren't personal estimates.
+  return (saved ?? golfer.clubs).map(({ name, yards }, id) => ({
+    name,
+    yards: saved && yards !== null ? String(yards) : '',
+    id,
+  }));
 }
+type ClubDraft = ReturnType<typeof draft>[number];
+
 export default function BagEditor() {
   const { data, update } = useGame();
-  const [rows, setRows] = useState(() => draft(data.bag ?? golfer.clubs));
+  const [rows, setRows] = useState(() => draft(data.bag));
+  const [reset, setReset] = useState(false);
+  const [picker, setPicker] = useState<ClubDraft | 'new' | null>(null);
   const nextId = useRef(maxClubs);
-  const clubs = rows.map(({ name, yards }) => ({ name: name.trim(), yards: Number(yards) }));
+  const clubs = rows.map(({ name, yards }) => ({ name, yards: yards ? Number(yards) : null }));
   const valid = validBag(clubs);
+  function edit(next: ClubDraft[]) {
+    setReset(false);
+    setRows(next);
+  }
+  function choose(name: string) {
+    if (picker === 'new') {
+      edit([...rows, { id: nextId.current++, name, yards: '' }]);
+    } else if (picker && name !== picker.name) {
+      edit(rows.map((row) => (row.id === picker.id ? { ...row, name, yards: '' } : row)));
+    }
+    setPicker(null);
+  }
   function save() {
     if (!valid) return;
-    const sorted = clubs.sort((a, b) => b.yards - a.yards);
-    const defaults =
-      sorted.length === golfer.clubs.length &&
-      sorted.every(
-        (club, i) => club.name === golfer.clubs[i]!.name && club.yards === golfer.clubs[i]!.yards,
-      );
-    update((d) => ({ ...d, bag: defaults ? undefined : sorted }));
+    const bag = reset ? undefined : clubs.sort((a, b) => (b.yards ?? 0) - (a.yards ?? 0));
+    update((d) => ({ ...d, bag }));
     if (router.canGoBack()) router.back();
     else router.replace('/profile');
   }
   return (
     <Screen back title="Edit bag" demo={false}>
-      <View style={styles.between}>
-        <Txt variant="strong">
-          Clubs · {rows.length}/{maxClubs}
-        </Txt>
-        <Txt variant="caption" color={c.secondary} style={{ marginRight: 54 }}>
-          Carry (yd)
-        </Txt>
-      </View>
-      <View style={{ gap: 10 }}>
-        {rows.map(({ name, yards, id }, index) => {
-          const patch = (change: Partial<ClubDraft>) =>
-            setRows((list) => list.map((row) => (row.id === id ? { ...row, ...change } : row)));
+      <Txt color={c.secondary}>
+        {reset
+          ? 'Save to restore the demo bag. Editing a club starts your own set.'
+          : 'Tap a club to swap it. Add carry distances for suggestions or leave them blank to aim manually.'}
+      </Txt>
+      <View>
+        <View style={[styles.between, { paddingBottom: space.sm }]}>
+          <Txt variant="strong">
+            Clubs · {rows.length}/{maxClubs}
+          </Txt>
+          <Txt variant="caption" color={c.secondary}>
+            Carry (yd)
+          </Txt>
+        </View>
+        {rows.map((row, index) => {
+          const { name, yards, id } = row;
+          const invalid = !!yards && (Number(yards) < 1 || Number(yards) > 500);
           return (
-            <View style={[styles.row, { gap: 7 }]} key={id}>
-              <TextInput
-                style={[s.input, { flex: 1, minWidth: 0, width: 0 }]}
-                accessibilityLabel={'Club ' + (index + 1) + ' name'}
-                value={name}
-                maxLength={28}
-                placeholder="Club name"
-                autoCorrect={false}
-                placeholderTextColor={c.secondary}
-                onChangeText={(name) => patch({ name })}
-              />
-              <TextInput
-                style={[s.input, { width: 76, textAlign: 'center' }]}
-                accessibilityLabel={'Club ' + (index + 1) + ' carry in yards'}
-                value={yards}
-                maxFontSizeMultiplier={1.35}
-                maxLength={3}
-                keyboardType="number-pad"
-                selectTextOnFocus
-                placeholder="yd"
-                placeholderTextColor={c.secondary}
-                onChangeText={(value) => patch({ yards: value.replace(/\D/g, '') })}
-              />
+            <View key={id} style={s.row}>
               <Tap
-                accessibilityLabel={'Remove ' + (name || 'club ' + (index + 1))}
-                disabled={rows.length === 1}
-                accessibilityState={{ disabled: rows.length === 1 }}
-                style={s.icon}
-                onPress={() => setRows((list) => list.filter((item) => item.id !== id))}
+                accessibilityLabel={'Change ' + name}
+                accessibilityState={{ expanded: picker !== 'new' && picker?.id === id }}
+                style={[styles.between, { flex: 1 }]}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  setPicker(row);
+                }}
               >
-                <Trash2 color={rows.length === 1 ? c.stroke : c.secondary} size={19} />
+                <Txt variant="strong" style={{ flexShrink: 1 }}>
+                  {name}
+                </Txt>
+                <ChevronDown size={18} color={c.secondary} />
               </Tap>
+              {name.toLowerCase() === 'putter' && !yards ? (
+                <Txt color={c.secondary} style={s.carry} accessibilityLabel="No carry for putter">
+                  —
+                </Txt>
+              ) : (
+                <TextInput
+                  style={[s.input, s.carry, invalid && { borderWidth: 1, borderColor: c.danger }]}
+                  accessibilityLabel={name + ' carry in yards'}
+                  accessibilityHint={invalid ? 'Enter 1 to 500 yards or leave blank' : 'Optional'}
+                  value={yards}
+                  maxLength={3}
+                  keyboardType="number-pad"
+                  returnKeyType="done"
+                  selectTextOnFocus
+                  placeholder="—"
+                  placeholderTextColor={c.secondary}
+                  onChangeText={(value) => {
+                    const next = [...rows];
+                    next[index] = { ...row, yards: value.replace(/\D/g, '') };
+                    edit(next);
+                  }}
+                />
+              )}
             </View>
           );
         })}
       </View>
       <View style={[styles.between, { flexWrap: 'wrap' }]}>
-        <Tap
-          style={styles.row}
-          disabled={rows.length >= maxClubs}
-          accessibilityState={{ disabled: rows.length >= maxClubs }}
-          onPress={() => setRows([...rows, { id: nextId.current++, name: '', yards: '' }])}
-        >
-          <Plus size={18} color={c.lightGold} />
-          <Txt color={rows.length >= maxClubs ? c.secondary : c.lightGold} variant="strong">
-            Add club
-          </Txt>
-        </Tap>
+        {rows.length < maxClubs && (
+          <Tap
+            style={styles.row}
+            onPress={() => {
+              Keyboard.dismiss();
+              setPicker('new');
+            }}
+          >
+            <Plus size={18} color={c.lightGold} />
+            <Txt color={c.lightGold} variant="strong">
+              Add club
+            </Txt>
+          </Tap>
+        )}
         <Tap
           style={styles.row}
           accessibilityLabel="Restore demo bag"
-          onPress={() => setRows(draft(golfer.clubs))}
+          onPress={() => {
+            setReset(true);
+            setRows(draft());
+          }}
         >
           <RotateCcw size={16} color={c.secondary} />
           <Txt variant="caption" color={c.secondary}>
-            Reset
+            Reset to demo bag
           </Txt>
         </Tap>
       </View>
-      <Txt
-        variant="caption"
-        accessibilityLiveRegion="polite"
-        color={valid ? c.secondary : c.lightGold}
-      >
-        {valid
-          ? 'Carry guides your aim. Previous shots stay unchanged.'
-          : 'Use unique club names and a carry of 1–500 yards.'}
-      </Txt>
+      {!valid && (
+        <Txt accessibilityRole="alert" color={c.danger}>
+          Use 1–500 yards or leave carry blank.
+        </Txt>
+      )}
       <Button label="Save bag" disabled={!valid} onPress={save} />
+      {picker && (
+        <ClubPicker
+          current={picker === 'new' ? undefined : picker.name}
+          names={rows.map((row) => row.name)}
+          choose={choose}
+          close={() => setPicker(null)}
+          remove={
+            picker !== 'new' && rows.length > 1
+              ? () => {
+                  edit(rows.filter((row) => row.id !== picker.id));
+                  setPicker(null);
+                }
+              : undefined
+          }
+        />
+      )}
     </Screen>
   );
 }
-type ClubDraft = ReturnType<typeof draft>[number];
+
+function ClubPicker({
+  current,
+  names,
+  choose,
+  close,
+  remove,
+}: {
+  current?: string;
+  names: string[];
+  choose: (name: string) => void;
+  close: () => void;
+  remove?: () => void;
+}) {
+  const [custom, setCustom] = useState<string | null>(null);
+  const name = custom?.trim() ?? '';
+  const duplicate = names.some(
+    (item) => item !== current && item.toLowerCase() === name.toLowerCase(),
+  );
+  const finish = () => {
+    if (name && !duplicate) choose(name);
+  };
+  return (
+    <Sheet
+      title={current ? 'Replace ' + current : 'Add club'}
+      close={close}
+      footer={
+        custom !== null ? undefined : (
+          <View style={[styles.between, { flexWrap: 'wrap' }]}>
+            <Tap style={s.action} onPress={() => setCustom(current ?? '')}>
+              <Txt variant="strong" color={c.lightGold}>
+                Custom name
+              </Txt>
+            </Tap>
+            {remove && (
+              <Tap accessibilityLabel={'Remove ' + current} style={s.action} onPress={remove}>
+                <Txt variant="strong" color={c.danger}>
+                  Remove club
+                </Txt>
+              </Tap>
+            )}
+          </View>
+        )
+      }
+    >
+      {custom !== null ? (
+        <>
+          <TextInput
+            autoFocus
+            style={s.input}
+            accessibilityLabel="Club name"
+            value={custom}
+            maxLength={28}
+            placeholder="Club name"
+            autoCorrect={false}
+            selectTextOnFocus
+            placeholderTextColor={c.secondary}
+            onChangeText={setCustom}
+            onSubmitEditing={finish}
+          />
+          {duplicate && (
+            <Txt accessibilityRole="alert" color={c.danger}>
+              This club is already in your bag.
+            </Txt>
+          )}
+          <Button label="Use club" onPress={finish} disabled={!name || duplicate} />
+        </>
+      ) : (
+        availableClubs(names).map(({ group, names: options }) => (
+          <View key={group}>
+            <Txt accessibilityRole="header" variant="caption" color={c.secondary}>
+              {group}
+            </Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+              {options.map((option) => (
+                <Tap
+                  key={option}
+                  onPress={() => choose(option)}
+                  style={[s.action, { width: '50%', paddingRight: space.sm }]}
+                >
+                  <Txt variant="strong">{option}</Txt>
+                </Tap>
+              ))}
+            </View>
+          </View>
+        ))
+      )}
+    </Sheet>
+  );
+}
 const s = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.lg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: c.stroke,
+    paddingVertical: space.xs,
+  },
+  action: { justifyContent: 'center', paddingVertical: space.sm },
   input: {
-    minHeight: 49,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
+    ...type.strong,
+    minHeight: 44,
+    borderRadius: radius.small,
+    paddingHorizontal: space.sm,
+    paddingVertical: space.sm,
     backgroundColor: c.elevated,
-    fontSize: 16,
-    fontFamily: 'Medium',
     color: c.pearl,
   },
-  icon: { alignItems: 'center', justifyContent: 'center' },
+  carry: { width: 80, textAlign: 'center', fontVariant: ['tabular-nums'] },
 });

@@ -4,6 +4,12 @@ interface Touch {
   pageX: number;
   pageY: number;
 }
+
+// A quick second finger can lift without a move event. Check the release
+// too, since native move events may be coalesced while the renderer is busy.
+export function isMapTap(start: { x: number; y: number }, end: Touch, elapsed: number) {
+  return elapsed < 500 && Math.hypot(end.pageX - start.x, end.pageY - start.y) < 6;
+}
 export function contact(touches: readonly Touch[]) {
   const a = touches[0]!,
     b = touches[1] ?? a;

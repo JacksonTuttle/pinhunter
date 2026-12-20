@@ -1,5 +1,13 @@
 import { mapYards } from '../terrain/measure.ts';
-import { clamp, localPoint, separation, type Ground, type MappedHole } from '../terrain/land.ts';
+import {
+  clamp,
+  localPoint,
+  separation,
+  toGround,
+  type Ground,
+  type MappedHole,
+} from '../terrain/land.ts';
+import { distance, type Point } from './geometry.ts';
 import type { Coordinates } from '../courses/catalog.ts';
 
 export interface Fix extends Coordinates {
@@ -61,6 +69,46 @@ export function greenEdges(
   return { front: edge(near), back: edge(far), onGreen: distance + near <= 0 };
 }
 
+export interface GreenYards {
+  center: number;
+  front?: number;
+  back?: number;
+}
+
+export function mappedGreen(hole: MappedHole, from: Ground) {
+  const edges = greenEdges(from, hole.pin, hole.boundary, hole.bearing);
+  const yards = (p: Ground) => Math.round(mapYards(from, p, hole));
+  return {
+    edges,
+    center: yards(hole.pin),
+    front: edges ? (edges.onGreen ? 0 : yards(edges.front)) : undefined,
+    back: edges ? yards(edges.back) : undefined,
+  };
+}
+
+// Check the landing point, independent of the ball, camera and drawn carry ellipse.
+// Original practice rounds only have a center point, without a matching outline.
+export function targetOnGreen(hole: MappedHole | undefined, target: Point, yards: number) {
+  if (target.x === 0 && target.y === yards) return true;
+  if (!hole) return false;
+  const point = toGround(hole, target, yards);
+  return greenEdges(point, hole.pin, hole.boundary, hole.bearing)?.onGreen ?? false;
+}
+
+// The simulated ball uses scorecard yards. Borrow only the green's depth along
+// the approach, never the mapped tee distance or the planned landing point.
+export function demoGreen(hole: MappedHole, ball: Point, yards: number): GreenYards {
+  const direct = distance(ball, { x: 0, y: yards });
+  const center = Math.round(direct);
+  const edges = greenEdges(toGround(hole, ball, yards), hole.pin, hole.boundary, hole.bearing);
+  if (!edges) return { center };
+  return {
+    center,
+    front: Math.max(0, Math.round(direct - mapYards(edges.front, hole.pin, hole))),
+    back: Math.round(direct + mapYards(edges.back, hole.pin, hole)),
+  };
+}
+
 export function greenReading(hole: MappedHole, fix: Fix, now: number) {
   const { latitude, longitude, accuracy, timestamp } = fix;
   if (!Number.isFinite(timestamp) || timestamp > now || now - timestamp >= maxAgeMs)
@@ -78,18 +126,17 @@ export function greenReading(hole: MappedHole, fix: Fix, now: number) {
     return { status: 'weak' } as const;
   const position = localPoint(hole.land, longitude, latitude);
   if (distanceToHole(position, hole) > 100) return { status: 'away' } as const;
-  const edges = greenEdges(position, hole.pin, hole.boundary, hole.bearing);
-  if (!edges) return { status: 'unmapped' } as const;
-  const yards = (p: Ground) => Math.round(mapYards(position, p, hole));
+  const { edges, front, center, back } = mappedGreen(hole, position);
+  if (!edges || front === undefined || back === undefined) return { status: 'unmapped' } as const;
   return {
     status: 'ready',
     position,
     edges,
     accuracy,
     errorYards: Math.ceil(accuracy * yardsPerMeter),
-    front: edges.onGreen ? 0 : yards(edges.front),
-    center: yards(hole.pin),
-    back: yards(edges.back),
+    front,
+    center,
+    back,
   } as const;
 }
 export type GreenReading = ReturnType<typeof greenReading>;

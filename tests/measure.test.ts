@@ -105,4 +105,7 @@ test('closest saved carry uses the shorter club on ties without modifying the ba
     'Custom',
   );
   assert.equal(measureShot(first, first.tee, mark, []).closest, undefined);
+  const manual = [{ name: 'Putter', yards: null }];
+  assert.equal(measureShot(first, first.tee, mark, manual).closest, undefined);
+  assert.equal(measureShot(first, first.tee, mark, [...manual, ...bag]).closest?.name, 'Short');
 });

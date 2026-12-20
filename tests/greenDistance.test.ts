@@ -1,12 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  demoGreen,
   greenEdges,
   greenReading,
+  mappedGreen,
   maxAgeMs,
+  targetOnGreen,
   type Fix,
 } from '../src/features/play/greenDistance.ts';
-import { cards, goodmanCard, layout } from '../src/features/play/yardages.ts';
+import { cards, goodmanCard, layout, teesFor, holesFor } from '../src/features/play/yardages.ts';
+import { shotDistances, tee as demoTee } from '../src/features/play/geometry.ts';
 import { mapHoles, type Ground, type MappedHole } from '../src/features/terrain/land.ts';
 
 const now = 1_800_000_000_000;
@@ -40,6 +44,53 @@ test('the player’s line sets front and back, including approaches from behind'
   assert.deepEqual(greenEdges(center, center, box, 0), { front, back, onGreen: true });
   assert.equal(greenEdges({ x: 20, z: 0 }, center, box, 0)?.front.x, 5);
   assert.equal(greenEdges(center, center, [], 0), null);
+});
+
+test('demo yardages stay tied to the ball while Scout uses the placed map golfer', () => {
+  const eagle = mapHoles()[0]!;
+  assert.deepEqual(demoGreen(eagle, demoTee, 384), { front: 369, center: 384, back: 397 });
+  assert.deepEqual(demoGreen(eagle, { x: 0, y: 290 }, 384), { front: 78, center: 94, back: 107 });
+  const scout = mappedGreen(first, first.tee);
+  assert.deepEqual([scout.front, scout.center, scout.back], [325, 332, 340]);
+  assert.equal(demoGreen(first, demoTee, 375).center, 375);
+  assert.deepEqual(demoGreen({ ...first, boundary: [] }, demoTee, 375), { center: 375 });
+  assert.equal(mappedGreen({ ...first, boundary: [] }, first.tee).back, undefined);
+});
+
+test('landing inspection follows the mapped target, including lateral misses and legacy rounds', () => {
+  const eagle = mapHoles()[0]!;
+  assert.equal(targetOnGreen(eagle, { x: 0, y: 290 }, 384), false);
+  assert.equal(targetOnGreen(eagle, { x: 0, y: 382 }, 384), true);
+  assert.equal(targetOnGreen(eagle, { x: 45, y: 382 }, 384), false);
+  assert.equal(targetOnGreen(undefined, { x: 0, y: 380 }, 381), false);
+  assert.equal(targetOnGreen(undefined, { x: 0, y: 381 }, 381), true);
+  for (const card of cards) {
+    const printed = holesFor(card);
+    for (const [i, hole] of mapHoles(card).entries()) {
+      const { yards } = printed[i]!;
+      assert.equal(targetOnGreen(hole, { x: 1, y: yards }, yards), true);
+      assert.equal(targetOnGreen(hole, { x: 0, y: yards / 2 }, yards), false);
+    }
+  }
+});
+
+test('front, center and back respect every tee, side approaches and shots on the green', () => {
+  for (const card of cards) {
+    for (const tee of teesFor(card)) {
+      const printed = holesFor({ ...card, tee });
+      for (const [i, hole] of mapHoles(card).entries()) {
+        const { yards } = printed[i]!;
+        const pin = { x: 0, y: yards };
+        for (const ball of [demoTee, { x: -35, y: yards - 50 }, { x: 35, y: yards }, pin]) {
+          const green = demoGreen(hole, ball, yards);
+          assert.equal(green.center, shotDistances(ball, demoTee, pin).direct);
+          assert.ok(green.front !== undefined && green.front >= 0 && green.front <= green.center);
+          assert.ok(green.back !== undefined && green.back > green.center);
+          if (ball === pin) assert.equal(green.front, 0);
+        }
+      }
+    }
+  }
 });
 
 test('all playable greens surround their mapped center from every approach', () => {

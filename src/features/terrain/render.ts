@@ -12,10 +12,15 @@ const vertex = `
  attribute vec3 textureLight;
  uniform mat4 camera;
  uniform vec3 cup;
+ uniform vec3 foreground;
  uniform vec2 pixel;
  varying vec3 surface;
  varying float depth;
+ varying vec2 ground;
+ varying float altitude;
  void main(){
+   ground=position.xz;
+   altitude=position.y;
    if(pixel.x>0.){
      gl_Position=camera*vec4(cup,1.);
      gl_Position.xy+=position.xy*pixel*gl_Position.w;
@@ -25,6 +30,13 @@ const vertex = `
      depth=gl_Position.w;
    }
    surface=textureLight;
+   if(textureLight.x < -5.){
+     // All vertices of a tree carry its root. Clear whole crowns between
+     // the camera and player at low angles, never slice through the branches.
+     if(distance(textureLight.yz,foreground.xy)<foreground.z) gl_Position=vec4(2.,2.,2.,1.);
+     float g=-textureLight.x-5.;
+     surface=g>.9?vec3(-.23,.19,.1):vec3(-1.48*g*g,g,.07+.23*g);
+   }
  }
 `;
 const fragment = `
@@ -32,6 +44,19 @@ const fragment = `
  uniform sampler2D aerial;
  varying vec3 surface;
  varying float depth;
+ varying vec2 ground;
+ varying float altitude;
+ float grain(vec2 p) {
+   vec3 v=fract(vec3(p.xyx)*vec3(.1271,.1137,.1099));
+   v+=dot(v,v.yzx+19.19);
+   return fract((v.x+v.y)*v.z);
+ }
+ float noiseAt(vec2 p) {
+   vec2 a=floor(p), t=fract(p);
+   t=t*t*(3.-2.*t);
+   return mix(mix(grain(a),grain(a+vec2(1.,0.)),t.x),
+     mix(grain(a+vec2(0.,1.)),grain(a+vec2(1.,1.)),t.x),t.y);
+ }
  void main(){
    vec3 rgb=texture2D(aerial,surface.xy).rgb;
    // The September aerial has a warm haze. Restore contrast and cool the shadows.
@@ -41,10 +66,31 @@ const fragment = `
    rgb=min(vec3(0.94),rgb+vec3(0.008,0.022,0.035))*surface.z;
    bool solid=surface.x<0.;
    if(solid)rgb=vec3(-surface.x,surface.yz);
+   // Shore distance and fine, static highlights distinguish water from turf.
+   if(surface.x < -3.){
+     float light=-surface.x-3.;
+     vec2 section=abs(fract(surface.yz/vec2(3.7,3.15))-.5);
+     float glass=(1.-smoothstep(.12,.21,section.x))*(1.-smoothstep(.13,.24,section.y));
+     rgb=mix(vec3(.94,.9,.81)*light,vec3(.18,.26,.3),glass*.75);
+     rgb*=mix(.62,1.,smoothstep(.0,.46,surface.z));
+   }else if(surface.x < -1.5){
+     float ripple=noiseAt(ground*vec2(.52,2.3))*.7+noiseAt(ground*vec2(.18,1.6))*.3;
+     float shore=smoothstep(0.,2.6,surface.y);
+     vec3 water=mix(vec3(.19,.35,.32),vec3(.055,.235,.29),shore);
+     rgb=water+(.040+.06*ripple)*smoothstep(45.,290.,depth)
+       +vec3(.15,.19,.2)*smoothstep(.62,.93,ripple)*(1.-smoothstep(70.,330.,depth));
+   }else if(solid && depth>0.){
+     vec2 p=ground+altitude*vec2(.6,-.85);
+     float leaves=noiseAt(p*1.28)*.48+noiseAt((ground-altitude*.71)*2.4)*.52;
+     rgb*=.60+.82*leaves;
+     rgb+=vec3(.06,.09,.026)*smoothstep(.62,.87,leaves);
+   }else if(!solid){
+     rgb*=1.+(grain(floor(ground*10.))-.5)*.09*(1.-smoothstep(50.,190.,depth));
+   }
    vec2 edges=solid?vec2(1.):min(surface.xy,1.-surface.xy);
    float fade=1.-smoothstep(0.,0.068,min(edges.x,edges.y));
-   float haze=smoothstep(460.,1650.,depth);
-   gl_FragColor=vec4(mix(rgb,vec3(.044,.103,.147),max(fade,haze)),1.);
+   float haze=smoothstep(230.,1450.,depth);
+   gl_FragColor=vec4(mix(rgb,vec3(.58,.72,.77),max(fade,haze)),1.);
  }
 `;
 
@@ -111,6 +157,7 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
   const pixel = gl.getUniformLocation(program, 'pixel');
   const cup = gl.getUniformLocation(program, 'cup');
   const matrix = gl.getUniformLocation(program, 'camera');
+  const foreground = gl.getUniformLocation(program, 'foreground');
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo);
@@ -121,12 +168,13 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
   gl.generateMipmap(gl.TEXTURE_2D);
   if (gl.getError() !== gl.NO_ERROR) throw new Error('Unable to load the course');
   gl.enable(gl.DEPTH_TEST);
-  gl.clearColor(0.044, 0.103, 0.147, 1);
+  gl.clearColor(0.58, 0.72, 0.77, 1);
   return {
     draw(frame: Frame, pin: Ground) {
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniformMatrix4fv(matrix, false, frame.matrix as Float32Array);
+      gl.uniform3f(foreground, frame.eye[0], frame.eye[2], frame.foreground);
       bind(position);
       gl.uniform2f(pixel, 0, 0);
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);

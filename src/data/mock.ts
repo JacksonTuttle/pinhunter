@@ -6,10 +6,18 @@ export const golfer = {
   clubs: [
     { name: 'Driver', yards: 290 },
     { name: '3-wood', yards: 260 },
+    { name: '5-wood', yards: 240 },
+    { name: '4-hybrid', yards: 222 },
     { name: '5-iron', yards: 208 },
+    { name: '6-iron', yards: 197 },
     { name: '7-iron', yards: 185 },
+    { name: '8-iron', yards: 172 },
     { name: '9-iron', yards: 158 },
     { name: 'Pitching wedge', yards: 142 },
+    { name: 'Gap wedge', yards: 125 },
+    { name: 'Sand wedge', yards: 110 },
+    { name: 'Lob wedge', yards: 90 },
+    { name: 'Putter', yards: null },
   ],
 };
 

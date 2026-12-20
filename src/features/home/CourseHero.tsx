@@ -2,11 +2,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { golfer } from '@/data/mock';
 import { useGame } from '@/services/GameProvider';
 import { Brand } from '@/ui/Brand';
 import { Gold, Tap, Txt, styles } from '@/ui/components';
-import { ArrowRight } from '@/ui/icons';
+import { ArrowRight, UserRound } from '@/ui/icons';
 import { photos } from '@/ui/photos';
 import { colors as c, space } from '@/ui/theme';
 import { defaultCard, layout } from '../play/yardages';
@@ -16,17 +15,18 @@ import { courseFor } from '../play/golf';
 
 export function CourseHero() {
   const {
-    data: { active, seenEvents },
+    data: { active, profile },
   } = useGame();
   const { top } = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const course = courseFor(active?.card);
+  const card = active ? active.card : (profile?.home ?? defaultCard);
+  const course = courseFor(card);
   const count = active?.length ?? 18;
   return (
     <View>
       <View style={{ backgroundColor: c.navy }}>
-        {active ? (
-          <CoursePortrait hole={mapHoles(active.card)[active.index]!} />
+        {active || card?.version !== defaultCard.version ? (
+          <CoursePortrait hole={mapHoles(card)[active?.index ?? 0]!} />
         ) : (
           <Image
             source={photos.home}
@@ -55,10 +55,13 @@ export function CourseHero() {
               style={{ alignItems: 'center', justifyContent: 'center' }}
             >
               <View style={s.avatar}>
-                <Txt color={c.lightGold} variant="strong" maxFontSizeMultiplier={1.25}>
-                  {golfer.name[0]?.toUpperCase()}
-                </Txt>
-                {!seenEvents && <View style={s.dot} />}
+                {profile ? (
+                  <Txt color={c.lightGold} variant="strong" maxFontSizeMultiplier={1.25}>
+                    {Array.from(profile.name)[0]?.toUpperCase()}
+                  </Txt>
+                ) : (
+                  <UserRound size={19} color={c.lightGold} />
+                )}
               </View>
             </Tap>
           </View>
@@ -72,15 +75,20 @@ export function CourseHero() {
           <Txt
             variant="hero"
             accessibilityRole="header"
-            style={{ marginTop: -2, marginBottom: 5 }}
+            style={{
+              marginTop: -2,
+              marginBottom: 5,
+              fontSize:
+                course.name.length > 12 ? Math.min(44, (width - 2 * space.gutter) / 7.7) : 44,
+            }}
             adjustsFontSizeToFit
             numberOfLines={1}
           >
             {course.name}
           </Txt>
-          <Txt variant="caption" style={{ fontSize: 14, fontFamily: 'Body' }}>
-            {course.location} · {count} holes · Par{' '}
-            {layout(count, active ? active.card : defaultCard).par}
+          <Txt variant="caption" style={{ fontSize: width < 360 ? 12.5 : 14, fontFamily: 'Body' }}>
+            {course.location} · {count} holes · Par {layout(count, card).par}
+            {card && (active || profile) ? ' · ' + card.tee + '\u00a0tees' : ''}
           </Txt>
         </View>
       </View>
@@ -109,17 +117,6 @@ const s = StyleSheet.create({
     borderColor: c.gold,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  dot: {
-    position: 'absolute',
-    width: 8,
-    height: 8,
-    backgroundColor: c.lightGold,
-    borderWidth: 1,
-    borderColor: c.navy,
-    borderRadius: 8,
-    top: 0,
-    right: 0,
   },
   label: {
     letterSpacing: 2.4,

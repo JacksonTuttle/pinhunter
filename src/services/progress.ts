@@ -1,11 +1,19 @@
 import { validBag, type Club } from '../features/play/bag.ts';
+import { validProfile, type GolferProfile } from '../features/profile/profile.ts';
 import { validMiss } from '../features/play/accuracy.ts';
 import { holesFor, isCard, type Hole } from '../features/play/yardages.ts';
 import { validLook, type Appearance } from '../features/terrain/appearance.ts';
 import { validEvent, type Competition } from '../features/events/scheduleModel.ts';
-import { type InProgress, type Round, type Score, maxStrokes } from '../features/play/golf.ts';
+import {
+  finish,
+  type InProgress,
+  type Round,
+  type Score,
+  maxStrokes,
+} from '../features/play/golf.ts';
 
 export interface Progress {
+  profile?: GolferProfile;
   bag?: Club[];
   appearance?: Appearance;
   localEvents?: Competition[];
@@ -64,6 +72,7 @@ function validRound(round: Round) {
   return (
     round &&
     typeof round.id === 'string' &&
+    (round.practice === undefined || typeof round.practice === 'boolean') &&
     typeof round.date === 'string' &&
     Number.isFinite(Date.parse(round.date)) &&
     Array.isArray(round.scores) &&
@@ -94,6 +103,7 @@ export function decode(raw: string | null): Progress {
   const data: Progress = JSON.parse(raw);
   if (
     !data ||
+    (data.profile !== undefined && !validProfile(data.profile)) ||
     (data.bag !== undefined && !validBag(data.bag)) ||
     (data.appearance !== undefined && !validLook(data.appearance)) ||
     (data.localEvents !== undefined &&
@@ -130,6 +140,18 @@ export function decode(raw: string | null): Progress {
 export interface ProgressRepository {
   read(): Promise<Progress>;
   write(value: Progress): Promise<void>;
+}
+
+// Publish the finished card only after storage accepts the entire snapshot.
+export async function saveCompletedRound(
+  repository: ProgressRepository,
+  data: Progress,
+  id: string,
+) {
+  if (data.active?.id !== id) throw new Error('Round is no longer active');
+  const next = { ...data, active: null, rounds: [finish(data.active), ...data.rounds] };
+  await repository.write(next);
+  return next;
 }
 
 export function createRepository(storage: {

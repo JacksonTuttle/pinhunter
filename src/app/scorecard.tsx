@@ -2,25 +2,38 @@ import { useState } from 'react';
 import { Correction } from '@/features/play/ScoreEntry';
 import { useLocalSearchParams } from 'expo-router';
 import { Scorecard } from '@/features/play/Scorecard';
-import { courseFor, dateLabel, correctScore } from '@/features/play/golf';
+import { courseFor, dateLabel, correctScore, isDemo } from '@/features/play/golf';
+import { findScorecard } from '@/features/play/history';
+import { PracticeToggle } from '@/features/play/PracticeToggle';
 import { useGame } from '@/services/GameProvider';
 import { Screen, Txt } from '@/ui/components';
 
 export default function RoundDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, rounds, update } = useGame();
+  const { data, update } = useGame();
   const [editing, setEditing] = useState<number | null>(null);
-  const local = data.rounds.some((r) => r.id === id);
+  const round = findScorecard(data.rounds, id);
+  const local = round && !isDemo(round);
   const close = () => setEditing(null);
-  const round = rounds.find((r) => r.id === id);
   return (
-    <Screen title={courseFor(round?.card).name} subtitle="Scorecard" back>
+    <Screen title={courseFor(round?.card).name} subtitle="Scorecard" back demo={!!round && !local}>
       {round ? (
         <>
           <Txt variant="strong">
             {dateLabel(round.date)} · {round.scores.length} holes ·{' '}
-            {local ? 'Your round' : 'Demo round'}
+            {local ? (data.profile?.name ?? 'Your round') : 'Demo round'}
           </Txt>
+          {local && (
+            <PracticeToggle
+              practice={!!round.practice}
+              change={(practice) =>
+                update((d) => ({
+                  ...d,
+                  rounds: d.rounds.map((r) => (r.id === id ? { ...r, practice } : r)),
+                }))
+              }
+            />
+          )}
           <Scorecard round={round} onEdit={local ? setEditing : undefined} />
           {local && editing !== null && (
             <Correction

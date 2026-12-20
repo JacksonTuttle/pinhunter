@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 import Svg, { Circle, Path, Polygon } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, Txt, Tap, styles, Divider } from '@/ui/components';
+import { Button, Txt, Tap, styles } from '@/ui/components';
 import { LocateFixed, RotateCcw } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { colors as c } from '@/ui/theme';
@@ -13,6 +13,7 @@ import { initialMark, onMap } from '../terrain/measure';
 import { MeasureButton, MeasureBar, RulerOverlay } from '../terrain/Ruler';
 import type { MappedHole, Ground } from '../terrain/land';
 import { useGreenDistance, type GpsState } from './useGreenDistance';
+import { GreenNumbers, GreenSummary } from './GreenNumbers';
 import { maxAgeMs, maxErrorMeters } from './greenDistance';
 
 const statusText = {
@@ -85,6 +86,7 @@ function GreenMap({
   top: number;
 }) {
   const live = reading.status === 'ready' ? reading : undefined;
+  const [showGreen, setShowGreen] = useState(false);
   const [dragFrame, freeze] = useState<ReturnType<typeof overhead> | null>(null);
   const frame =
     (live && mark && dragFrame) ||
@@ -187,27 +189,46 @@ function GreenMap({
         </Svg>
       </View>
       {live && mark && (
-        <>
-          <Pressable
-            accessible={false}
-            style={StyleSheet.absoluteFill}
-            onPress={({ nativeEvent: e }) => {
-              const point = frame.pick({ x: e.locationX, y: e.locationY });
-              if (onMap(hole, point)) move(point);
-            }}
-          />
-          <RulerOverlay
-            hole={hole}
-            from={live.position}
-            mark={mark}
-            move={move}
-            frame={frame}
-            width={width}
-            height={height}
-            pick={(x, y) => frame.pick({ x, y })}
-            onDrag={(active) => freeze(active ? frame : null)}
-          />
-        </>
+        <Pressable
+          accessible={false}
+          style={StyleSheet.absoluteFill}
+          onPress={({ nativeEvent: e }) => {
+            const point = frame.pick({ x: e.locationX, y: e.locationY });
+            if (onMap(hole, point)) move(point);
+          }}
+        />
+      )}
+      {live && (
+        <Tap
+          accessibilityLabel="Check green distances"
+          accessibilityValue={{ text: 'GPS, approximately ' + live.center + ' yards to center' }}
+          style={{
+            position: 'absolute',
+            left: center.x - 24,
+            top: center.y - 24,
+            width: 48,
+            height: 48,
+          }}
+          onPress={() => setShowGreen(true)}
+        />
+      )}
+      {live && showGreen && (
+        <Sheet title="Green distances" close={() => setShowGreen(false)}>
+          <GreenSummary yards={live} source={'GPS ±' + live.errorYards + ' yd'} />
+        </Sheet>
+      )}
+      {live && mark && (
+        <RulerOverlay
+          hole={hole}
+          from={live.position}
+          mark={mark}
+          move={move}
+          frame={frame}
+          width={width}
+          height={height}
+          pick={(x, y) => frame.pick({ x, y })}
+          onDrag={(active) => freeze(active ? frame : null)}
+        />
       )}
       <View style={s.credits} pointerEvents="box-none">
         {live && !mark && (
@@ -314,37 +335,7 @@ export function GreenView({
             )}
           </View>
         )}
-        <View style={[styles.metrics, { paddingVertical: 12 }]}>
-          {(['front', 'center', 'back'] as const).map((name, index) => {
-            const value = live?.[name],
-              label = ['Front', 'Center', 'Back'][index]!;
-            return (
-              <View key={name} style={[styles.row, { flex: 1, gap: 0 }]}>
-                {index > 0 && <Divider />}
-                <View
-                  style={{ flex: 1, alignItems: 'center', gap: 2 }}
-                  accessible
-                  accessibilityLabel={
-                    label +
-                    (value === undefined ? ' unavailable' : ', approximately ' + value + ' yards')
-                  }
-                >
-                  <Txt
-                    variant="number"
-                    maxFontSizeMultiplier={1.2}
-                    color={index === 1 ? c.lightGold : c.pearl}
-                    style={{ fontSize: index === 1 ? 40 : 27 }}
-                  >
-                    {value ?? '—'}
-                  </Txt>
-                  <Txt variant="caption" color={c.secondary} maxFontSizeMultiplier={1.25}>
-                    {label}
-                  </Txt>
-                </View>
-              </View>
-            );
-          })}
-        </View>
+        <GreenNumbers yards={live} fixed />
         <View style={[styles.row, { gap: 12 }]}>
           <View style={{ flex: 1 }}>
             <Button label="Stop GPS" secondary onPress={stop} />

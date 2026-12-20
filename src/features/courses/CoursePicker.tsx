@@ -1,11 +1,20 @@
 import { Preview } from './Preview';
-import { useState } from 'react';
-import { ActivityIndicator, Alert, Linking, StyleSheet, TextInput, View } from 'react-native';
+import { useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Keyboard,
+  Linking,
+  StyleSheet,
+  TextInput,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 import { locateForCourses } from '@/services/nearby';
 import { Sheet } from '@/ui/Sheet';
 import { Button, Tap, Txt, styles } from '@/ui/components';
 import { Check, ChevronRight, Flag, LocateFixed, MapPin, Search } from '@/ui/icons';
-import { colors as c } from '@/ui/theme';
+import { colors as c, space } from '@/ui/theme';
 import type { Card } from '../play/yardages';
 import { findCourses, type Coordinates, type Site } from './catalog';
 
@@ -29,7 +38,13 @@ export function CoursePicker({
   const [message, setMessage] = useState('');
   const [limit, setLimit] = useState(18);
   const [preview, show] = useState<Site>();
+  const list = useRef<ScrollViewInstance>(null);
+  function firstResult() {
+    list.current?.scrollTo({ y: 0, animated: false });
+  }
   async function nearby() {
+    Keyboard.dismiss();
+    firstResult();
     if (origin) {
       setOrigin(undefined);
       return;
@@ -50,14 +65,15 @@ export function CoursePicker({
   return (
     <Sheet
       title={preview ? 'Course preview' : scoutOnly ? 'Scout courses' : 'Choose course'}
-      close={close}
+      close={() => {
+        Keyboard.dismiss();
+        close();
+      }}
+      scrollRef={list}
       scrollKey={preview?.id}
-    >
-      {preview ? (
-        <Preview open={open} site={preview} back={() => show(undefined)} />
-      ) : (
-        <>
-          <View style={[styles.row, { gap: 7 }]}>
+      fixedHeader={
+        !preview && (
+          <View style={[styles.row, { paddingTop: space.xs, paddingBottom: space.md }]}>
             <View style={[styles.row, s.search]}>
               <Search size={17} color={c.secondary} />
               <TextInput
@@ -66,10 +82,15 @@ export function CoursePicker({
                 placeholderTextColor={c.secondary}
                 accessibilityLabel="Search courses"
                 autoCorrect={false}
+                autoCapitalize="none"
+                returnKeyType="search"
+                keyboardAppearance="dark"
+                onSubmitEditing={Keyboard.dismiss}
                 clearButtonMode="while-editing"
                 onChangeText={(v) => {
                   search(v);
                   setLimit(18);
+                  firstResult();
                 }}
                 style={{
                   flex: 1,
@@ -98,6 +119,13 @@ export function CoursePicker({
               </Txt>
             </Tap>
           </View>
+        )
+      }
+    >
+      {preview ? (
+        <Preview open={open} site={preview} back={() => show(undefined)} />
+      ) : (
+        <>
           {!!message && (
             <Txt accessibilityLiveRegion="polite" variant="caption" color={c.lightGold}>
               {message}
@@ -126,7 +154,11 @@ export function CoursePicker({
                           : 'Preview only') +
                       (miles !== undefined ? ', ' + miles.toFixed(1) + ' miles' : ''),
                   }}
-                  onPress={() => (site.card ? select(site.card) : show(site))}
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    if (site.card) select(site.card);
+                    else show(site);
+                  }}
                 >
                   <Icon color={site.card ? c.lightGold : c.secondary} size={18} />
                   <View style={{ flex: 1, gap: 4 }}>

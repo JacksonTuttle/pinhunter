@@ -1,26 +1,28 @@
 import { GreenView, GreenInfo } from './GreenView';
+import { demoGreen, targetOnGreen } from './greenDistance';
 import { recommendClub } from './bag';
 import { mapHoles } from '@/features/terrain/land';
 import { Explorer } from '@/features/terrain/Explorer';
+import { PinDistances } from '@/features/terrain/PinDistances';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState, useMemo } from 'react';
 import { View, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { golfer } from '@/data/mock';
 import { useGame } from '@/services/GameProvider';
-import { Button, Demo, Screen, Tap, Txt, styles } from '@/ui/components';
+import { Button, Demo, Divider, Metric, Screen, Tap, Txt, styles } from '@/ui/components';
 import { ChevronLeft, Check, ChevronDown, LocateFixed, Info } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { colors as c } from '@/ui/theme';
 import { CourseView } from './CourseView';
 import { RoundPanel } from './RoundPanel';
+import { PracticeToggle } from './PracticeToggle';
 import { ScoreEntry, Correction } from './ScoreEntry';
 import { Scorecard } from './Scorecard';
 import {
   canChooseEleven,
   chooseEleven,
   editHole,
-  finish,
   correctScore,
   relativeLabel,
   type InProgress,
@@ -34,9 +36,11 @@ import { missColor } from './Tracer';
 import { CaddieBag } from '@/ui/Brand';
 import { holesFor, teeLabel } from './yardages';
 import { YardageGuide } from './YardageGuide';
-import { clubTarget, distance, tee } from './geometry';
+import { clubTarget, distance, shotDistances, tee } from './geometry';
 
 type Menu =
+  | 'landing'
+  | 'pin'
   | 'gps'
   | 'clubs'
   | 'score'
@@ -92,13 +96,33 @@ function HoleView({
   menu: Menu;
   setMenu: (m: Menu) => void;
 }) {
-  const { update, data } = useGame();
+  const { update, data, finishRound, saveError } = useGame();
+  const [completion, setCompletion] = useState<'idle' | 'saving' | 'failed'>('idle');
+  const saving = completion === 'saving';
+  async function complete() {
+    if (saving || saveError) return;
+    setCompletion('saving');
+    if (await finishRound(round.id)) {
+      router.replace({ pathname: '/scorecard', params: { id: round.id } });
+    } else {
+      setCompletion('failed');
+    }
+  }
   const { width, fontScale } = useWindowDimensions();
   const { top } = useSafeAreaInsets();
   const compact = width < 360 || fontScale > 1.18;
   const { index, scores } = round;
   const holes = holesFor(round.card);
   const { yards, par } = holes[index]!;
+  const short = index === 10 && round.card?.short11;
+  const headline =
+    compact && round.card ? `${yards} yd` : `Par ${par}` + (round.card ? ` · ${yards} yd` : '');
+  const teeText =
+    compact && round.card
+      ? `Par ${par} · ${round.card.tee}` + (short ? ' · Short' : '')
+      : round.card && index !== 10
+        ? round.card.tee + ' tees'
+        : teeLabel(round.card);
   const shots = scores[index]!.shots ?? [];
   const ball = shots.at(-1)?.landing ?? tee;
   const pin = { x: 0, y: yards };
@@ -129,7 +153,10 @@ function HoleView({
   }
   const tally = cardSummary(round, true);
   const previous = scores[index - 1];
-  const shot = Math.round(distance(ball, target));
+  const { shot, left, direct } = shotDistances(ball, target, pin);
+  const inspectPin = () => setMenu('pin');
+  const inspectTarget = () =>
+    setMenu(targetOnGreen(round.card ? hole : undefined, target, yards) ? 'pin' : 'landing');
   const close = () => setMenu(null);
   function saveShots(next: DemoShot[]) {
     update((d) =>
@@ -153,7 +180,7 @@ function HoleView({
           index={index}
           top={top}
           exit={() => setExplore(false)}
-          play={{ traces, ball, target, yards, aim: setTarget }}
+          play={{ traces, ball, target, yards, aim: setTarget, inspectPin, inspectTarget }}
         />
       ) : (
         <CourseView
@@ -165,6 +192,8 @@ function HoleView({
           yards={yards}
           target={target}
           onTarget={setTarget}
+          inspectPin={inspectPin}
+          inspectTarget={inspectTarget}
           carry={club.yards}
           hole={hole}
           onReset={() => setTarget(clubTarget(ball, pin, club.yards))}
@@ -207,8 +236,7 @@ function HoleView({
             numberOfLines={1}
             style={{ fontSize: compact ? 13 : 15 }}
           >
-            Par {par}
-            {round.card ? ' · ' + yards + ' yd' : ''}
+            {headline}
           </Txt>
           <Txt
             variant="caption"
@@ -216,7 +244,7 @@ function HoleView({
             maxFontSizeMultiplier={1.12}
             style={{ fontSize: compact ? 11 : 12 }}
           >
-            {round.card && index !== 10 ? round.card.tee + ' tees' : teeLabel(round.card)}
+            {teeText}
           </Txt>
         </Tap>
         {gps ? (
@@ -229,7 +257,7 @@ function HoleView({
           </Tap>
         ) : (
           <Tap
-            accessibilityLabel="About demo mode"
+            accessibilityLabel="About simulated shots"
             onPress={() => setMenu('info')}
             style={{ justifyContent: 'center' }}
           >
@@ -324,12 +352,54 @@ function HoleView({
           }
           club={club.name}
           shot={shot}
+          left={left}
+          inspectPin={inspectPin}
           select={() => setMenu('clubs')}
           score={() => setMenu('score')}
           track={() => setMenu('tracking')}
           card={round.card}
           index={index}
         />
+      )}
+      {menu === 'landing' && (
+        <Sheet title="Landing zone" close={close}>
+          <Txt variant="caption" color={c.secondary} style={{ textAlign: 'center' }}>
+            {club.name} · Demo shot
+          </Txt>
+          <View style={styles.metrics}>
+            <Metric label="To target" value={shot + ' yd'} accent />
+            <Divider />
+            <Metric label="Left to center" value={left + ' yd'} />
+          </View>
+        </Sheet>
+      )}
+      {menu === 'pin' && (
+        <Sheet title={'Hole ' + (index + 1) + ' · Green'} close={close}>
+          <PinDistances
+            source="Ball"
+            hole={hole}
+            yards={round.card ? demoGreen(hole, ball, yards) : { center: direct }}
+            legs={{ shot, left }}
+          >
+            <Button
+              label="Aim at pin"
+              onPress={() => {
+                setTarget(pin);
+                close();
+              }}
+            />
+            {club.yards !== null && (
+              <Button
+                label={'Reset to ' + club.name}
+                secondary
+                onPress={() => {
+                  setTarget(clubTarget(ball, pin, club.yards));
+                  close();
+                }}
+              />
+            )}
+          </PinDistances>
+        </Sheet>
       )}
       {menu === 'clubs' && (
         <Sheet title="Select club" close={close}>
@@ -356,7 +426,7 @@ function HoleView({
               accessibilityState={{ selected: item.name === club.name }}
               onPress={() => {
                 setClub(item);
-                setTarget(clubTarget(ball, pin, item.yards));
+                if (item.yards !== null) setTarget(clubTarget(ball, pin, item.yards));
                 close();
               }}
             >
@@ -367,7 +437,7 @@ function HoleView({
               >
                 {item.name}
               </Txt>
-              <Txt variant="strong">{item.yards} yd</Txt>
+              <Txt variant="strong">{item.yards === null ? 'Manual aim' : item.yards + ' yd'}</Txt>
               {item.name === club.name && <Check size={17} color={c.gold} />}
             </Tap>
           ))}
@@ -396,10 +466,15 @@ function HoleView({
         </Sheet>
       )}
       {menu === 'info' && (
-        <Sheet title="Demo mode" close={close}>
+        <Sheet title="Simulated shots" close={close}>
           <Txt>
-            Tap to aim or drag the white ring. Open 3D to explore this hole. Tap the hole number to
-            review scores or discard a round.{' '}
+            Score saves your own strokes and putts. Demo shots only move the marker. To leave a
+            round out of your stats, mark it as practice during review.
+          </Txt>
+          <Txt>
+            Tap to aim or drag the white ring. Tap the ring to check your shot and the approach
+            left. Tap the flag for front, center and back. Tap the hole number to review scores or
+            discard a round.{' '}
             {round.card
               ? 'Tap the shot distance to see tee yardages.'
               : 'Open Yardages in Play to see the published tees.'}
@@ -476,26 +551,46 @@ function HoleView({
         (menu === 'review' || menu === 'card') && (
           <Sheet
             title={menu === 'review' ? 'Review round' : 'Scorecard'}
-            close={close}
+            busy={saving}
+            close={() => {
+              setCompletion('idle');
+              close();
+            }}
             footer={
               menu === 'review' ? (
-                <Button
-                  label="Finish & save"
-                  onPress={() => {
-                    const completed = finish(round);
-                    update((d) =>
-                      d.active?.id === round.id
-                        ? { ...d, active: null, rounds: [completed, ...d.rounds] }
-                        : d,
-                    );
-                    router.replace({ pathname: '/scorecard', params: { id: round.id } });
-                  }}
-                />
+                <View style={styles.group}>
+                  {completion === 'failed' && !saveError && (
+                    <Txt accessibilityRole="alert" color={c.danger}>
+                      Couldn’t save this round. Your scores are still here.
+                    </Txt>
+                  )}
+                  <Button
+                    label={
+                      saving
+                        ? 'Saving…'
+                        : completion === 'failed' && !saveError
+                          ? 'Retry save'
+                          : 'Finish & save'
+                    }
+                    disabled={saving || saveError}
+                    onPress={complete}
+                  />
+                </View>
               ) : (
                 <Button label={'Score hole ' + (index + 1)} onPress={() => setMenu('score')} />
               )
             }
           >
+            {menu === 'review' && (
+              <PracticeToggle
+                practice={!!round.practice}
+                change={(practice) =>
+                  update((d) =>
+                    d.active?.id === round.id ? { ...d, active: { ...d.active, practice } } : d,
+                  )
+                }
+              />
+            )}
             <Scorecard round={round} onEdit={setEditing} inProgress={menu === 'card'} />
             {menu === 'review' ? (
               <Button label="Edit scores" secondary onPress={() => setMenu('score')} />

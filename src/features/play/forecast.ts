@@ -1,5 +1,5 @@
 import { distribution, outcome, type Direction, type Outcome, type Target } from './accuracy.ts';
-import type { Round, InProgress } from './golf.ts';
+import { isPersonal, type Round, type InProgress } from './golf.ts';
 import { holesFor } from './yardages.ts';
 
 export const minimum = 5;
@@ -12,7 +12,7 @@ export function forecast(rounds: Round[], active: InProgress, key: Target) {
   const recent: Outcome[] = [],
     same: Outcome[] = [];
   function collect(round: Round, end: number) {
-    if (!round.card || !active.card || round.id.startsWith('sample-')) return;
+    if (!round.card || !active.card || !isPersonal(round)) return;
     for (let i = end - 1; i >= 0; i--) {
       const value = outcome(round, i, key);
       if (!value) continue;

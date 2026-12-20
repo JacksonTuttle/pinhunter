@@ -1,32 +1,67 @@
-import { Modal, Pressable, ScrollView, View, StyleSheet } from 'react-native';
+import {
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+  StyleSheet,
+  type ScrollViewInstance,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, type ReactNode, type Ref } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors as c } from './theme';
 import { X } from './icons';
 import { Tap, Txt, styles } from './components';
 import { useReducedMotion } from './useReducedMotion';
 
+// A native Modal covers the app-level notice, including its retry action.
+export const SheetNotice = createContext<{
+  notice: ReactNode;
+  setVisible: (visible: boolean) => void;
+} | null>(null);
+
 export function Sheet({
   title,
   close,
   children,
   footer,
+  fixedHeader,
+  scrollRef,
   scrollKey,
+  busy = false,
 }: {
   title: ReactNode;
   footer?: ReactNode;
+  fixedHeader?: ReactNode;
+  scrollRef?: Ref<ScrollViewInstance>;
   scrollKey?: number;
+  busy?: boolean;
   close: () => void;
   children: ReactNode;
 }) {
   const { bottom, top } = useSafeAreaInsets();
   const reduce = useReducedMotion();
+  const status = useContext(SheetNotice);
+  const setVisible = status?.setVisible;
+  useLayoutEffect(() => {
+    if (!setVisible) return;
+    setVisible(true);
+    return () => setVisible(false);
+  }, [setVisible]);
   return (
-    <Modal transparent visible animationType={reduce ? 'none' : 'fade'} onRequestClose={close}>
+    <Modal
+      transparent
+      visible
+      animationType={reduce ? 'none' : 'fade'}
+      onRequestClose={() => {
+        if (!busy) close();
+      }}
+    >
       <View style={{ flex: 1, justifyContent: 'flex-end', paddingTop: top + 10 }}>
         <Pressable
           accessible={false}
+          disabled={busy}
           style={[StyleSheet.absoluteFill, { backgroundColor: '#02090FA6' }]}
           onPress={close}
         />
@@ -35,6 +70,7 @@ export function Sheet({
           style={{
             borderTopLeftRadius: 26,
             borderTopRightRadius: 26,
+            height: fixedHeader ? '96%' : undefined,
             maxHeight: '96%',
             alignSelf: 'center',
             width: '100%',
@@ -52,15 +88,23 @@ export function Sheet({
             )}
             <Tap
               accessibilityLabel="Close"
+              disabled={busy}
               onPress={close}
               style={{ alignItems: 'center', justifyContent: 'center' }}
             >
               <X size={22} color={c.secondary} />
             </Tap>
           </View>
+          {!busy && status?.notice}
+          {fixedHeader}
           <ScrollView
+            ref={scrollRef}
             key={scrollKey}
+            pointerEvents={busy ? 'none' : 'auto'}
+            accessibilityElementsHidden={busy}
+            importantForAccessibility={busy ? 'no-hide-descendants' : 'auto'}
             automaticallyAdjustKeyboardInsets
+            keyboardDismissMode={fixedHeader && Platform.OS !== 'web' ? 'on-drag' : undefined}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{
               gap: 14,

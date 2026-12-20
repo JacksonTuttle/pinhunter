@@ -27,17 +27,30 @@ interface Props {
   };
   club: string;
   shot: number;
+  left: number;
+  inspectPin: () => void;
   card: Card | undefined;
   index: number;
   select: () => void;
   score: () => void;
   track: () => void;
 }
-export function RoundPanel({ recap, club, shot, card, index, select, score, track }: Props) {
+export function RoundPanel({
+  recap,
+  club,
+  shot,
+  left,
+  inspectPin,
+  card,
+  index,
+  select,
+  score,
+  track,
+}: Props) {
   const { bottom } = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const reduce = useReducedMotion();
-  const small = width < 370 || fontScale > 1.12;
+  const small = width < 390 || fontScale > 1.12;
   const [level, setLevel] = useState(1);
   const change = useMemo(
     () => (next: number) => {
@@ -84,15 +97,40 @@ export function RoundPanel({ recap, club, shot, card, index, select, score, trac
         <View style={summary ? { width: 56 } : { flex: 1 }}>
           <Tap
             accessibilityLabel={level ? 'Collapse controls' : 'Show controls'}
+            accessibilityValue={
+              !level
+                ? { text: `${club}, demo shot ${shot} yards, ${left} yards left to pin` }
+                : undefined
+            }
             accessibilityState={{ expanded: !!level }}
             onPress={() => change(level ? 0 : 1)}
-            style={[s.grip, summary && { paddingTop: 0, justifyContent: 'center' }]}
+            style={[
+              s.grip,
+              summary && { paddingTop: 0, justifyContent: 'center' },
+              !level && { gap: 3 },
+            ]}
           >
             <View style={{ height: 4, width: 42, backgroundColor: '#617385', borderRadius: 4 }} />
             {!level && (
-              <Txt variant="caption">
-                {club} · Demo {shot} yd
-              </Txt>
+              <>
+                <Txt
+                  variant="caption"
+                  numberOfLines={1}
+                  color={c.secondary}
+                  maxFontSizeMultiplier={1.15}
+                  style={{ fontSize: 11 }}
+                >
+                  Demo · {club}
+                </Txt>
+                <Txt
+                  variant="caption"
+                  maxFontSizeMultiplier={1.2}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
+                  {shot} yd · {left} yd left
+                </Txt>
+              </>
             )}
           </Tap>
         </View>
@@ -121,16 +159,18 @@ export function RoundPanel({ recap, club, shot, card, index, select, score, trac
       </View>
       {level > 0 && (
         <>
-          <View style={[styles.row, { gap: small ? 9 : 15 }]}>
+          <View style={[styles.row, { gap: small ? 5 : 9 }]}>
             <Tap accessibilityLabel="Select club" style={[styles.row, s.club]} onPress={select}>
-              <Svg width={21} height={22} viewBox="0 0 24 24" aria-hidden>
-                <Path
-                  d="M8 16C1 16 0 10 6 7Q11 4 20 5Q22 15 10 16ZM9 16L10 22"
-                  stroke={c.secondary}
-                  strokeWidth={2}
-                  fill="none"
-                />
-              </Svg>
+              {!small && (
+                <Svg width={21} height={22} viewBox="0 0 24 24" aria-hidden>
+                  <Path
+                    d="M8 16C1 16 0 10 6 7Q11 4 20 5Q22 15 10 16ZM9 16L10 22"
+                    stroke={c.secondary}
+                    strokeWidth={2}
+                    fill="none"
+                  />
+                </Svg>
+              )}
               <Txt
                 maxFontSizeMultiplier={1.28}
                 variant="strong"
@@ -144,8 +184,9 @@ export function RoundPanel({ recap, club, shot, card, index, select, score, trac
             <View style={s.divider} />
             <Tap
               accessibilityLabel="Shot and tee yardages"
+              accessibilityValue={{ text: 'Demo shot, ' + shot + ' yards to target' }}
               accessibilityState={{ expanded: level === 2 }}
-              style={[styles.row, { flex: 1, justifyContent: 'center' }]}
+              style={[styles.row, { flex: 1, gap: 2, justifyContent: 'center' }]}
               onPress={() => change(level === 2 ? 1 : 2)}
             >
               <View style={{ alignItems: 'center', flexShrink: 1 }}>
@@ -155,10 +196,12 @@ export function RoundPanel({ recap, club, shot, card, index, select, score, trac
                   maxFontSizeMultiplier={1.2}
                   style={{ fontSize: 11 }}
                 >
-                  Demo shot
+                  To target
                 </Txt>
                 <Txt
                   variant="number"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
                   maxFontSizeMultiplier={1.2}
                   style={{ fontSize: small ? 19 : 23 }}
                 >
@@ -166,6 +209,32 @@ export function RoundPanel({ recap, club, shot, card, index, select, score, trac
                 </Txt>
               </View>
               <Arrow color={c.secondary} size={15} />
+            </Tap>
+            <View style={s.divider} />
+            <Tap
+              accessibilityLabel="Pin yardages"
+              accessibilityValue={{ text: 'Demo, ' + left + ' yards left to pin' }}
+              onPress={inspectPin}
+              style={{ flex: 0.84, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Txt
+                variant="caption"
+                maxFontSizeMultiplier={1.2}
+                color={c.secondary}
+                style={{ fontSize: 11 }}
+              >
+                Left to pin
+              </Txt>
+              <Txt
+                variant="number"
+                maxFontSizeMultiplier={1.2}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                color={c.lightGold}
+                style={{ fontSize: small ? 19 : 23 }}
+              >
+                {left} yd
+              </Txt>
             </Tap>
           </View>
           {level === 2 && (

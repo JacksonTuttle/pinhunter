@@ -17,10 +17,19 @@ export interface Score {
 
 export type Length = 9 | 18;
 export interface Round {
+  practice?: boolean;
   card?: Card;
   id: string;
   date: string;
   scores: Score[];
+}
+
+export function isDemo(round: Round) {
+  return round.id.startsWith('sample-');
+}
+
+export function isPersonal(round: Round) {
+  return !isDemo(round) && !round.practice;
 }
 
 export interface InProgress extends Round {
@@ -141,7 +150,13 @@ export function editHole(round: InProgress, fields: Partial<Score>): InProgress 
 export function finish(round: InProgress): Round {
   if (round.scores.length !== round.length) throw new Error('Incomplete scorecard');
   const { id, date, scores } = round;
-  return { id, date, scores, ...(round.card ? { card: round.card } : {}) };
+  return {
+    id,
+    date,
+    scores,
+    ...(round.card ? { card: round.card } : {}),
+    ...(round.practice ? { practice: true } : {}),
+  };
 }
 
 export function dateLabel(date: string) {
