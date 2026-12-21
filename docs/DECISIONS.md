@@ -119,3 +119,7 @@ For this local estimate, pair each nine with the oldest unused opposite half on 
 ## 025 · Keep GPS play independent of the map view
 
 Keep a single foreground watch, measured target and shot start in the round while switching renderers. Feed the 3D camera accepted ground coordinates without conversion through scorecard yards. Hide the player and dependent distances on poor readings. Only the explicit **Save & start next** action carries an endpoint into another measurement. Store an optional ordered stroke number so missed shots stay unmeasured. Never save a raw position.
+
+## December 21, 2026 · Multi-nine venues
+
+Keep one searchable property and a shared offline map for multiple named nines. Save the opening nine with the edition and tee so ordering survives recovery. Use the published 18-hole combinations at Stone Creek. Treat Eagle Run’s two short courses as independent rounds. See [course evidence and rating limits](COURSE_DATA.md#omaha-first-release-courses).

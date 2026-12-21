@@ -10,7 +10,7 @@ import { Crosshair, Globe } from '@/ui/icons';
 import { OverheadPhoto } from '@/features/terrain/OverheadPhoto';
 import { aimingMap } from '@/features/terrain/overhead';
 import { isMapTap } from '@/features/terrain/controls';
-import type { MappedHole } from '@/features/terrain/land';
+import { imageryCredit, type MappedHole } from '@/features/terrain/land';
 import { colors as c } from '@/ui/theme';
 import {
   adjustmentDirection,
@@ -336,7 +336,7 @@ function HoleMap({
           }}
         >
           <Txt variant="caption" maxFontSizeMultiplier={1.1} style={{ fontSize: 10 }}>
-            USDA NAIP · © OpenStreetMap contributors
+            {imageryCredit(hole.land)} · © OpenStreetMap contributors
           </Txt>
         </View>
       </View>

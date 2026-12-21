@@ -1,6 +1,6 @@
 import { distribution, outcome, type Direction, type Outcome, type Target } from './accuracy.ts';
 import { courseIndex, isPersonal, isScored, type Round, type InProgress } from './golf.ts';
-import { holesFor } from './yardages.ts';
+import { holesFor, siteIndex } from './yardages.ts';
 
 export const minimum = 5;
 const recentLimit = 40;
@@ -19,7 +19,7 @@ export function forecast(rounds: Round[], active: InProgress, key: Target) {
       if (!value) continue;
       if (recent.length < recentLimit) recent.push(value);
       if (
-        courseIndex(round, i) === index &&
+        siteIndex(round.card, courseIndex(round, i)) === siteIndex(active.card, index) &&
         round.card.tee === active.card.tee &&
         round.card.version === active.card.version &&
         (index !== 10 || round.card.short11 === active.card.short11) &&

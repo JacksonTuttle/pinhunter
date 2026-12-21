@@ -8,6 +8,7 @@ import { colors as c, space } from '@/ui/theme';
 import { courseFor, dateLabel } from '../play/golf';
 import { handicapLabel } from '../profile/profile';
 import { estimateHandicap } from './handicap';
+import { routingLabel } from '../play/yardages';
 import { ratingSets, type RatingSet } from './teeRatings';
 
 export function useHandicap() {
@@ -146,6 +147,7 @@ export function HandicapRow() {
                         {courseFor(score.card).name} · {score.card.tee}
                       </Txt>
                       <Txt variant="caption" color={c.secondary}>
+                        {routingLabel(score.card, 18) && routingLabel(score.card, 18) + ' · '}
                         {dateLabel(score.date)}
                         {score.paired ? ' · Paired nines' : ''}
                       </Txt>

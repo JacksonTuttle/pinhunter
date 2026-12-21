@@ -10,7 +10,14 @@ import {
 } from '../src/features/play/golf.ts';
 import { maxBeyondCenter } from '../src/features/play/geometry.ts';
 import { confirmEstimate, shotEstimates } from '../src/features/play/shotAccuracy.ts';
-import { cards, defaultCard, holesFor } from '../src/features/play/yardages.ts';
+import {
+  cards,
+  defaultCard,
+  holesFor,
+  stoneCard,
+  runCard,
+  routeCard,
+} from '../src/features/play/yardages.ts';
 import { breakdown } from '../src/features/stats/metrics.ts';
 import { mapHoles, toDemo, toGround } from '../src/features/terrain/land.ts';
 import { aimingMap } from '../src/features/terrain/overhead.ts';
@@ -73,11 +80,19 @@ test('GIR misses follow the approach direction, independent of the camera', () =
   assert.equal(estimate(0, [52, 380], [-35, 384]).at(-1)?.result, 'Long');
 });
 
-test('all nine courses have reachable greens and fairways, including behind the center', () => {
+test('all published courses have reachable greens and fairways, including behind the center', () => {
   let greens = 0,
     fairways = 0;
-  for (const card of cards) {
-    for (const [index, hole] of mapHoles(card).entries()) {
+  for (const card of [
+    ...cards,
+    routeCard(stoneCard, 'Blackstone'),
+    routeCard(runCard, 'The Meadows'),
+  ]) {
+    const holes = mapHoles(card);
+    for (const [index, hole] of (card.routing === 'Blackstone'
+      ? holes.slice(0, 9)
+      : holes
+    ).entries()) {
       const { par, yards } = holesFor(card)[index]!;
       const reading = (y: number) =>
         shotEstimates(card, index, [demoShot('Iron', { x: 0, y }, yards)])[0];
@@ -106,7 +121,7 @@ test('all nine courses have reachable greens and fairways, including behind the 
       assert.equal(toDemo(hole, world, yards).y, yards);
     }
   }
-  assert.deepEqual([greens, fairways], [162, 123]);
+  assert.deepEqual([greens, fairways], [207, 149]);
 });
 
 test('edge calls, missing shots and original practice layouts never fill a result', () => {

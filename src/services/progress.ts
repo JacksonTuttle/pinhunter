@@ -5,7 +5,7 @@ import { validMiss, validReview } from '../features/play/accuracy.ts';
 import { maxBeyondCenter } from '../features/play/geometry.ts';
 import { validGpsSequence } from '../features/play/gpsShots.ts';
 import { validCounts } from '../features/play/shortGame.ts';
-import { holesFor, isCard, type Hole } from '../features/play/yardages.ts';
+import { holesFor, isCard, nines, type Hole } from '../features/play/yardages.ts';
 import { adjustmentModes, type AdjustmentMode } from '../features/play/playsLike.ts';
 import { validLook, type Appearance } from '../features/terrain/appearance.ts';
 import { validEvent, type Competition } from '../features/events/scheduleModel.ts';
@@ -103,7 +103,10 @@ function validRound(round: Round, length: number) {
     Number.isFinite(Date.parse(round.date)) &&
     Array.isArray(round.scores) &&
     round.scores.length <= length &&
-    (round.card === undefined || isCard(round.card)) &&
+    (round.card === undefined ||
+      (isCard(round.card) &&
+        length <= holesFor(round.card).length &&
+        (!round.startHole || !nines(round.card).length))) &&
     round.scores.every((score, i) =>
       validScore(score, holesFor(round.card)[courseIndex(round, i)]!, !!round.card),
     )

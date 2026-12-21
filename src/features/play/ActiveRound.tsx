@@ -43,7 +43,7 @@ import { forecast } from './forecast';
 import type { Target } from './accuracy';
 import { missColor } from './Tracer';
 import { CaddieBag } from '@/ui/Brand';
-import { holesFor, teeLabel } from './yardages';
+import { holesFor, nineAt, teeLabel } from './yardages';
 import { YardageGuide } from './YardageGuide';
 import {
   clubTarget,
@@ -139,10 +139,18 @@ function HoleView({
   const holes = holesFor(round.card);
   const { yards, par } = holes[index]!;
   const short = index === 10 && round.card?.short11;
+  const nine = nineAt(round.card, index);
+  const stacked = width < 350 || fontScale > 1.1;
   const headline =
-    compact && round.card ? `${yards} yd` : `Par ${par}` + (round.card ? ` · ${yards} yd` : '');
-  const teeText =
-    compact && round.card
+    compact && round.card && (!nine || stacked)
+      ? `${yards} yd`
+      : `Par ${par}` + (round.card ? ` · ${yards} yd` : '');
+  const teeText = nine
+    ? (stacked ? 'Par ' + par + '\n' : '') +
+      nine +
+      (index >= 9 ? ' ' + (index - 8) : '') +
+      (compact ? '' : ' · ' + round.card?.tee)
+    : compact && round.card
       ? `Par ${par} · ${round.card.tee}` + (short ? ' · Short' : '')
       : round.card && index !== 10
         ? round.card.tee + ' tees'
@@ -347,7 +355,7 @@ function HoleView({
         <Tap
           style={[styles.row, { gap: 2 }]}
           accessibilityLabel="Change hole"
-          accessibilityValue={{ text: 'Hole ' + (index + 1) }}
+          accessibilityValue={{ text: (nine ? nine + ', ' : '') + 'Hole ' + (index + 1) }}
           onPress={() => setMenu('holes')}
         >
           <Txt

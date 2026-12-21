@@ -8,10 +8,14 @@ import {
   ashland,
   river,
   quarry,
+  stone,
+  run,
   type Land,
 } from './land';
 
 const photos = new Map<Land, number>([
+  [stone, require('../../../assets/course/stone-creek.jpg')],
+  [run, require('../../../assets/course/eagle-run.jpg')],
   [river, require('../../../assets/course/river-wilds.jpg')],
   [quarry, require('../../../assets/course/quarry-oaks.jpg')],
   [eagle, require('../../../assets/course/eagle-hills.jpg')],

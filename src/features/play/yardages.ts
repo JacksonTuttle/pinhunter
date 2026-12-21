@@ -4,6 +4,24 @@ export const tees = ['Black', 'White', 'Gold', 'Red'] as const;
 const blueTees = ['Blue', 'White', 'Gold', 'Red'] as const;
 const willowTees = ['Black', 'Blue', 'White', 'Green'] as const;
 export const courses = {
+  'stone-creek-2026': {
+    id: 15670884,
+    name: 'Stone Creek',
+    fullName: 'Stone Creek Golf Course',
+    location: 'Omaha, NE',
+    tees: ['Black', 'Blue', 'White', 'Red'],
+    source: 'https://www.golfstonecreek.com/wp-content/uploads/2023/03/Stone-Creek-Scorecard.pdf',
+    credit: 'Stone Creek Golf Course',
+  },
+  'eagle-run-2026': {
+    id: 183655347,
+    name: 'Eagle Run',
+    fullName: 'Eagle Run Golf Course',
+    location: 'Omaha, NE',
+    tees: ['Blue', 'White', 'Red'],
+    source: 'https://www.eaglerungolf.com/wp-content/uploads/2019/02/eaglerun_scorecard.pdf',
+    credit: 'Eagle Run Golf Course',
+  },
   'river-wilds-2026': {
     id: 483073817,
     name: 'River Wilds',
@@ -87,7 +105,11 @@ export const courses = {
   },
 } as const;
 export type Tee = (typeof courses)[keyof typeof courses]['tees'][number];
+const stoneNines = ['Sandstone', 'Greystone', 'Blackstone'] as const;
+const runNines = ['The Links', 'The Meadows'] as const;
+export type Nine = (typeof stoneNines)[number] | (typeof runNines)[number];
 export interface Card {
+  readonly routing?: Nine;
   readonly version: keyof typeof courses;
   readonly tee: Tee;
   readonly short11: boolean;
@@ -109,6 +131,8 @@ export const bayCard = firstTee('bay-hills-2026');
 export const ashlandCard = firstTee('ashland-2026');
 export const riverCard = firstTee('river-wilds-2026');
 export const quarryCard = firstTee('quarry-oaks-2026');
+export const stoneCard = firstTee('stone-creek-2026');
+export const runCard = firstTee('eagle-run-2026');
 export const cards = [
   defaultCard,
   taraCard,
@@ -119,7 +143,60 @@ export const cards = [
   ashlandCard,
   riverCard,
   quarryCard,
+  stoneCard,
+  runCard,
 ];
+
+// The on-disk scorecard and map packs store each physical nine exactly once.
+export function nines(card: Card): readonly Nine[] {
+  if (card.version === stoneCard.version) return stoneNines;
+  if (card.version === runCard.version) return runNines;
+  return [];
+}
+
+export function openingNine(card: Card) {
+  return card.routing ?? nines(card)[0];
+}
+
+export function routeCard(card: Card, name?: string): Card {
+  const routing = nines(card).find((nine) => nine === name);
+  return routing ? { ...card, routing } : card;
+}
+
+export function venueLabel(card: Card) {
+  if (card.version === stoneCard.version) return '27 holes';
+  if (card.version === runCard.version) return 'Two 9-hole courses';
+  return '18 holes';
+}
+
+export function nineAt(card: Card | undefined, index: number) {
+  if (!card) return undefined;
+  const names = nines(card);
+  if (index < 0 || index >= (card.version === runCard.version ? 9 : 18)) return undefined;
+  return names.length ? names[Math.floor(siteIndex(card, index) / 9)] : undefined;
+}
+
+export function routingLabel(card: Card | undefined, count: number) {
+  const first = nineAt(card, 0);
+  if (!first) return undefined;
+  return count === 18 ? first + ' / ' + nineAt(card, 9) : first + ' · 9 holes';
+}
+
+export function nineLabel(card: Card | undefined, index: number) {
+  return nineAt(card, index) ?? (index < 9 ? 'Front nine' : 'Back nine');
+}
+
+export function siteIndex(card: Card, index: number) {
+  const names = nines(card);
+  if (!names.length) return index;
+  return (names.indexOf(openingNine(card)!) * 9 + index) % (9 * names.length);
+}
+
+export function routed<T>(card: Card, rows: readonly T[]) {
+  if (!nines(card).length) return rows;
+  const count = card.version === runCard.version ? 9 : 18;
+  return Array.from({ length: count }, (_, i) => rows[siteIndex(card, i)]!);
+}
 export function teesFor(card: Card): readonly Tee[] {
   return courses[card.version].tees;
 }
@@ -140,6 +217,7 @@ export function isCard(value: unknown): value is Card {
   const base = cards.find((c) => c.version === value.version);
   return (
     !!base &&
+    (!('routing' in value) || nines(base).some((name) => name === value.routing)) &&
     teesFor(base).some((t) => t === value.tee) &&
     typeof value.short11 === 'boolean' &&
     (!value.short11 || base.version === defaultCard.version)
@@ -335,8 +413,59 @@ const ashlandRows = [
   [5, 501, 481, 459, 390],
   [4, 414, 404, 385, 323],
 ] as const;
+// Sandstone, Greystone, Blackstone. Par, Black, Blue, White, Red.
+const stoneRows = [
+  [4, 369, 337, 297, 268],
+  [5, 518, 490, 454, 402],
+  [3, 142, 127, 100, 85],
+  [4, 383, 358, 312, 283],
+  [5, 485, 474, 430, 385],
+  [3, 200, 170, 140, 108],
+  [4, 372, 345, 297, 265],
+  [4, 359, 330, 291, 256],
+  [4, 319, 304, 267, 236],
+  [4, 351, 345, 289, 238],
+  [5, 518, 500, 444, 413],
+  [4, 384, 372, 325, 274],
+  [4, 375, 357, 326, 273],
+  [3, 140, 132, 106, 95],
+  [4, 354, 337, 304, 239],
+  [5, 491, 465, 426, 378],
+  [3, 150, 140, 106, 86],
+  [4, 343, 317, 280, 259],
+  [4, 414, 385, 357, 298],
+  [3, 160, 148, 102, 94],
+  [4, 435, 414, 355, 318],
+  [4, 349, 339, 291, 248],
+  [4, 300, 287, 247, 213],
+  [5, 541, 518, 479, 441],
+  [4, 346, 311, 275, 247],
+  [3, 140, 127, 98, 90],
+  [5, 488, 456, 409, 386],
+] as const;
+// The Links, The Meadows. Par, Blue, White, Red. Sum the hole lengths.
+const runRows = [
+  [3, 193, 177, 118],
+  [4, 331, 303, 288],
+  [3, 136, 119, 102],
+  [4, 325, 309, 290],
+  [3, 168, 137, 129],
+  [4, 257, 239, 219],
+  [3, 171, 140, 104],
+  [4, 280, 263, 250],
+  [4, 312, 296, 284],
+  [3, 123, 121, 102],
+  [3, 179, 137, 86],
+  [3, 114, 102, 94],
+  [3, 155, 137, 108],
+  [3, 152, 140, 127],
+  [3, 108, 108, 92],
+  [3, 117, 117, 101],
+  [3, 131, 108, 92],
+  [3, 107, 107, 89],
+] as const;
 const alternate11 = [499, 460, 420, 392] as const;
-type Row = readonly [number, number, number, number, number];
+type Row = readonly [number, number, number, number, number?];
 function build(source: readonly Row[], base: Card, alternate = false) {
   const table = new Map<Tee, readonly Hole[]>();
   teesFor(base).forEach((tee, i) =>
@@ -351,6 +480,8 @@ function build(source: readonly Row[], base: Card, alternate = false) {
   return table;
 }
 const published = {
+  'stone-creek-2026': build(stoneRows, stoneCard),
+  'eagle-run-2026': build(runRows, runCard),
   'eagle-hills-2026': build(rows, defaultCard),
   'tara-hills-2026': build(tara, taraCard),
   'johnny-goodman-2026': build(goodman, goodmanCard),
@@ -387,11 +518,22 @@ const practice: readonly Hole[] = (
   ] satisfies [number, number][]
 ).map(([par, yards]): Hole => ({ par, yards }));
 
+const byNine = new Map<Nine, Map<Tee, readonly Hole[]>>();
+for (const card of [stoneCard, runCard]) {
+  for (const routing of nines(card)) {
+    const ordered = new Map<Tee, readonly Hole[]>();
+    for (const [tee, rows] of published[card.version])
+      ordered.set(tee, routed({ ...card, routing }, rows));
+    byNine.set(routing, ordered);
+  }
+}
+
 export function holesFor(card: Card | undefined): readonly Hole[] {
   if (!card) return practice;
   const table =
     card.short11 && card.version === defaultCard.version ? short : published[card.version];
-  const layout = table.get(card.tee);
+  const first = openingNine(card);
+  const layout = (first ? byNine.get(first) : table)?.get(card.tee);
   if (!layout) throw new Error('Tee unavailable at this course');
   return layout;
 }

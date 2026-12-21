@@ -8,7 +8,14 @@ import { Brand } from '@/ui/Brand';
 import { Tap, Txt, styles } from '@/ui/components';
 import { ArrowRight, LocateFixed, UserRound } from '@/ui/icons';
 import { colors as c, space, radius } from '@/ui/theme';
-import { defaultCard, layout, selectCard, type Card } from '../play/yardages';
+import {
+  defaultCard,
+  layout,
+  selectCard,
+  routingLabel,
+  holesFor,
+  type Card,
+} from '../play/yardages';
 import { CoursePicker } from '../courses/CoursePicker';
 import type { Site } from '../courses/catalog';
 import { previewMaps } from '../courses/previewMaps';
@@ -74,7 +81,7 @@ export function CourseHero() {
       ? selectCard(nearest.site.card, home.tee)
       : home;
   const course = courseFor(card);
-  const count = active?.length ?? 18;
+  const count = active?.length ?? holesFor(card).length;
   const confirmed = active && cardSummary(active, true);
   const name = preview?.name ?? course.name;
   function setup(choice: Card) {
@@ -164,7 +171,7 @@ export function CourseHero() {
               ? (preview.city ? preview.city + ', NE' : 'Nebraska') + ' · Preview only'
               : course.location +
                 ' · ' +
-                (active ? roundLabel(active) : '18 holes') +
+                (active ? roundLabel(active) : (routingLabel(card, count) ?? '18 holes')) +
                 ' · Par ' +
                 layout(count, card, active?.startHole).par}
             {!preview && card && (active || profile || nearest)

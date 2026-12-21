@@ -82,10 +82,6 @@ export const previewMaps: Record<number, { photo: number; load: () => PreviewPac
     photo: require('../../../assets/previews/183501579.jpg'),
     load: () => require('../../../assets/previews/183501579.json'),
   },
-  183655347: {
-    photo: require('../../../assets/previews/183655347.jpg'),
-    load: () => require('../../../assets/previews/183655347.json'),
-  },
   183667270: {
     photo: require('../../../assets/previews/183667270.jpg'),
     load: () => require('../../../assets/previews/183667270.json'),

@@ -1,5 +1,9 @@
 # Architecture
 
+## Named nines
+
+A venue has one catalog entry, versioned card and terrain pack. For multi-nine properties, the optional starting nine selects an ordered slice of the physical holes. `siteIndex` maps the round index into that pack for both published lengths and map routes. Same-hole forecasts compare physical holes across rotations. Offline asset builders use `siteHoles` so every route contributes to relief and tree clearance even when the default card omits a nine.
+
 ## Runtime
 
 The entry point is `expo-router/entry`. `src/app/_layout.tsx` hosts an app-wide game provider and stack. The `(tabs)` group uses Expo Router’s JavaScript tabs with a custom bottom bar. Active round, event detail, history, scorecard, golfer profile and notifications sit above the tabs. The scorecard route receives an ID and resolves the record locally. A missing record renders a recovery message and back action.

@@ -6,7 +6,7 @@ from pathlib import Path
 import osmium
 import shapely as geo
 
-from course_turf import ALPHABET, PBF, catalog, encode
+from course_turf import ALPHABET, PBF, catalog, course_id, encode
 
 DEST = Path("assets/course/cartPaths.json")
 BENSON = 186260134
@@ -57,12 +57,17 @@ def build(sites):
     ways = (
         osmium.FileProcessor(PBF)
         .with_locations()
-        .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY))
+        .with_areas()
+        .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY | osmium.osm.AREA))
         .with_filter(osmium.filter.KeyFilter("leisure", "golf", "golf_cart", "motor_vehicle"))
     )
     for way in ways:
-        if way.id in indexed:
-            outlines[way.id] = geo.Polygon([(p.lon, p.lat) for p in way.nodes]).buffer(0)
+        if way.is_area():
+            key = course_id(way)
+            if key in indexed:
+                for ring in way.outer_rings():
+                    part = geo.Polygon([(p.lon, p.lat) for p in ring]).buffer(0)
+                    outlines[key] = outlines[key].union(part) if key in outlines else part
             continue
         # Benson Park uses a designated motor vehicle track network within the course.
         track = (

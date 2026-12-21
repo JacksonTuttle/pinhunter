@@ -133,7 +133,7 @@ def canopy(image, side, exclude):
     return ["".join(crowns)]
 
 
-def build(site, frame, features):
+def build(site, frame, features, *, playable_photo=None):
     key = str(site["id"])
     left, _bottom, right, top = frame
     scale = math.cos(math.radians(site["latitude"]))
@@ -212,15 +212,18 @@ def build(site, frame, features):
             "center": geo(green.centroid.x, green.centroid.y),
             "boundary": [geo(*p) for p in green.simplify(0.4).exterior.coords[:-1]],
         }
-    image = Image.open(
-        CACHE / (key + ("-naip.jpg" if key in ITEMS else ".jpg"))
-    ).convert("RGB")
+    photo = playable_photo or CACHE / (key + ("-naip.jpg" if key in ITEMS else ".jpg"))
+    image = Image.open(photo).convert("RGB")
     assert np.asarray(image.resize((32, 32))).std() > 5
     crowns = canopy(image, side, exclude)
-    resolution = 1536 if site.get("holes") else 1024
-    image.resize((resolution, resolution), Image.Resampling.LANCZOS).save(
-        DEST / (key + ".jpg"), quality=74, optimize=True
-    )
+    if playable_photo:
+        assert image.size == (4096, 4096)
+        image.save(DEST / (key + ".jpg"), quality=85, optimize=True)
+    else:
+        resolution = 1536 if site.get("holes") else 1024
+        image.resize((resolution, resolution), Image.Resampling.LANCZOS).save(
+            DEST / (key + ".jpg"), quality=74, optimize=True
+        )
     pack = {
         "area": bounds,
         "base": base,

@@ -8,7 +8,7 @@ import { colors as c, space } from '@/ui/theme';
 import { Divider, Metric, Tap, Txt, styles } from '@/ui/components';
 import { ChevronDown, ChevronUp, ChevronRight } from '@/ui/icons';
 import { distance, tee } from './geometry';
-import { holesFor, layout, teeLabel, type Hole } from './yardages';
+import { holesFor, nineLabel, layout, teeLabel, type Hole } from './yardages';
 import {
   courseIndex,
   relativeLabel,
@@ -69,7 +69,7 @@ export function Scorecard({
         return (
           <View key={start}>
             <View style={[styles.between, { marginBottom: 8, flexWrap: 'wrap' }]}>
-              <Txt variant="heading">{first + start === 0 ? 'Front nine' : 'Back nine'}</Txt>
+              <Txt variant="heading">{nineLabel(card, first + start)}</Txt>
               {subtotal.count > 0 && (
                 <Txt variant="caption" color={c.lightGold}>
                   Par {subtotal.par} · {subtotal.strokes}{' '}

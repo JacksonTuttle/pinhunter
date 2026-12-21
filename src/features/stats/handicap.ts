@@ -1,5 +1,5 @@
 import { isPersonal, maxStrokes, type Round, type Score } from '../play/golf.ts';
-import { holesFor, type Card } from '../play/yardages.ts';
+import { holesFor, nineAt, stoneCard, type Card } from '../play/yardages.ts';
 import { teeRating, type RatingSet } from './teeRatings.ts';
 
 type Rating = NonNullable<ReturnType<typeof teeRating>>;
@@ -79,12 +79,13 @@ export function estimateHandicap(rounds: readonly Round[], set: RatingSet) {
     .reverse()
     .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
   for (const round of history) {
-    const { card, date } = round;
+    const { date } = round;
+    let { card } = round;
     if (round.scores.some((score) => score.shots?.length)) {
       simulated++;
       continue;
     }
-    const rating = card && teeRating(card, set);
+    let rating = card && teeRating(card, set);
     if (!card || !rating) {
       unrated++;
       continue;
@@ -95,7 +96,11 @@ export function estimateHandicap(rounds: readonly Round[], set: RatingSet) {
       const key = card.version + '/' + card.tee;
       const queue = waiting.get(key) ?? [];
       const first = queue[0];
-      if (!first || first.startHole === round.startHole) {
+      const stone = card.version === stoneCard.version;
+      if (
+        !first ||
+        (stone ? nineAt(first.card, 0) === nineAt(card, 0) : first.startHole === round.startHole)
+      ) {
         queue.push(round);
         waiting.set(key, queue);
         unmatched++;
@@ -103,7 +108,13 @@ export function estimateHandicap(rounds: readonly Round[], set: RatingSet) {
       }
       queue.shift();
       unmatched--;
-      scores = round.startHole === 10 ? [...first.scores, ...scores] : [...scores, ...first.scores];
+      // Distinct Stone Creek nines have exactly one published 18-hole order.
+      const firstLeads = stone ? nineAt(first.card, 9) === nineAt(card, 0) : round.startHole === 10;
+      scores = firstLeads ? [...first.scores, ...scores] : [...scores, ...first.scores];
+      if (stone && firstLeads && first.card) {
+        card = first.card;
+        rating = teeRating(card, set)!;
+      }
     }
     const adjusted = adjustedScore(scores, card, rating, result.value);
     recent.unshift({

@@ -5,7 +5,7 @@ import { Sheet } from '@/ui/Sheet';
 import { colors as c, radius, space } from '@/ui/theme';
 import { courseIndex, isScored, relativeLabel, type InProgress } from './golf';
 import { cardSummary } from './scoring';
-import { holesFor } from './yardages';
+import { holesFor, nineLabel } from './yardages';
 
 type Props = {
   round: InProgress;
@@ -102,9 +102,7 @@ export function HolePicker({ round, select, close }: Props & { close: () => void
         return (
           <View key={start} style={{ gap: space.sm }}>
             <View style={[styles.between, { flexWrap: 'wrap' }]}>
-              <Txt variant="subheading">
-                {courseIndex(round, start) === 0 ? 'Front nine' : 'Back nine'}
-              </Txt>
+              <Txt variant="subheading">{nineLabel(round.card, courseIndex(round, start))}</Txt>
               <Txt variant="caption" color={c.secondary}>
                 {count} of 9 scored
               </Txt>

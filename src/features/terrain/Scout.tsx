@@ -7,10 +7,13 @@ import {
   courses,
   defaultCard,
   selectCard,
+  routeCard,
+  nineLabel,
+  nineAt,
   holesFor,
   type Card,
 } from '@/features/play/yardages';
-import { TeePicker, Eleventh } from '@/features/play/YardageGuide';
+import { TeePicker, Eleventh, NinePicker } from '@/features/play/YardageGuide';
 import { courseFor } from '@/features/play/golf';
 import { Button, Tap, Txt, Demo, Screen, styles } from '@/ui/components';
 import { ChevronLeft, ChevronRight, ChevronDown } from '@/ui/icons';
@@ -27,7 +30,8 @@ function leave() {
   else router.replace('/play');
 }
 export default function Scout() {
-  const { preview, hole, version, tee, short11 } = useLocalSearchParams<{
+  const { preview, hole, version, tee, short11, routing } = useLocalSearchParams<{
+    routing?: string;
     preview?: string;
     hole?: string;
     version?: string;
@@ -48,13 +52,15 @@ export default function Scout() {
         <Button label="Go to Play" onPress={() => router.replace('/play')} />
       </Screen>
     );
-  const card = selectCard(base ?? defaultCard, tee);
+  const card = routeCard(selectCard(base ?? defaultCard, tee), routing);
   const initialHole = Number(hole);
   return (
     <PublishedScout
       initialCard={{ ...card, short11: card.version === defaultCard.version && short11 === '1' }}
       initialHole={
-        Number.isInteger(initialHole) && initialHole >= 0 && initialHole < 18 ? initialHole : 0
+        Number.isInteger(initialHole) && initialHole >= 0 && initialHole < holesFor(card).length
+          ? initialHole
+          : 0
       }
     />
   );
@@ -70,6 +76,7 @@ function PublishedScout({ initialCard, initialHole }: { initialCard: Card; initi
   const course = courseFor(card);
   const holes = mapHoles(card);
   const h = holes[index];
+  const nine = nineAt(card, Math.max(index, 0));
   const land = holes[0]!.land;
   const feet = h ? Math.round((land.heightAt(h.pin) - land.heightAt(h.tee)) / 0.3048) : 0;
   return (
@@ -89,7 +96,7 @@ function PublishedScout({ initialCard, initialHole }: { initialCard: Card; initi
         </Tap>
         <View style={{ flex: 1 }}>
           <Txt variant="label" maxFontSizeMultiplier={1.12} color={c.lightGold}>
-            SCOUT
+            {nine ? 'SCOUT · ' + nine + (index >= 9 ? ' ' + (index - 8) : '') : 'SCOUT'}
           </Txt>
           <Txt variant="heading" maxFontSizeMultiplier={1.15}>
             {course.name}
@@ -157,6 +164,13 @@ function PublishedScout({ initialCard, initialHole }: { initialCard: Card; initi
       </View>
       {select && (
         <Sheet title="Scout a hole" close={() => setSelect(false)}>
+          <NinePicker
+            card={card}
+            select={(next) => {
+              setCard(next);
+              setIndex(0);
+            }}
+          />
           <TeePicker card={card} select={setCard} />
           <Eleventh card={card} select={setCard} />
           <Txt variant="caption" color={c.secondary}>
@@ -170,53 +184,55 @@ function PublishedScout({ initialCard, initialHole }: { initialCard: Card; initi
               setSelect(false);
             }}
           />
-          {[0, 9].map((first) => (
-            <View key={first} style={styles.group}>
-              <Txt variant="strong">{first ? 'Back nine' : 'Front nine'}</Txt>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
-                {holes.slice(first, first + 9).map((item, i) => {
-                  const n = first + i;
-                  return (
-                    <Tap
-                      key={item.way}
-                      style={[
-                        s.center,
-                        {
-                          width: '30%',
-                          paddingVertical: 7,
-                          gap: 2,
-                          backgroundColor: index === n ? c.gold : c.elevated,
-                          borderRadius: 14,
-                        },
-                      ]}
-                      accessibilityLabel={'Scout hole ' + (n + 1)}
-                      accessibilityValue={{
-                        text:
-                          card.tee +
-                          ' tees, par ' +
-                          scorecard[n]!.par +
-                          ', ' +
-                          scorecard[n]!.yards +
-                          ' yards',
-                      }}
-                      accessibilityState={{ selected: index === n }}
-                      onPress={() => {
-                        setIndex(n);
-                        setSelect(false);
-                      }}
-                    >
-                      <Txt variant="strong" color={index === n ? c.navy : c.pearl}>
-                        {n + 1}
-                      </Txt>
-                      <Txt variant="caption" color={index === n ? c.navy : c.secondary}>
-                        {scorecard[n]!.yards} yd
-                      </Txt>
-                    </Tap>
-                  );
-                })}
+          {[0, 9]
+            .filter((first) => first < holes.length)
+            .map((first) => (
+              <View key={first} style={styles.group}>
+                <Txt variant="strong">{nineLabel(card, first)}</Txt>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
+                  {holes.slice(first, first + 9).map((item, i) => {
+                    const n = first + i;
+                    return (
+                      <Tap
+                        key={item.way}
+                        style={[
+                          s.center,
+                          {
+                            width: '30%',
+                            paddingVertical: 7,
+                            gap: 2,
+                            backgroundColor: index === n ? c.gold : c.elevated,
+                            borderRadius: 14,
+                          },
+                        ]}
+                        accessibilityLabel={'Scout hole ' + (n + 1)}
+                        accessibilityValue={{
+                          text:
+                            card.tee +
+                            ' tees, par ' +
+                            scorecard[n]!.par +
+                            ', ' +
+                            scorecard[n]!.yards +
+                            ' yards',
+                        }}
+                        accessibilityState={{ selected: index === n }}
+                        onPress={() => {
+                          setIndex(n);
+                          setSelect(false);
+                        }}
+                      >
+                        <Txt variant="strong" color={index === n ? c.navy : c.pearl}>
+                          {n + 1}
+                        </Txt>
+                        <Txt variant="caption" color={index === n ? c.navy : c.secondary}>
+                          {scorecard[n]!.yards} yd
+                        </Txt>
+                      </Tap>
+                    );
+                  })}
+                </View>
               </View>
-            </View>
-          ))}
+            ))}
           <Txt variant="caption" color={c.secondary}>
             Explore freely. Scouting doesn’t change your scorecard.
           </Txt>

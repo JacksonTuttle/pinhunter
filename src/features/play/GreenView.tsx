@@ -17,7 +17,7 @@ import { OverheadPhoto } from '../terrain/OverheadPhoto';
 import { overhead } from '../terrain/overhead';
 import { initialMark, mapYards, onMap } from '../terrain/measure';
 import { MeasureButton, MeasureBar, RulerOverlay } from '../terrain/Ruler';
-import type { MappedHole, Ground } from '../terrain/land';
+import { imageryCredit, type MappedHole, type Ground } from '../terrain/land';
 import { usePlayingDistance, PlaysLikeRow, AdjustmentSummary } from './PlayingConditions';
 import { useGreenDistance, type GpsState } from './useGreenDistance';
 import { GreenNumbers, GreenSummary } from './GreenNumbers';
@@ -254,7 +254,7 @@ function GreenMap({
           }}
           maxFontSizeMultiplier={1.2}
         >
-          USDA NAIP · © OpenStreetMap contributors
+          {imageryCredit(hole.land)} · © OpenStreetMap contributors
         </Txt>
       </View>
     </>

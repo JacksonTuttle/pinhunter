@@ -15,6 +15,9 @@ import {
 import { forecast } from '../src/features/play/forecast.ts';
 import {
   defaultCard,
+  stoneCard,
+  runCard,
+  routeCard,
   taraCard,
   goodmanCard,
   cards,
@@ -98,9 +101,11 @@ test('search and optional device sorting keep playable courses and preview-only 
       bayCard,
       bensonCard,
       defaultCard,
+      runCard,
       goodmanCard,
       quarryCard,
       riverCard,
+      stoneCard,
       taraCard,
       willowCard,
     ],
@@ -127,7 +132,7 @@ test('every online hole preview fits the rotated image with a visible tee and gr
   const ids = new Set<number>();
   for (const { holes } of catalog) {
     if (!holes) continue;
-    assert.ok(holes.length === 9 || holes.length === 18);
+    assert.ok(holes.length === 9 || holes.length === 18 || holes.length === 27);
     for (const points of holes) {
       const { way, path, uri, earth } = holePreview(points);
       assert.ok(way && !ids.has(way));
@@ -141,13 +146,19 @@ test('every online hole preview fits the rotated image with a visible tee and gr
       assert.equal(new URL(earth).host, 'earth.google.com');
     }
   }
-  assert.equal(ids.size, 729);
+  assert.equal(ids.size, 774);
 });
 test('all maps fit doglegs and undo aim on all playable holes across phone sizes', () => {
-  for (const card of cards) {
+  for (const card of [
+    ...cards,
+    routeCard(stoneCard, 'Greystone'),
+    routeCard(stoneCard, 'Blackstone'),
+    routeCard(runCard, 'The Meadows'),
+  ]) {
     const holes = mapHoles(card);
-    assert.equal(new Set(holes.map((h) => h.green)).size, 18);
-    assert.equal(new Set(holes.map(earthUrl)).size, 18);
+    const expected = card.version === runCard.version ? 9 : 18;
+    assert.equal(new Set(holes.map((h) => h.green)).size, expected);
+    assert.equal(new Set(holes.map(earthUrl)).size, expected);
     holes.forEach((hole, i) => {
       const yards = layout(18, card).holes[i]!.yards;
       for (const [width, height, top] of [

@@ -1,4 +1,4 @@
-"""Build sparse visual terrain offsets near the nine published courses' routes."""
+"""Build sparse visual terrain offsets near the published courses' routes."""
 
 import json
 import math
@@ -20,10 +20,10 @@ def courses():
     # Read the exact reference mesh, including its raster-centre correction.
     code = """
     import { cards, courses } from './src/features/play/yardages.ts';
-    import { mapHoles } from './src/features/terrain/land.ts';
+    import { siteHoles } from './src/features/terrain/land.ts';
     import { scenery } from './src/features/terrain/mesh.ts';
     console.log(JSON.stringify(cards.map(card => {
-      const holes = mapHoles(card);
+      const holes = siteHoles(card);
       const land = holes[0].land, n = land.gridSize - 1;
       const reference = Array.from({length:n+1}, (_,j) =>
         Array.from({length:n+1}, (_,i) => land.heightAt({

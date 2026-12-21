@@ -39,6 +39,7 @@ import {
   type RoundViewport,
 } from '../play/geometry';
 import {
+  imageryCredit,
   type MappedHole,
   earthUrl,
   separation,
@@ -647,8 +648,7 @@ function MapView({
           style={{ fontSize: 10, textAlign: 'center', maxWidth: '100%' }}
           color="#DFE7EC"
         >
-          {hole.land.preview && !hole.land.preview.naip ? 'USGS imagery' : 'USDA NAIP'} · USGS 3DEP
-          · © OpenStreetMap contributors
+          {imageryCredit(hole.land)} · USGS 3DEP · © OpenStreetMap contributors
         </Txt>
       </View>
       {showPin && (
@@ -796,7 +796,10 @@ function MapView({
             {hole.land.preview
               ? 'Public aerial photography and USGS elevation with OpenStreetMap routes, buildings and water where mapped. Tree positions are estimated from the image. Tree and building heights are illustrative. Routes and green positions are approximate. No verified scorecard or daily pins.'
               : hole.land.scenery
-                ? 'September 2025 USDA aerial photography over USGS terrain. Tree locations are estimated from imagery. Water and building footprints are approximate and heights are illustrative. Tees change published lengths only. The mapped green center is not the daily pin.'
+                ? (imageryCredit(hole.land) === 'USGS imagery'
+                    ? 'USGS imagery'
+                    : 'September 2025 USDA aerial photography') +
+                  ' over USGS terrain. Tree locations are estimated from imagery. Water and building footprints are approximate and heights are illustrative. Tees change published lengths only. The mapped green center is not the daily pin.'
                 : 'September 2025 USDA aerial photography over USGS terrain. Trees and buildings are estimated from 2016 lidar and mapped footprints. Water edges and channel widths are approximate. Features may have changed or be missing. The route, tee and flag positions are approximate. Changing tees changes scorecard yards only. Aiming and shots are simulated.'}
           </Txt>
           <Tap

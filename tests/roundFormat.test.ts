@@ -18,7 +18,14 @@ import {
   type InProgress,
 } from '../src/features/play/golf.ts';
 import { cardSummary } from '../src/features/play/scoring.ts';
-import { cards, defaultCard, holesFor, layout, teesFor } from '../src/features/play/yardages.ts';
+import {
+  cards,
+  defaultCard,
+  nines,
+  holesFor,
+  layout,
+  teesFor,
+} from '../src/features/play/yardages.ts';
 import { breakdown } from '../src/features/stats/metrics.ts';
 import { decode, initialProgress } from '../src/services/progress.ts';
 
@@ -74,7 +81,8 @@ test('name-only profiles and older profiles with tee preferences both round trip
 });
 
 test('both nines use the published holes and add up to the whole course on every tee', () => {
-  for (const base of cards)
+  // Named nines start at 1 and have their own routing tests.
+  for (const base of cards.filter((card) => !nines(card).length))
     for (const tee of teesFor(base)) {
       const card = { ...base, tee };
       const full = layout(18, card);

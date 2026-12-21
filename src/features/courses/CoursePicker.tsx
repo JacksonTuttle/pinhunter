@@ -16,7 +16,7 @@ import { Sheet } from '@/ui/Sheet';
 import { Button, Tap, Txt, styles } from '@/ui/components';
 import { Check, ChevronRight, Flag, LocateFixed, MapPin, Search } from '@/ui/icons';
 import { colors as c, space } from '@/ui/theme';
-import type { Card } from '../play/yardages';
+import { venueLabel, type Card } from '../play/yardages';
 import { findCourses, type Coordinates, type Site } from './catalog';
 
 function open(url: string) {
@@ -162,7 +162,7 @@ export function CoursePicker({
                   accessibilityValue={{
                     text:
                       (site.card
-                        ? '18 holes'
+                        ? venueLabel(site.card)
                         : site.holes
                           ? site.holes.length + ' holes, 2D and 3D preview'
                           : '2D and 3D course overview') +
@@ -182,9 +182,7 @@ export function CoursePicker({
                     <Txt variant="caption" color={c.secondary}>
                       {site.city ? site.city + ' · ' : ''}
                       {site.card
-                        ? scoutOnly
-                          ? 'Scout · 18 holes'
-                          : 'Play · 18 holes'
+                        ? (scoutOnly ? 'Scout · ' : 'Play · ') + venueLabel(site.card)
                         : site.holes
                           ? '2D / 3D · ' + site.holes.length + ' holes'
                           : '2D / 3D overview'}

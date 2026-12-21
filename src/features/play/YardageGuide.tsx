@@ -2,7 +2,20 @@ import { Alert, Linking, StyleSheet, View } from 'react-native';
 import { Tap, Txt, styles, Options } from '@/ui/components';
 import { ExternalLink } from '@/ui/icons';
 import { colors as c } from '@/ui/theme';
-import { type Card, type Tee, courses, teesFor, holesFor, layout, teeLabel } from './yardages';
+import {
+  type Card,
+  type Tee,
+  courses,
+  teesFor,
+  holesFor,
+  layout,
+  teeLabel,
+  nines,
+  openingNine,
+  nineAt,
+  routeCard,
+  runCard,
+} from './yardages';
 
 const swatch: Partial<Record<Tee, string>> = {
   Black: '#03090F',
@@ -12,6 +25,18 @@ const swatch: Partial<Record<Tee, string>> = {
   Green: '#54B583',
   Red: '#EE6359',
 };
+
+export function NinePicker({ card, select }: { card: Card; select: (card: Card) => void }) {
+  const first = openingNine(card);
+  if (!first) return null;
+  return (
+    <Options
+      options={nines(card)}
+      selected={first}
+      onSelect={(name) => select(routeCard(card, name))}
+    />
+  );
+}
 
 export function TeePicker({
   card,
@@ -125,7 +150,7 @@ export function YardageGuide({
   card,
   select,
   chooseShort,
-  count = 18,
+  count = holesFor(card).length,
   startHole = 1,
 }: {
   card: Card;
@@ -171,6 +196,12 @@ export function YardageGuide({
         Published lengths from each tee. Daily tee markers and pin positions can change. Check
         today’s setup on the course.
       </Txt>
+      {card.version === runCard.version && openingNine(card) === 'The Links' && (
+        <Txt variant="caption" color={c.secondary}>
+          The Links totals here add up the individual holes. The printed card lists different
+          totals.
+        </Txt>
+      )}
       {select && <TeePicker card={card} select={select} />}
       {card.version === 'eagle-hills-2026' &&
         (count === 18 || startHole === 10) &&
@@ -186,6 +217,9 @@ export function YardageGuide({
         .filter((start) => start < count)
         .map((start) => (
           <View key={start}>
+            {nineAt(card, start + startHole - 1) && (
+              <Txt variant="strong">{nineAt(card, start + startHole - 1)}</Txt>
+            )}
             {line('Hole', ['Par', ...tees], true)}
             {columns[0]!.holes
               .slice(start, start + 9)

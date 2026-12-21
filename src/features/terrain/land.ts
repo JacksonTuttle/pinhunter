@@ -2,7 +2,18 @@ import { goodmanRoutes } from './goodmanRoutes.ts';
 import { goodmanElevation } from './goodmanElevation.ts';
 import { taraRoutes } from './taraRoutes.ts';
 import { taraElevation } from './taraElevation.ts';
-import { courses, type Card } from '../play/yardages.ts';
+import stoneMap from '../../../assets/course/stone-creek.json' with { type: 'json' };
+import runMap from '../../../assets/course/eagle-run.json' with { type: 'json' };
+import {
+  courses,
+  runCard,
+  stoneCard,
+  nines,
+  routed,
+  openingNine,
+  type Nine,
+  type Card,
+} from '../play/yardages.ts';
 import { outlines } from '../courses/outlines.ts';
 import { decodeHeights, routeLines, type MapPack } from './mapPack.ts';
 import { courseRelief } from './courseRelief.ts';
@@ -115,6 +126,13 @@ export function groundSurface(
 export const eagle = surface(courses['eagle-hills-2026'].id, eagleBounds, elevation);
 export const { area, gridSize, heightAt } = eagle;
 export type Land = typeof eagle;
+
+export function imageryCredit(land: Land) {
+  const usgs = land.preview
+    ? !land.preview.naip
+    : land.id === courses['river-wilds-2026'].id || land.id === courses['quarry-oaks-2026'].id;
+  return usgs ? 'USGS imagery' : 'USDA NAIP';
+}
 export const goodman = surface(
   courses['johnny-goodman-2026'].id,
   { west: -96.078, north: 41.205, longitude: 0.023, latitude: 0.017, width: 1929.3, depth: 1888.0 },
@@ -180,7 +198,10 @@ function publishedMap(version: Card['version'], pack: CoursePack) {
     buildings,
   });
   const lines = routeLines(outlines[courses[version].id] ?? [], greens);
-  if (lines.length !== 18 || lines.some((line) => !line.green || line.boundary.length < 3))
+  if (
+    lines.length !== (version === stoneCard.version ? 27 : 18) ||
+    lines.some((line) => !line.green || line.boundary.length < 3)
+  )
     throw new Error('Incomplete course map: ' + version);
   return { land, holes: mappedRoutes(land, lines) };
 }
@@ -191,7 +212,11 @@ export const { land: bay, holes: bayHoles } = publishedMap('bay-hills-2026', bay
 export const { land: ashland, holes: ashlandHoles } = publishedMap('ashland-2026', ashlandMap);
 export const { land: river, holes: riverHoles } = publishedMap('river-wilds-2026', riverMap);
 export const { land: quarry, holes: quarryHoles } = publishedMap('quarry-oaks-2026', quarryMap);
+export const { land: stone, holes: stoneHoles } = publishedMap('stone-creek-2026', stoneMap);
+export const { land: run, holes: runHoles } = publishedMap('eagle-run-2026', runMap);
 const layouts = {
+  'stone-creek-2026': stoneHoles,
+  'eagle-run-2026': runHoles,
   'river-wilds-2026': riverHoles,
   'quarry-oaks-2026': quarryHoles,
   'eagle-hills-2026': holes,
@@ -202,7 +227,17 @@ const layouts = {
   'bay-hills-2026': bayHoles,
   'ashland-2026': ashlandHoles,
 } satisfies Record<Card['version'], typeof holes>;
-export const mapHoles = (card?: Card) => (card ? layouts[card.version] : holes);
+export const siteHoles = (card: Card) => layouts[card.version];
+const byNine = new Map<Nine, readonly MappedHole[]>();
+for (const card of [stoneCard, runCard])
+  for (const routing of nines(card))
+    byNine.set(routing, routed({ ...card, routing }, siteHoles(card)));
+
+export function mapHoles(card?: Card) {
+  if (!card) return holes;
+  const first = openingNine(card);
+  return first ? byNine.get(first)! : siteHoles(card);
+}
 export type MappedHole = (typeof holes)[number];
 
 export function along(h: MappedHole, fraction: number): Ground {

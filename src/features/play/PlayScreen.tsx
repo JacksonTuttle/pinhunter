@@ -8,11 +8,21 @@ import { Section, Button, Options, Tap, Txt, styles } from '@/ui/components';
 import { MapPin, Globe, ChevronRight } from '@/ui/icons';
 import { colors as c, space } from '@/ui/theme';
 import { CoursePicker } from '../courses/CoursePicker';
-import { mapHoles } from '../terrain/land';
+import { imageryCredit, mapHoles } from '../terrain/land';
 import { CoursePortrait } from '../terrain/OverheadPhoto';
 import { Sheet } from '@/ui/Sheet';
-import { cards, defaultCard, selectCard, layout, teeLabel, type Card } from './yardages';
-import { TeePicker, YardageGuide } from './YardageGuide';
+import {
+  cards,
+  defaultCard,
+  selectCard,
+  layout,
+  teeLabel,
+  nines,
+  nineAt,
+  runCard,
+  type Card,
+} from './yardages';
+import { NinePicker, TeePicker, YardageGuide } from './YardageGuide';
 import { courseFor, courseIndex, relativeLabel, roundLabel, startRound } from './golf';
 import { PlaysLikePreference } from './PlayingConditions';
 import { cardSummary } from './scoring';
@@ -55,13 +65,17 @@ function RoundSetup({ home }: { home: Card }) {
   const { top } = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
   const compact = height < 720;
-  const count = active?.length ?? (format === 'Full 18' ? 18 : 9);
-  const startHole = active ? (active.startHole ?? 1) : format === 'Back 9' ? 10 : 1;
-  const opening = active ? courseIndex(active, active.index) : startHole - 1;
-  const frontOnly = count === 9 && startHole === 1;
+  const [stoneLength, setStoneLength] = useState<'9 holes' | '18 holes'>('18 holes');
   const { fromHome } = useLocalSearchParams<{ fromHome?: string }>();
   const requested = cards.find((candidate) => candidate.version === fromHome);
   const [selection, select] = useState(() => (requested ? selectCard(requested, home.tee) : home));
+  const named = nines(selection).length > 0;
+  const justNine = selection.version === runCard.version;
+  const full = named ? !justNine && stoneLength === '18 holes' : format === 'Full 18';
+  const count = active?.length ?? (full ? 18 : 9);
+  const startHole = active ? (active.startHole ?? 1) : !named && format === 'Back 9' ? 10 : 1;
+  const opening = active ? courseIndex(active, active.index) : startHole - 1;
+  const frontOnly = count === 9 && startHole === 1;
   // Consume the Home action once, even if this tab was already mounted.
   useFocusEffect(
     useCallback(() => {
@@ -80,10 +94,12 @@ function RoundSetup({ home }: { home: Card }) {
         hole: String(choice.version === card.version ? opening : 0),
         version: choice.version,
         tee: choice.tee,
+        routing: choice.routing,
         short11: choice.short11 ? '1' : '0',
       },
     });
   const { par, yards } = layout(count, card, startHole);
+  const portrait = mapHoles(active ? active.card : card)[opening]!;
   const completed = active && cardSummary(active, true);
   function start(testMode: boolean) {
     showPrompt(false);
@@ -103,7 +119,7 @@ function RoundSetup({ home }: { home: Card }) {
         contentContainerStyle={{ paddingBottom: 30 }}
       >
         <View style={{ backgroundColor: c.navy, overflow: 'hidden' }}>
-          <CoursePortrait hole={mapHoles(active ? active.card : card)[opening]!} />
+          <CoursePortrait hole={portrait} />
           <LinearGradient
             style={StyleSheet.absoluteFill}
             colors={['#04101BBB', '#04101B40', c.navy]}
@@ -151,6 +167,25 @@ function RoundSetup({ home }: { home: Card }) {
                   : 'Ready to tee off'}
               </Txt>
             </View>
+          ) : named ? (
+            <View style={{ gap: space.sm }}>
+              {!justNine && (
+                <Options
+                  options={['9 holes', '18 holes'] as const}
+                  selected={stoneLength}
+                  onSelect={setStoneLength}
+                />
+              )}
+              <Txt variant="strong">
+                {justNine ? 'Choose a nine' : count === 18 ? 'Starting nine' : 'Play 9 holes'}
+              </Txt>
+              <NinePicker card={card} select={select} />
+              {count === 18 && (
+                <Txt variant="caption" color={c.secondary}>
+                  Holes 10–18 · {nineAt(card, 9)}
+                </Txt>
+              )}
+            </View>
           ) : (
             <Options
               options={['Front 9', 'Back 9', 'Full 18'] as const}
@@ -196,7 +231,7 @@ function RoundSetup({ home }: { home: Card }) {
             </View>
           )}
           <Txt variant="caption" color={c.secondary}>
-            USDA NAIP · USGS · © OpenStreetMap contributors
+            {imageryCredit(portrait.land)} · USGS terrain · © OpenStreetMap contributors
           </Txt>
         </View>
       </ScrollView>

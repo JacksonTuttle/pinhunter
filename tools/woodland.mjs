@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import Jimp from 'jimp-compact';
 import { distanceToHole } from '../src/features/play/greenDistance.ts';
 import { cards, courses } from '../src/features/play/yardages.ts';
-import { mapHoles } from '../src/features/terrain/land.ts';
+import { siteHoles } from '../src/features/terrain/land.ts';
 import { inside } from '../src/features/terrain/polygon.ts';
 import { turfTexture, pathTexture } from '../src/features/terrain/turf.ts';
 
@@ -128,7 +128,7 @@ function classify(holes, image) {
 
 const output = {};
 for (const card of cards) {
-  const holes = mapHoles(card);
+  const holes = siteHoles(card);
   if (!holes[0].land.scenery) continue;
   const stem = card.version.replace(/-\d{4}$/, '');
   const photo = await Jimp.read('assets/course/' + stem + '.jpg');

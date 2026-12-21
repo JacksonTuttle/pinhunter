@@ -34,6 +34,8 @@ function nine(day: number, back: boolean, card = defaultCard, extra = 0): Round 
 test('ratings match the published layouts and each allocation uses all 18 stroke indexes', () => {
   // Published yardage totals, in tee order, for the rated editions.
   const yards: Record<Card['version'], number[]> = {
+    'stone-creek-2026': [6253, 5900, 5194, 4543],
+    'eagle-run-2026': [2173, 1983, 1784],
     'eagle-hills-2026': [6515, 5934, 5282, 4615],
     'tara-hills-2026': [6160, 5633, 5225, 4879],
     'johnny-goodman-2026': [6928, 6522, 5786, 4791],
@@ -49,7 +51,10 @@ test('ratings match the published layouts and each allocation uses all 18 stroke
     for (const [i, tee] of courses[version].tees.entries()) {
       const card = { version, tee, short11: false };
       assert.equal(layout(18, card).yards, yards[version][i]);
-      assert.ok(ratingSets.some((set) => teeRating(card, set)));
+      assert.equal(
+        ratingSets.some((set) => teeRating(card, set)),
+        version !== 'eagle-run-2026',
+      );
       for (const set of ratingSets) {
         const rating = teeRating(card, set);
         if (!rating) continue;
@@ -63,7 +68,7 @@ test('ratings match the published layouts and each allocation uses all 18 stroke
       }
     }
   }
-  assert.deepEqual(counts, { Men: 34, Women: 24 });
+  assert.deepEqual(counts, { Men: 37, Women: 25 });
   const gold: Card = { ...defaultCard, tee: 'Gold' };
   assert.equal(teeRating(gold, 'Men')?.course, 66.5);
   assert.equal(teeRating(gold, 'Women')?.course, 70.9);

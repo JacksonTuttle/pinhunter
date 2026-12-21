@@ -186,7 +186,7 @@ The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pix
 7. On Eagle Hills 1, save a **Demo shot** left of the fairway, advance from Score, then finish and save the test nine. In **Stats → Miss patterns**, expect one left miss in the demo chart and no personal fairway entry. With personal results in the same filter, open **Demo shot patterns**. Correct the miss to right on the saved card, clear the green answer and reload. Expect only the corrected fairway result for that hole.
 8. Check a green-only miss, an all-hit target, a **Miss only** result and unanswered holes. Change length and period. Check default target selection, both miss counts and enlarged text on a compact phone. For older shots without accuracy answers check GPS precedence, close calls, deliberate clears and separate simulation totals in [accuracy tests](../tests/accuracy.test.ts).
 
-[Automated coverage](../tests/shotAccuracy.test.ts) includes all 162 playable holes, adjacent and split fairways, angle of approach, eligibility, storage and confirmed percentages. Windows touch-browser checks used isolated test scores and simulated landings. Physical map alignment remains unverified.
+[Automated coverage](../tests/shotAccuracy.test.ts) includes all 207 playable holes, adjacent and split fairways, angle of approach, eligibility, storage and confirmed percentages. Windows touch-browser checks used isolated test scores and simulated landings. Physical map alignment remains unverified.
 
 ## Phase 3 preview
 
@@ -221,7 +221,7 @@ On Windows the initial implementation was checked with Node 24, the automated su
 3. Scout Eagle Hills 7. Toggle 2D and 3D, select the flag and rotate a full circle at different pitches. Check the base on the same green. Test touch aiming, 2D reset, 3D pan and zoom, rotation, camera presets, Reduce Motion and scoring with a failed renderer.
 4. Mark left and short, switch to a hit, toggle off, record a miss without direction, correct another answer and reload. Check GIR alone on par 3. Confirm historical diagonals remain in the chart.
 5. Open a fresh bag and check 14 names, a putter and empty personal carries. Replace 5-wood with 7-wood. Check that Driver is excluded. Remove a club, add a custom one, reject a duplicate and test 0, 501, blank and valid carry. Save, reload and confirm earlier shot names and a previous short bag stay intact. Try manual aim and measuring with all carries blank. Check cancel, reset, Profile and Stats. Repeat with the keyboard and large text on a small iPhone.
-6. `tests/coursePacks.test.ts` checks both map transforms, green picking from 36 angles per hole, all 729 catalog route transforms, catalog sorting, Tara Hills and Johnny Goodman yardages, forecasting boundaries and bag validation. A browser geolocation override tests the UI, while on-device permission prompts, GPU performance and field accuracy require physical testing.
+6. `tests/coursePacks.test.ts` checks both map transforms, green picking from 36 angles per hole, all 774 catalog route transforms, catalog sorting, Tara Hills and Johnny Goodman yardages, forecasting boundaries and bag validation. A browser geolocation override tests the UI, while on-device permission prompts, GPU performance and field accuracy require physical testing.
 
 ## Omaha-area rounds and course overviews
 
@@ -243,7 +243,7 @@ On Windows the initial implementation was checked with Node 24, the automated su
 1. Scout Johnny Goodman Hole 1 with location denied. From the default map golfer, choose Measure. Expect about 254 yards to the target and 100 left, with the Blue scorecard still showing 375. Open the distance bar and compare the demo 3-wood carry of 260. Save a custom 254-yard club and repeat.
 2. Choose a 125-yard approach. Switch between 2D and 3D, change the camera, then tap and drag the marker. Check the same point stays on the ground and the scene remains visible after resizing. Stop measuring, move the golfer, measure again and switch holes. The ruler should close. Confirm no changes to a saved round.
 3. In a published round, use a simulated browser position on Johnny Goodman Hole 1 at 41.197057, −96.067788 with 4 m accuracy. Start GPS and measure. Move to 41.1969, −96.0676. The first distance changes, the second stays fixed. Simulate poor accuracy or expiry and verify that no ruler or distance remains visible. Recover, score and advance. Check that the next hole has no target, and the local snapshot has no position or target.
-4. Exercise 320 × 568, larger text and reduced motion. Check target adjustment with VoiceOver on device. [Automated coverage](../tests/measure.test.ts) checks route crossings, map bounds, projections, club comparisons and GPS updates across the nine playable courses.
+4. Exercise 320 × 568, larger text and reduced motion. Check target adjustment with VoiceOver on device. [Automated coverage](../tests/measure.test.ts) checks route crossings, map bounds, projections, club comparisons and GPS updates across the eleven playable courses.
 
 ## Landing zone and club carry
 
@@ -296,3 +296,11 @@ On Windows the initial implementation was checked with Node 24, the automated su
 1. In an isolated test session, reject local writes while changing putts in continuous entry. Verify a single visible **Retry save** and a separate **Next hole**. Retry once while storage is still unavailable. Restore writes and retry in place. Reload and verify the putt count.
 2. Repeat during final review of a test round. Force a failed **Finish & save**, then restore writes and retry. Verify a single completed card and no active draft on reload. [Repository tests](../tests/progress.test.ts) cover retries and write ordering.
 3. Force renderer initialization to fail with tee yardages expanded at 320 × 568. Verify the heading clears GPS and Caddie. Reach 2D, retry and Earth by scrolling. Check Score and return to 2D with the same round. Repeat on larger screens.
+
+## Omaha first-release coverage
+
+1. Search Omaha for Benson Park, Stone Creek and Eagle Run. Check one playable result per property, including with cached maps offline. Check Benson Park's four tees and the transition to hole 10.
+2. At Stone Creek try each starting nine for both 9 and 18 holes. Compare yards with the [course notes](COURSE_DATA.md#omaha-first-release-courses). Switch tees and check the second nine in the yardage guide. Switch nines in Scout without changing Play. Check both map modes and the landing and remaining distances.
+3. In a test round jump across the turn, interrupt play and resume. Check the selected nine, hole, tee, scores, shot history and visit order. Finish a nine, reopen its scorecard and check corrections. Try repeating the same nine and playing two different nines for the handicap estimate with personal rounds.
+4. Check The Links and The Meadows separately. Both use 1–9. Check par 32 and par 27, the Links yardage note and that neither is included in handicap estimates. Try an old Eagle Run preview link.
+5. On device, compare GPS with measured distances and check turn alignment and visibility in bright sun. Test physical recovery and airplane mode separately from browser reloads.

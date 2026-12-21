@@ -16,7 +16,14 @@ import { useCameraGestures } from '../terrain/useCameraGestures';
 import { MapSteps } from '../terrain/MapSteps';
 import { bounded, cameraFrame, degrees, type Camera } from '../terrain/camera';
 import { mapYards } from '../terrain/measure';
-import { interpolate, separation, terrainScale, type Land, type Ground } from '../terrain/land';
+import {
+  imageryCredit,
+  interpolate,
+  separation,
+  terrainScale,
+  type Land,
+  type Ground,
+} from '../terrain/land';
 
 export function CourseOverview({ land, top }: { land: Land; top: number }) {
   const { width: east, depth: south } = land.area;
@@ -299,9 +306,9 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
               '×. Elevation readings stay unscaled.'}
         </Txt>
         <Txt variant="caption" color={c.secondary}>
-          {land.preview && !land.preview.naip ? 'USGS imagery' : 'USDA NAIP'} · USGS terrain · ©
-          OpenStreetMap contributors. Water, buildings, trees and rough are approximate. Bunker
-          depth, grass height and building heights are illustrative.
+          {imageryCredit(land)} · USGS terrain · © OpenStreetMap contributors. Water, buildings,
+          trees and rough are approximate. Bunker depth, grass height and building heights are
+          illustrative.
           {land.paths.length > 0 && ' Cart paths are approximate and may be incomplete.'}
         </Txt>
       </View>

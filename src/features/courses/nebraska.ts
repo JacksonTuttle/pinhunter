@@ -1,4 +1,4 @@
-// © OpenStreetMap contributors, ODbL 1.0. Named course ways via Geofabrik.
+// © OpenStreetMap contributors, ODbL 1.0. Course ways and Stone Creek relation via Geofabrik.
 // Way, name, approximate center latitude and longitude, optional city.
 export const nebraska: readonly [number, string, number, number, string?][] = [
   [445234120, 'Ainsworth Municipal Golf Course', 42.563, -99.99195, 'Ainsworth'],
@@ -37,7 +37,7 @@ export const nebraska: readonly [number, string, number, number, string?][] = [
   [682327570, 'Dismal River Club', 41.85766, -101.27526],
   [1391589839, 'Eagle Hills Academy Golf Course', 41.15923, -95.99054, 'Papillion'],
   [184522769, 'Eagle Hills Golf Course', 41.15634, -95.99645, 'Papillion'],
-  [183655347, 'Eagle Run Golf Course', 41.289, -96.11486],
+  [183655347, 'Eagle Run Golf Course', 41.28855, -96.11486],
   [445788600, 'Elk Creek Country Club', 40.19469, -98.06491],
   [296308069, 'Elkhorn Acres Golf Course', 41.94237, -97.20747, 'Stanton'],
   [510396215, 'Elkhorn Ridge Golf Course', 41.26901, -96.22742, 'Omaha'],
@@ -121,6 +121,7 @@ export const nebraska: readonly [number, string, number, number, string?][] = [
   [1350305109, 'Southern Hills Golf Club', 40.54628, -98.43791, 'Hastings'],
   [188169177, 'Spring Lake Golf Course', 41.22132, -95.93773, 'Omaha'],
   [187631201, 'Steve Hogan Golf Course', 41.31587, -95.95074, 'Omaha'],
+  [15670884, 'Stone Creek Golf Course', 41.31382, -96.16672, 'Omaha'],
   [183933317, 'Sunset Valley Country Club', 41.2379, -96.05718],
   [587940759, 'Superior Country Club', 40.06401, -98.05914],
   [262583184, 'Syracuse Country Club', 40.66438, -96.19129],

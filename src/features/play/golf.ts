@@ -1,7 +1,7 @@
 import type { Direction, AccuracyReview } from './accuracy.ts';
 import type { GpsShot } from './gpsShots.ts';
 import { checkPenalty, validCounts, type ShotCounts } from './shortGame.ts';
-import { courses, defaultCard, holesFor, type Card } from './yardages.ts';
+import { courses, defaultCard, holesFor, routingLabel, nines, type Card } from './yardages.ts';
 import type { Point } from './geometry.ts';
 export interface DemoShot {
   club: string;
@@ -79,6 +79,8 @@ export function courseIndex(round: Round, scoreIndex: number) {
 
 export function roundLabel(round: Round | InProgress) {
   const count = 'length' in round ? round.length : round.scores.length;
+  const named = routingLabel(round.card, count);
+  if (named) return named;
   return count === 18 ? 'Full 18' : round.startHole === 10 ? 'Back 9' : 'Front 9';
 }
 
@@ -132,6 +134,8 @@ export function startRound(
   startHole: 1 | 10 = 1,
 ): InProgress {
   if (length === 18 && startHole !== 1) throw new Error('Full rounds start on hole 1');
+  if ((startHole === 10 && nines(selected).length) || length > holesFor(selected).length)
+    throw new Error('Choose an available nine for this course');
   const card = length === 9 && startHole === 1 ? { ...selected, short11: false } : selected;
   return {
     card,

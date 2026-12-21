@@ -1,4 +1,4 @@
-import type { Card, Tee } from '../play/yardages.ts';
+import { openingNine, routed, type Card, type Tee } from '../play/yardages.ts';
 
 export const ratingSets = ['Men', 'Women'] as const;
 export type RatingSet = (typeof ratingSets)[number];
@@ -11,7 +11,46 @@ type Edition = {
 
 // Published 18-hole ratings and stroke allocation by hole. See docs/COURSE_DATA.md.
 // Never substitute a different tee or rating set for a missing row.
-const editions: Record<Card['version'], Edition> = {
+const stoneOrder = [
+  7, 3, 8, 1, 4, 5, 2, 6, 9, 6, 1, 3, 5, 9, 2, 4, 7, 8, 5, 8, 3, 2, 9, 1, 4, 6, 7,
+];
+// The club publishes an allocation per nine. Alternate odd and even
+// indexes for the local 18-hole estimate, keeping each nine's ranking.
+function stoneEdition(card: Card): Edition {
+  const first = openingNine(card);
+  const order = routed(card, stoneOrder).map((rank, i) => rank * 2 - (i < 9 ? 1 : 0));
+  if (first === 'Greystone')
+    return {
+      order,
+      tees: {
+        Black: { Men: [70.7, 124] },
+        Blue: { Men: [69.4, 117] },
+        White: { Men: [66, 108] },
+        Red: { Women: [66.8, 110] },
+      },
+    };
+  if (first === 'Blackstone')
+    return {
+      order,
+      tees: {
+        Black: { Men: [70.6, 125] },
+        Blue: { Men: [68.8, 117] },
+        White: { Men: [65.7, 106] },
+        Red: { Women: [67.5, 108] },
+      },
+    };
+  return {
+    order,
+    tees: {
+      Black: { Men: [70.3, 124] },
+      Blue: { Men: [68.6, 118] },
+      White: { Men: [65.5, 107] },
+      Red: { Women: [66.8, 110] },
+    },
+  };
+}
+
+const editions: Record<Exclude<Card['version'], 'stone-creek-2026' | 'eagle-run-2026'>, Edition> = {
   'eagle-hills-2026': {
     tees: {
       Black: { Men: [71.7, 125] },
@@ -99,7 +138,8 @@ const editions: Record<Card['version'], Edition> = {
 
 export function teeRating(card: Card, set: RatingSet) {
   if (card.short11) return;
-  const edition = editions[card.version];
+  if (card.version === 'eagle-run-2026') return;
+  const edition = card.version === 'stone-creek-2026' ? stoneEdition(card) : editions[card.version];
   const pair = edition.tees[card.tee]?.[set];
   if (!pair) return;
   const [course, slope] = pair;

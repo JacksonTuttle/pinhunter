@@ -1,6 +1,9 @@
-// © OpenStreetMap contributors, ODbL 1.0. Course way → holes in order.
+// © OpenStreetMap contributors, ODbL 1.0. Course ID → holes in order.
 // Each entry contains a hole way and alternating latitude / longitude pairs.
+import { omahaRoutes } from './omahaRoutes.ts';
+
 export const outlines: Partial<Record<number, number[][]>> = {
+  ...omahaRoutes,
   '59139107': [
     [
       1193647421, 40.891994, -98.345604, 40.890642, -98.345752, 40.88915, -98.345797, 40.888268,
