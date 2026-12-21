@@ -16,6 +16,15 @@ The [internal preview](https://docs.expo.dev/tutorial/eas/internal-distribution-
 3. Open the completed build link on the registered iPhone and choose **Install**. Keep this link private. If iOS asks, follow [Expo’s Developer Mode instructions](https://docs.expo.dev/guides/ios-developer-mode/) under **Settings → Privacy & Security**, restart and confirm on the phone.
 4. Launch **PinHunter** while online for the first time. Follow the [offline checks](TESTING.md#standalone-iphone-preview) before relying on it for a round. Later changes require a new build. Install it over the existing preview to preserve local scores. Register new devices before building for them.
 
+## Test GPS at a park
+
+1. Open **Home → profile icon → GPS Test → Start GPS**. Allow precise location while using PinHunter. Wait for the accuracy reading in an open area.
+2. At a landmark, tap **Set pin here**. Walk 50–100 yards away. **To pin** should increase.
+3. Tap **Mark start** and walk back. **From start** should increase as **To pin** decreases. The arrows use north at the top of the screen. Within GPS uncertainty, expect a dash and no arrow.
+4. Tap **Finish shot** to freeze the straight-line estimate. **Stop GPS** or Back clears the session. No scorecard or saved shot is created. The test works without a course or a connection to your computer.
+
+The preview profile sets `EXPO_PUBLIC_GPS_TEST=1` for this tool. Leave it unset for production. Regular rounds keep their course checks and never offer simulated shots in this build.
+
 ## At the course
 
 - Maps, personal scoring, round recovery and club settings use local data. Your Expo Go and browser saves stay separate. Removing the app can erase the preview’s local scores and backup.

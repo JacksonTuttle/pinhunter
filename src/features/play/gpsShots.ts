@@ -1,6 +1,6 @@
 import { mapYards } from '../terrain/measure.ts';
 import type { Ground, MappedHole } from '../terrain/land.ts';
-import { maxAgeMs, maxErrorMeters } from './greenDistance.ts';
+import { accuracyYards, maxAgeMs, maxErrorMeters } from './gpsFix.ts';
 import { landingResult, results, type Result, type ShotEstimate } from './shotAccuracy.ts';
 import { shotHints, type ShotHints } from './shotHints.ts';
 
@@ -68,7 +68,7 @@ export function measureShot(
   )
     return null;
   const yards = Math.round(mapYards(start.position, end.position, hole));
-  const errorYards = Math.ceil((start.accuracy + end.accuracy) / 0.9144);
+  const errorYards = accuracyYards(start.accuracy + end.accuracy);
   if (yards <= errorYards || yards > 1200) return null;
   return {
     club,

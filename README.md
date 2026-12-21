@@ -120,6 +120,12 @@ Start or resume a round on a published course to open GPS. If you stop it during
 
 Distances disappear when a reading is 15 seconds old, reports more than 10 m uncertainty or falls over 100 m from the selected route. Check the hole number if you are off the route. **Score** works without a fix. Closing the score sheet restarts the watch. **Stop GPS** returns to the tee plan. This never enables demo shots. Leaving the screen or backgrounding the app pauses updates. No position history is saved or shared with the caddie.
 
+## Test GPS away from a course
+
+In development and the [internal iPhone preview](docs/IPHONE_PREVIEW.md#test-gps-at-a-park), open **Home → profile icon → GPS Test → Start GPS**. At a landmark, tap **Set pin here**. Walk 50–100 yards away, tap **Mark start** and walk back. Compare **From start** and **To pin**, then tap **Finish shot**. The arrows point relative to north. Distance and direction disappear inside the combined GPS uncertainty.
+
+**Stop GPS** or leave the screen to clear the test. It never changes a round, handicap or stats.
+
 ## Track a GPS shot
 
 1. Choose **Play → Start round** or **Resume round**. In development, choose **No, use GPS** when prompted. Resuming from Home, Stats or History also opens GPS for on-course rounds. Reloading saved progress alone does not start tracking.

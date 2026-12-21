@@ -140,6 +140,13 @@ The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pix
 3. Choose **No, use GPS** for a new development round. On a release build use **Start round** and verify the prompt is absent. Test denied permission and an accepted position. Check **Score** works, **Stop GPS** opens the tee plan and no demo shot can be added. Resume via Play, Home, Stats or History when available. Verify no watch before the explicit resume and one watch afterward. A stored development flag must never enable test shots in release.
 4. With large text, reduced motion and VoiceOver check Scout, the mode choices, dismissal, course selection, Start and Resume. Double-tap Start round. In development verify the prompt stays open with no draft or location request. Double-tap a mode choice and verify just one draft. See [round format tests](../tests/roundFormat.test.ts).
 
+## Off-course GPS Test
+
+- In development and the [internal preview](IPHONE_PREVIEW.md#test-gps-at-a-park), open GPS Test from Profile with a saved active round. Confirm the watch starts only on **Start GPS**. Check denied permission, retry, accuracy worse than 10 m and a reading aged 15 seconds. Hide live estimates and block new marks until a good fix arrives.
+- Follow the park walk. Check the north-up direction and both yardages. Motion inside the combined error must hide the arrow and block finishing. A finished result stays fixed until the next start. Check clearing the pin separately.
+- Background and return. Confirm updates pause and wait for a fresh reading. Stop or leave, reopen and check that all marks and results are gone. Confirm the saved round, stats and handicap are unchanged.
+- At that same park, a normal round must reject the off-course reading. An internal release must never offer demo shots. In a production export with the preview flag unset, look for no Profile entry and verify that opening `/gps-test` returns to Profile without starting location.
+
 ## GPS shots and social testing
 
 1. For the isolated GPS rehearsal open the development route `/shot-practice`. Mark Tee, finish at Left rough, mark another club and finish at Green. Check estimated results and verify the local snapshot is untouched on exit. Repeat on a compact viewport.

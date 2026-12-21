@@ -54,6 +54,7 @@ The stroke cap is a demo input constraint. The decoder resolves each round’s o
 - Serialized writes prevent an older slow write from replacing newer progress. A failed write can be retried. The final snapshot replaces the active round with one history record. Only a successful write closes review. An abrupt process kill before the write completes can still lose the newest change.
 - Builds predating optional carries can read numeric bags only. Keep the current decoder when testing a device with saved blank carries. Do not clear progress on a downgrade.
 - Builds with the earlier GPS allowlist reject shots containing the new categorical estimates. Keep the updated reader when working with these saves.
+- Profile’s GPS Test keeps the start, pin and shot estimate in memory only. It never writes a shot, a draft or a preference.
 - A saved GPS shot stores combined uncertainty. No device fix, per-fix accuracy, location timestamp or permission state enters the snapshot. Restarting a round from storage requires a fresh GPS opt-in.
 - The snapshot has no remote backup, transaction log or multi-device merge. Do not store credentials, location history or other sensitive records here.
 - Before a schema change, test a versioned decoder against older fixtures, migrate a copy, validate and read back the new snapshot before retiring the old key. Freeze the v1 hole definitions or migrate past scores first.

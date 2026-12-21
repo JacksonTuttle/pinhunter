@@ -8,6 +8,7 @@
       "distribution": "internal",
       "developmentClient": false,
       "environment": "preview",
+      "env": { "EXPO_PUBLIC_GPS_TEST": "1" },
       "node": "24.24.0",
       "autoIncrement": true,
       "ios": {

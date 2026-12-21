@@ -8,16 +8,8 @@ import {
   type MappedHole,
 } from '../terrain/land.ts';
 import { distance, type Point } from './geometry.ts';
-import type { Coordinates } from '../courses/catalog.ts';
-
-export interface Fix extends Coordinates {
-  accuracy: number | null;
-  timestamp: number;
-}
-
-export const maxAgeMs = 15_000;
-export const maxErrorMeters = 10;
-const yardsPerMeter = 1 / 0.9144;
+import { accuracyYards, positionReading, type Fix } from './gpsFix.ts';
+export { maxAgeMs, maxErrorMeters, type Fix } from './gpsFix.ts';
 
 function distanceToHole(position: Ground, hole: MappedHole) {
   let closest = Infinity;
@@ -117,20 +109,9 @@ export function demoGreen(hole: MappedHole, ball: Point, yards: number): GreenYa
 }
 
 export function greenReading(hole: MappedHole, fix: Fix, now: number) {
-  const { latitude, longitude, accuracy, timestamp } = fix;
-  if (!Number.isFinite(timestamp) || timestamp > now || now - timestamp >= maxAgeMs)
-    return { status: 'stale' } as const;
-  if (
-    accuracy === null ||
-    !Number.isFinite(accuracy) ||
-    accuracy <= 0 ||
-    accuracy > maxErrorMeters ||
-    !Number.isFinite(latitude) ||
-    Math.abs(latitude) > 90 ||
-    !Number.isFinite(longitude) ||
-    Math.abs(longitude) > 180
-  )
-    return { status: 'weak' } as const;
+  const reading = positionReading(fix, now);
+  if (reading.status !== 'ready') return reading;
+  const { latitude, longitude, accuracy, timestamp } = reading.fix;
   const position = localPoint(hole.land, longitude, latitude);
   if (distanceToHole(position, hole) > 100) return { status: 'away' } as const;
   const { edges, front, center, back } = mappedGreen(hole, position);
@@ -141,7 +122,7 @@ export function greenReading(hole: MappedHole, fix: Fix, now: number) {
     timestamp,
     edges,
     accuracy,
-    errorYards: Math.ceil(accuracy * yardsPerMeter),
+    errorYards: accuracyYards(accuracy),
     front,
     center,
     back,

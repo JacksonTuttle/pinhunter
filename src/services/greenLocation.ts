@@ -1,6 +1,6 @@
 import * as Location from 'expo-location';
 import { Platform } from 'react-native';
-import type { Fix } from '@/features/play/greenDistance';
+import type { Fix } from '@/features/play/gpsFix';
 
 type Problem = 'denied' | 'unavailable';
 // The caller owns one foreground subscription and may stop while permission is pending.

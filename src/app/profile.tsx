@@ -1,6 +1,7 @@
 import { GolferStyle } from '@/features/terrain/Golfer';
 import { router } from 'expo-router';
-import { Bell, ChevronRight } from '@/ui/icons';
+import { gpsTestEnabled } from '@/features/profile/gpsTestEnabled';
+import { Bell, ChevronRight, LocateFixed } from '@/ui/icons';
 import { useGame } from '@/services/GameProvider';
 import { View } from 'react-native';
 import { handicapLabel } from '@/features/profile/profile';
@@ -44,6 +45,23 @@ export default function Profile() {
           <Txt>Save your display name and optional handicap. You can play without an account.</Txt>
           <Button label="Set up profile" onPress={() => router.push('/edit-profile')} />
         </View>
+      )}
+      {gpsTestEnabled && (
+        <Tap
+          accessibilityLabel="GPS Test"
+          accessibilityHint="Measure a shot anywhere without starting a round."
+          style={styles.row}
+          onPress={() => router.push('/gps-test')}
+        >
+          <LocateFixed size={20} color={c.gold} />
+          <View style={{ flex: 1 }}>
+            <Txt variant="strong">GPS Test</Txt>
+            <Txt variant="caption" color={c.secondary}>
+              Measure a shot anywhere
+            </Txt>
+          </View>
+          <ChevronRight size={18} color={c.lightGold} />
+        </Tap>
       )}
       <HandicapRow />
       <View style={styles.line} />
