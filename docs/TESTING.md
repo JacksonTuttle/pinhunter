@@ -147,6 +147,13 @@ The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pix
 - Background and return. Confirm updates pause and wait for a fresh reading. Stop or leave, reopen and check that all marks and results are gone. Confirm the saved round, stats and handicap are unchanged.
 - At that same park, a normal round must reject the off-course reading. An internal release must never offer demo shots. In a production export with the preview flag unset, look for no Profile entry and verify that opening `/gps-test` returns to Profile without starting location.
 
+## GPS play, Scout and woodland
+
+1. In Scout, open [Quarry Oaks 9](previews/quarry-woods.png). Check the woods left of the path, shaded ground and clear tee, green and landing lanes from Hole and Player views. Tap two different landing spots. The golfer stays put. Check both distances, club, camera gestures and a 2D switch. Use **Move golfer here**, then remeasure. On an overview, set the start and end, add a target, switch views and clear the measurement.
+2. Start a GPS round. Test a valid [Eagle Hills tee position](previews/gps-play.png) in the browser with simulated location. The golfer follows movement in Ball and Player. A manual camera stays put. Measure a target, start tracking, lose GPS, recover, switch views and check that one watch and the same shot start remain. Open Score and verify the watch pauses. Reject off-route readings. Repeat with a compact display and reduced motion.
+3. Change the suggested club. Finish and choose **Save & start next**, then finish the approach. Check the two independent summaries, fairway and GIR suggestions. Undo and try again with a skipped stroke. A first measured stroke numbered two cannot supply a fairway result. Never save the missing distance. Review chips, sand and penalties manually. Inspect both local snapshots for coordinates and timestamps.
+4. On an iPhone, repeat with real locations. Check battery use, memory and frame time at Quarry Oaks, follow after locking, a manual camera, successful re-entry and an offline hole change. The screenshots above are browser checks only.
+
 ## GPS shots and social testing
 
 1. For the isolated GPS rehearsal open the development route `/shot-practice`. Mark Tee, finish at Left rough, mark another club and finish at Green. Check estimated results and verify the local snapshot is untouched on exit. Repeat on a compact viewport.

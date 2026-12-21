@@ -24,6 +24,71 @@ function leafTag(x: number, y: number, z: number) {
   return 5 + (a * 1024 + b * 32 + c + 0.5) / 32768;
 }
 
+// Shared lighting, root-based camera clearance and shade for dense stands.
+// A narrow trunk and a staggered, irregular crown cost 16 vertices instead of 45.
+export const woodlandVertices = 16;
+export const woodlandTriangles = 23;
+export function woodlandTree(
+  vertex: Vertex,
+  triangle: Triangle,
+  x: number,
+  y: number,
+  z: number,
+  h: number,
+) {
+  const phase = x * 0.79 + z * 1.41;
+  const radius = Math.min(9.3, h * 0.57) * (1 + 0.12 * Math.sin(phase));
+  const fork = vertex(x, y + h * 0.55, z, 6.2, x, z);
+  for (let i = 0; i < 3; i++) {
+    const angle = phase + (2 * Math.PI * i) / 3;
+    const v = vertex(
+      x + 0.36 * Math.cos(angle),
+      y - 0.6,
+      z + 0.36 * Math.sin(angle),
+      6.15 + i * 0.1,
+      x,
+      z,
+    );
+    triangle(fork, v, i === 2 ? fork + 1 : v + 1);
+  }
+  const top = vertex(
+    x + radius * 0.19 * Math.cos(phase),
+    y + h,
+    z + radius * 0.2 * Math.sin(phase),
+    leafTag(0, 1, 0),
+    x,
+    z,
+  );
+  const base = vertex(x, y + h * 0.22, z, leafTag(0, -1, 0), x, z);
+  for (let ring = 0; ring < 2; ring++) {
+    for (let i = 0; i < 5; i++) {
+      const angle = phase + ((i + 0.46 * ring) * Math.PI * 2) / 5;
+      const dx = Math.cos(angle),
+        dz = Math.sin(angle);
+      const r = radius * (1 - 0.16 * ring + 0.15 * Math.sin(phase + i * 3.7 + ring));
+      const rise = 0.43 + 0.34 * ring + 0.09 * Math.sin(angle * 3.4);
+      const up = ring ? 0.52 : -0.36;
+      const horizontal = Math.sqrt(1 - up * up);
+      const v = vertex(
+        x + dx * r,
+        y + rise * h,
+        z + dz * r,
+        leafTag(dx * horizontal, up, dz * horizontal),
+        x,
+        z,
+      );
+      const next = i === 4 ? v - 4 : v + 1;
+      if (ring === 0) triangle(base, next, v);
+      else {
+        triangle(top, v, next);
+        triangle(v - 5, v, next - 5);
+        triangle(v, next, next - 5);
+      }
+    }
+  }
+  return radius;
+}
+
 export function tree(
   vertex: Vertex,
   triangle: Triangle,

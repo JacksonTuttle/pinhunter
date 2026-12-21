@@ -98,6 +98,7 @@ export function groundSurface(
   const grass = playingSurface(id, area, edge, displayHeightAt);
   const detail = courseRelief(id, area, edge);
   return {
+    id,
     area,
     gridSize,
     heightAt,

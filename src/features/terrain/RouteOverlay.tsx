@@ -16,6 +16,7 @@ interface Props {
   frame: Pick<Frame, 'project'>;
   hole: MappedHole;
   position: Ground;
+  hidePlayer?: boolean;
   aim?: Ground;
   traces?: Traces;
   club?: string;
@@ -31,6 +32,7 @@ export function RouteOverlay({
   fitHeight,
   hole,
   position,
+  hidePlayer,
   aim,
   traces,
   club,
@@ -160,14 +162,14 @@ export function RouteOverlay({
             <Circle cx={end.x} cy={end.y} r={2.8} fill="#FFDF90" stroke="#132826" />
           </>
         )}
-        {start.visible && !player && (
+        {!hidePlayer && start.visible && !player && (
           <>
             <Ellipse cx={start.x + 1} cy={start.y + 3} rx={8} ry={3.5} fill="#041C1AA6" />
             <Circle cx={start.x} cy={start.y} r={5} fill="#D5DEDB" stroke="#1B2A29" />
             <Circle cx={start.x - 0.8} cy={start.y - 1} r={3.6} fill="white" />
           </>
         )}
-        {start.visible && player && (
+        {!hidePlayer && start.visible && player && (
           <>
             <Ellipse cx={start.x + 1} cy={start.y + 1} rx={8} ry={2.5} fill="#07180999" />
             <Circle cx={start.x} cy={start.y - 5} r={6} fill="#D5DEDB" stroke="#1B2A29" />
@@ -181,7 +183,7 @@ export function RouteOverlay({
         locations={[0, 0.15, 0.28, 0.67, 1]}
         style={StyleSheet.absoluteFill}
       />
-      {start.visible && !player && (
+      {!hidePlayer && start.visible && !player && (
         <CourseGolfer
           ball={start}
           height={fitHeight}

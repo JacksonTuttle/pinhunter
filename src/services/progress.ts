@@ -3,7 +3,7 @@ import { validBag, type Club } from '../features/play/bag.ts';
 import { validProfile, type GolferProfile } from '../features/profile/profile.ts';
 import { validMiss, validReview } from '../features/play/accuracy.ts';
 import { maxBeyondCenter } from '../features/play/geometry.ts';
-import { validGpsShot } from '../features/play/gpsShots.ts';
+import { validGpsSequence } from '../features/play/gpsShots.ts';
 import { validCounts } from '../features/play/shortGame.ts';
 import { holesFor, isCard, type Hole } from '../features/play/yardages.ts';
 import { adjustmentModes, type AdjustmentMode } from '../features/play/playsLike.ts';
@@ -67,7 +67,7 @@ function validScore(score: Score, { yards, par }: Hole, mapped: boolean) {
       (mapped &&
         Array.isArray(score.gpsShots) &&
         score.gpsShots.length <= maxStrokes &&
-        score.gpsShots.every(validGpsShot))) &&
+        validGpsSequence(score.gpsShots))) &&
     (score.shots === undefined ||
       (Array.isArray(score.shots) &&
         score.shots.every(

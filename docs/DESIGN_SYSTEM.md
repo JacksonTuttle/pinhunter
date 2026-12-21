@@ -99,7 +99,7 @@ Label the selected tee with its published name and a highlighted border. Display
 
 Use a solid cyan stroke for the planned shot and a dashed gold stroke for a possible miss. Show text for the leading direction, sample size and uncertainty in Caddie. Keep the toggle and scoring controls available without requiring a drag or a gesture.
 
-In the [GPS view](previews/green-gps.png), give the center reading priority, keep front and back alongside it, and show units and device accuracy. Use a blue marker and a fine line to the outlined green. Remove demo overlays. Replace all three numbers with dashes if the reading fails quality checks. Keep Stop GPS and Score reachable.
+In [3D GPS play](previews/gps-play.png) (simulated browser position), give the center reading priority, keep front and back alongside it, and show units and device accuracy. Use the golfer in 3D and a blue accuracy marker in 2D. When measuring, keep both legs visible and give the center reading a single row that opens the full green summary. Keep tracking available alongside the ruler. Remove demo overlays. Replace all three numbers with dashes if the reading fails quality checks. Keep Stop GPS and Score reachable.
 
 Use a champagne crosshair with a 64-point drag area for [Measure](previews/measure.png). The solid first leg ends at the target. A dashed line runs from there to the green center. Keep estimates and the nearest carry in a fixed bar below the map. The expanded bar shows available layups and the carry difference. Treat demo club data and device accuracy as separate labels.
 

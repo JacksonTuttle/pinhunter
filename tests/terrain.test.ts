@@ -32,6 +32,7 @@ import {
   flyover,
   greenRelief,
   greenView,
+  gpsBallView,
   overview,
   preset,
   transition,
@@ -53,6 +54,28 @@ import {
   totals,
 } from '../src/features/play/golf.ts';
 import { decode, initialProgress } from '../src/services/progress.ts';
+
+test('GPS ball framing keeps the player and flag clear of controls and preserves ground picking', () => {
+  for (const [width, height, top] of [
+    [320, 312, 0],
+    [375, 350, 20],
+    [430, 630, 59],
+  ] as const) {
+    for (const card of cards)
+      for (const hole of mapHoles(card))
+        for (const fraction of [0, 0.5, 0.8, 0.95]) {
+          const ball = along(hole, fraction);
+          const pose = gpsBallView(hole, ball, hole.pin, width, height, top);
+          const frame = cameraFrame(pose, width, height, top);
+          const player = frame.project(ball),
+            flag = frame.project(hole.pin);
+          assert.ok(player.visible && flag.visible);
+          assert.ok(player.y < height - 90 && flag.y >= top + 99);
+          const hit = frame.pick(player.x, player.y);
+          assert.ok(hit && separation(ball, hit) < 1);
+        }
+  }
+});
 
 test('five-yard aim controls use the same shot plane and bounds as the aerial', () => {
   assert.equal(adjustmentDirection('activate'), undefined);

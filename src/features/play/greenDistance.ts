@@ -11,7 +11,7 @@ import { distance, type Point } from './geometry.ts';
 import { accuracyYards, positionReading, type Fix } from './gpsFix.ts';
 export { maxAgeMs, maxErrorMeters, type Fix } from './gpsFix.ts';
 
-function distanceToHole(position: Ground, hole: MappedHole) {
+export function distanceToHole(position: Ground, hole: MappedHole) {
   let closest = Infinity;
   for (let i = 1; i < hole.path.length; i++) {
     const a = hole.path[i - 1]!,

@@ -249,7 +249,7 @@ function HoleDetails({ scores, first }: { scores: Score[]; first: number }) {
             )}
             {score.gpsShots?.map((item, n) => (
               <Txt key={'gps' + n} variant="caption" color={c.mint}>
-                GPS shot {n + 1} · {item.club} · {item.yards} yd ±{item.errorYards}
+                GPS shot {item.stroke ?? n + 1} · {item.club} · {item.yards} yd ±{item.errorYards}
               </Txt>
             ))}
             {score.shots?.map((item, n) => (

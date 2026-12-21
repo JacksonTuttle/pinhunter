@@ -2,7 +2,15 @@ import { eagle, goodman, clamp } from './land.ts';
 import { canopyShade, grassRoots, pathTexture, relief, turfTexture } from './turf.ts';
 import { buildings as eagleBuildings } from './buildings.ts';
 import { crowns } from './relief.ts';
-import { tree, treeTriangles, treeVertices } from './trees.ts';
+import woodland from '../../../assets/course/woodland.json' with { type: 'json' };
+import {
+  woodlandTree,
+  woodlandTriangles,
+  woodlandVertices,
+  tree,
+  treeTriangles,
+  treeVertices,
+} from './trees.ts';
 import { goodmanBuildings, goodmanCrowns, taraBuildings, taraCrowns } from './neighborhoods.ts';
 import { eagleWater, goodmanWater, taraWater } from './water.ts';
 
@@ -13,6 +21,8 @@ export function scenery(land: typeof eagle) {
     return { buildings: goodmanBuildings, crowns: goodmanCrowns, water: goodmanWater };
   return { buildings: taraBuildings, crowns: taraCrowns, water: taraWater };
 }
+
+const stands: Record<number, string> = woodland;
 
 // One draw call for ground, water, estimated roofs and vegetation.
 export function terrain(land = eagle) {
@@ -31,6 +41,8 @@ export function terrain(land = eagle) {
   let vertexCount = n * n;
   const roofCorners = buildings.reduce((count, [, pts]) => count + pts.length / 2, 0);
   const roofIndices = buildings.reduce((count, [, , faces]) => count + faces.length, 0);
+  const forest = land.preview ? '' : (stands[land.id] ?? '');
+  const count = forest.length / 5;
   const trees = clusters.join('');
   const treeCount = trees.length / 5;
   const skySides = 4;
@@ -45,6 +57,7 @@ export function terrain(land = eagle) {
       waterVertices.length / 7 +
       roofCorners * 5 +
       roofIndices +
+      count * woodlandVertices +
       treeCount * treeVertices) *
       6,
   );
@@ -57,6 +70,7 @@ export function terrain(land = eagle) {
       waterFaces.length / 3 +
       roofCorners * 6 +
       roofIndices * 4 +
+      count * woodlandTriangles * 3 +
       treeCount * treeTriangles * 3,
   );
   let index = 0;
@@ -244,6 +258,14 @@ export function terrain(land = eagle) {
     const h = parseInt(trees[i + 4]!, 36);
     const y = surfaceAt({ x, z });
     const radius = tree(material, tri, x, y, z, h);
+    shade(x, z, h, radius);
+  }
+  // Roots were classified offline and quantized to 36² positions per axis.
+  for (let i = 0; i < forest.length; i += 5) {
+    const x = (parseInt(forest.slice(i, i + 2), 36) * area.width) / 1295;
+    const z = (parseInt(forest.slice(i + 2, i + 4), 36) * area.depth) / 1295;
+    const h = parseInt(forest[i + 4]!, 36);
+    const radius = woodlandTree(material, tri, x, surfaceAt({ x, z }), z, h);
     shade(x, z, h, radius);
   }
   // Two intersecting clusters per root give grass a silhouette from every

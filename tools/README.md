@@ -37,3 +37,7 @@ uv run @packages python tools/recent_aerials.py --playable
 ```
 
 The command takes bounds from each checked-in JSON file and caches the 4,096-pixel USDA NAIP mosaic and optimized JPEG under `.expo/coverage`. Check the resulting `<course-slug>.jpg` against the routes before copying it into `assets/course`. Use a fresh cache if the bounds or source items change.
+
+## Woodland for published courses
+
+From the repository root, run `node tools/woodland.mjs` after changing a published aerial, route or exclusion layer. It reads the existing JPEGs with the installed `jimp-compact` decoder and writes only `assets/course/woodland.json`. No download or runtime photo analysis is needed. Review [the coverage limits](../docs/COURSE_DATA.md#estimated-woodland) and run `node --test tests/trees.test.ts`.

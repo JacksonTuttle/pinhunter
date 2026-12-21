@@ -1,7 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { GpsTracker } from './GpsTracker';
-import type { InProgress } from './golf';
+import { courseIndex, type InProgress } from './golf';
+import { useGame } from '@/services/GameProvider';
+import { golfer } from '@/data/mock';
+import { closestCarry } from './bag';
+import { Explorer } from '../terrain/Explorer';
 import { Pressable, View, StyleSheet } from 'react-native';
 import Svg, { Circle, Path, Polygon } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,13 +15,13 @@ import { Sheet } from '@/ui/Sheet';
 import { colors as c } from '@/ui/theme';
 import { OverheadPhoto } from '../terrain/OverheadPhoto';
 import { overhead } from '../terrain/overhead';
-import { initialMark, onMap } from '../terrain/measure';
+import { initialMark, mapYards, onMap } from '../terrain/measure';
 import { MeasureButton, MeasureBar, RulerOverlay } from '../terrain/Ruler';
 import type { MappedHole, Ground } from '../terrain/land';
 import { usePlayingDistance, PlaysLikeRow, AdjustmentSummary } from './PlayingConditions';
 import { useGreenDistance, type GpsState } from './useGreenDistance';
 import { GreenNumbers, GreenSummary } from './GreenNumbers';
-import { maxAgeMs, maxErrorMeters } from './greenDistance';
+import { greenEdges, maxAgeMs, maxErrorMeters } from './greenDistance';
 
 const statusText = {
   locating: 'Finding your position…',
@@ -56,8 +60,9 @@ export function GreenInfo({
         pin can move. Tap the center marker or the green yardages to see them up close.
       </Txt>
       <Txt color={c.secondary}>
-        Measure from your position to a bunker or layup spot. Tap the map or drag the target, then
-        open the yardages for club and layup options.
+        Tap a layup spot or drag the target to see the distance there and the shot left to center.
+        Switch between 3D and 2D without ending your shot. In 3D, Ball and Player follow your walk.
+        Drag the camera to look around.
       </Txt>
       <Txt color={c.secondary}>
         Your position stays on this screen. GPS pauses when you leave it. No location history is
@@ -80,7 +85,9 @@ function GreenMap({
   mark,
   move,
   inspectGreen,
+  recorded,
 }: {
+  recorded: boolean;
   mark: Ground | null;
   move: (p: Ground) => void;
   inspectGreen: () => void;
@@ -192,7 +199,7 @@ function GreenMap({
           )}
         </Svg>
       </View>
-      {live && mark && (
+      {live && (
         <Pressable
           accessible={false}
           style={StyleSheet.absoluteFill}
@@ -204,7 +211,7 @@ function GreenMap({
       )}
       {live && (
         <Tap
-          accessibilityLabel="Check green distances"
+          accessibilityLabel={recorded ? 'Aim at green center' : 'Check green distances'}
           accessibilityValue={{ text: 'GPS, approximately ' + live.center + ' yards to center' }}
           style={{
             position: 'absolute',
@@ -257,6 +264,8 @@ export function GreenView({
   round,
   hole,
   paused,
+  flat,
+  switchView,
   onTracking,
   score,
   stop,
@@ -264,6 +273,8 @@ export function GreenView({
   round: InProgress;
   hole: MappedHole;
   paused: boolean;
+  flat: boolean;
+  switchView: () => void;
   onTracking: (active: boolean) => void;
   score: () => void;
   stop: () => void;
@@ -274,37 +285,73 @@ export function GreenView({
   const { reading, retry } = useGreenDistance(hole, paused);
   const live = reading.status === 'ready' ? reading : null;
   const estimate = usePlayingDistance(hole.land, live?.position, hole.pin, live?.center ?? 0);
+  const { data } = useGame();
+  const bag = data.bag ?? golfer.clubs;
+  const leg = mark && live ? Math.round(mapYards(live.position, mark, hole)) : 0;
+  const targetEstimate = usePlayingDistance(hole.land, live?.position, mark ?? undefined, leg);
+  const approachClub = live?.edges.onGreen
+    ? bag.find((item) => /putter/i.test(item.name))
+    : closestCarry(bag, estimate?.adjusted ?? live?.center ?? 0);
+  const club = mark ? closestCarry(bag, targetEstimate?.adjusted ?? leg) : approachClub;
+  const recorded = !!round.scores[round.index]?.gpsShots?.length;
   const [showGreen, setShowGreen] = useState(false);
   if (!live && showGreen) setShowGreen(false);
   const inspectGreen = () => setShowGreen(true);
+  const aim = (point: Ground) => {
+    if (recorded && greenEdges(point, hole.pin, hole.boundary, hole.bearing)?.onGreen)
+      setMark(null);
+    else setMark(point);
+  };
+  const flag = () => (recorded ? setMark(null) : inspectGreen());
   return (
     <View style={styles.screen}>
-      <View
-        style={{ flex: 1, overflow: 'hidden' }}
-        onLayout={(e) => {
-          const { width, height } = e.nativeEvent.layout;
-          setSize({ width, height });
-        }}
-      >
-        {size.width > 0 && size.height > 0 && (
-          <GreenMap
-            key={live ? 'ready' : 'waiting'}
-            mark={mark}
-            move={setMark}
-            inspectGreen={inspectGreen}
-            {...size}
-            top={top}
-            hole={hole}
-            reading={reading}
-          />
-        )}
-      </View>
+      {!flat ? (
+        <Explorer
+          hole={hole}
+          index={courseIndex(round, round.index)}
+          top={top}
+          gps={{
+            player: live,
+            recorded,
+            mark: live ? mark : null,
+            move: aim,
+            inspect: flag,
+            club: club?.name,
+          }}
+          exit={switchView}
+        />
+      ) : (
+        <View
+          style={{ flex: 1, overflow: 'hidden' }}
+          onLayout={(e) => {
+            const { width, height } = e.nativeEvent.layout;
+            setSize({ width, height });
+          }}
+        >
+          {size.width > 0 && size.height > 0 && (
+            <GreenMap
+              key={live ? 'ready' : 'waiting'}
+              mark={mark}
+              move={aim}
+              recorded={recorded}
+              inspectGreen={flag}
+              {...size}
+              top={top}
+              hole={hole}
+              reading={reading}
+            />
+          )}
+          <Tap accessibilityLabel="Switch to 3D" onPress={switchView} style={s.mode}>
+            <Txt variant="strong">3D</Txt>
+          </Tap>
+        </View>
+      )}
       {live && mark && (
         <MeasureBar
           hole={hole}
           from={live.position}
           mark={mark}
-          move={setMark}
+          move={aim}
           close={() => setMark(null)}
         />
       )}
@@ -320,9 +367,9 @@ export function GreenView({
             }}
             onPress={inspectGreen}
           >
-            <View style={[styles.between, { paddingTop: 14 }]}>
+            <View style={[styles.between, { minHeight: mark ? 44 : 30 }]}>
               <Txt variant="label" color={c.lightGold}>
-                GREEN · EST. YD
+                {mark ? 'Center ≈' + reading.center + ' yd' : 'GREEN · EST. YD'}
               </Txt>
               <View style={[styles.row, { gap: 5 }]}>
                 <LocateFixed size={14} color={c.mint} />
@@ -332,7 +379,7 @@ export function GreenView({
                 <ChevronRight size={16} color={c.secondary} />
               </View>
             </View>
-            <GreenNumbers yards={reading} fixed />
+            {!mark && <GreenNumbers yards={reading} fixed />}
           </Tap>
         ) : (
           <>
@@ -359,9 +406,15 @@ export function GreenView({
           </>
         )}
         {live && !mark && <PlaysLikeRow estimate={estimate} center />}
-        <View style={mark && live ? { display: 'none' } : undefined}>
-          <GpsTracker onTracking={onTracking} round={round} hole={hole} mark={live} />
-        </View>
+        <GpsTracker
+          onTracking={onTracking}
+          round={round}
+          hole={hole}
+          mark={live}
+          suggested={club?.name}
+          approach={approachClub?.name}
+          resetTarget={() => setMark(null)}
+        />
         <View style={[styles.row, { gap: 12 }]}>
           <View style={{ flex: 1 }}>
             <Button label="Stop GPS" secondary onPress={stop} />
@@ -381,6 +434,15 @@ export function GreenView({
   );
 }
 const s = StyleSheet.create({
+  mode: {
+    position: 'absolute',
+    left: 14,
+    bottom: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: c.overlay,
+    borderRadius: 22,
+  },
   credits: { position: 'absolute', left: 14, right: 14, bottom: 8, alignItems: 'center' },
   panel: {
     borderTopWidth: StyleSheet.hairlineWidth,

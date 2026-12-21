@@ -198,3 +198,9 @@ The device accuracy radius excludes map and green outline errors. Positions must
 The [ruler](../src/features/terrain/measure.ts) uses the same WGS84 scale as green distances. The solid segment starts at the map golfer or current accepted GPS fix. The dashed segment ends at the mapped centroid. The two segments can add up to more than the direct distance, and they may differ from published yardage. Tee colors change the scorecard only. Check the starting point visually in Scout.
 
 The initial target leaves 100 yards or half the direct distance, whichever is smaller. If the route has no suitable crossing, the initial marker sits halfway along the straight line. Presets place a point on the mapped path. The path conveys no information about the safety, condition or playability of the landing area. No GPS history or shot is stored.
+
+## Estimated woodland
+
+[Quarry Oaks 9](previews/quarry-woods.png) illustrates extra canopy derived offline from the aerials already in `assets/course`. The six published courses using aerial canopy estimates share the [generator](../tools/woodland.mjs). The three lidar courses and preview packs keep their existing trees. The source photography and map credits above apply unchanged.
+
+The classifier samples dark, locally varied foliage near routes. In brighter imagery it also requires an existing nearby crown. Exclusions cover mapped short turf, cart paths, roofs, water, sand, greens and an 11 m route buffer. Unmapped features and shadows can cause errors. Each five-character base-36 record holds two coordinates scaled to 0–1295 and an illustrative height in metres. The extra trees share the terrain draw call and shadow mask. No tree changes elevation readings, shot picking or scoring. The apparent density and clearances need field checks.

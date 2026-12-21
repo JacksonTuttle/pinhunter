@@ -50,6 +50,8 @@
 - [x] Recover from unavailable scorecard and map links, correct miss instructions and separate demo labels from saved activity.
 - [x] Add visible selection marks, adaptable score rows, map adjustments, delayed loading states and selective feedback. Track the remaining device checks in the [interaction follow-up](UI_UX_AUDIT.md#interaction-follow-up).
 - [x] Show confirmed progress on Home, distinguish single results from trends, and carry Stats filters into History. Pilot [compact headers](UI_UX_AUDIT.md#personal-screens) on Home, Stats, History and Profile.
+- [x] Follow reliable GPS positions in 3D, keep measurements and tracking across 2D switches, suggest a club and support a continuous shot sequence with skipped strokes.
+- [x] Measure both legs by tapping on a numbered Scout hole or setting the endpoints in an overview. Add offline woodland estimates to the six imagery-based playable courses.
 - [x] Test real GPS anywhere from Profile in development and internal previews. Check a temporary pin, distance, direction and shot result without writing a round.
 - [x] Start and resume published rounds in GPS, isolate test mode in development and support start and finish marks, GPS shot summaries, confirmed results, separate club totals and a no-location rehearsal.
 - [x] Restore a validated local backup on request, archive the damaged original and guard edits to profile, bag and events.
@@ -79,5 +81,6 @@
 - [ ] Define strokes gained baselines, dispersion confidence and training outcome metrics. Evaluate club choices and aim simulations with held-out rounds.
 - [ ] Prototype measured and estimated replay overlays. Require explicit provenance in exported highlights.
 - [x] Link the Expo project, configure an internal iPhone preview and verify bundled course imagery and fonts locally.
-- [ ] Complete Apple enrollment and device registration, sign and install the first preview, and run the [standalone iPhone checks](TESTING.md#standalone-iphone-preview).
+- [x] Complete Apple enrollment and device registration, sign and install the first internal preview.
+- [ ] Finish the [standalone iPhone checks](TESTING.md#standalone-iphone-preview).
 - [ ] Review privacy disclosures, accessibility and TestFlight feedback with the owner before public release.

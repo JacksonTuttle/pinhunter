@@ -20,6 +20,7 @@ export interface Camera {
   player?: number;
   lens?: number;
   headerLift?: number;
+  offsetY?: number;
   greenOrbit?: number;
   focus: Ground;
   yaw: number;
@@ -137,6 +138,33 @@ export function preset(h: MappedHole, stop: Stop, ball: Ground = h.tee, target =
   );
 }
 
+// GPS has controls above and below the terrain. Fit both points in the available
+// strip using the projection itself so the flag, picking rays and golfer stay aligned.
+export function gpsBallView(
+  hole: MappedHole,
+  position: Ground,
+  target: Ground,
+  width: number,
+  height: number,
+  top: number,
+): Camera {
+  const camera = preset(hole, 'Ball', position, target);
+  const { project } = cameraFrame({ ...camera, headerLift: 0 }, width, height, top);
+  const ball = project(position);
+  const pin = project(hole.pin);
+  const upper = Math.min(height * 0.41, top + 100);
+  const lower = height - Math.min(height * 0.32, 93);
+  const high = Math.min(ball.y, pin.y),
+    low = Math.max(ball.y, pin.y);
+  const lens = Math.max(1, (low - high) / (lower - upper));
+  const offset = clamp(
+    0,
+    upper - height / 2 - (high - height / 2) / lens,
+    lower - height / 2 - (low - height / 2) / lens,
+  );
+  return { ...camera, headerLift: 0, lens, offsetY: offset / height };
+}
+
 // Reframe doglegs and short screens without changing the actual hole path.
 export function overview(h: MappedHole, width: number, height: number, top: number) {
   let camera = preset(h, 'Hole');
@@ -223,6 +251,7 @@ export function transition(a: Camera, b: Camera, t: number): Camera {
     player: mix(a.player ?? 0, b.player ?? 0, t),
     lens: mix(lensFor(a), lensFor(b), t),
     headerLift: mix(liftFor(a), liftFor(b), t),
+    offsetY: mix(a.offsetY ?? 0, b.offsetY ?? 0, t),
     greenOrbit: mix(a.greenOrbit ?? 0, b.greenOrbit ?? 0, t),
     focus: interpolate(a.focus, b.focus, t),
     yaw: a.yaw + Math.atan2(Math.sin(turn), Math.cos(turn)) * t,
@@ -345,7 +374,9 @@ export function cameraFrame(
   // offset in the matrix so rendering, picking and the flag always agree.
   const lowAngle = clamp((34 - pitch / degrees) / 12, 0, 1);
   const headerLift = liftFor(c);
-  projection[9] = (1 - player) * headerLift * 2 * clamp((top + 89) / height - 0.155, 0, 0.1);
+  projection[9] =
+    (c.offsetY ?? 0) * 2 +
+    (1 - player) * headerLift * 2 * clamp((top + 89) / height - 0.155, 0, 0.1);
   // Extend the frustum below the shot, keeping screen coordinates above
   // the score panel identical for the GPU, overlays and touch rays.
   const fraction = height / canvasHeight;

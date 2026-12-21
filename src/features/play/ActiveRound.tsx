@@ -1,3 +1,4 @@
+import { nextGpsStroke } from './gpsShots';
 import { GreenView, GreenInfo } from './GreenView';
 import { demoGreen, greenTapAction, targetOnGreen } from './greenDistance';
 import { carryDifference, closestCarry, recommendClub, type Club } from './bag';
@@ -147,7 +148,7 @@ function HoleView({
         ? round.card.tee + ' tees'
         : teeLabel(round.card);
   const current = scores[slot]!;
-  const gpsCount = current.gpsShots?.length ?? 0;
+  const gpsCount = nextGpsStroke(current.gpsShots ?? []) - 1;
   const testing = __DEV__ && roundMode(round, true) === 'test';
   const shots = testing ? (current.shots ?? []) : [];
   const completedShots = gpsCount || shots.length;
@@ -287,6 +288,8 @@ function HoleView({
           round={round}
           hole={hole}
           paused={menu !== null || editing !== null}
+          flat={view === '2D'}
+          switchView={() => setView(view === '2D' ? '3D' : '2D')}
           onTracking={setTracking}
           stop={() => setGps(false)}
           score={() => setMenu('score')}
@@ -401,7 +404,7 @@ function HoleView({
             style={[styles.row, s.about, { marginLeft: 'auto' }]}
             onPress={() => setMenu('gps')}
           >
-            <Info size={21} color={c.lightGold} />
+            <LocateFixed size={21} color={c.lightGold} />
           </Tap>
         )}
         {!gps && !testing && round.card && (

@@ -4,7 +4,13 @@ import { decode, initialProgress } from '../src/services/progress.ts';
 import { localRepository } from '../src/services/recovery.ts';
 import { mapHoles, toGround } from '../src/features/terrain/land.ts';
 import { startRound, editHole } from '../src/features/play/golf.ts';
-import { gpsEstimates, measureShot, validGpsShot } from '../src/features/play/gpsShots.ts';
+import {
+  gpsEstimates,
+  measureShot,
+  nextGpsStroke,
+  validGpsShot,
+  validGpsSequence,
+} from '../src/features/play/gpsShots.ts';
 import { defaultCard } from '../src/features/play/yardages.ts';
 import { breakdown } from '../src/features/stats/metrics.ts';
 
@@ -45,6 +51,42 @@ test('GPS saves only summaries after two usable marks and leaves scoring indepen
     ['fairway'],
   );
   assert.equal(gpsEstimates([drive, wedge], 5)[1]?.stroke, 2);
+});
+
+test('untracked strokes stay out of fairway, GIR and club totals', () => {
+  const approach = { ...wedge, stroke: 2, fairway: 'Hit' as const };
+  assert.deepEqual(gpsEstimates([approach], 4), [{ field: 'gir', stroke: 2, result: 'Hit' }]);
+  assert.deepEqual(gpsEstimates([approach], 3), []);
+  assert.deepEqual(gpsEstimates([{ ...approach, green: 'Left' }], 4), []);
+  const measured = [drive, { ...wedge, stroke: 3 }];
+  assert.equal(nextGpsStroke(measured), 4);
+  assert.deepEqual(gpsEstimates(measured, 4), [{ field: 'fairway', stroke: 1, result: 'Left' }]);
+  assert.deepEqual(gpsEstimates(measured, 5)[1], { field: 'gir', stroke: 3, result: 'Hit' });
+  const card = editHole(active, { gpsShots: measured });
+  const json = JSON.stringify({ ...data, active: card });
+  assert.doesNotMatch(json, /latitude|longitude|position|timestamp/);
+  assert.equal(decode(json).active?.scores[0]?.gpsShots?.at(-1)?.stroke, 3);
+  assert.equal(breakdown([card]).gpsClubs.size, 2);
+});
+
+test('GPS stroke numbers must be valid and in order, with legacy shots numbered by position', () => {
+  assert.equal(nextGpsStroke([]), 1);
+  assert.equal(nextGpsStroke([drive, wedge]), 3);
+  assert.ok(validGpsSequence([drive, wedge]));
+  for (const stroke of [-1, 0, 1, 2.5, 21, NaN, '3', null]) {
+    const invalid = [drive, { ...wedge, stroke }];
+    assert.equal(validGpsSequence(invalid), false);
+    const scores = [{ ...active.scores[0], gpsShots: invalid }, ...active.scores.slice(1)];
+    assert.throws(() => decode(JSON.stringify({ ...data, active: { ...active, scores } })));
+  }
+  assert.equal(validGpsSequence([{ ...drive, stroke: 2 }, wedge]), false);
+  assert.equal(
+    validGpsSequence([
+      { ...drive, stroke: 3 },
+      { ...wedge, stroke: 2 },
+    ]),
+    false,
+  );
 });
 
 test('GPS totals per club stay separate from simulated shot counts and accuracy', () => {

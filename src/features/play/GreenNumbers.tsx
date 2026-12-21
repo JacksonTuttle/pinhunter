@@ -19,7 +19,7 @@ export function GreenNumbers({
     <View
       style={[
         stack ? styles.group : [styles.metrics, { alignItems: 'flex-end' }],
-        { paddingVertical: space.md },
+        { paddingVertical: fixed ? space.xs : space.md },
       ]}
     >
       {(['front', 'center', 'back'] as const).map((key, i) => {

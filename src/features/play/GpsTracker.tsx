@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { View } from 'react-native';
+import { Minus, Plus } from '@/ui/icons';
 import { Button, Tap, Txt, styles, Options, Screen } from '@/ui/components';
 import { Sheet } from '@/ui/Sheet';
 import { colors as c, space } from '@/ui/theme';
 import { golfer } from '@/data/mock';
 import { useGame } from '@/services/GameProvider';
 import { mapHoles, toGround, type MappedHole } from '../terrain/land';
-import { freshMark, measureShot, type GpsShot, type ShotMark } from './gpsShots';
+import { freshMark, measureShot, nextGpsStroke, type GpsShot, type ShotMark } from './gpsShots';
 import { ShotReadings } from './ShotReadings';
 import { defaultCard, holesFor, type Card } from './yardages';
 import { courseIndex, editHole, maxStrokes, type InProgress } from './golf';
@@ -18,30 +19,60 @@ type Props = {
   mark: ShotMark | null;
   shots: GpsShot[];
   save: (next: GpsShot[]) => void;
+  suggested?: string;
+  approach?: string;
+  resetTarget?: () => void;
   rehearsal?: boolean;
   onTracking?: (active: boolean) => void;
 };
 
-function Tracker({ card, index, hole, mark, shots, save, rehearsal, onTracking }: Props) {
+function Tracker({
+  card,
+  index,
+  hole,
+  mark,
+  shots,
+  save,
+  rehearsal,
+  onTracking,
+  suggested,
+  approach,
+  resetTarget,
+}: Props) {
   const { data } = useGame();
   const bag = data.bag ?? golfer.clubs;
   const [open, show] = useState(false);
-  const [club, select] = useState(bag[0]!.name);
+  const [selection, select] = useState<string>();
+  const club = selection ?? suggested ?? bag[0]!.name;
   const [start, setStart] = useState<ShotMark | null>(null);
   const [error, setError] = useState('');
-  const result = start && mark ? measureShot(hole, club, start, mark, mark.timestamp) : null;
-  function act() {
+  const next = nextGpsStroke(shots);
+  const [skipped, skip] = useState(0);
+  const stroke = next + skipped;
+  const [changingClub, changeClub] = useState(false);
+  const distance = start && mark ? measureShot(hole, club, start, mark, mark.timestamp) : null;
+  const result = distance ? { ...distance, stroke } : null;
+  function act(chain = false) {
+    if (stroke > maxStrokes || !open) return;
     if (!mark || !freshMark(mark, rehearsal ? mark.timestamp : Date.now()))
       return setError('Wait for a fresh position.');
     if (!start) {
+      select(club);
       onTracking?.(true);
       setStart({ position: mark.position, accuracy: mark.accuracy, timestamp: mark.timestamp });
     } else {
       const end = measureShot(hole, club, start, mark, rehearsal ? mark.timestamp : Date.now());
       if (!end) return setError('Move to your ball and wait for a clearer reading.');
-      save([...shots, end]);
-      onTracking?.(false);
-      setStart(null);
+      save([...shots, { ...end, stroke }]);
+      resetTarget?.();
+      skip(0);
+      if (chain) {
+        select(approach ?? club);
+        setStart({ position: mark.position, accuracy: mark.accuracy, timestamp: mark.timestamp });
+      } else {
+        onTracking?.(false);
+        setStart(null);
+      }
     }
     show(false);
   }
@@ -51,6 +82,11 @@ function Tracker({ card, index, hole, mark, shots, save, rehearsal, onTracking }
         style={[styles.between, { flexWrap: 'wrap' }]}
         onPress={() => {
           setError('');
+          changeClub(false);
+          if (!start) {
+            skip(0);
+            select(undefined);
+          }
           show(true);
         }}
       >
@@ -67,7 +103,9 @@ function Tracker({ card, index, hole, mark, shots, save, rehearsal, onTracking }
             ? club + (result ? ' · ≈' + result.yards + ' yd' : ' · At ball?')
             : shots.length
               ? 'Last · ' + shots.at(-1)!.club + ' · ≈' + shots.at(-1)!.yards + ' yd'
-              : 'Mark your start'}
+              : suggested
+                ? (data.bag ? '' : 'Demo · ') + suggested
+                : 'Mark your start'}
         </Txt>
       </Tap>
       {open && (
@@ -75,16 +113,60 @@ function Tracker({ card, index, hole, mark, shots, save, rehearsal, onTracking }
           title={rehearsal ? 'Practice · Sample positions' : 'GPS shot'}
           close={() => show(false)}
           footer={
-            <Button
-              disabled={!mark || (!!start && !result) || shots.length >= maxStrokes}
-              label={start ? (rehearsal ? 'Keep practice shot' : 'Save GPS shot') : 'Mark start'}
-              onPress={act}
-            />
+            <View style={styles.group}>
+              <Button
+                disabled={!mark || (!!start && !result) || stroke > maxStrokes}
+                label={start ? (rehearsal ? 'Keep practice shot' : 'Save GPS shot') : 'Mark start'}
+                onPress={() => act()}
+              />
+              {start && !rehearsal && result && stroke < maxStrokes && (
+                <Button secondary label="Save & start next" onPress={() => act(true)} />
+              )}
+            </View>
           }
         >
+          {!rehearsal && next <= maxStrokes && (
+            <>
+              <View style={styles.between}>
+                <Txt variant="heading" accessibilityLiveRegion="polite">
+                  Stroke {stroke}
+                </Txt>
+                <View style={styles.row}>
+                  <Tap
+                    accessibilityLabel="Previous stroke number"
+                    disabled={!skipped}
+                    haptic
+                    style={{ alignItems: 'center', justifyContent: 'center' }}
+                    onPress={() => skip((n) => Math.max(0, n - 1))}
+                  >
+                    <Minus color={c.lightGold} size={20} />
+                  </Tap>
+                  <Tap
+                    accessibilityLabel="Next stroke number"
+                    disabled={stroke >= maxStrokes}
+                    haptic
+                    style={{ alignItems: 'center', justifyContent: 'center' }}
+                    onPress={() => skip((n) => Math.min(maxStrokes - next, n + 1))}
+                  >
+                    <Plus color={c.lightGold} size={20} />
+                  </Tap>
+                </View>
+              </View>
+              <Txt variant="caption" color={c.secondary}>
+                {skipped
+                  ? 'Skipped strokes stay unmeasured. Include them in Score.'
+                  : 'Missed a shot? Adjust the stroke number. Enter your total in Score.'}
+              </Txt>
+            </>
+          )}
           {start ? (
             <View style={styles.group}>
-              <Txt variant="heading">{club}</Txt>
+              <Tap style={styles.between} onPress={() => changeClub(!changingClub)}>
+                <Txt variant="strong" style={{ flex: 1 }}>
+                  {club}
+                </Txt>
+                <Txt color={c.lightGold}>{changingClub ? 'Done' : 'Change club'}</Txt>
+              </Tap>
               {result ? (
                 <>
                   <Txt variant="number">{result.yards} yd</Txt>
@@ -92,7 +174,16 @@ function Tracker({ card, index, hole, mark, shots, save, rehearsal, onTracking }
                     Total distance · Estimated uncertainty ±{result.errorYards} yd
                   </Txt>
                   {!rehearsal && (
-                    <ShotReadings card={card} index={index} measured={[...shots, result]} />
+                    <>
+                      <ShotReadings card={card} index={index} measured={[...shots, result]} />
+                      {stroke < maxStrokes && (
+                        <Txt variant="caption" color={c.secondary}>
+                          Save & start next marks this spot for your next shot with{' '}
+                          {approach ?? club}
+                          {!data.bag && ' (demo bag)'}. You can change clubs before saving.
+                        </Txt>
+                      )}
+                    </>
                   )}
                 </>
               ) : (
@@ -122,7 +213,7 @@ function Tracker({ card, index, hole, mark, shots, save, rehearsal, onTracking }
               <Txt color={c.secondary} variant="caption">
                 {rehearsal
                   ? 'These shots disappear when you leave.'
-                  : 'Saves the club, total distance, uncertainty and estimated result on this device. Both positions are discarded. Finish before leaving this hole.'}
+                  : 'Only the stroke number, club, total distance, uncertainty and estimated result are saved. Finish before leaving this hole.'}
               </Txt>
               {shots.length > 0 && (
                 <Button
@@ -134,6 +225,10 @@ function Tracker({ card, index, hole, mark, shots, save, rehearsal, onTracking }
                   }}
                 />
               )}
+            </>
+          )}
+          {(!start || changingClub) && (
+            <>
               <Txt variant="strong">
                 {data.bag ? 'My bag' : 'Demo bag'} · {club}
               </Txt>
@@ -142,7 +237,10 @@ function Tracker({ card, index, hole, mark, shots, save, rehearsal, onTracking }
                   <Tap
                     key={name}
                     haptic={name !== club}
-                    onPress={() => select(name)}
+                    onPress={() => {
+                      select(name);
+                      changeClub(false);
+                    }}
                     accessibilityState={{ selected: name === club }}
                     style={{
                       paddingHorizontal: space.sm,
@@ -159,7 +257,7 @@ function Tracker({ card, index, hole, mark, shots, save, rehearsal, onTracking }
               </View>
             </>
           )}
-          {shots.length >= maxStrokes && <Txt>Shot limit reached for this hole.</Txt>}
+          {next > maxStrokes && <Txt>Shot limit reached for this hole.</Txt>}
           {!mark && (
             <Txt accessibilityRole="alert">Waiting for an accurate position on this hole.</Txt>
           )}
@@ -179,7 +277,13 @@ export function GpsTracker({
   hole,
   mark,
   onTracking,
+  suggested,
+  approach,
+  resetTarget,
 }: {
+  suggested?: string;
+  approach?: string;
+  resetTarget: () => void;
   onTracking: (active: boolean) => void;
   round: InProgress;
   hole: MappedHole;
@@ -192,6 +296,9 @@ export function GpsTracker({
     <Tracker
       card={round.card}
       onTracking={onTracking}
+      suggested={suggested}
+      approach={approach}
+      resetTarget={resetTarget}
       index={courseIndex(round, round.index)}
       hole={hole}
       mark={mark}

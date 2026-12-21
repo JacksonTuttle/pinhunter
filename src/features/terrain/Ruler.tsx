@@ -179,7 +179,14 @@ export function RulerOverlay({
   );
 }
 
-export function MeasureBar({ hole, from, mark, move, close }: Plan & { close: () => void }) {
+export function MeasureBar({
+  hole,
+  from,
+  mark,
+  move,
+  close,
+  placeGolfer,
+}: Plan & { close: () => void; placeGolfer?: () => void }) {
   const { data } = useGame();
   const { width, fontScale } = useWindowDimensions();
   const compact = width < 365 || fontScale > 1.15;
@@ -239,7 +246,12 @@ export function MeasureBar({ hole, from, mark, move, close }: Plan & { close: ()
             </View>
           ))}
           <View style={{ flex: compact ? 1.45 : 1.23, gap: 3 }}>
-            <Txt variant="strong" maxFontSizeMultiplier={1.2} numberOfLines={1}>
+            <Txt
+              variant="strong"
+              maxFontSizeMultiplier={1.2}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+            >
               {closest?.name ?? '—'}
             </Txt>
             <Txt
@@ -305,6 +317,13 @@ export function MeasureBar({ hole, from, mark, move, close }: Plan & { close: ()
                 ? 'Move the target to compare clubs.'
                 : 'Add carry distances in Edit bag to compare clubs.'}
           </Txt>
+          {placeGolfer && (
+            <Tap style={{ justifyContent: 'center' }} onPress={placeGolfer}>
+              <Txt variant="strong" color={c.lightGold}>
+                Move golfer here
+              </Txt>
+            </Tap>
+          )}
         </View>
       )}
     </View>

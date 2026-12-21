@@ -1,3 +1,4 @@
+import { maxStrokes } from './golf.ts';
 import { mapYards } from '../terrain/measure.ts';
 import type { Ground, MappedHole } from '../terrain/land.ts';
 import { accuracyYards, maxAgeMs, maxErrorMeters } from './gpsFix.ts';
@@ -10,6 +11,8 @@ export interface ShotMark {
   timestamp: number;
 }
 export interface GpsShot extends ShotHints {
+  // Older shots are consecutive. A gap records an untracked stroke without inventing a shot.
+  stroke?: number;
   club: string;
   yards: number;
   errorYards: number;
@@ -22,8 +25,12 @@ export function validGpsShot(value: unknown): value is GpsShot {
   const shot = value as Partial<GpsShot>;
   return (
     Object.keys(value).every((key) =>
-      ['club', 'yards', 'errorYards', 'green', 'fairway', 'lie', 'recovery'].includes(key),
+      ['club', 'yards', 'errorYards', 'green', 'fairway', 'lie', 'recovery', 'stroke'].includes(
+        key,
+      ),
     ) &&
+    (shot.stroke === undefined ||
+      (Number.isInteger(shot.stroke) && shot.stroke >= 1 && shot.stroke <= maxStrokes)) &&
     (shot.lie === undefined || ['water', 'sand', 'nearGreen'].includes(shot.lie)) &&
     (shot.recovery === undefined || ['chip', 'bunker'].includes(shot.recovery)) &&
     typeof shot.club === 'string' &&
@@ -40,6 +47,21 @@ export function validGpsShot(value: unknown): value is GpsShot {
     results.some((r) => r === shot.green) &&
     (shot.fairway === undefined || results.includes(shot.fairway))
   );
+}
+
+export function nextGpsStroke(shots: readonly GpsShot[]) {
+  return (shots.at(-1)?.stroke ?? shots.length) + 1;
+}
+
+export function validGpsSequence(shots: unknown[]) {
+  let last = 0;
+  for (const [i, shot] of shots.entries()) {
+    if (!validGpsShot(shot)) return false;
+    const stroke = shot.stroke ?? i + 1;
+    if (stroke <= last) return false;
+    last = stroke;
+  }
+  return true;
 }
 
 export function freshMark(mark: ShotMark, now: number) {
@@ -81,11 +103,11 @@ export function measureShot(
 
 export function gpsEstimates(shots: GpsShot[], par: number) {
   const out: ShotEstimate[] = [];
-  const drive = shots[0]?.fairway;
+  const drive = (shots[0]?.stroke ?? 1) === 1 ? shots[0]?.fairway : undefined;
   if (par > 3 && drive) out.push({ field: 'fairway', stroke: 1, result: drive });
-  const eligible = shots.slice(0, par - 2);
+  const eligible = shots.filter((shot, i) => (shot.stroke ?? i + 1) <= par - 2);
   const hit = eligible.findIndex((s) => s.green === 'Hit');
-  if (hit >= 0) out.push({ field: 'gir', stroke: hit + 1, result: 'Hit' });
+  if (hit >= 0) out.push({ field: 'gir', stroke: eligible[hit]!.stroke ?? hit + 1, result: 'Hit' });
   else if (eligible.length === par - 2)
     out.push({
       field: 'gir',
