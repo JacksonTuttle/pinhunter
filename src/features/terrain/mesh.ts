@@ -1,5 +1,5 @@
 import { eagle, goodman, clamp } from './land.ts';
-import { canopyShade, grassRoots, relief, turfTexture } from './turf.ts';
+import { canopyShade, grassRoots, pathTexture, relief, turfTexture } from './turf.ts';
 import { buildings as eagleBuildings } from './buildings.ts';
 import { crowns } from './relief.ts';
 import { tree, treeTriangles, treeVertices } from './trees.ts';
@@ -20,8 +20,9 @@ export function terrain(land = eagle) {
   const { turf } = land;
   const hasGrass =
     turf && (turf.fringe.length || turf.long.length || turf.fairway.length || turf.short.length);
-  const size = !hasGrass ? 512 : land.preview ? 1024 : 2048;
+  const size = !hasGrass && !land.paths.length ? 512 : land.preview ? 1024 : 2048;
   const mask = turfTexture(land.turf, size);
+  const paths = pathTexture(land, size, mask);
   const roots = turf?.long.length ? grassRoots(mask, land.preview ? 4500 : 11000) : [];
   const { buildings, crowns: clusters, water } = scenery(land);
   const waterVertices = water.vertices.join('');
@@ -278,5 +279,5 @@ export function terrain(land = eagle) {
     const q = sky + ((i + 1) % skySides) * 2;
     quad(p, p + 1, q, q + 1);
   }
-  return { vertices: vertices.subarray(0, vertexCount * 6), indices, mask, size };
+  return { vertices: vertices.subarray(0, vertexCount * 6), indices, mask, paths, size };
 }

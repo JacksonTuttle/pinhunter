@@ -63,6 +63,7 @@ const fragment = `
  precision highp float;
  uniform sampler2D aerial;
  uniform sampler2D cuts;
+ uniform sampler2D paths;
  uniform vec2 extent;
  uniform float hazeScale;
  uniform vec3 eye;
@@ -157,6 +158,21 @@ const fragment = `
    if(sand>.0) variation+=.13*(noiseAt(ground*27.)-.5);
    base*=1.+variation*(.31+.69*proximity)*(1.-smoothstep(70.,130.,depth));
    return base;
+ }
+ // Let the local aerial tone show through the aggregate. Keep a worn, darker
+ // shoulder up close and a continuous line on the long approach.
+ vec3 cartPath(vec3 groundColor,float cover,float luma){
+   float nearEdge=1.-smoothstep(45.,220.,depth);
+   float weather=noiseAt(ground*.77)-.5;
+   float chips=(noiseAt(ground*19.)-.5)*nearEdge;
+   float edge=cover+.085*chips;
+   float light=.82+.25*luma+.088*weather+.1*chips;
+   if(depth<12.) light+=.12*(noiseAt(ground*72.)-.5)*(1.-smoothstep(4.,12.,depth));
+   vec3 stone=vec3(.726,.706,.654)*light;
+   vec3 shoulder=mix(groundColor,vec3(.29,.237,.161),.74);
+   vec3 path=mix(shoulder,stone,mix(1.,smoothstep(.31,.58,edge),nearEdge));
+   float opacity=mix(cover,smoothstep(.14,.46,edge),nearEdge);
+   return mix(groundColor,path,opacity*.96);
  }
  // Interpolate between slices instead of projecting a flat pattern through
  // the crown. This avoids long streaks when looking along a branch.
@@ -274,6 +290,7 @@ const fragment = `
      vec4 layers=.25*(texture2D(cuts,uv+texel)+texture2D(cuts,uv-texel)+
         texture2D(cuts,uv+vec2(texel.x,-texel.y))+texture2D(cuts,uv+vec2(-texel.x,texel.y)));
      vec3 mask=layers.rgb;
+     float path=texture2D(paths,uv,-.55).r;
      rgb=texture2D(aerial,uv).rgb;
      // Restore contrast on the September aerial and cool the shadows.
      rgb=clamp((rgb-0.44)*1.36+0.37,0.,1.);
@@ -281,11 +298,14 @@ const fragment = `
      rgb=mix(vec3(luma),rgb,1.32)*vec3(0.94,1.06,0.98);
      rgb=min(vec3(0.94),rgb+vec3(0.008,0.022,0.035));
      if(stems){
+       if(path>.21) discard;
        rgb=seedGrass(rgb,mask);
      }else{
        if(bunker || dot(mask,vec3(1.))>.01)
          rgb=turfColor(rgb,mask,bunker?surface.y:-2.);
-       rgb=surfaceDetail(rgb,mask,bunker?surface.y:-2.)*surface.z;
+       rgb=surfaceDetail(rgb,mask,bunker?surface.y:-2.);
+       if(path>.01 && (!bunker || surface.y < -.25)) rgb=cartPath(rgb,path,luma);
+       rgb*=surface.z;
      }
      if(layers.a>.001){
        float shade=layers.a*(.88+.22*noiseAt(ground*1.4));
@@ -358,7 +378,7 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
     !gl.getExtension('OES_element_index_uint')
   )
     throw new Error('32-bit indices unavailable');
-  const { vertices, indices, mask, size } = terrain(land);
+  const { vertices, indices, mask, paths, size } = terrain(land);
   const count = indices.length;
   const flag = gl.createBuffer(),
     offsets = flagVertices();
@@ -385,25 +405,42 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
   const foreground = gl.getUniformLocation(program, 'foreground');
   const eye = gl.getUniformLocation(program, 'eye');
   const hazeScale = gl.getUniformLocation(program, 'hazeScale');
+  function filterTexture() {
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
   const texture = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.generateMipmap(gl.TEXTURE_2D);
+  filterTexture();
   const cuts = gl.createTexture();
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D, cuts);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, mask);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.generateMipmap(gl.TEXTURE_2D);
+  filterTexture();
   gl.uniform1i(gl.getUniformLocation(program, 'cuts'), 1);
+  const pavement = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE2);
+  gl.bindTexture(gl.TEXTURE_2D, pavement);
+  // A black fallback leaves sites without mapped paths unchanged.
+  const span = paths ? size : 4;
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.LUMINANCE,
+    span,
+    span,
+    0,
+    gl.LUMINANCE,
+    gl.UNSIGNED_BYTE,
+    paths ?? new Uint8Array(16),
+  );
+  filterTexture();
+  gl.uniform1i(gl.getUniformLocation(program, 'paths'), 2);
   gl.uniform2f(gl.getUniformLocation(program, 'extent'), land.area.width, land.area.depth);
   gl.activeTexture(gl.TEXTURE0);
   if (gl.getError() !== gl.NO_ERROR) throw new Error('Unable to load the course');
@@ -438,6 +475,7 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
       gl.deleteBuffer(elements);
       gl.deleteTexture(texture);
       gl.deleteTexture(cuts);
+      gl.deleteTexture(pavement);
       gl.deleteProgram(program);
     },
   };

@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Button, Tap, Txt, styles } from '@/ui/components';
 import { ArrowLeft, Globe, Minus, Plus, Map as MapIcon, Orbit } from '@/ui/icons';
+import { CartPaths } from '../terrain/CartPaths';
+import { cartPaths } from '../terrain/turf';
 import { previewMaps } from './previewMaps';
 import type { PreviewPack } from './previewLand';
 import { colors as c } from '@/ui/theme';
@@ -18,6 +20,7 @@ function Aerial({
   name,
   photo,
   pack,
+  paths,
 }: {
   uri: string;
   frame?: Frame;
@@ -26,6 +29,7 @@ function Aerial({
   name: string;
   photo: number;
   pack: PreviewPack;
+  paths: ReturnType<typeof cartPaths>;
 }) {
   const detail = !pack.naip && (!!frame || zoom);
   const local = frame && photoTransform(frame, pack.area);
@@ -36,6 +40,7 @@ function Aerial({
     const timer = setTimeout(() => setStatus('error'), 15000);
     return () => clearTimeout(timer);
   }, [status]);
+  const span = 400 * (local?.scale ?? (zoom ? 2 : 1));
   const Icon = zoom ? Minus : Plus;
   const tee = frame?.path[0],
     pin = frame?.path.at(-1);
@@ -72,6 +77,17 @@ function Aerial({
           onError={() => setStatus('error')}
         />
       )}
+      <CartPaths
+        area={pack.area}
+        paths={paths}
+        viewBox="0 0 400 400"
+        frame={{
+          angle: frame?.angle ?? 0,
+          center: { x: 200 + 400 * (local?.x ?? 0), y: 200 + 400 * (local?.y ?? 0), visible: true },
+          width: span,
+          height: span,
+        }}
+      />
       {frame && tee && pin ? (
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <Svg width="100%" height="100%" viewBox="0 0 400 400" aria-hidden>
@@ -150,6 +166,7 @@ export function Preview({
   const frame = route && holePreview(route);
   const source = previewMaps[site.id]!;
   const pack = source.load();
+  const paths = useMemo(() => cartPaths(site.id, pack.area), [site.id, pack.area]);
   const uri = frame?.uri ?? previewUrl(site, zoom, pack.area.latitude);
   return (
     <>
@@ -164,6 +181,7 @@ export function Preview({
         uri={uri}
         photo={source.photo}
         pack={pack}
+        paths={paths}
         frame={frame}
         zoom={zoom}
         toggle={() => setZoom(!zoom)}
@@ -197,7 +215,8 @@ export function Preview({
       )}
       <Txt variant="caption" color={c.secondary}>
         {pack.naip ? 'USDA NAIP' : 'USGS The National Map'} ·{' '}
-        {site.holes ? 'Approximate routes' : 'Course overview'} · No scoring
+        {site.holes ? 'Approximate routes' : 'Course overview'}
+        {paths.length > 0 && ' · Approximate cart paths'} · No scoring
       </Txt>
       <Button
         icon={Globe}

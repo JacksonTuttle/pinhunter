@@ -750,7 +750,8 @@ function MapView({
           <Txt variant="caption" color={c.secondary}>
             The flag marks the mapped center even behind a hill. Bunker depth and grass height are
             illustrative. Rough and tall grass are estimated from mapped features and aerial photos.
-            Check conditions on the course.
+            {hole.land.paths.length > 0 && ' Cart paths are approximate and may be incomplete.'}
+            {' Check conditions on the course.'}
           </Txt>
           <Txt variant="caption" color={c.secondary}>
             {hole.land.preview

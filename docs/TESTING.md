@@ -216,6 +216,13 @@ On Windows the initial implementation was checked with Node 24, the automated su
 2. In [active play](previews/player-aim.png), aim off the green, lock aim and switch between Hole, Player, Tee or Ball and Green. Check both distances, flag inspection, scoring and the current target. Unlock and retarget. Start a flyover in Player and check it returns to Tee. With Reduce Motion enabled verify immediate camera changes and no flyover.
 3. [Terrain](../tests/terrain.test.ts), [preview](../tests/previewMaps.test.ts) and [surface](../tests/turf.test.ts) tests cover the Player projection on all numbered tees, terrain joins, on-screen picks, reference heights and flyover endpoints. On an iPhone check the horizon as the phone rotates, surface detail while zooming, repeated loads, foreground redraw, GPU time, memory and battery.
 
+## Cart paths
+
+1. Compare Eagle Hills 16 in [2D](previews/cart-paths-2d.png) and [3D](previews/eagle-pond.png) with [Tara Hills 5](previews/tara-tee.png). Inspect junctions near the tee and bends along the pond. In Player view on Eagle Hills 1 check path edges at low angles, grass clearance and tree shadows.
+2. Tap directly on the cart path in 2D. Measure a layup, switch to 3D and back and verify both yardages and markers. Repeat in an active round with aim locked. Confirm flag inspection and scoring still work.
+3. Open Broken Bow in the picker and Scout. Check gaps between paths and alignment when switching holes or zooming. Compare Alma Municipal with no mapped paths. Verify both views remain usable. On iPhone check repeated course changes and memory after backgrounding.
+4. [Surface tests](../tests/turf.test.ts) check line encoding, width, open ends, junctions, excluded grass, all playable sites and missing coverage. [Preview tests](../tests/previewMaps.test.ts) check the terrain mask for every preview.
+
 ## Grass and bunker detail
 
 1. In Scout open Eagle Hills 1. Switch from [Tee](previews/tall-grass.png) to [Green](previews/bunker-depth.png). Check the rough against the cut, upright blades at low angles, and the lit and shaded sides of the sand. Orbit and zoom. Check the ground for gaps, sliding textures or blades on the green. Tap the right bunker, then tap the eye. Check the [sand and lip](previews/bunker-lip.png) up close. Place the golfer near a tree and check the trunk, branches and crown from different angles.

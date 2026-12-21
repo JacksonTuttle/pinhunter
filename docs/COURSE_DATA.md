@@ -140,6 +140,14 @@ The [terrain builder](../tools/course_relief.py) requested WGS84 bare-earth rast
 
 Each block starts with a three-digit grid index followed by row-major heights in the same alphabet as the turf data. Offsets relative to the reference triangles are rounded to 2 cm and limited to ±62 cm. Borders rejoin the original surface. The 48,092 refined cells have vertex spacing of roughly 2.5–3.6 metres. These are rendering intervals. Source resolution varies and this detail cannot establish putt breaks, daily pin locations or obstacle clearance. Preview-only listings retain their original terrain. Procedural turf blades, grass cuts and sand grains add close-range detail without changing aerial resolution.
 
+## Cart paths
+
+The [packed centerlines](../assets/course/cartPaths.json) are derived from the December 19, 2026 [Geofabrik Nebraska extract](https://download.geofabrik.de/north-america/us/nebraska.html), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Distribute these derived data under the same terms. The [builder](../tools/course_paths.py) clips ways to the course outline and aerial extent. The resulting 267.6 km span 62 of 141 listings, including all nine playable courses. Eagle Hills has about 8 km. River Wilds has about 1.4 km and substantial gaps.
+
+- Include cart-tagged ways and golf-specific paths on path or service ways. Exclude ordinary footways, parking aisles, driveways and tunnels. At Benson Park the designated vehicle tracks inside the course match the aerial path network. Their use as cart paths is an estimate.
+- Store the width in decimetres followed by open coordinate pairs in the turf alphabet. Use a numeric mapped width from 1.2 to 4 m when available and illustrate other paths at 2.4 m. Simplify within 0.3 m before packing coordinates onto the 4095-step local grid. Preserve breaks between ways.
+- Surfaces and edges are illustrative. Paths can be incomplete, misaligned or out of date. Water can obscure crossings in 3D. The layer makes no claim about structures, cart permissions or current conditions. Follow course signage. The lines have no effect on distances, scoring, club choice or shot classification.
+
 ## Grass and bunker surfaces
 
 The [surface builder](../tools/course_turf.py) clips ways and multipolygons from the December 19, 2026 [Geofabrik Nebraska extract](https://download.geofabrik.de/north-america/us/nebraska.html) to each golf property. [Derived data](../assets/course/turf.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It uses the bundled USDA NAIP and USGS aerials described above. See the [rebuild steps](../tools/README.md).

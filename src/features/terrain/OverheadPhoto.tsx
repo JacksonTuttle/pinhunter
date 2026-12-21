@@ -1,38 +1,43 @@
 import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
+import { CartPaths, type PhotoFrame } from './CartPaths';
 import { aerial } from './aerial';
 import type { Land, MappedHole } from './land';
-import type { overhead } from './overhead';
 
 export function OverheadPhoto({
   frame,
   land,
+  portrait = false,
 }: {
-  frame: Pick<ReturnType<typeof overhead>, 'angle' | 'width' | 'height' | 'center'>;
+  portrait?: boolean;
+  frame: PhotoFrame;
   land: Land;
 }) {
   // Keep layout dimensions bounded on short holes. Rotate about the image center.
   const size = 1280;
   return (
-    <Image
-      source={aerial(land)}
-      accessible={false}
-      pointerEvents="none"
-      resizeMode="stretch"
-      fadeDuration={0}
-      style={{
-        position: 'absolute',
-        width: size,
-        height: size,
-        left: frame.center.x - size / 2,
-        top: frame.center.y - size / 2,
-        transform: [
-          { rotate: frame.angle + 'rad' },
-          { scaleX: frame.width / size },
-          { scaleY: frame.height / size },
-        ],
-      }}
-    />
+    <>
+      <Image
+        source={aerial(land)}
+        accessible={false}
+        pointerEvents="none"
+        resizeMode="stretch"
+        fadeDuration={0}
+        style={{
+          position: 'absolute',
+          width: size,
+          height: size,
+          left: frame.center.x - size / 2,
+          top: frame.center.y - size / 2,
+          transform: [
+            { rotate: frame.angle + 'rad' },
+            { scaleX: frame.width / size },
+            { scaleY: frame.height / size },
+          ],
+        }}
+      />
+      {!portrait && <CartPaths paths={land.paths} area={land.area} frame={frame} />}
+    </>
   );
 }
 
@@ -66,6 +71,7 @@ export function CoursePortrait({
     >
       {!!width && !!height && (
         <OverheadPhoto
+          portrait
           land={hole.land}
           frame={{ center, width: area.width * scale, height: area.depth * scale, angle }}
         />

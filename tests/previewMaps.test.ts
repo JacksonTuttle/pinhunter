@@ -51,7 +51,14 @@ test('every preview has its own aerial, elevation, and finite terrain mesh', () 
     );
     const hit = frame.pick(187.5, 187.5);
     assert.ok(hit && separation(hit, center) < 2, name);
-    const { vertices, indices } = terrain(land);
+    const { vertices, indices, paths, size } = terrain(land);
+    if (land.paths.length) {
+      assert.ok(
+        paths?.some((value) => value > 0),
+        name,
+      );
+      assert.equal(paths?.length, size * size, name);
+    } else assert.equal(paths, undefined, name);
     assert.equal(vertices.length % 6, 0, name);
     assert.equal(indices.length % 3, 0, name);
     assert.ok(vertices.every(Number.isFinite), name);

@@ -267,6 +267,7 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
           {land.preview && !land.preview.naip ? 'USGS imagery' : 'USDA NAIP'} · USGS terrain · ©
           OpenStreetMap contributors. Water, buildings, trees and rough are approximate. Bunker
           depth, grass height and building heights are illustrative.
+          {land.paths.length > 0 && ' Cart paths are approximate and may be incomplete.'}
         </Txt>
       </View>
     </ScrollView>

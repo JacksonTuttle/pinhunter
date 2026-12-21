@@ -1,7 +1,8 @@
+import lines from '../../../assets/course/cartPaths.json' with { type: 'json' };
 import data from '../../../assets/course/turf.json' with { type: 'json' };
 import type { Ground, Land } from './land.ts';
 
-// Course-local polygons and fine bunker cells built by tools/course_turf.py.
+// Course-local turf and cart lines from tools/course_turf.py and tools/course_paths.py.
 interface Turf {
   fringe: string[];
   long: string[];
@@ -12,18 +13,31 @@ interface Turf {
   cuts: string;
 }
 const packs: Record<number, Turf> = data;
+const cartPacks: Record<number, string[]> = lines;
 const alphabet = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
 const digit = (letter: string) => alphabet.indexOf(letter);
 
-// Invert pack_rings in tools/course_turf.py without allocating a renderer or texture.
+type Extent = { width: number; depth: number };
+
+function unpack(line: string, area: Extent, offset = 0) {
+  const coordinate = (i: number) => (64 * digit(line[i]!) + digit(line[i + 1]!)) / 4095;
+  const points: Ground[] = [];
+  for (let i = offset; i < line.length; i += 4)
+    points.push({ x: coordinate(i) * area.width, z: coordinate(i + 2) * area.depth });
+  return points;
+}
+
+// Cart lines have the same encoding as turf rings, with a width prefix in
+// decimetres. Keep lines open so disconnected segments never get joined.
+export function cartPaths(id: number, area: Extent) {
+  return (cartPacks[id] ?? []).map((line) => ({
+    width: digit(line[0]!) / 10,
+    points: unpack(line, area, 1),
+  }));
+}
+
 export function turfRings({ turf, area }: Land, layer: 'fairway' | 'short' | 'omit') {
-  return (turf?.[layer] ?? []).map((ring) => {
-    const coordinate = (i: number) => (64 * digit(ring[i]!) + digit(ring[i + 1]!)) / 4095;
-    const points: Ground[] = [];
-    for (let i = 0; i < ring.length; i += 4)
-      points.push({ x: coordinate(i) * area.width, z: coordinate(i + 2) * area.depth });
-    return points;
-  });
+  return (turf?.[layer] ?? []).map((ring) => unpack(ring, area));
 }
 const smooth = (x: number) => {
   const t = Math.max(0, Math.min(1, x));
@@ -77,7 +91,7 @@ export function playingSurface(
   }
   const surfaceAt = (p: Ground) => heightAt(p) + sample(p, relief, 0);
   const bunkerEdge = (p: Ground) => sample(p, (edge) => edge, -Infinity);
-  return { turf, cells, steps, surfaceAt, bunkerEdge };
+  return { turf, paths: cartPaths(id, area), cells, steps, surfaceAt, bunkerEdge };
 }
 
 // Rasterize rings once per renderer. Even-odd filling leaves interior holes
@@ -124,6 +138,52 @@ export function turfTexture(turf: Turf | undefined, size: number) {
     paint(turf.omit, 0);
   }
   return new Uint8Array(pixels.buffer);
+}
+
+// Stamp each open segment in metres. The closest segment wins at bends and
+// junctions. One channel is enough for a softly antialiased path over the DEM.
+export function pathTexture(
+  { paths, area }: { paths: Land['paths']; area: Extent },
+  size: number,
+  mask: Uint8Array,
+) {
+  if (!paths.length) return;
+  const coverage = new Uint8Array(size * size);
+  const sx = size / area.width,
+    sz = size / area.depth;
+  const feather = Math.max(1 / sx, 1 / sz);
+  for (const { width, points } of paths) {
+    const radius = width / 2;
+    const pad = radius + feather;
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1]!,
+        b = points[i]!;
+      const dx = b.x - a.x,
+        dz = b.z - a.z;
+      const squared = dx * dx + dz * dz;
+      if (!squared) continue;
+      const left = Math.max(0, Math.floor((Math.min(a.x, b.x) - pad) * sx));
+      const right = Math.min(size, Math.ceil((Math.max(a.x, b.x) + pad) * sx));
+      const top = Math.max(0, Math.floor((Math.min(a.z, b.z) - pad) * sz));
+      const bottom = Math.min(size, Math.ceil((Math.max(a.z, b.z) + pad) * sz));
+      for (let j = top; j < bottom; j++) {
+        const z = (j + 0.5) / sz - a.z;
+        for (let k = left; k < right; k++) {
+          const x = (k + 0.5) / sx - a.x;
+          const t = Math.min(1, Math.max(0, (x * dx + z * dz) / squared));
+          const distance = Math.sqrt((x - t * dx) ** 2 + (z - t * dz) ** 2);
+          const edge = radius - distance;
+          if (edge < -feather) continue;
+          const index = j * size + k;
+          const alpha = Math.round(255 * Math.min(1, Math.max(0, 0.5 + edge / (1.5 * feather))));
+          if (alpha > coverage[index]!) coverage[index] = alpha;
+          // Clear only tall grass near the pavement before placing stems.
+          if (edge >= -0.4) mask[index * 4 + 2] = 0;
+        }
+      }
+    }
+  }
+  return coverage;
 }
 
 // Stamp one soft contact patch and a projected crown per tree at mesh creation.

@@ -5,8 +5,16 @@ import { cards } from '../src/features/play/yardages.ts';
 import { cameraFrame, degrees } from '../src/features/terrain/camera.ts';
 import { groundSurface, mapHoles, separation, type Ground } from '../src/features/terrain/land.ts';
 import { terrain } from '../src/features/terrain/mesh.ts';
-import { canopyShade, grassRoots, turfTexture, relief } from '../src/features/terrain/turf.ts';
+import {
+  cartPaths,
+  pathTexture,
+  canopyShade,
+  grassRoots,
+  turfTexture,
+  relief,
+} from '../src/features/terrain/turf.ts';
 import detailPacks from '../assets/course/relief.json' with { type: 'json' };
+import pathPacks from '../assets/course/cartPaths.json' with { type: 'json' };
 import packs from '../assets/course/turf.json' with { type: 'json' };
 
 test('each site has a complete set of local rings and bunker tiles', () => {
@@ -52,6 +60,64 @@ test('rough surrounds a cut opening and grass clumps stay out of excluded areas'
   assert.deepEqual(grassRoots(mask, 10), roots);
   assert.ok(roots.every((at) => mask[at * 4 + 2] === 255));
   assert.equal(grassRoots(turfTexture(undefined, 1), 10).length, 0);
+});
+
+test('cart paths are open centerlines on known maps, including all playable courses', () => {
+  const sites = new Set(catalog.map((site) => site.id));
+  assert.equal(Object.keys(pathPacks).length, 62);
+  const area = { width: 2300, depth: 1450 };
+  for (const [id, lines] of Object.entries(pathPacks)) {
+    assert.ok(sites.has(Number(id)));
+    const paths = cartPaths(Number(id), area);
+    assert.ok(paths.length && paths.length === lines.length);
+    for (const [i, { width, points }] of paths.entries()) {
+      assert.match(lines[i]!, /^[\w-]+$/);
+      assert.equal(lines[i]!.length, 1 + points.length * 4);
+      assert.ok(width >= 1.2 && width <= 4 && points.length >= 2);
+      for (const { x, z } of points) {
+        assert.ok(x >= 0 && x <= area.width && z >= 0 && z <= area.depth);
+      }
+    }
+  }
+  for (const card of cards) assert.ok(mapHoles(card)[0]!.land.paths.length, card.version);
+  assert.deepEqual(cartPaths(-1, area), []);
+});
+
+test('path widths follow metres on rectangular maps and leave gaps between separate ways', () => {
+  const area = { width: 32, depth: 64 };
+  const size = 64;
+  const paths = [
+    {
+      width: 2.4,
+      points: [
+        { x: 0, z: 10.5 },
+        { x: 8.25, z: 10.5 },
+        { x: 8.25, z: 30.5 },
+      ],
+    },
+    {
+      width: 2.4,
+      points: [
+        { x: 24, z: 30.5 },
+        { x: 32, z: 30.5 },
+      ],
+    },
+  ];
+  const mask = new Uint8Array(size * size * 4).fill(255);
+  assert.equal(pathTexture({ paths: [], area }, size, mask), undefined);
+  const coverage = pathTexture({ paths, area }, size, mask)!;
+  const at = (x: number, z: number) => coverage[z * size + x]!;
+  assert.equal(at(0, 10), 255);
+  assert.equal(at(16, 20), 255);
+  assert.equal(at(63, 30), 255);
+  assert.ok(at(18, 20) > 127 && at(20, 20) === 0);
+  assert.equal(at(10, 11), at(18, 20));
+  assert.equal(at(8, 20), 0);
+  assert.equal(at(32, 30), 0);
+  assert.equal(at(0, 31), 0);
+  assert.deepEqual([...mask.slice(10 * size * 4, 10 * size * 4 + 4)], [255, 255, 0, 255]);
+  assert.deepEqual([...mask.slice(0, 4)], [255, 255, 255, 255]);
+  assert.deepEqual(pathTexture({ paths: paths.toReversed(), area }, size, mask), coverage);
 });
 
 test('canopy shade stays registered to the tree without changing grass coverage', () => {

@@ -97,6 +97,8 @@ Use a champagne crosshair with a 64-point drag area for [Measure](previews/measu
 
 ## 3D course controls
 
+Draw mapped cart paths as solid, muted stone strokes on the aerial and as a shaded surface on the terrain. Preserve the contrast of white and champagne shot lines above them. Show coverage limits in the map details. Keep the path layer out of touch handling and the accessibility reading order.
+
 Show the [illustrated golfer](../src/features/terrain/Golfer.tsx) at address beside the projected ball. Keep the cap, polo and gloved hand visible above the map shading. Leave a six-point gap between the artwork and the ball center. Mirror the pose near the left edge or to clear a nearby flag or landing marker when space allows. The ball and all touch targets stay fixed. Reuse the artwork in the profile and swatch previews. In active play, woods and hybrids use a rounded clubhead, irons and wedges use a blade, and putters use a flat head. The club label is authoritative.
 
 Pair **To target** and **Left to center** with the club for layups. When aiming at the flag show one prominent **Green center** value in light gold, with front and back when mapped. Keep the relevant yardage and Score available when collapsed. In active 3D play a filled padlock indicates locked aim. Tappable flags share a 54 × 52 point area around the pole and pennant. The pin sheet separates demo and Scout distances. Use a mint tee-to-green profile with a gold endpoint, spoken net change and explicit vertical scale notice.
