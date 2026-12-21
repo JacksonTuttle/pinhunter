@@ -75,8 +75,8 @@ export function Surface({
   useLayoutEffect(() => {
     if (ready) draw();
   }, [frame, ready, pin]);
-  // On iOS the GL drawable can finish resizing after the React layout pass
-  // (including the club panel animation). Redraw with the latest camera.
+  // On iOS the GL drawable can finish resizing after the React layout pass.
+  // Redraw with the latest camera after a window size change.
   useEffect(() => {
     if (!ready || Platform.OS !== 'ios') return;
     const redraw = setTimeout(() => draw(), 220);
@@ -97,7 +97,10 @@ export function Surface({
     return () => listener.remove();
   }, [ready]);
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View
+      pointerEvents="none"
+      style={{ position: 'absolute', top: 0, left: 0, width: frame.width, height: frame.height }}
+    >
       <GraphicsBoundary onFail={onFail}>
         <GLView style={StyleSheet.absoluteFill} onContextCreate={setGl} msaaSamples={0} />
       </GraphicsBoundary>

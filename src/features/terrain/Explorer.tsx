@@ -36,6 +36,7 @@ import {
   shotDistances,
   stepAim,
   type Point,
+  type RoundViewport,
 } from '../play/geometry';
 import { type MappedHole, earthUrl, separation, toGround, toDemo, type Ground } from './land';
 import {
@@ -70,6 +71,7 @@ interface Props {
   top: number;
   exit: () => void;
   play?: {
+    viewport: RoundViewport;
     club: string;
     traces: Traces;
     ball: Point;
@@ -148,7 +150,12 @@ function MapView({
 }) {
   const [flat, setFlat] = useState(false);
   const aerial = useMemo(() => overhead(hole, width, height, top), [hole, width, height, top]);
-  const opening = useMemo(() => overview(hole, width, height, top), [hole, width, height, top]);
+  const fitHeight = play?.viewport.fitHeight ?? height;
+  const canvasHeight = play?.viewport.canvasHeight ?? height;
+  const opening = useMemo(
+    () => overview(hole, width, fitHeight, top),
+    [hole, width, fitHeight, top],
+  );
 
   const position = play ? toGround(hole, play.ball, play.yards) : walker;
   const following = play && (play.ball.y > 0 || play.ball.x !== 0);
@@ -164,7 +171,10 @@ function MapView({
   const raf = useRef(0);
   const destination = useRef<Camera | null>(null);
   const reduce = useReducedMotion();
-  const frame = useMemo(() => cameraFrame(cam, width, height, top), [cam, width, height, top]);
+  const frame = useMemo(
+    () => cameraFrame(cam, width, fitHeight, top, canvasHeight),
+    [cam, width, fitHeight, top, canvasHeight],
+  );
   const stopAnimation = useCallback(() => {
     cancelAnimationFrame(raf.current);
     destination.current = null;
@@ -250,7 +260,7 @@ function MapView({
   }
   const gestures = useCameraGestures({
     camera: cam,
-    height,
+    height: fitHeight,
     flying,
     onStart: stopAnimation,
     onMove: (next) => {
@@ -375,7 +385,8 @@ function MapView({
         flat={flat}
         frame={flat ? aerial : frame}
         width={width}
-        height={height}
+        height={canvasHeight}
+        fitHeight={fitHeight}
         position={position}
         hole={hole}
         hideRoute={!!mark || player}

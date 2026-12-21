@@ -18,7 +18,7 @@
 - [x] Add direct scoring from Play, one-tap choices, continuous entry, a previous-hole correction shortcut and a scorecard with results by hole.
 - [x] Measure a carry and the next approach in 2D, 3D and foreground GPS with route-based layups and personal carry comparisons.
 - [x] Update the club as the landing zone moves, show the carry difference on inspection and preserve manual aim for clubs without a carry.
-- [x] Make flags and yardage labels tappable and preserve aim and both shot distances while adjusting the camera or club panel. Extend mapped water and estimated tree and building geometry across playable courses.
+- [x] Make flags and yardage labels tappable and preserve aim and both shot distances while adjusting the camera or club panel. Keep the ball and target steady through panel changes and scale the golfer for short shots. Extend mapped water and estimated tree and building geometry across playable courses.
 - [x] Show fairway cuts, rough, tall grass and sculpted bunkers using mapped features and aerial estimates. Align terrain taps with the modeled surface.
 - [x] Add [Player view](previews/player-view.png) to mapped holes, finer 3DEP terrain around playable holes and close-range turf and sand textures.
 - [x] Clear the golfer’s sightline in elevated Tee and Ball views. Add branching trees, tapered grass, shoreline reflections and [bunker lip detail](previews/bunker-lip.png) where mapped.

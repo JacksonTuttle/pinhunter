@@ -224,6 +224,7 @@ On Windows the initial implementation was checked with Node 24, the automated su
 1. Change **My golfer** in Profile and Scout. Check all five polos and six skin tones, selected state, VoiceOver and 44-point targets. Reload and compare the swatches with the golfer on the map. Check that appearance changes leave an active draft intact.
 2. On [Eagle Hills 16](previews/eagle-pond.png), switch to 2D. Place the golfer near the left edge and near the flag. Confirm the clubhead stays beside the ball and the flag remains tappable. Switch to 3D, orbit and zoom. Player view should show just the ball at the starting point.
 3. In [active play](previews/play3d.png), select Driver, 7-iron and Putter in turn. Check for the different clubheads in both views. Verify the same shot distance and remaining yardage before and after changing the golfer’s appearance.
+4. At compact and large widths, compare the projected ball, landing ring, flag and golfer before and after dragging the score panel through all three heights. Expect the same screen positions and avatar size. Try a custom zoom, a saved landing, 2D, Player and a short approach. Check that a fresh tap still lands at the intended point. Repeat on iPhone with larger text and Reduce Motion on and off.
 
 ## Player view and fine terrain
 

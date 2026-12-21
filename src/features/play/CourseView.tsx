@@ -21,9 +21,11 @@ import {
   shotDistances,
   stepAim,
   type Point,
+  type RoundViewport,
 } from './geometry';
 
 export interface CourseViewProps {
+  viewport: RoundViewport;
   club: string;
   traces: Traces;
   yards: number;
@@ -43,16 +45,13 @@ export interface CourseViewProps {
   inspectTarget: () => void;
 }
 export function CourseView(props: CourseViewProps) {
-  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [width, setWidth] = useState(0);
   return (
     <View
       style={{ flex: 1, overflow: 'hidden', backgroundColor: c.navy }}
-      onLayout={(e) => {
-        const { width, height } = e.nativeEvent.layout;
-        setSize({ width, height });
-      }}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
     >
-      {size.height > 0 && <HoleMap {...props} {...size} />}
+      {width > 0 && <HoleMap {...props} width={width} />}
     </View>
   );
 }
@@ -61,7 +60,7 @@ function HoleMap({
   club,
   traces,
   width,
-  height,
+  viewport,
   top,
   hole,
   ball,
@@ -77,10 +76,11 @@ function HoleMap({
   onReset,
   inspectPin,
   inspectTarget,
-}: CourseViewProps & { width: number; height: number }) {
+}: CourseViewProps & { width: number }) {
+  const { fitHeight } = viewport;
   const transform = useMemo(
-    () => aimingMap(hole, width, height, top, yards, beyond),
-    [width, height, top, yards, beyond, hole],
+    () => aimingMap(hole, width, fitHeight, top, yards, beyond),
+    [width, fitHeight, top, yards, beyond, hole],
   );
   const start = transform.project(ball);
   const aim = transform.project(target);
@@ -107,7 +107,7 @@ function HoleMap({
         style={StyleSheet.absoluteFill}
       />
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Svg width={width} height={height} aria-hidden>
+        <Svg width={width} height={viewport.canvasHeight} aria-hidden>
           <Defs>
             <RadialGradient id="ball" cx="30%" cy="20%" r="80%">
               <Stop offset="0" stopColor="white" />
@@ -161,7 +161,15 @@ function HoleMap({
           <Ellipse cx={start.x + 4} cy={start.y + 5} rx={8} ry={3} fill="#07151099" />
           <Circle cx={start.x} cy={start.y} r={5.5} fill="url(#ball)" />
         </Svg>
-        <CourseGolfer ball={start} size={59} width={width} pin={end} target={aim} club={club} />
+        <CourseGolfer
+          ball={start}
+          flat
+          height={fitHeight}
+          width={width}
+          pin={end}
+          target={aim}
+          club={club}
+        />
       </View>
       <Pressable
         accessible={false}

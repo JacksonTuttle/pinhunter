@@ -5,11 +5,12 @@ import {
   localTap,
   prefersFlag,
   rulerTap,
+  roundViewport,
   shotDistances,
   stepAim,
   tee,
 } from '../src/features/play/geometry.ts';
-import { clubShape, golferPlacement } from '../src/features/terrain/appearance.ts';
+import { clubShape, golferPlacement, golferSize } from '../src/features/terrain/appearance.ts';
 import { terrain } from '../src/features/terrain/mesh.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -352,6 +353,51 @@ test('a flyover visits the green and returns to the tee even when started at the
     assert.ok(separation(returning.focus, hole.pin) > 0);
     assert.deepEqual(sample(1), preset(hole, 'Tee'));
   }
+});
+
+test('opening more terrain below the panel keeps the ball, layup and pin in the same pixels', () => {
+  for (const [width, screen, top, bottom, scale] of [
+    [320, 568, 0, 0, 1],
+    [375, 667, 20, 0, 1.35],
+    [393, 852, 59, 34, 1],
+    [430, 932, 59, 34, 1.2],
+  ] as const) {
+    const { fitHeight, canvasHeight } = roundViewport(screen, bottom, scale);
+    assert.ok(fitHeight > 0 && fitHeight < canvasHeight && canvasHeight <= screen);
+    for (const hole of holes) {
+      const target = along(hole, 0.64);
+      const opening = overview(hole, width, fitHeight, top);
+      for (const pose of [
+        opening,
+        { ...opening, yaw: opening.yaw + 0.27 },
+        preset(hole, 'Tee'),
+        preset(hole, 'Player'),
+      ]) {
+        const original = cameraFrame(pose, width, fitHeight, top);
+        const extended = cameraFrame(pose, width, fitHeight, top, canvasHeight);
+        assert.equal(extended.height, canvasHeight);
+        for (const point of [hole.tee, target, hole.pin]) {
+          const a = original.project(point);
+          const b = extended.project(point);
+          assert.equal(b.visible, a.visible);
+          assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 0.1);
+          const first = original.pick(a.x, a.y);
+          const second = extended.pick(a.x, a.y);
+          if (first) assert.ok(second && separation(first, second) < 0.1);
+        }
+      }
+    }
+  }
+});
+
+test('golfer scale is bounded on maps and gives short shots room', () => {
+  const full = { width: 430, height: 800, flat: false, ball: { x: 210, y: 400 } };
+  assert.equal(golferSize(full), 54);
+  assert.equal(golferSize({ ...full, flat: true }), 44);
+  assert.equal(golferSize({ ...full, width: 320, height: 292 }), 41);
+  assert.equal(golferSize({ ...full, target: full.ball }), 30);
+  assert.equal(golferSize({ ...full, pin: { x: 210, y: 380 } }), 36);
+  assert.ok(golferSize({ ...full, width: 1024, height: 1420 }) <= 54);
 });
 
 test('the golfer keeps the clubhead beside the projected ball at either edge', () => {

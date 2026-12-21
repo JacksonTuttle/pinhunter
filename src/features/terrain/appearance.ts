@@ -29,6 +29,18 @@ export interface GolferAnchor {
   target?: Point;
 }
 
+export type CourseMarker = Omit<GolferAnchor, 'size'> & { height: number; flat: boolean };
+
+// Keep the player legible at phone scale without covering short shots.
+// Use the framed hole height, independent of how far the panel is open.
+export function golferSize({ width, height, flat, ball, pin, target }: CourseMarker) {
+  const span = (p?: Point) => (p ? Math.hypot(p.x - ball.x, p.y - ball.y) : Infinity);
+  const room = Math.min(span(pin), span(target));
+  return Math.round(
+    Math.max(30, Math.min(flat ? 44 : 54, width * 0.135, height * 0.14, 26 + room * 0.5)),
+  );
+}
+
 // The clubhead rests on the right edge at y=184 in the 160 × 200 viewBox.
 // Move only the artwork, never the projected ball or the target's hit area.
 export function golferPlacement({ ball, size, width, pin, target }: GolferAnchor) {

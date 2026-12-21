@@ -213,7 +213,13 @@ export function pan(c: Camera, dx: number, dy: number, height: number): Camera {
   });
 }
 
-export function cameraFrame(c: Camera, width: number, height: number, top = 0) {
+export function cameraFrame(
+  c: Camera,
+  width: number,
+  height: number,
+  top = 0,
+  canvasHeight = height,
+) {
   const { focus: f, yaw, pitch, range } = c;
   const { area, surfaceAt: heightAt } = c.land;
   const ground = heightAt(f);
@@ -264,12 +270,17 @@ export function cameraFrame(c: Camera, width: number, height: number, top = 0) {
   // offset in the matrix so rendering, picking and the flag always agree.
   const lowAngle = clamp((34 - pitch / degrees) / 12, 0, 1);
   projection[9] = (1 - player) * lowAngle * 2 * clamp((top + 89) / height - 0.155, 0, 0.1);
+  // Extend the frustum below the shot, keeping screen coordinates above
+  // the score panel identical for the GPU, overlays and touch rays.
+  const fraction = height / canvasHeight;
+  projection[5] *= fraction;
+  projection[9] = (1 + projection[9]) * fraction - 1;
   const matrix = mat4.multiply(mat4.create(), projection, view);
   function project(p: Ground, up = 0) {
     const v = vec3.transformMat4(vec3.create(), [p.x, heightAt(p) + up, p.z], matrix);
     return {
       x: (v[0] + 1) * width * 0.5,
-      y: (1 - v[1]) * height * 0.5,
+      y: (1 - v[1]) * canvasHeight * 0.5,
       visible: v[2] > -1 && v[2] < 1,
     };
   }
@@ -277,7 +288,7 @@ export function cameraFrame(c: Camera, width: number, height: number, top = 0) {
     // Rotate a camera-space direction back into world space. Subtracting two
     // nearby Float32 world points loses precision on long, low-angle shots.
     const right = ((x / width) * 2 - 1) / projection[0];
-    const up = (1 - (y / height) * 2 + projection[9]) / projection[5];
+    const up = (1 - (y / canvasHeight) * 2 + projection[9]) / projection[5];
     const ray = vec3.normalize(vec3.create(), [
       right * view[0] + up * view[1] - view[2],
       right * view[4] + up * view[5] - view[6],
@@ -312,6 +323,17 @@ export function cameraFrame(c: Camera, width: number, height: number, top = 0) {
   const sightX = goal ? (goal.x - eye[0]) * clearance : 0;
   const sightZ = goal ? (goal.z - eye[2]) * clearance : 0;
   const foreground = mix(Math.min(39, reach * 0.59) * lowAngle, playerRange + 1, player);
-  return { width, height, land: c.land, matrix, eye, foreground, sightX, sightZ, project, pick };
+  return {
+    width,
+    height: canvasHeight,
+    land: c.land,
+    matrix,
+    eye,
+    foreground,
+    sightX,
+    sightZ,
+    project,
+    pick,
+  };
 }
 export type Frame = ReturnType<typeof cameraFrame>;

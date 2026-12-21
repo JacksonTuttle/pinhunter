@@ -12,6 +12,7 @@ interface Props {
   flat: boolean;
   width: number;
   height: number;
+  fitHeight: number;
   frame: Pick<Frame, 'project'>;
   hole: MappedHole;
   position: Ground;
@@ -27,6 +28,7 @@ export function RouteOverlay({
   frame,
   width,
   height,
+  fitHeight,
   hole,
   position,
   aim,
@@ -63,7 +65,6 @@ export function RouteOverlay({
       miss,
     );
   }
-  const size = Math.min(86, Math.max(55, height * 0.118));
   let path = '',
     connected = false;
   for (let j = 0; !hideRoute && j <= 60; j++) {
@@ -155,16 +156,9 @@ export function RouteOverlay({
         )}
         {start.visible && !player && (
           <>
-            <Ellipse
-              cx={start.x}
-              cy={start.y}
-              rx={17}
-              ry={7.5}
-              fill="#1638389A"
-              stroke="white"
-              strokeWidth={1.6}
-            />
-            <Circle cx={start.x} cy={start.y} r={3.3} fill="white" />
+            <Ellipse cx={start.x + 1} cy={start.y + 3} rx={8} ry={3.5} fill="#041C1AA6" />
+            <Circle cx={start.x} cy={start.y} r={5} fill="#D5DEDB" stroke="#1B2A29" />
+            <Circle cx={start.x - 0.8} cy={start.y - 1} r={3.6} fill="white" />
           </>
         )}
         {start.visible && player && (
@@ -184,7 +178,8 @@ export function RouteOverlay({
       {start.visible && !player && (
         <CourseGolfer
           ball={start}
-          size={size}
+          height={fitHeight}
+          flat={flat}
           width={width}
           club={club}
           pin={end.visible ? end : undefined}

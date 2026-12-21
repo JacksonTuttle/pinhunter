@@ -14,6 +14,7 @@ import { ChevronDown, ChevronUp, PencilLine, ChevronRight } from '@/ui/icons';
 import { colors as c, space } from '@/ui/theme';
 import { useReducedMotion } from '@/ui/useReducedMotion';
 
+import { panelLayout } from './geometry';
 import { PlaysLikeRow } from './PlayingConditions';
 import type { PlayingDistance } from './playsLike';
 import type { GreenYards } from './greenDistance';
@@ -106,7 +107,10 @@ export function RoundPanel({
   return (
     <LinearGradient
       colors={['#112332', '#08131D']}
-      style={[s.panel, { paddingBottom: Math.max(bottom, 14), paddingHorizontal: small ? 14 : 22 }]}
+      style={[
+        s.panel,
+        { paddingBottom: Math.max(bottom, panelLayout.bottom), paddingHorizontal: small ? 14 : 22 },
+      ]}
     >
       <View {...pan.panHandlers} style={[styles.row, { touchAction: 'none' }]}>
         {summary && (
@@ -186,7 +190,7 @@ export function RoundPanel({
       </View>
       {level > 0 && (
         <>
-          <View style={[styles.row, { gap: small ? 5 : 9, minHeight: 64 }]}>
+          <View style={[styles.row, { gap: small ? 5 : 9, minHeight: panelLayout.club }]}>
             <Tap
               accessibilityLabel="Select club"
               accessibilityValue={{ text: clubValue }}
@@ -345,13 +349,13 @@ export function RoundPanel({
 
 const s = StyleSheet.create({
   panel: {
-    marginTop: -4,
+    marginTop: -panelLayout.overlap,
     borderTopRightRadius: 18,
     borderTopLeftRadius: 18,
     borderTopWidth: 1,
     borderColor: '#536675',
   },
-  grip: { alignItems: 'center', paddingTop: 12, gap: 9 },
+  grip: { minHeight: panelLayout.grip, alignItems: 'center', paddingTop: 12, gap: 9 },
   divider: { width: 1, height: 32, backgroundColor: c.stroke },
   club: {
     flex: 1.22,

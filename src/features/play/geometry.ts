@@ -7,6 +7,24 @@ export const tee: Point = { x: 0, y: 0 };
 export const maxBeyondCenter = 40;
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
+export const panelLayout = { grip: 44, club: 64, overlap: 4, bottom: 14 };
+
+// Fit the shot above the tee table, but draw down to the collapsed grip.
+// Neither dimension depends on which panel level the golfer chooses.
+export function roundViewport(screenHeight: number, bottom: number, fontScale: number) {
+  const { grip, club, overlap } = panelLayout;
+  const base = screenHeight - Math.max(bottom, panelLayout.bottom) - grip + overlap;
+  const adjustments = 44,
+    actions = 46,
+    tees = 68;
+  const textScale = Math.min(1.4, Math.max(1, fontScale));
+  const reserve = club + actions + (adjustments + tees) * textScale;
+  const canvasHeight = Math.max(1, base);
+  return { canvasHeight, fitHeight: Math.max(canvasHeight * 0.5, canvasHeight - reserve) };
+}
+
+export type RoundViewport = ReturnType<typeof roundViewport>;
+
 export type Direction = 'left' | 'right' | 'forward' | 'back';
 
 export function adjustmentDirection(action: string): Direction | undefined {

@@ -49,6 +49,7 @@ import {
   defaultTarget,
   distance,
   maxBeyondCenter,
+  roundViewport,
   shotDistances,
   tee,
   type Point,
@@ -128,8 +129,9 @@ function HoleView({
       setCompletion('failed');
     }
   }
-  const { width, fontScale } = useWindowDimensions();
-  const { top } = useSafeAreaInsets();
+  const { width, height, fontScale } = useWindowDimensions();
+  const { top, bottom } = useSafeAreaInsets();
+  const viewport = roundViewport(height, bottom, fontScale);
   const compact = width < 390 || fontScale > 1.08;
   const { index: slot, scores } = round;
   const index = courseIndex(round, slot);
@@ -287,6 +289,7 @@ function HoleView({
           top={top}
           exit={() => setView('2D')}
           play={{
+            viewport,
             traces,
             club: club.name,
             ball,
@@ -302,6 +305,7 @@ function HoleView({
         />
       ) : (
         <CourseView
+          viewport={viewport}
           club={club.name}
           traces={traces}
           onExplore={() => setView('3D')}
