@@ -9,9 +9,9 @@ import {
   dateLabel,
   correctScore,
   isDemo,
+  isPersonal,
 } from '@/features/play/golf';
-import { findScorecard } from '@/features/play/history';
-import { PracticeToggle } from '@/features/play/PracticeToggle';
+import { cardSource, findScorecard } from '@/features/play/history';
 import { useGame } from '@/services/GameProvider';
 import { Button, Screen, Txt } from '@/ui/components';
 
@@ -33,19 +33,12 @@ export default function RoundDetail() {
         <>
           <Txt variant="strong">
             {dateLabel(round.date)} · {roundLabel(round)} ·{' '}
-            {local ? (data.profile?.name ?? 'Your round') : 'Demo round'}
+            {!local
+              ? 'Demo round'
+              : isPersonal(round)
+                ? (data.profile?.name ?? 'Your round')
+                : cardSource(round)}
           </Txt>
-          {local && (
-            <PracticeToggle
-              practice={!!round.practice}
-              change={(practice) =>
-                update((d) => ({
-                  ...d,
-                  rounds: d.rounds.map((r) => (r.id === id ? { ...r, practice } : r)),
-                }))
-              }
-            />
-          )}
           <Scorecard round={round} onEdit={local ? setEditing : undefined} />
           {local && editing !== null && (
             <Correction

@@ -98,6 +98,7 @@ function validRound(round: Round, length: number) {
     !(round.card?.short11 && length === 9 && !round.startHole) &&
     typeof round.id === 'string' &&
     (round.practice === undefined || typeof round.practice === 'boolean') &&
+    (round.testMode === undefined || round.testMode === true) &&
     typeof round.date === 'string' &&
     Number.isFinite(Date.parse(round.date)) &&
     Array.isArray(round.scores) &&
@@ -112,7 +113,6 @@ function validRound(round: Round, length: number) {
 function validActive(round: InProgress) {
   return (
     validRound(round, round?.length) &&
-    (round.testMode === undefined || round.testMode === true) &&
     Number.isInteger(round.index) &&
     round.index >= 0 &&
     round.index < round.scores.length &&

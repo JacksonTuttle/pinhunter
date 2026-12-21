@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { samples } from '../src/data/mock.ts';
 import {
   correctScore,
+  editHole,
   finish,
   moveTo,
   startRound,
@@ -10,6 +11,9 @@ import {
 } from '../src/features/play/golf.ts';
 import { forecast } from '../src/features/play/forecast.ts';
 import {
+  cardSource,
+  historyCards,
+  sources,
   findScorecard,
   hasTrend,
   latestLength,
@@ -96,14 +100,16 @@ test('invalid profile, unsupported tees or practice flags fail validation', () =
   assert.throws(() => decode(JSON.stringify({ ...initialProgress, rounds: [invalid] })));
 });
 
-test('personal, practice and demo scorecards stay separate before length and date filters', () => {
+test('all local scorecards remain accessible without a practice filter or personal score changes', () => {
   const nine = finish(complete(9));
   const full = { ...finish(complete(18)), id: 'full' };
   const practice = { ...finish(complete(18)), id: 'test', practice: true };
   const saved = [practice, ...samples, nine, full];
   assert.deepEqual(roundHistory([]), []);
   assert.deepEqual(roundHistory(saved), [nine, full]);
-  assert.deepEqual(roundHistory(saved, 'Practice'), [practice]);
+  assert.deepEqual(sources, ['My rounds', 'Demo']);
+  assert.deepEqual(historyCards(saved, 'My rounds', 'All'), [practice, nine, full]);
+  assert.equal(cardSource(practice), 'Excluded from stats');
   assert.deepEqual(roundHistory(saved, 'Demo'), samples);
   assert.equal(latestLength(roundHistory(saved)), 9);
   assert.equal(stats(roundHistory(saved), 18)?.average, '70.0');
@@ -126,7 +132,10 @@ test('history and stats use identical lengths and windows within each source', (
   assert.deepEqual(roundSelection(roundHistory(list), 9, 'Last 5'), saved.slice(0, 5));
   assert.deepEqual(roundSelection(roundHistory(list), 9, 'Last 10'), saved.slice(0, 10));
   assert.deepEqual(roundSelection(roundHistory(list), 'All', 'All'), [full, ...saved]);
-  assert.deepEqual(roundSelection(roundHistory(list, 'Practice'), 18, 'All'), []);
+  assert.deepEqual(
+    roundSelection(historyCards(list, 'My rounds', 'Last 5'), 9, 'Last 5'),
+    saved.slice(0, 5),
+  );
   assert.equal(roundSelection(roundHistory(list, 'Demo'), 18, 'Last 5').length, 5);
   assert.equal(roundSelection(roundHistory(list, 'Demo'), 9, 'All').length, 1);
 });
@@ -140,7 +149,42 @@ test('a trend requires rounds on different displayed dates', () => {
   assert.equal(hasTrend([nine, next, { ...nine, date: '2026-12-16T12:00:00.000Z' }]), true);
 });
 
-test('practice survives review, reload and correction without influencing recommendations', () => {
+test('test scores stay editable in history while only their demo patterns and club counts reach Stats', () => {
+  const tracked = finish(
+    editHole(
+      { ...complete(9), index: 0, testMode: true },
+      {
+        strokes: 5,
+        putts: 2,
+        shots: [{ club: 'Driver', landing: { x: 0, y: 160 } }],
+        fairway: false,
+        fairwayMiss: 'Left',
+        fairwayReview: 'demo',
+        gir: true,
+      },
+    ),
+  );
+  const restored = decode(JSON.stringify({ ...initialProgress, rounds: [tracked] }));
+  const card = restored.rounds[0]!;
+  assert.deepEqual(roundHistory(restored.rounds), []);
+  assert.equal(cardSource(card), 'Test mode');
+  assert.deepEqual(historyCards(restored.rounds, 'My rounds', 'All'), [tracked]);
+  assert.deepEqual(recommend(restored), recommend(initialProgress));
+  const result = breakdown(restored.rounds);
+  assert.equal(result.fairway.count + result.gir.count, 0);
+  assert.equal(result.clubCounts.get('Driver'), 1);
+  assert.equal(result.demoPatterns.fairway.misses, 1);
+  assert.equal(result.demoPatterns.gir.hits, 1);
+  assert.deepEqual(result.buckets, [0, 0, 0, 0]);
+  const corrected = correctScore(card, 0, { strokes: 4, putts: 2, fairway: true });
+  assert.equal(corrected.testMode, true);
+  assert.equal(breakdown([corrected]).demoPatterns.fairway.hits, 1);
+  assert.throws(() =>
+    decode(JSON.stringify({ ...initialProgress, rounds: [{ ...tracked, testMode: 'yes' }] })),
+  );
+});
+
+test('legacy exclusions survive review, reload and correction without influencing recommendations', () => {
   const draft = { ...complete(9), practice: true };
   const active = decode(JSON.stringify({ ...initialProgress, active: draft })).active!;
   const finished = finish(active);

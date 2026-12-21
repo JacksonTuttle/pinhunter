@@ -18,7 +18,6 @@ import { colors as c } from '@/ui/theme';
 import { CourseView } from './CourseView';
 import { HolePicker, RoundTotal, HoleArrows } from './HoleNavigation';
 import { RoundPanel } from './RoundPanel';
-import { PracticeToggle } from './PracticeToggle';
 import { confirmScore } from './scoreReview';
 import { ScoreEntry, Correction } from './ScoreEntry';
 import { ShotReadings } from './ShotReadings';
@@ -710,12 +709,11 @@ function HoleView({
               ? testing
                 ? 'Map distances start at the tee or your last demo shot.'
                 : 'Map distances start at the selected tee. Start GPS for estimates from your position and to track shots.'
-              : 'This older round uses the original practice layout.'}
+              : 'This older round uses the original demo layout.'}
           </Txt>
           {testing && (
             <Txt color={c.secondary}>
-              Demo shots move a simulated ball for testing. Scores stay separate. Mark test rounds
-              as practice to leave them out of your stats.
+              Demo shots move a simulated ball. Test scores stay out of your personal stats.
             </Txt>
           )}
           <Button label="Back to the hole" onPress={close} />
@@ -820,16 +818,6 @@ function HoleView({
               )
             }
           >
-            {menu === 'review' && (
-              <PracticeToggle
-                practice={!!round.practice}
-                change={(practice) =>
-                  update((d) =>
-                    d.active?.id === round.id ? { ...d, active: { ...d.active, practice } } : d,
-                  )
-                }
-              />
-            )}
             <Scorecard
               round={round}
               onEdit={(i) =>

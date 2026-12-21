@@ -122,7 +122,7 @@ export function CourseHero() {
             <View style={[styles.row, { minHeight: 44 }]}>
               <View style={{ width: 22, height: 1, backgroundColor: c.gold }} />
               <Txt variant="label" color={c.lightGold} style={s.label}>
-                {active.practice ? 'PRACTICE ROUND' : 'IN PROGRESS'}
+                IN PROGRESS
               </Txt>
             </View>
           ) : (

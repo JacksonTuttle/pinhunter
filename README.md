@@ -13,9 +13,9 @@ See [Resume on Home](docs/previews/quality/home-resume.png), [a single scorecard
 1. Choose **Set up profile** to save a display name and optional handicap on this device. Play without signing in. Select course and tees in **Play**. After setup, **Edit profile → Round defaults** lets you save or clear a preference without changing any round. The [Friends test login](docs/FRIENDS.md) uses a separate email and password only with local emulators. There is no production login or cloud backup yet.
 2. **Home** and **Stats** start with your completed rounds. They show the length you most recently saved, with nine and eighteen holes counted separately. One result shows score, strokes to par and putts. Stats shows trends across two or more dates. Open **History** from Stats to see the selected length and range. During play, Home counts only confirmed holes.
 
-   In **Stats → Estimated handicap**, choose the men’s or women’s tee ratings once. After three eligible 18-hole scores, your estimate updates on Home, Stats and Profile. Tap it in Stats to see the scores used. A front and back nine from the same course and tees can count together. Practice, demo, simulated and unrated rounds stay out. This [local estimate](docs/COURSE_DATA.md#handicap-inputs) is separate from your optional self-reported handicap. There’s no official Handicap Index or GHIN posting.
+   In **Stats → Estimated handicap**, choose the men’s or women’s tee ratings once. After three eligible 18-hole scores, your estimate updates on Home, Stats and Profile. Tap it in Stats to see the scores used. A front and back nine from the same course and tees can count together. Test, demo, simulated and unrated rounds stay out. This [local estimate](docs/COURSE_DATA.md#handicap-inputs) is separate from your optional self-reported handicap. There’s no official Handicap Index or GHIN posting.
 
-3. To keep a test scorecard without counting it, check **Practice round** during review or on a saved scorecard. Find it under **Home → Recent rounds → See all → Practice**. If you only have practice rounds, tap **Practice** directly on Home. Uncheck it there to include it again. Previously entered rounds count unless marked as practice.
+3. Finish and save directly from review. **History → My rounds** includes your saved scorecards. Test mode scores and older cards labeled **Excluded from stats** remain editable without affecting your personal stats, handicap or shared results.
 4. **Stats → View demo stats** and **Round history → Demo** show the sample golfer and read-only example rounds separately. Simulated shot planning during play never changes your stroke count.
 
 ## Friends and sign-in
@@ -125,7 +125,7 @@ Distances disappear when a reading is 15 seconds old, reports more than 10 m unc
 1. Choose **Play → Start round** or **Resume round**. In development, choose **No, use GPS** when prompted. Resuming from Home, Stats or History also opens GPS for on-course rounds. Reloading saved progress alone does not start tracking.
 2. Tap **Track GPS shot**, select a club and **Mark start** at the ball. Walk to the next lie. Tap **Finish shot** and [review the estimate](docs/previews/quality/gps-shot.png) before **Save GPS shot**. Finish on the same hole before leaving GPS. Use **Undo last shot** for an error.
 3. Mark shots in order from the tee. In **Score → Accuracy**, confirm or correct fairway and green estimates. Skipped strokes and penalties can affect eligibility. Strokes and putts remain manual. Stats averages saved GPS totals by club, including roll. Carry settings stay unchanged. Raw positions stay in memory.
-4. Away from the course in development, choose **Start round → Yes, test mode**. Use **Demo shot** on the map. Check **Practice round** at review if you want to exclude the score from personal stats.
+4. Away from the course in development, choose **Start round → Yes, test mode**. Use **Demo shot** on the map. Test scores stay out of your personal stats automatically. You can still review simulated misses and club counts.
 
 The previews above use test accounts and simulated browser readings. No field measurements are shown.
 

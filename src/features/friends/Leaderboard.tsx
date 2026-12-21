@@ -207,7 +207,7 @@ function Board({ account, openFriends, holes, choose }: BoardProps & { account: 
           />
         ) : (
           <Txt color={c.secondary}>
-            Finish a personal {holes}-hole round on a published course to share a score. Practice
+            Finish a personal {holes}-hole round on a published course to share a score. Test scores
             and demo shots are excluded.
           </Txt>
         )}

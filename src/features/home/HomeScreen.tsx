@@ -24,7 +24,6 @@ export default function HomeScreen() {
   const incoming = links.filter((link) => link.kind === 'incoming').length;
   const header = useCompactHeader();
   const rounds = roundHistory(data.rounds);
-  const practiceOnly = !rounds.length && roundHistory(data.rounds, 'Practice').length > 0;
   const length = latestLength(rounds);
   const summary = stats(rounds, length);
   const estimate = useHandicap()?.value;
@@ -118,18 +117,14 @@ export default function HomeScreen() {
               <View style={styles.line} />
               <Section
                 title="Round history"
-                action={practiceOnly ? 'Practice' : 'See all'}
-                onPress={() =>
-                  router.push(
-                    practiceOnly ? { pathname: '/history', params: { practice: '1' } } : '/history',
-                  )
-                }
+                action="See all"
+                onPress={() => router.push('/history')}
               />
-              <Txt variant="caption" color={c.secondary}>
-                {practiceOnly
-                  ? 'Practice rounds stay out of your stats.'
-                  : 'Finish a round to see your scorecard here.'}
-              </Txt>
+              {!data.rounds.length && (
+                <Txt variant="caption" color={c.secondary}>
+                  Finish a round to see your scorecard here.
+                </Txt>
+              )}
             </View>
           )}
           {events.length > 0 && (

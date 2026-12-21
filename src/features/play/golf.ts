@@ -35,7 +35,10 @@ export type Length = 9 | 18;
 export interface Round {
   /** Only a back nine starts at 10. Older cards start at 1. */
   startHole?: 10;
+  /** Legacy exclusion retained on older scorecards. */
   practice?: boolean;
+  /** Test mode stays separate from personal and shared results. */
+  testMode?: true;
   card?: Card;
   id: string;
   date: string;
@@ -47,12 +50,10 @@ export function isDemo(round: Round) {
 }
 
 export function isPersonal(round: Round) {
-  return !isDemo(round) && !round.practice;
+  return !isDemo(round) && !round.practice && !round.testMode;
 }
 
 export interface InProgress extends Round {
-  /** Only development builds can create or run a test round. */
-  testMode?: true;
   length: Length;
   index: number;
   /** Confirmed score slots. Older linear cards leave only their last slot open. */
@@ -292,6 +293,7 @@ export function finish(round: InProgress): Round {
     ...(round.startHole ? { startHole: round.startHole } : {}),
     ...(round.card ? { card: round.card } : {}),
     ...(round.practice ? { practice: true } : {}),
+    ...(round.testMode ? { testMode: true } : {}),
   };
 }
 

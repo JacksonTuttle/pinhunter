@@ -35,8 +35,8 @@ function TestModePrompt({ close, start }: { close: () => void; start: (test: boo
   return (
     <Sheet title="Test mode?" close={close}>
       <Txt>
-        Use GPS on the course for distances and shot tracking. Test mode lets you place demo shots
-        without using your location.
+        Use GPS on the course for distances and shot tracking. Test mode uses demo shots without
+        location and keeps scores out of your stats.
       </Txt>
       <Button disabled={!ready} label="No, use GPS" onPress={() => start(false)} />
       <Button disabled={!ready} label="Yes, test mode" secondary onPress={() => start(true)} />
@@ -175,7 +175,7 @@ function RoundSetup({ home }: { home: Card }) {
           </View>
           {mode === 'map' ? (
             <Txt variant="caption" color={c.secondary}>
-              Original practice layout
+              Original demo layout
             </Txt>
           ) : (
             <View style={{ gap: space.xs }}>

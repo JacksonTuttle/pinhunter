@@ -33,7 +33,7 @@ const palette = [c.mint, c.blue, c.gold, '#AD9CD9'];
 export default function StatsScreen() {
   const { data } = useGame();
   const rounds = useMemo(() => roundHistory(data.rounds), [data.rounds]);
-  return <Results key={rounds[0]?.id} rounds={rounds} demo={false} />;
+  return <Results key={rounds[0]?.id ?? data.rounds[0]?.id} rounds={rounds} demo={false} />;
 }
 
 export function DemoStats() {
@@ -43,7 +43,11 @@ export function DemoStats() {
 function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
   const { data } = useGame();
   const { launch, resumeLabel } = useRoundLaunch();
-  const [length, setLength] = useState<Length>(latestLength(rounds));
+  const tests = useMemo(
+    () => (demo ? [] : data.rounds.filter((r) => r.testMode && !r.practice)),
+    [data.rounds, demo],
+  );
+  const [length, setLength] = useState<Length>(latestLength(rounds.length ? rounds : tests));
   const [period, setPeriod] = useState<Period>('All');
   const [metric, setMetric] = useState<'strokes' | 'putts'>('strokes');
   const [showShots, setShowShots] = useState(false);
@@ -64,7 +68,10 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
     clubCounts,
     gpsClubs,
     gpsEstimates,
-  } = useMemo(() => breakdown(group), [group]);
+  } = useMemo(
+    () => breakdown([...group, ...roundSelection(tests, length, period)]),
+    [group, tests, length, period],
+  );
   const bag = demo ? golfer.clubs : data.bag;
   const handicap = data.profile?.handicap;
   const history = () =>
@@ -123,11 +130,15 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
       </View>
       {!summary && (
         <View style={[styles.group, { paddingVertical: space.sm }]}>
-          <Txt variant="heading">No {length}-hole rounds yet</Txt>
+          <Txt variant="heading">
+            No {length}-hole {tests.length ? 'personal ' : ''}rounds yet
+          </Txt>
           <Txt color={c.secondary}>
             {alternateAvailable
               ? `Your ${alternate}-hole scores are tracked separately.`
-              : 'Finish a round to see your score, putts and accuracy here.'}
+              : tests.length
+                ? 'Test scores stay in History and don’t affect your stats or handicap.'
+                : 'Finish a round to see your score, putts and accuracy here.'}
           </Txt>
           <Button
             label={
@@ -242,25 +253,22 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
               </Txt>
             )}
           </View>
-          <MissChart
-            key={length + period}
-            patterns={patterns}
-            simulated={demoPatterns}
-            extraGps={extraGps}
-            sample={demo}
-            tracked={clubCounts.size > 0 || gpsClubs.size > 0}
-          />
-          <ShortGameTotals scores={group.flatMap((round) => round.scores)} />
         </>
       )}
+      {(summary || demoPatterns.fairway.count > 0 || demoPatterns.gir.count > 0) && (
+        <MissChart
+          key={length + period}
+          patterns={patterns}
+          simulated={demoPatterns}
+          extraGps={extraGps}
+          sample={demo}
+          tracked={clubCounts.size > 0 || gpsClubs.size > 0}
+        />
+      )}
+      {summary && <ShortGameTotals scores={group.flatMap((round) => round.scores)} />}
       <View>
         <Section title="Scorecards" action="History" onPress={history} />
         {group.length > 1 && <RoundList rounds={group.slice(0, 3)} />}
-        {!summary && (
-          <Txt variant="caption" color={c.secondary}>
-            Practice rounds are kept in History.
-          </Txt>
-        )}
         {!demo && (
           <Tap style={styles.between} onPress={() => router.push('/demo-stats')}>
             <Txt variant="strong" color={c.gold} style={{ flex: 1 }}>

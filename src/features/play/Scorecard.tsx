@@ -48,7 +48,7 @@ export function Scorecard({
               round.startHole,
             ).yards.toLocaleString('en-US') +
             ' yd'
-          : 'Original demo · Practice layout'}
+          : 'Original demo layout'}
       </Txt>
       <View style={[styles.metrics, s.summary]}>
         <Metric label="Strokes" value={count ? strokes : '—'} accent />

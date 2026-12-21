@@ -178,6 +178,7 @@ test('exclude unplayed, draft, practice, demo, simulated and unrated cards witho
     [
       { ...round(1), id: 'sample-1' },
       { ...round(2), practice: true },
+      { ...round(10), testMode: true },
       simulated,
       draft,
       { ...round(5), card: undefined },

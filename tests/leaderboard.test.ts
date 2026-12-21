@@ -69,6 +69,7 @@ test('round selection uses the actual nine, never drafts, practice, demo, legacy
     { ...saved, card: undefined },
     { ...saved, id: 'sample-1' },
     { ...saved, practice: true },
+    { ...saved, testMode: true as const },
   ];
   assert.deepEqual(shareableRounds(local, 9), [{ round: saved, score: { holes: 9, relative: 1 } }]);
   assert.deepEqual(shareableRounds(local, 18), []);

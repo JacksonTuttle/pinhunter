@@ -65,7 +65,7 @@ function completed(round: Round) {
   );
 }
 
-// Local estimate only. Rebuild in play order after edits or practice changes.
+// Local estimate only. Rebuild in play order after scorecard edits.
 // Matching front and back nines avoid inventing scores for unplayed holes.
 export function estimateHandicap(rounds: readonly Round[], set: RatingSet) {
   const recent: HandicapScore[] = [];

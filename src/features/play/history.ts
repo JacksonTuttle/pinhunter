@@ -1,7 +1,7 @@
 import { samples } from '../../data/mock.ts';
 import { dateLabel, isDemo, isPersonal, type Length, type Round } from './golf.ts';
 
-export const sources = ['My rounds', 'Practice', 'Demo'] as const;
+export const sources = ['My rounds', 'Demo'] as const;
 export type Source = (typeof sources)[number];
 export const periods = ['Last 5', 'Last 10', 'All'] as const;
 export type Period = (typeof periods)[number];
@@ -21,14 +21,22 @@ export function hasTrend(rounds: Round[]) {
 }
 
 export function roundHistory(saved: Round[], source: Source = 'My rounds') {
-  switch (source) {
-    case 'Demo':
-      return samples;
-    case 'Practice':
-      return saved.filter((round) => !isDemo(round) && round.practice);
-    case 'My rounds':
-      return saved.filter(isPersonal);
-  }
+  return source === 'Demo' ? samples : saved.filter(isPersonal);
+}
+
+// Keep all local scorecards accessible. A Last 5 or Last 10 link from Stats
+// still needs the exact same personal rounds as the chart.
+export function historyCards(saved: Round[], source: Source, period: Period) {
+  return source === 'My rounds' && period === 'All'
+    ? saved.filter((round) => !isDemo(round))
+    : roundHistory(saved, source);
+}
+
+export function cardSource(round: Round) {
+  if (isDemo(round)) return 'Demo';
+  if (round.testMode) return 'Test mode';
+  if (!isPersonal(round)) return 'Excluded from stats';
+  return 'Your round';
 }
 
 export function latestLength(personal: Round[]): Length {

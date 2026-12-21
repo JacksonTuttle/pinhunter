@@ -5,7 +5,8 @@ import { ChevronRight } from '@/ui/icons';
 import { CoursePortrait } from '../terrain/OverheadPhoto';
 import { mapHoles } from '../terrain/land';
 import { colors as c } from '@/ui/theme';
-import { type Round, courseFor, courseIndex, roundLabel, dateLabel, totals, isDemo } from './golf';
+import { type Round, courseFor, courseIndex, roundLabel, dateLabel, totals } from './golf';
+import { cardSource } from './history';
 
 export function RoundList({ rounds }: { rounds: Round[] }) {
   const { width, fontScale } = useWindowDimensions();
@@ -13,7 +14,7 @@ export function RoundList({ rounds }: { rounds: Round[] }) {
   return (
     <View>
       {rounds.map((r, i) => {
-        const label = isDemo(r) ? 'Demo' : r.practice ? 'Practice' : 'Your round';
+        const label = cardSource(r);
         const course = courseFor(r.card);
         const { strokes } = totals(r);
         return (

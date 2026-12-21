@@ -38,7 +38,13 @@ test('published rounds use GPS unless a development test round was explicitly st
     assert.equal(roundMode(restored, true), 'test');
     assert.equal(roundMode(restored, false), 'gps');
     assert.equal(roundMode(moveTo(restored, 1), true), 'test');
-    assert.equal('testMode' in play(restored), false);
+    const saved = play(restored);
+    assert.equal(saved.testMode, true);
+    assert.equal('practice' in saved, false);
+    assert.equal(
+      decode(JSON.stringify({ ...initialProgress, rounds: [saved] })).rounds[0]?.testMode,
+      true,
+    );
   }
   assert.throws(() =>
     decode(JSON.stringify({ ...initialProgress, active: { ...back(), testMode: 'yes' } })),

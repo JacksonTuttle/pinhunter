@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
+import { isPersonal } from '@/features/play/golf';
 import { useGame } from '@/services/GameProvider';
 import type { Friends, Link, Member } from '@/services/friends';
 
@@ -32,7 +33,8 @@ function useNetwork() {
   const [offline, fail] = useState(false);
   const [attempt, retry] = useState(0);
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
-  const playing = !!account && share && foreground && !!data.active?.card && !data.active.practice;
+  const playing =
+    !!account && share && foreground && !!data.active?.card && isPersonal(data.active);
   useEffect(() => {
     if (!account) return;
     const listener = AppState.addEventListener('change', (state) =>

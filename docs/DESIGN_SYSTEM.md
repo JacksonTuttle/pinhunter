@@ -53,7 +53,7 @@ Use [compact headers](../src/ui/useCompactHeader.ts) on long personal pages. Kee
 
 [ShortGameFields](../src/features/play/ShortGameFields.tsx) keeps optional counts below Accuracy. Use a dash for an unanswered count, an explicit zero for none, and a labeled estimate beside the relevant control. Keep the advance action available. Show total strokes in each category alongside the number of holes logged.
 
-Keep personal results separate from the demo screen. Show no demo badge on personal scorecards. Use a labeled checkbox during review and on saved cards to identify practice rounds.
+Keep personal results separate from the demo screen. Show no demo badge on personal scorecards. Offer Finish & save directly. Show My rounds and Demo in History. Label saved tests “Test mode” and previously excluded cards “Excluded from stats”.
 
 ## Play setup and forms
 
