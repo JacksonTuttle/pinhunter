@@ -11,6 +11,8 @@ import { colors as c, space } from '@/ui/theme';
 import type { Ground, Land } from '../terrain/land';
 import { closestCarry } from './bag';
 import {
+  adjustmentModes,
+  defaultAdjustment,
   lengthChange,
   playingDistance,
   windEffect,
@@ -21,7 +23,6 @@ import {
 
 interface Conditions {
   mode: AdjustmentMode;
-  choose: (mode: AdjustmentMode) => void;
   weather?: CourseForecast;
   failed: boolean;
   retry: () => void;
@@ -29,20 +30,26 @@ interface Conditions {
 
 const ConditionsContext = createContext<Conditions | null>(null);
 
-// The choice lasts for this visit. Forecast requests never receive player coordinates.
+export function useCourseWind() {
+  return useContext(ConditionsContext)?.weather;
+}
+
+// Only the mode is saved. Forecast requests never receive player coordinates.
 export function ConditionsProvider({
   area,
   children,
 }: {
-  area: CourseBounds;
+  area?: CourseBounds;
   children: ReactNode;
 }) {
   const focused = useIsFocused();
-  const [mode, choose] = useState<AdjustmentMode>('Off');
+  const { data } = useGame();
+  const mode = data.adjustmentMode ?? defaultAdjustment;
   const [attempt, refresh] = useState(0);
   const [forecast, setForecast] = useState<CourseForecast | 'failed'>();
   useEffect(() => {
-    if (mode !== 'Slope + wind' || !focused) return;
+    if (mode !== 'Slope + wind' || !focused || !area) return;
+    const bounds = area;
     let request: AbortController | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     function clear() {
@@ -63,7 +70,7 @@ export function ConditionsProvider({
         controller.abort();
         setForecast('failed');
       }, 10000);
-      courseWeather(area, controller.signal)
+      courseWeather(bounds, controller.signal)
         .then((result) => {
           if (controller.signal.aborted) return;
           clearTimeout(timer);
@@ -86,13 +93,16 @@ export function ConditionsProvider({
   }, [area, mode, attempt, focused]);
   return (
     <ConditionsContext.Provider
-      value={{
-        mode,
-        choose,
-        weather: forecast === 'failed' ? undefined : forecast,
-        failed: forecast === 'failed',
-        retry: () => refresh((n) => n + 1),
-      }}
+      value={
+        area
+          ? {
+              mode,
+              weather: mode === 'Slope + wind' && forecast !== 'failed' ? forecast : undefined,
+              failed: forecast === 'failed',
+              retry: () => refresh((n) => n + 1),
+            }
+          : null
+      }
     >
       {children}
     </ConditionsContext.Provider>
@@ -129,6 +139,23 @@ export function AdjustmentSummary({ estimate }: { estimate: PlayingDistance | nu
   );
 }
 
+export function PlaysLikePreference() {
+  const { data } = useGame();
+  const [open, show] = useState(false);
+  return (
+    <>
+      <Tap style={styles.between} onPress={() => show(true)}>
+        <Txt variant="strong">Plays like</Txt>
+        <View style={styles.row}>
+          <Txt color={c.lightGold}>{data.adjustmentMode ?? defaultAdjustment}</Txt>
+          <ChevronRight size={16} color={c.gold} />
+        </View>
+      </Tap>
+      {open && <ConditionsSheet close={() => show(false)} />}
+    </>
+  );
+}
+
 export function PlaysLikeRow({
   estimate,
   center = false,
@@ -137,12 +164,10 @@ export function PlaysLikeRow({
   center?: boolean;
 }) {
   const settings = useContext(ConditionsContext);
-  const { data } = useGame();
   const [open, show] = useState(false);
   if (!settings) return null;
-  const { mode, choose, weather, failed, retry } = settings;
+  const { mode, weather, failed } = settings;
   const wind = mode === 'Slope + wind';
-  const club = estimate && closestCarry(data.bag ?? golfer.clubs, estimate.adjusted);
   const label = estimate ? 'Plays like ≈' + estimate.adjusted + ' yd' : 'Plays like';
   const value = mode === 'Off' ? 'Slope & wind' : estimate ? lengthChange(estimate) : 'Unavailable';
   const fallback =
@@ -187,89 +212,115 @@ export function PlaysLikeRow({
         </Txt>
         <ChevronRight size={15} color={c.secondary} />
       </Tap>
-      {open && (
-        <Sheet title="Plays like" close={close} footer={<Button label="Done" onPress={close} />}>
-          <Txt variant="caption" color={c.lightGold}>
-            For practice and casual play. Leave off when playing under the Rules of Golf.
-          </Txt>
-          <Options
-            options={['Off', 'Slope', 'Slope + wind'] as const}
-            selected={mode}
-            onSelect={choose}
-          />
-          {estimate ? (
-            <>
-              <View style={{ gap: space.xs }}>
-                <Txt variant="caption" color={c.secondary}>
-                  {estimate.yards} yd to {center ? 'green center' : 'target'} ·{' '}
-                  {lengthChange(estimate)}
-                </Txt>
-                <Txt variant="number" color={c.lightGold} accessibilityLiveRegion="polite">
-                  Play ≈{estimate.adjusted} yd
-                </Txt>
-                {club && (
-                  <Txt variant="strong">
-                    Closest {data.bag ? 'carry' : 'demo carry'} · {club.name} · {club.yards} yd
-                  </Txt>
-                )}
-              </View>
-              <View style={styles.line} />
-              <View style={[styles.between, { flexWrap: 'wrap' }]}>
-                <Txt>{slopeLabel(estimate.riseFeet)}</Txt>
-                <Txt variant="strong">{signed(estimate.slopeYards)}</Txt>
-              </View>
-              {estimate.headwind !== undefined && weather && (
-                <View style={[styles.between, { flexWrap: 'wrap' }]}>
-                  <Txt>{windEffect(estimate.headwind, weather.mph)}</Txt>
-                  <Txt variant="strong">{signed(estimate.windYards)}</Txt>
-                </View>
-              )}
-            </>
-          ) : (
-            mode !== 'Off' && (
-              <Txt>Choose a target within the mapped course to see an estimate.</Txt>
-            )
-          )}
-          {wind &&
-            (weather ? (
-              <View style={{ gap: space.xs }}>
-                <Txt variant="strong">
-                  {weather.fahrenheit}°F · {weather.sky}
-                </Txt>
-                <Txt>
-                  Wind from {weather.direction} at {weather.mph} mph
-                </Txt>
-                <Txt variant="caption" color={c.secondary}>
-                  National Weather Service · Hourly forecast for{' '}
-                  {new Date(weather.start).toLocaleTimeString('en-US', {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })}{' '}
-                  (device time). Wind at your ball may differ.
-                </Txt>
-              </View>
-            ) : failed ? (
-              <>
-                <Txt accessibilityRole="alert">
-                  Wind unavailable. Only the slope adjustment is included.
-                </Txt>
-                <Button label="Retry forecast" secondary onPress={retry} />
-              </>
-            ) : (
-              <Txt accessibilityLiveRegion="polite">Checking the course forecast…</Txt>
-            ))}
-          {!wind && (
-            <Txt variant="caption" color={c.secondary}>
-              Slope uses mapped elevation. For wind, we send the course center to the National
-              Weather Service. Your GPS position stays on this device.
-            </Txt>
-          )}
-          <Txt variant="caption" color={c.secondary}>
-            We estimate 1 yd per 3 ft of elevation change, plus 1% per mph into the wind or minus
-            0.5% downwind. Crosswind drift, temperature and spin aren’t included.
-          </Txt>
-        </Sheet>
-      )}
+      {open && <ConditionsSheet estimate={estimate} center={center} close={close} />}
     </>
+  );
+}
+
+export function ConditionsSheet({
+  close,
+  estimate,
+  center,
+}: {
+  close: () => void;
+  estimate?: PlayingDistance | null;
+  center?: boolean;
+}) {
+  const settings = useContext(ConditionsContext);
+  const { data, update } = useGame();
+  const mode = data.adjustmentMode ?? defaultAdjustment;
+  const weather = settings?.weather;
+  const club = estimate && closestCarry(data.bag ?? golfer.clubs, estimate.adjusted);
+  const fromMap = !!settings && estimate === undefined;
+  return (
+    <Sheet
+      title={fromMap ? 'Wind forecast' : 'Plays like'}
+      close={close}
+      footer={<Button label="Done" onPress={close} />}
+    >
+      <Txt variant="caption" color={c.lightGold}>
+        For practice and casual play. Choose Off when playing under the Rules of Golf.
+      </Txt>
+      <Options
+        options={adjustmentModes}
+        selected={mode}
+        onSelect={(next) => update((saved) => ({ ...saved, adjustmentMode: next }))}
+      />
+      {estimate ? (
+        <>
+          <View style={{ gap: space.xs }}>
+            <Txt variant="caption" color={c.secondary}>
+              {estimate.yards} yd to {center ? 'green center' : 'target'} · {lengthChange(estimate)}
+            </Txt>
+            <Txt variant="number" color={c.lightGold} accessibilityLiveRegion="polite">
+              Play ≈{estimate.adjusted} yd
+            </Txt>
+            {club && (
+              <Txt variant="strong">
+                Closest {data.bag ? 'carry' : 'demo carry'} · {club.name} · {club.yards} yd
+              </Txt>
+            )}
+          </View>
+          <View style={styles.line} />
+          <View style={[styles.between, { flexWrap: 'wrap' }]}>
+            <Txt>{slopeLabel(estimate.riseFeet)}</Txt>
+            <Txt variant="strong">{signed(estimate.slopeYards)}</Txt>
+          </View>
+          {estimate.headwind !== undefined && weather && (
+            <View style={[styles.between, { flexWrap: 'wrap' }]}>
+              <Txt>{windEffect(estimate.headwind, weather.mph)}</Txt>
+              <Txt variant="strong">{signed(estimate.windYards)}</Txt>
+            </View>
+          )}
+        </>
+      ) : (
+        estimate === null &&
+        mode !== 'Off' && <Txt>Choose a target within the mapped course to see an estimate.</Txt>
+      )}
+      {mode === 'Slope + wind' &&
+        settings &&
+        (weather ? (
+          <View style={{ gap: space.xs }}>
+            <Txt variant="strong">
+              {weather.fahrenheit}°F · {weather.sky}
+            </Txt>
+            <Txt>
+              {weather.mph
+                ? 'Wind from ' + weather.direction + ' at ' + weather.mph + ' mph'
+                : 'Calm · 0 mph'}
+            </Txt>
+            {fromMap && weather.mph > 0 && (
+              <Txt>The arrow points downwind. Plays like uses only the wind along your shot.</Txt>
+            )}
+            <Txt variant="caption" color={c.secondary}>
+              National Weather Service · Hourly forecast for{' '}
+              {new Date(weather.start).toLocaleTimeString('en-US', {
+                hour: 'numeric',
+                minute: '2-digit',
+              })}{' '}
+              (device time). Wind at your ball may differ.
+            </Txt>
+          </View>
+        ) : settings.failed ? (
+          <>
+            <Txt accessibilityRole="alert">
+              Wind unavailable. Only the slope adjustment is included.
+            </Txt>
+            <Button label="Retry forecast" secondary onPress={settings.retry} />
+          </>
+        ) : (
+          <Txt accessibilityLiveRegion="polite">Checking the course forecast…</Txt>
+        ))}
+      <Txt variant="caption" color={c.secondary}>
+        Slope uses mapped elevation. For wind, we send the course center to the National Weather
+        Service. Your GPS position stays on this device.
+      </Txt>
+      {!fromMap && (
+        <Txt variant="caption" color={c.secondary}>
+          We estimate 1 yd per 3 ft of elevation change, plus 1% per mph into the wind or minus 0.5%
+          downwind. Crosswind drift, temperature and spin aren’t included.
+        </Txt>
+      )}
+    </Sheet>
   );
 }

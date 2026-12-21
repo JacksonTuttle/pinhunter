@@ -1,7 +1,15 @@
 import type { CourseForecast } from '../../services/courseWeather.ts';
 import { heading, type Ground, type Land } from '../terrain/land.ts';
 
-export type AdjustmentMode = 'Off' | 'Slope' | 'Slope + wind';
+export const adjustmentModes = ['Off', 'Slope', 'Slope + wind'] as const;
+export type AdjustmentMode = (typeof adjustmentModes)[number];
+export const defaultAdjustment: AdjustmentMode = 'Slope + wind';
+
+// NWS reports the source bearing. Point downwind relative to the camera's forward axis.
+export function windArrowDegrees(from: number, yaw: number) {
+  const angle = from + 180 - (yaw * 180) / Math.PI;
+  return ((angle % 360) + 360) % 360;
+}
 
 export interface PlayingDistance {
   yards: number;

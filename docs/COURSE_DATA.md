@@ -147,6 +147,7 @@ The [National Weather Service API](https://www.weather.gov/documentation/service
 The [planning calculation](../src/features/play/playsLike.ts) uses these approximate rules.
 
 - Subtract starting terrain height from target height using the original grid. Add about a yard per three feet uphill, subtract downhill. See [elevation adjustments](https://www.caddiehq.com/resources/how-to-calculate-elevation-change-in-golf).
+- The 3D arrow points downwind. Add 180° to the reported source bearing, subtract clockwise camera yaw in degrees and wrap to one turn. The gauge shows full speed, including crosswind.
 - Project forecast wind from its compass direction onto the shot bearing. Apply about 1% more carry per mph of headwind or 0.5% less per mph of tailwind to the original horizontal yardage. See [wind adjustments](https://www.galvingreen.com/en-gb/blogs/theseriousgolfer/how-to-play-golf-in-the-wind). Round each contribution to whole yards. A pure crosswind contributes zero.
 - These are planning heuristics. Actual trajectories vary with launch, spin and local conditions, as explained in [wind and ball flight](https://golfwrx.com/318416/how-the-wind-affects-your-golf-ball/). Drift, air density, temperature and roll are excluded.
 

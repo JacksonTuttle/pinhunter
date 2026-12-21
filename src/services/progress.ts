@@ -5,6 +5,7 @@ import { maxBeyondCenter } from '../features/play/geometry.ts';
 import { validGpsShot } from '../features/play/gpsShots.ts';
 import { validCounts } from '../features/play/shortGame.ts';
 import { holesFor, isCard, type Hole } from '../features/play/yardages.ts';
+import { adjustmentModes, type AdjustmentMode } from '../features/play/playsLike.ts';
 import { validLook, type Appearance } from '../features/terrain/appearance.ts';
 import { validEvent, type Competition } from '../features/events/scheduleModel.ts';
 import {
@@ -20,6 +21,7 @@ export interface Progress {
   profile?: GolferProfile;
   bag?: Club[];
   appearance?: Appearance;
+  adjustmentMode?: AdjustmentMode;
   localEvents?: Competition[];
   templates?: string[];
   practiceLog?: { date: string; minutes: number; drill: string }[];
@@ -130,6 +132,7 @@ export function decode(raw: string | null): Progress {
     (data.profile !== undefined && !validProfile(data.profile)) ||
     (data.bag !== undefined && !validBag(data.bag)) ||
     (data.appearance !== undefined && !validLook(data.appearance)) ||
+    (data.adjustmentMode !== undefined && !adjustmentModes.includes(data.adjustmentMode)) ||
     (data.localEvents !== undefined &&
       (!Array.isArray(data.localEvents) || !data.localEvents.every(validEvent))) ||
     (data.templates !== undefined && !strings(data.templates)) ||

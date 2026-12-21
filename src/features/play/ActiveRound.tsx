@@ -76,9 +76,13 @@ function leave() {
   if (router.canGoBack()) router.back();
   else router.replace('/');
 }
+type RoundView = 'scores' | '3D' | '2D';
+
 export default function ActiveRound() {
   const { data } = useGame();
   const { entry } = useLocalSearchParams<{ entry?: string }>();
+  // Direct score entry needs neither the terrain renderer nor the course forecast.
+  const [view, setView] = useState<RoundView>(entry === 'scores' ? 'scores' : '3D');
   if (!data.active)
     return (
       <Screen title="Play" demo={false}>
@@ -87,16 +91,26 @@ export default function ActiveRound() {
     );
   const r = data.active;
   return (
-    <ConditionsProvider key={r.id} area={mapHoles(r.card)[0]!.land.area}>
-      <HoleView startInScoring={entry === 'scores'} round={r} />
+    <ConditionsProvider
+      key={r.id}
+      area={r.card && view !== 'scores' ? mapHoles(r.card)[0]!.land.area : undefined}
+    >
+      <HoleView view={view} setView={setView} round={r} />
     </ConditionsProvider>
   );
 }
 
-function HoleView({ round, startInScoring }: { round: InProgress; startInScoring: boolean }) {
+function HoleView({
+  round,
+  view,
+  setView,
+}: {
+  round: InProgress;
+  view: RoundView;
+  setView: (view: RoundView) => void;
+}) {
   const { update, data, finishRound, saveError, gpsRound, setGpsRound } = useGame();
-  // Direct score entry keeps the lightweight aerial behind the sheet until play begins.
-  const [view, setView] = useState<'scores' | '3D' | '2D'>(startInScoring ? 'scores' : '3D');
+  const startInScoring = view === 'scores';
   const [menu, setMenu] = useState<Menu>(startInScoring ? 'score' : null);
   const [navigation] = useState(createScoreNavigation);
   useLayoutEffect(() => {

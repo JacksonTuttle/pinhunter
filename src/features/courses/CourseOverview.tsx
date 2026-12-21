@@ -4,6 +4,7 @@ import Svg, { Circle, Line } from 'react-native-svg';
 import { Button, Options, Tap, Txt, feedback, styles } from '@/ui/components';
 import { ArrowDown, ArrowUp, Minus, Plus, RotateCcw, RotateCw } from '@/ui/icons';
 import { colors as c, space } from '@/ui/theme';
+import { WindIndicator } from '../terrain/WindIndicator';
 import { Surface } from '../terrain/Surface';
 import { OverheadPhoto } from '../terrain/OverheadPhoto';
 import { cameraHelp, stepGround, zoomLabel } from '../terrain/controls';
@@ -161,6 +162,11 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
                 }}
                 {...gestures}
               />
+              {!flat && (
+                <View style={{ position: 'absolute', top: space.md, right: space.md }}>
+                  <WindIndicator yaw={camera.yaw} />
+                </View>
+              )}
             </>
           )
         )}

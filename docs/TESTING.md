@@ -119,10 +119,11 @@ The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pix
 
 ## Plays like
 
-1. On a new Eagle Hills round, confirm **Off** and **Slope** make no forecast request. Check the slope estimate against the mapped elevations. Aim short, inspect the green and toggle cameras. Verify independent first-leg and center estimates, unchanged yardages, saved carries and score.
+1. With new or legacy progress check **Slope + wind** in setup. No forecast should load in setup or direct score entry. Start separate Eagle Hills rounds with **Off** and **Slope** and confirm neither requests weather. Check the slope estimate against the mapped elevations. Aim short, inspect the green and toggle cameras. Verify independent first-leg and center estimates, unchanged yardages, saved carries and score.
 2. With **Slope + wind**, inspect the two requests for the public course center and the NWS hourly grid. Check the time, temperature, wind direction and projected headwind or tailwind. Re-aim and change holes without refetching the current period. Turn off to restore the straight-distance club suggestion.
-3. Block a new forecast request, check the labeled slope-only result and retry after reconnecting. Background the app, return after an hourly boundary and verify expired wind is removed. Leave and reopen the round to check that the feature is off.
+3. Block a new forecast request, check the labeled slope-only result and hidden wind control, then retry after reconnecting. Background the app, return after an hourly boundary and verify expired wind is removed. Change the mode, reopen the round, then visit Scout and confirm the choice persists.
 4. On a compact phone test a valid GPS center, a layup, a stale fix and a hole change. Verify no player coordinates in traffic or storage. In Scout test both a numbered ruler and an overview with two points. Confirm the original target and remaining yards stay visible. Use [the automated cases](../tests/playsLike.test.ts) for crosswinds, terrain coverage and invalid forecasts.
+5. On 3D Play, Scout and overview, verify a northerly forecast points down when facing north and right when facing east. Turn, tilt, change cameras and run a flyover. Speed stays upright, shot estimates stay fixed and the arrow follows the view. Tap the control to check source and time. Check calm, reduced motion, compact expanded tee yardages, larger text, VoiceOver and switching to 2D. Only 3D shows the control and calm has no arrow.
 
 ## GPS shots and social testing
 

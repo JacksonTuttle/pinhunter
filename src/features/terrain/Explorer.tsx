@@ -61,6 +61,7 @@ import { PinDistances } from './PinDistances';
 import { mappedGreen } from '../play/greenDistance';
 import { OverheadPhoto } from './OverheadPhoto';
 import { overhead } from './overhead';
+import { WindIndicator } from './WindIndicator';
 import { Surface } from './Surface';
 import { RouteOverlay } from './RouteOverlay';
 import { GolferStyle } from './Golfer';
@@ -338,6 +339,7 @@ function MapView({
     else setFlat(!flat);
   }
   const sideInfo = !flat && width < 360;
+  const controlTop = Math.max(top + (play ? 105 : 74), height * 0.31);
   const infoButton = (
     <Tap
       accessibilityLabel="Map controls and golfer"
@@ -454,20 +456,27 @@ function MapView({
           }}
         />
       )}
-      {!flat && !compact && (
-        <View style={[s.stack, { right: 12, top: Math.max(top + 105, height * 0.31) }]}>
-          <View style={s.glass}>
-            <Tap style={s.icon} accessibilityLabel="Zoom in" onPress={() => changeZoom(true)}>
-              <Plus color={c.pearl} size={20} />
-            </Tap>
-            <View style={{ backgroundColor: '#FFFFFF55', height: 1, marginHorizontal: 10 }} />
-            <Tap style={s.icon} accessibilityLabel="Zoom out" onPress={() => changeZoom(false)}>
-              <Minus color={c.pearl} size={20} />
-            </Tap>
-          </View>
+      {!flat && (
+        <View pointerEvents="box-none" style={[s.stack, { right: space.md, top: controlTop }]}>
+          {!compact && (
+            <View style={s.glass}>
+              <Tap style={s.icon} accessibilityLabel="Zoom in" onPress={() => changeZoom(true)}>
+                <Plus color={c.pearl} size={20} />
+              </Tap>
+              <View style={{ backgroundColor: '#FFFFFF55', height: 1, marginHorizontal: 10 }} />
+              <Tap style={s.icon} accessibilityLabel="Zoom out" onPress={() => changeZoom(false)}>
+                <Minus color={c.pearl} size={20} />
+              </Tap>
+            </View>
+          )}
+          {sideInfo && infoButton}
         </View>
       )}
-      <View style={[s.stack, { left: 12, top: Math.max(top + 105, height * 0.31) }]}>
+      <View
+        pointerEvents="box-none"
+        style={[s.stack, { left: space.md, alignItems: 'center', top: controlTop }]}
+      >
+        {!flat && <WindIndicator yaw={cam.yaw} onOpen={stopAnimation} />}
         {canFly && !flat && (
           <Tap
             accessibilityLabel={flying ? 'Pause flyover' : 'Fly over hole'}
@@ -481,7 +490,6 @@ function MapView({
             )}
           </Tap>
         )}
-        {sideInfo && infoButton}
       </View>
       <View
         style={{

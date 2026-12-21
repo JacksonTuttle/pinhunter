@@ -91,7 +91,7 @@ The vertex attributes distinguish ground, water, walls, roofs, crowns, trunks, b
 
 ## Optional playing distances
 
-`ConditionsProvider` holds a visit’s mode and forecast across camera, hole and target changes. `courseWeather` only receives the published area and a cancellation signal. It resolves the map center to a National Weather Service grid and caches the grid and current period in memory. Requests time out after ten seconds and stop on blur, background or opt-out. The active forecast refreshes on period expiry or foreground return. Errors retain the local slope calculation and expose a retry.
+`ConditionsProvider` reads the saved adjustment mode and shares one course forecast across camera, hole and target changes. Round setup and direct score entry do not load a forecast. `WindIndicator` uses the active camera yaw and the same forecast as the yardage panel. The shot bearing is independent of the camera. `courseWeather` only receives the published area and a cancellation signal. It resolves the map center to a National Weather Service grid and caches the grid and current period in memory. Requests time out after ten seconds and stop on blur, background or opt-out. The active forecast refreshes on period expiry or foreground return. Errors retain the local slope calculation and expose a retry.
 
 `playingDistance` uses mapped endpoints for elevation and direction. Its distance input remains the displayed scorecard or map distance. Carry comparisons can use its output. Aiming, layup placement, remaining yards, GPS validation, shots, scores and storage never consume adjusted yardages. The GPS view only supplies a valid position in memory. See [course data](COURSE_DATA.md#playing-distance-estimates).
 

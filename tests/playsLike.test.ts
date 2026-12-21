@@ -3,7 +3,11 @@ import { test } from 'node:test';
 import { area, mapHoles, toGround } from '../src/features/terrain/land.ts';
 import { cards, holesFor } from '../src/features/play/yardages.ts';
 import { closestCarry } from '../src/features/play/bag.ts';
+import { decode, initialProgress } from '../src/services/progress.ts';
 import {
+  adjustmentModes,
+  defaultAdjustment,
+  windArrowDegrees,
   lengthChange,
   playingDistance,
   slopeLabel,
@@ -28,6 +32,25 @@ const period = {
 const raw = (...periods: unknown[]) => ({ properties: { periods } });
 const start = Date.parse(period.startTime);
 const weather = readForecast(raw(period), start);
+
+test('the arrow points downwind in camera space across rotations and compass wraparound', () => {
+  assert.equal(windArrowDegrees(weather.from, 0), 180);
+  assert.equal(windArrowDegrees(weather.from, Math.PI / 2), 90);
+  assert.equal(windArrowDegrees(270, Math.PI / 2), 0);
+  assert.equal(windArrowDegrees(270, -Math.PI * 1.5), 0);
+  assert.equal(windArrowDegrees(67.5, 0), 247.5);
+  assert.equal(windArrowDegrees(0, Math.PI * 2.5), 90);
+  assert.equal(windArrowDegrees(90, 0), 270);
+});
+
+test('new and existing golfers start with wind and keep an explicit adjustment choice', () => {
+  for (const raw of [null, JSON.stringify(initialProgress)]) {
+    assert.equal(decode(raw).adjustmentMode ?? defaultAdjustment, 'Slope + wind');
+  }
+  const saved = (adjustmentMode: unknown) => JSON.stringify({ ...initialProgress, adjustmentMode });
+  for (const mode of adjustmentModes) assert.equal(decode(saved(mode)).adjustmentMode, mode);
+  for (const invalid of ['Wind', false, null, {}]) assert.throws(() => decode(saved(invalid)));
+});
 
 test('slope uses elevation at the two endpoints, preserves horizontal yards and works offline', () => {
   assert.equal(playingDistance(hill, from, north, 150, 'Off', weather), null);

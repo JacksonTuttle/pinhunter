@@ -71,7 +71,7 @@ Enter your estimated carries in yards or leave them blank for manual aim. A swap
 ## Yardages and shot planning
 
 - Tap a landing spot in 2D or 3D, or drag the white ring in 2D. The club selector follows the closest carry to that spot from your current ball. Tap the ring or either aerial number for [Landing zone](docs/previews/landing-club.png), including how far that carry falls short or long and how much you’d have left to center.
-- The comparison uses your saved carries and favors the shorter one in a tie. With no personal bag, it uses labeled demo distances. A manually chosen club without a carry stays selected as you aim. Tap the ring to use a suggested club at the same spot or add a missing carry. Enable **Plays like** to compare carries with the adjusted yardage. Lie and roll are outside this comparison.
+- The comparison uses your saved carries and favors the shorter one in a tie. With no personal bag, it uses labeled demo distances. A manually chosen club without a carry stays selected as you aim. Tap the ring to use a suggested club at the same spot or add a missing carry. With **Plays like** on, the comparison uses the adjusted yardage. Lie and roll are outside this comparison.
 - Aim defaults to green center on shot one of a par 3, shot two of a par 4 and shot three of a par 5. A recorded shot advances the plan. To go for a par 5 in two, tap the green or flag after the first recorded shot. The target snaps to center and the club suggestion updates. Tap again for distances, or tap the fairway to lay up. The 3D padlock keeps the current aim fixed. GPS shows estimates from accepted positions. Stopping GPS returns to planning from the tee.
 - Tap **Green center** or **Left to center** to inspect the flag without moving the target. See [front, center and back](docs/previews/green-distances.png). The large number is the direct estimate from the tee or test ball to mapped green center. Today’s cup location is unknown. A target on the mapped green also opens this view. Inspecting either marker keeps your aim in place.
 - Open **Shot details** for both legs, elevation, **Aim at pin** and club reset. On Eagle Hills 1 from Black, the demo ball starts 384 yards from center. A 290-yard drive would leave 94 yards. Moving the target previews the shot. Saving a demo shot in Expo Go moves the test ball.
@@ -100,7 +100,11 @@ The ruler uses horizontal map distances. Scout uses a single approximate tee per
 
 ## Plays like
 
-Tap **Plays like** below the yardages in 2D or 3D play, a ready GPS view, the Scout ruler or a two-point course overview. Choose **Slope** for an offline elevation estimate or **Slope + wind** to add the [National Weather Service hourly forecast](https://www.weather.gov/documentation/services-web-api). This sends the public course center. Your GPS position, shot target, bag and scores stay on the device. The selection resets to **Off** when you leave play or Scout.
+**Slope + wind** is on by default for practice and casual play. Tap **Plays like** in round setup to switch to **Slope** for offline elevation estimates or **Off** for unadjusted distances. PinHunter remembers your choice on this device across rounds and Scout visits. Setup and direct score entry don’t fetch weather.
+
+On the 3D map, the gold arrow shows which way the wind is blowing, relative to your view. The number is the full forecast speed in mph. Tap it for the hourly forecast. In calm conditions the map shows **Calm** without an arrow. Turn the camera to look around without changing your shot.
+
+Tap **Plays like** below the yardages in 2D or 3D play, a ready GPS view, the Scout ruler or a two-point course overview. Only the wind along the selected shot changes the estimate. PinHunter requests the [National Weather Service hourly forecast](https://www.weather.gov/documentation/services-web-api) using the public course center. Your GPS position, shot target, bag and scores stay on the device.
 
 The original yardage stays visible. The estimate describes the shot to the selected target. Open the green to check center separately. The club comparison uses the adjusted yardage. The weather breakdown shows slope and wind contributions, temperature and forecast time. Local wind may differ. If the forecast is unavailable, the app labels the slope-only result and offers **Retry forecast**.
 

@@ -14,6 +14,7 @@ import { Sheet } from '@/ui/Sheet';
 import { cards, defaultCard, selectCard, layout, teeLabel, type Card } from './yardages';
 import { TeePicker, YardageGuide } from './YardageGuide';
 import { courseFor, courseIndex, relativeLabel, roundLabel, startRound } from './golf';
+import { PlaysLikePreference } from './PlayingConditions';
 import { cardSummary } from './scoring';
 
 export default function PlayScreen() {
@@ -180,6 +181,7 @@ function RoundSetup({ home }: { home: Card }) {
                   ? 'Uses your location while playing for green distances. Mark shots yourself.'
                   : 'Plan from the tee in 3D or 2D. Tap the flag for green distances.'}
               </Txt>
+              <PlaysLikePreference />
             </View>
           ) : (
             <Txt variant="caption" color={c.secondary}>
