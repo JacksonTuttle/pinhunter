@@ -108,7 +108,13 @@ function validActive(round: InProgress) {
     validRound(round, round?.length) &&
     Number.isInteger(round.index) &&
     round.index >= 0 &&
-    round.index < round.scores.length
+    round.index < round.scores.length &&
+    (round.scored === undefined ||
+      (Array.isArray(round.scored) &&
+        new Set(round.scored).size === round.scored.length &&
+        round.scored.every(
+          (slot) => Number.isInteger(slot) && slot >= 0 && slot < round.scores.length,
+        )))
   );
 }
 
@@ -142,7 +148,7 @@ export function decode(raw: string | null): Progress {
     !strings(data.steps) ||
     typeof data.seenEvents !== 'boolean' ||
     !Array.isArray(data.rounds) ||
-    !data.rounds.every((r) => validRound(r, r?.scores?.length)) ||
+    !data.rounds.every((r) => validRound(r, r?.scores?.length) && !('scored' in r)) ||
     (data.active !== null && !validActive(data.active))
   ) {
     throw new Error('Invalid local progress');

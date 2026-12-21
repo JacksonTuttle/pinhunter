@@ -15,6 +15,7 @@ import { ChevronLeft, Check, ChevronDown, LocateFixed, Info } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { colors as c } from '@/ui/theme';
 import { CourseView } from './CourseView';
+import { HolePicker, RoundTotal, HoleArrows } from './HoleNavigation';
 import { RoundPanel } from './RoundPanel';
 import { PracticeToggle } from './PracticeToggle';
 import { ScoreEntry, Correction } from './ScoreEntry';
@@ -22,11 +23,13 @@ import { ShotReadings } from './ShotReadings';
 import { Scorecard } from './Scorecard';
 import {
   courseIndex,
+  confirmHole,
+  isScored,
+  jumpToHole,
   canChooseEleven,
   chooseEleven,
   editHole,
   correctScore,
-  relativeLabel,
   demoShot,
   shotEnd,
   type InProgress,
@@ -50,7 +53,11 @@ import {
   type Point,
 } from './geometry';
 
+type Move = { slot: number; destination: 'score' | 'review' | null; confirm?: boolean };
 type Menu =
+  | 'holes'
+  | 'scoreHoles'
+  | 'leaveShot'
   | 'landing'
   | 'pin'
   | 'gps'
@@ -104,7 +111,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
   }
   const { width, fontScale } = useWindowDimensions();
   const { top } = useSafeAreaInsets();
-  const compact = width < 360 || fontScale > 1.18;
+  const compact = width < 390 || fontScale > 1.08;
   const { index: slot, scores } = round;
   const index = courseIndex(round, slot);
   const holes = holesFor(round.card);
@@ -129,7 +136,10 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
   const hole = mapHoles(round.card)[index]!;
   const beyond = round.card ? maxBeyondCenter : 0;
   const [gps, showGps] = useState(!startInScoring && !!round.card && gpsRound === round.id);
+  const [tracking, setTracking] = useState(false);
+  const [pending, setPending] = useState<Move | null>(null);
   function setGps(enabled: boolean) {
+    setTracking(false);
     showGps(enabled);
     setGpsRound(enabled ? round.id : null);
   }
@@ -197,6 +207,30 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
     if (view === 'scores') setView('3D');
     setMenu(null);
   };
+  function navigate(move: Move) {
+    if (move.slot !== slot) setTracking(false);
+    update((d) =>
+      d.active?.id === round.id && d.active.index === slot
+        ? { ...d, active: jumpToHole(move.confirm ? confirmHole(d.active) : d.active, move.slot) }
+        : d,
+    );
+    if (move.destination) setMenu(move.destination);
+    else close();
+  }
+  function requestMove(move: Move) {
+    if (tracking && move.slot !== slot) {
+      setPending(move);
+      setMenu('leaveShot');
+    } else navigate(move);
+  }
+  function step(next: number | null, confirm: boolean) {
+    if (!navigation.begin(confirm ? 1 : -1, performance.now())) return;
+    requestMove({
+      slot: next ?? slot,
+      destination: next === null ? 'review' : continuous ? 'score' : null,
+      confirm,
+    });
+  }
   function editBag() {
     close();
     router.push('/bag');
@@ -220,6 +254,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           round={round}
           hole={hole}
           paused={menu !== null || editing !== null}
+          onTracking={setTracking}
           stop={() => setGps(false)}
           score={() => setMenu('score')}
         />
@@ -273,9 +308,9 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
         </Tap>
         <Tap
           style={[styles.row, { gap: 2 }]}
-          accessibilityLabel="Open scorecard"
+          accessibilityLabel="Change hole"
           accessibilityValue={{ text: 'Hole ' + (index + 1) }}
-          onPress={() => setMenu('card')}
+          onPress={() => setMenu('holes')}
         >
           <Txt
             variant="title"
@@ -313,10 +348,22 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
             {teeText}
           </Txt>
         </Tap>
+        <RoundTotal tally={tally} card={() => setMenu('card')} />
+      </View>
+      <View
+        pointerEvents="box-none"
+        style={[
+          styles.row,
+          s.shortcuts,
+          { top: Math.max(10, top) + 46 },
+          width < 360 && { left: 6, gap: 4 },
+        ]}
+      >
+        <HoleArrows round={round} select={(slot) => requestMove({ slot, destination: null })} />
         {gps ? (
           <Tap
             accessibilityLabel="About GPS distances"
-            style={[styles.row, { justifyContent: 'center' }]}
+            style={[styles.row, s.about, { marginLeft: 'auto' }]}
             onPress={() => setMenu('gps')}
           >
             <Info size={21} color={c.lightGold} />
@@ -325,26 +372,58 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           <Tap
             accessibilityLabel="About map yardages"
             onPress={() => setMenu('info')}
-            style={{ justifyContent: 'center' }}
+            style={[s.about, width < 360 && { paddingHorizontal: 0, width: 44 }]}
           >
-            {testing || !round.card ? (
+            {width < 360 ? (
+              <Txt
+                variant="caption"
+                style={{ fontSize: 11, textAlign: 'center' }}
+                maxFontSizeMultiplier={1.2}
+                color={c.lightGold}
+              >
+                {testing || !round.card ? 'Demo' : 'Tee plan'}
+              </Txt>
+            ) : testing || !round.card ? (
               <Demo compact />
             ) : (
-              <Txt variant="caption" color={c.lightGold}>
+              <Txt variant="caption" color={c.lightGold} maxFontSizeMultiplier={1.15}>
                 Tee plan
               </Txt>
             )}
           </Tap>
         )}
       </View>
+      {(menu === 'holes' || menu === 'scoreHoles') && (
+        <HolePicker
+          round={round}
+          close={() => setMenu(menu === 'scoreHoles' ? 'score' : null)}
+          select={(slot) =>
+            requestMove({ slot, destination: menu === 'scoreHoles' ? 'score' : null })
+          }
+        />
+      )}
+      {menu === 'leaveShot' && pending && (
+        <Sheet title="Leave this GPS shot?" close={close}>
+          <Txt>
+            Switching holes clears the start of your unfinished shot. Saved shots and scores stay on
+            hole {index + 1}.
+          </Txt>
+          <Button label="Stay on this hole" onPress={close} />
+          <Button
+            label={'Switch to hole ' + (courseIndex(round, pending.slot) + 1)}
+            secondary
+            onPress={() => navigate(pending)}
+          />
+        </Sheet>
+      )}
       {!gps && round.card && (
         <Tap
           accessibilityLabel="GPS distances"
           style={[styles.row, s.gps, { top: Math.max(10, top) + 46 }]}
           onPress={() => setMenu('gps')}
         >
-          <LocateFixed size={17} color={c.lightGold} />
-          <Txt variant="caption" color={c.pearl}>
+          {width >= 390 && <LocateFixed size={17} color={c.lightGold} />}
+          <Txt variant="caption" maxFontSizeMultiplier={1.18} color={c.pearl}>
             GPS
           </Txt>
         </Tap>
@@ -374,15 +453,15 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           style={{
             position: 'absolute',
             top: Math.max(10, top) + 46,
-            left: 12,
-            paddingHorizontal: 10,
+            right: width >= 390 ? 98 : 78,
             backgroundColor: c.overlay,
             borderRadius: 18,
             borderWidth: 1,
             borderColor: '#FFFFFF55',
             justifyContent: 'center',
             alignItems: 'center',
-            maxWidth: width * 0.38,
+            maxWidth: width < 360 ? 54 : 68,
+            paddingHorizontal: 4,
           }}
           onPress={() => setMenu('caddie')}
         >
@@ -413,10 +492,9 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
       {!gps && (
         <RoundPanel
           recap={
-            previous && tally.count === slot
+            previous && isScored(round, slot - 1)
               ? {
                   last: `Hole ${index} · ${resultName(previous.strokes, holes[index - 1]!.par, true)}`,
-                  total: `${relativeLabel(tally.relative)} thru ${tally.count}`,
                   edit: () => setEditing(slot - 1),
                   card: () => setMenu('card'),
                 }
@@ -639,9 +717,9 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
       {menu === 'score' && (
         <ScoreEntry
           round={round}
-          beginStep={(step) => navigation.begin(step, performance.now())}
+          step={step}
           close={close}
-          review={() => setMenu('review')}
+          changeHole={() => setMenu('scoreHoles')}
           card={() => setMenu('card')}
           continuous={continuous}
           toggleContinuous={() => setContinuous((v) => !v)}
@@ -693,6 +771,8 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
                     onPress={complete}
                   />
                 </View>
+              ) : tally.count === round.length ? (
+                <Button label="Review scorecard" onPress={() => setMenu('review')} />
               ) : (
                 <Button label={'Score hole ' + (index + 1)} onPress={() => setMenu('score')} />
               )
@@ -708,7 +788,13 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
                 }
               />
             )}
-            <Scorecard round={round} onEdit={setEditing} inProgress={menu === 'card'} />
+            <Scorecard
+              round={round}
+              onEdit={(i) =>
+                isScored(round, i) ? setEditing(i) : requestMove({ slot: i, destination: 'score' })
+              }
+              inProgress={menu === 'card'}
+            />
             {menu === 'review' ? (
               <Button label="Edit scores" secondary onPress={() => setMenu('score')} />
             ) : (
@@ -755,7 +841,14 @@ const s = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 11,
   },
-  header: { position: 'absolute', left: 2, right: 15 },
+  header: { position: 'absolute', left: 2, right: 8 },
+  shortcuts: { position: 'absolute', left: 12, right: 14, gap: 6 },
+  about: {
+    justifyContent: 'center',
+    backgroundColor: c.overlay,
+    paddingHorizontal: 8,
+    borderRadius: 22,
+  },
   back: { alignItems: 'center', justifyContent: 'center', marginRight: -6 },
   divider: { height: 20, width: 1, backgroundColor: '#FFFFFF65', marginHorizontal: 3 },
 });

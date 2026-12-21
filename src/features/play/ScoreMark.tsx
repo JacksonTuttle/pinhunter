@@ -12,18 +12,16 @@ export function ScoreMark({
   scale,
   quick = false,
   selected = false,
-  draft = false,
 }: {
   strokes: number;
   par: number;
   scale: number;
   quick?: boolean;
   selected?: boolean;
-  draft?: boolean;
 }) {
   const delta = strokes - par;
-  const ink = selected ? c.navy : draft ? c.lightGold : scoreColor(delta);
-  const marked = !draft && delta !== 0;
+  const ink = selected ? c.navy : scoreColor(delta);
+  const marked = delta !== 0;
   const size = quick ? 36 * scale : Math.min(36, 28 * scale);
   const shape = {
     borderRadius: delta < 0 ? radius.pill : 5,

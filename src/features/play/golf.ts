@@ -51,6 +51,8 @@ export function isPersonal(round: Round) {
 export interface InProgress extends Round {
   length: Length;
   index: number;
+  /** Confirmed score slots. Older linear cards leave only their last slot open. */
+  scored?: number[];
 }
 
 // Scores are always packed from zero. Maps and published cards use the full course.
@@ -67,14 +69,35 @@ export const course = courses[defaultCard.version];
 export function courseFor(card?: Card) {
   return card ? courses[card.version] : course;
 }
+export function isScored(round: Round | InProgress, slot: number) {
+  if (!round.scores[slot]) return false;
+  if (!('length' in round)) return true;
+  const { scored } = round;
+  return scored ? scored.includes(slot) : slot < round.scores.length - 1;
+}
+
+export function sumScores(round: Round, include: (slot: number) => boolean) {
+  const holes = holesFor(round.card);
+  let strokes = 0,
+    putts = 0,
+    par = 0,
+    count = 0;
+  round.scores.forEach((score, slot) => {
+    if (!include(slot)) return;
+    count++;
+    strokes += score.strokes;
+    putts += score.putts;
+    par += holes[courseIndex(round, slot)]!.par;
+  });
+  return { count, strokes, putts, par, relative: strokes - par };
+}
+
 export function totals(round: Round, offset = 0, end = round.scores.length) {
-  const scores = round.scores.slice(offset, end);
-  const strokes = scores.reduce((n, s) => n + s.strokes, 0);
-  const putts = scores.reduce((n, s) => n + s.putts, 0);
-  const par = holesFor(round.card)
-    .slice(courseIndex(round, offset), courseIndex(round, offset + scores.length))
-    .reduce((n, h) => n + h.par, 0);
-  return { strokes, putts, par, relative: strokes - par };
+  const { strokes, putts, par, relative } = sumScores(
+    round,
+    (i) => i >= offset && i < end && (!('scored' in round) || isScored(round, i)),
+  );
+  return { strokes, putts, par, relative };
 }
 
 export function relativeLabel(n: number) {
@@ -104,6 +127,37 @@ export function startRound(
   };
 }
 
+function confirmedSlots(round: InProgress) {
+  return round.scored ?? round.scores.flatMap((_, slot) => (isScored(round, slot) ? [slot] : []));
+}
+
+// Visiting a hole never accepts its default par or any intervening scores.
+export function jumpToHole(round: InProgress, index: number): InProgress {
+  if (!Number.isInteger(index) || index < 0 || index >= round.length || index === round.index)
+    return round;
+  const scored = confirmedSlots(round);
+  if (index <= round.scores.length) return moveTo({ ...round, scored }, index);
+  const scores = round.scores.slice();
+  for (let i = scores.length; i <= index; i++) {
+    scores.push(defaultScore(courseIndex(round, i), round.card));
+  }
+  return { ...round, index, scores, scored };
+}
+
+export function confirmHole(round: InProgress): InProgress {
+  const scored = confirmedSlots(round);
+  return scored.includes(round.index) ? round : { ...round, scored: [...scored, round.index] };
+}
+
+// Wrap after the last hole, including shotgun starts and holes skipped earlier.
+export function nextUnscored(round: InProgress) {
+  for (let step = 1; step < round.length; step++) {
+    const slot = (round.index + step) % round.length;
+    if (!isScored(round, slot)) return slot;
+  }
+  return null;
+}
+
 export function moveTo(round: InProgress, index: number): InProgress {
   if (!Number.isInteger(index) || index < 0 || index >= round.length || index > round.scores.length)
     return round;
@@ -119,7 +173,7 @@ export function canChooseEleven(round: InProgress) {
   return (
     round.card?.version === defaultCard.version &&
     slot < round.length &&
-    round.scores.length <= slot + 1 &&
+    !isScored(round, slot) &&
     !round.scores[slot]?.gpsShots?.length &&
     !round.scores[slot]?.shots?.length
   );
@@ -185,7 +239,11 @@ export function editHole(round: InProgress, fields: Partial<Score>): InProgress 
 }
 
 export function finish(round: InProgress): Round {
-  if (round.scores.length !== round.length) throw new Error('Incomplete scorecard');
+  if (
+    round.scores.length !== round.length ||
+    (round.scored && round.scores.some((_, i) => !isScored(round, i)))
+  )
+    throw new Error('Incomplete scorecard');
   const { id, date, scores } = round;
   return {
     id,

@@ -13,7 +13,7 @@ import {
   courseIndex,
   relativeLabel,
   shotEnd,
-  totals,
+  isScored,
   type Score,
   type Round,
   type InProgress,
@@ -33,7 +33,9 @@ export function Scorecard({
   const first = courseIndex(round, 0);
   const holes = holesFor(card);
   const { strokes, relative, putts, count } = cardSummary(round, inProgress);
-  const sections = [0, 9].filter((start) => start < scores.length);
+  const length = 'length' in round ? round.length : scores.length;
+  const sections = [0, 9].filter((start) => start < length);
+  const completed = scores.filter((_, i) => isScored(round, i));
   return (
     <View style={{ gap: 18 }}>
       <Txt variant="caption" color={c.lightGold}>
@@ -57,19 +59,18 @@ export function Scorecard({
       </View>
       {inProgress && (
         <Txt variant="caption" color={c.secondary}>
-          {count ? `Totals through hole ${first + count}` : 'No completed holes yet'} · Hole{' '}
-          {first + scores.length} in progress
+          {count} of {length} holes scored
+          {'index' in round ? ' · On hole ' + (first + round.index + 1) : ''}
         </Txt>
       )}
       {sections.map((start) => {
-        const nine = scores.slice(start, start + 9);
-        const counted = scores.slice(start, Math.min(start + 9, count));
-        const subtotal = totals(round, start, Math.min(start + 9, count));
+        const nine = holes.slice(first + start, first + start + 9);
+        const subtotal = cardSummary(round, inProgress, start, start + 9);
         return (
           <View key={start}>
             <View style={[styles.between, { marginBottom: 8, flexWrap: 'wrap' }]}>
               <Txt variant="heading">{first + start === 0 ? 'Front nine' : 'Back nine'}</Txt>
-              {counted.length > 0 && (
+              {subtotal.count > 0 && (
                 <Txt variant="caption" color={c.lightGold}>
                   Par {subtotal.par} · {subtotal.strokes}{' '}
                   {subtotal.strokes === 1 ? 'stroke' : 'strokes'}
@@ -92,14 +93,13 @@ export function Scorecard({
               )}
               {onEdit && <View style={{ width: 15 }} />}
             </View>
-            {nine.map((score, i) => (
+            {nine.map((hole, i) => (
               <HoleRow
-                hole={holes[first + start + i]!}
+                hole={hole}
                 showYards={!!card}
                 key={start + i}
                 index={first + start + i}
-                score={score}
-                draft={start + i >= count}
+                score={isScored(round, start + i) ? scores[start + i] : undefined}
                 onEdit={onEdit ? () => onEdit(start + i) : undefined}
               />
             ))}
@@ -109,10 +109,12 @@ export function Scorecard({
       })}
       {onEdit && (
         <Txt variant="caption" color={c.secondary}>
-          Tap a hole to edit your score or stats.
+          {inProgress
+            ? 'Tap an open hole to score it or a saved score to edit it.'
+            : 'Tap a hole to edit your score or stats.'}
         </Txt>
       )}
-      <ShortGameTotals scores={scores.slice(0, count)} />
+      <ShortGameTotals scores={completed} />
       <HoleDetails scores={scores} first={first} />
     </View>
   );
@@ -123,22 +125,20 @@ function HoleRow({
   showYards,
   score,
   index,
-  draft,
   onEdit,
 }: {
-  score: Score;
+  score?: Score;
   index: number;
   hole: Hole;
   showYards: boolean;
-  draft: boolean;
   onEdit?: () => void;
 }) {
   const { par, yards } = hole;
   const { fontScale } = useWindowDimensions();
-  const accent = draft ? c.lightGold : scoreColor(score.strokes - par);
-  const name = draft ? 'Draft' : resultName(score.strokes, par, true);
+  const accent = !score ? c.lightGold : scoreColor(score.strokes - par);
+  const name = !score ? 'Open' : resultName(score.strokes, par, true);
   const row = (
-    <View style={[s.row, draft && s.draft]}>
+    <View style={s.row}>
       <Txt variant="strong" style={s.cell} maxFontSizeMultiplier={1.45}>
         {index + 1}
       </Txt>
@@ -151,10 +151,14 @@ function HoleRow({
         </Txt>
       )}
       <View style={s.markCell}>
-        <ScoreMark strokes={score.strokes} par={par} scale={fontScale} draft={draft} />
+        {score ? (
+          <ScoreMark strokes={score.strokes} par={par} scale={fontScale} />
+        ) : (
+          <Txt color={c.secondary}>—</Txt>
+        )}
       </View>
       <Txt variant="body" style={s.cell} maxFontSizeMultiplier={1.45}>
-        {score.putts}
+        {score?.putts ?? '—'}
       </Txt>
       <Txt variant="caption" style={s.result} color={accent} maxFontSizeMultiplier={1.3}>
         {name}
@@ -166,12 +170,16 @@ function HoleRow({
     `hole ${index + 1}`,
     `par ${par}`,
     ...(showYards ? [`${yards} yards`] : []),
-    `${score.strokes} ${score.strokes === 1 ? 'stroke' : 'strokes'}`,
-    `${score.putts} ${score.putts === 1 ? 'putt' : 'putts'}`,
-    draft ? 'draft' : resultName(score.strokes, par),
+    ...(score
+      ? [
+          `${score.strokes} ${score.strokes === 1 ? 'stroke' : 'strokes'}`,
+          `${score.putts} ${score.putts === 1 ? 'putt' : 'putts'}`,
+          resultName(score.strokes, par),
+        ]
+      : ['unscored']),
   ].join(', ');
   return onEdit ? (
-    <Tap accessibilityLabel={'Edit ' + label} onPress={onEdit}>
+    <Tap accessibilityLabel={(score ? 'Edit ' : 'Score ') + label} onPress={onEdit}>
       {row}
     </Tap>
   ) : (
@@ -253,5 +261,4 @@ const s = StyleSheet.create({
   cell: { flex: 1, textAlign: 'center' },
   result: { flex: 1.5, textAlign: 'center' },
   markCell: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  draft: { backgroundColor: '#D9B76D0E' },
 });

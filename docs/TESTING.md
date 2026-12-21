@@ -102,6 +102,12 @@ Use the [launch instructions](../README.md). Keep sample and entered scores clea
 
 The Windows Edge pass covered phone viewports from 320 × 568 to 430 × 932, including touch entry, reload, corrections, full rounds and a browser text enlargement check. The [scoring preview](previews/scoring.png) comes from the exported web app. Verify native text scaling, VoiceOver and thumb reach on a physical iPhone.
 
+## Changing holes and running score
+
+1. In a full round jump from 1 to 12 in 3D, then use both arrows in 2D and GPS. Check the current view, flag tap, score access and club controls at compact and large widths. Repeat with larger text, VoiceOver and Reduce Motion. With an unfinished GPS shot test staying on the hole, then switching. Check that saved shots survive and no fix enters storage.
+2. Score 4 on Eagle Hills 12 and 3 on 1. Verify 7 strokes, even par and two holes scored. Check both nine subtotals. Correct 12 to 3 without moving the cursor. Expect 6 strokes and one under. Reload, check the picker marks and open a blank row to score it.
+3. Start Back 9 on 18. Advance to 10, leave a draft and revisit it via the score entry title. Confirm the preview counts it once. Finish out of order, close review, reopen from the total and save once. Repeat with Front 9. Check the scores in course order.
+
 ## Published cards and shot patterns
 
 1. Compare the setup totals with [course data](COURSE_DATA.md) for each tee and length. On White, select the 460-yard Hole 11 and verify 5,904 yards. Resume after reloading. Check the 11th, save the round and check it again in history. Scouting another tee must leave the active selection alone.
@@ -148,7 +154,7 @@ The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pix
 3. Start a round in 3D. Tap to change the target, save a demo shot and confirm the marker moves. Undo, switch to 2D and compare the aim and yardage. Score a hole in 2D and verify the next hole stays in 2D. Repeat in 3D. Stop GPS in each view and verify the same perspective returns.
    - Leave from 2D and resume from Home or Play. Expect 3D on the saved hole. Force a graphics failure on start and verify Score and **View in 2D** remain available.
    - Use **Enter scores**. Verify the editor opens without a 3D canvas, including while advancing with Keep open. Close the sheet to see the current hole in 3D.
-4. Tap the active hole number, correct an earlier score and verify the active cursor and previous shots. Cancel another correction. Test the last-hole review, save to history, correct a local result and reload. Sample scores must stay read-only.
+4. Tap the running score, correct an earlier score and verify the active cursor and previous shots. Cancel another correction. Test the last-hole review, save to history, correct a local result and reload. Sample scores must stay read-only.
 
 The Windows browser run used 320 × 568, 375 × 667, 393 × 852 and 430 × 932 phone viewports. Coverage included camera gestures and stops, scoring with a missing texture, golfer changes, shot movement, cancellation and reload. The browser intercepted the Earth destination for Hole 9. External app behavior and native iPhone performance remain unverified. The [two views](previews/terrain.png) and [Hole 16 flyover](previews/flyover.mp4) show the exported web build. The video samples rendered frames at 20 fps for playback and is not a hardware benchmark.
 

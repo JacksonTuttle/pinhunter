@@ -35,6 +35,7 @@
 
 ## Scoring and reliability
 
+- [x] Switch holes in any order within the selected nine or 18, show running strokes and score to par, retain drafts and return to skipped holes before review.
 - [x] Save the tee and course edition with new rounds. Keep unversioned scores and demo shots on the old layout.
 - [x] Capture directional misses, chart the results and add a personal hit-rate estimate and illustrative shot paths.
 - [x] Suggest fairway and GIR results from marked demo shots in 2D and 3D with [individual confirmation](TESTING.md#shot-accuracy).

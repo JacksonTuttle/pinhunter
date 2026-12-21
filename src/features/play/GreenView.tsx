@@ -256,12 +256,14 @@ export function GreenView({
   round,
   hole,
   paused,
+  onTracking,
   score,
   stop,
 }: {
   round: InProgress;
   hole: MappedHole;
   paused: boolean;
+  onTracking: (active: boolean) => void;
   score: () => void;
   stop: () => void;
 }) {
@@ -355,7 +357,7 @@ export function GreenView({
           </>
         )}
         <View style={mark && live ? { display: 'none' } : undefined}>
-          <GpsTracker round={round} hole={hole} mark={live} />
+          <GpsTracker onTracking={onTracking} round={round} hole={hole} mark={live} />
         </View>
         <View style={[styles.row, { gap: 12 }]}>
           <View style={{ flex: 1 }}>

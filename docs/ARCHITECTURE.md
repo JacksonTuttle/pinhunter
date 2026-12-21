@@ -21,7 +21,7 @@ The entry point is `expo-router/entry`. `src/app/_layout.tsx` hosts an app-wide 
 
 1. `GameProvider` reads a validated snapshot through `ProgressRepository`. The app waits for the read before showing an editable round. A read failure leaves stored data untouched. [Local recovery](../src/services/recovery.ts) mirrors successful saves, validates the optional backup and checks the original again before an explicit restore. Profile, bag and event edits await `commit` before closing. [Draft navigation](../src/ui/useDraft.tsx) protects edits on back and swipe.
 2. `useGame` supplies the validated snapshot and an immutable functional update. `play/history.ts` selects a single source for each view. Personal history excludes practice and sample cards. Only demo views request the bundled examples. The scorecard route resolves sample IDs as read-only. Training and Caddie share the personal eligibility check.
-3. Play setup creates an in-progress record. Each newly visited hole defaults to par and two putts. The cursor can move to an existing score or append the next hole. Review requires reaching the last hole. Finishing replaces the draft and prepends one result in a single state update.
+3. Play setup creates an in-progress record. Each new score defaults to par and two putts. Navigation and confirmation are independent. Review requires a confirmed score for every hole. Finishing replaces the draft and prepends one result in a single state update.
 4. The repository serializes writes. An autosave failure leaves the session in memory. `SheetNotice` places Retry in the foreground sheet when present, otherwise below the navigator. Review locks during the final write. `saveCompletedRound` builds the next snapshot from the current draft. The provider publishes it only after the write succeeds and skips a redundant autosave. See [storage](DATABASE.md) for limits.
 
 ## Profile and defaults
@@ -32,7 +32,7 @@ The entry point is `expo-router/entry`. `src/app/_layout.tsx` hosts an app-wide 
 
 `/active-round?entry=scores` selects the same round and opens `ScoreEntry` with continuous entry enabled. Sheet preferences stay in memory for the current visit. Score choices update the active snapshot immediately. Corrections use the same controls with a local draft and an explicit save.
 
-`scoring.ts` derives the quick choices, result names and scorecard totals. While a round is active, its last visited hole is a draft. The number of completed holes is `scores.length - 1` even if the cursor moves back. The editor previews the total through the selected index. Review and saved scorecards count all holes. See the [optional fields](DATABASE.md) for the retained layout and directions.
+`scoring.ts` derives the quick choices, result names and scorecard totals. `jumpToHole` retains the original course order and fills intervening slots with drafts. `confirmHole` records the current slot once. `nextUnscored` wraps within the chosen format. `sumScores` uses the original slot for each par, even across gaps. The editor includes the selected hole once in the preview. Play and resume count confirmed slots only. See the [optional fields](DATABASE.md) for the retained layout and directions.
 
 ## Phase 2 rendering and interaction
 

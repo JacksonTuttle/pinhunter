@@ -19,9 +19,10 @@ type Props = {
   shots: GpsShot[];
   save: (next: GpsShot[]) => void;
   rehearsal?: boolean;
+  onTracking?: (active: boolean) => void;
 };
 
-function Tracker({ card, index, hole, mark, shots, save, rehearsal }: Props) {
+function Tracker({ card, index, hole, mark, shots, save, rehearsal, onTracking }: Props) {
   const { data } = useGame();
   const bag = data.bag ?? golfer.clubs;
   const [open, show] = useState(false);
@@ -33,11 +34,13 @@ function Tracker({ card, index, hole, mark, shots, save, rehearsal }: Props) {
     if (!mark || !freshMark(mark, rehearsal ? mark.timestamp : Date.now()))
       return setError('Wait for a fresh position.');
     if (!start) {
+      onTracking?.(true);
       setStart({ position: mark.position, accuracy: mark.accuracy, timestamp: mark.timestamp });
     } else {
       const end = measureShot(hole, club, start, mark, rehearsal ? mark.timestamp : Date.now());
       if (!end) return setError('Move to your ball and wait for a clearer reading.');
       save([...shots, end]);
+      onTracking?.(false);
       setStart(null);
     }
     show(false);
@@ -103,6 +106,7 @@ function Tracker({ card, index, hole, mark, shots, save, rehearsal }: Props) {
                 secondary
                 label="Cancel tracking"
                 onPress={() => {
+                  onTracking?.(false);
                   setStart(null);
                   show(false);
                 }}
@@ -174,7 +178,9 @@ export function GpsTracker({
   round,
   hole,
   mark,
+  onTracking,
 }: {
+  onTracking: (active: boolean) => void;
   round: InProgress;
   hole: MappedHole;
   mark: ShotMark | null;
@@ -185,6 +191,7 @@ export function GpsTracker({
   return (
     <Tracker
       card={round.card}
+      onTracking={onTracking}
       index={courseIndex(round, round.index)}
       hole={hole}
       mark={mark}

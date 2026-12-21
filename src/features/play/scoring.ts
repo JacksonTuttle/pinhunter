@@ -1,4 +1,4 @@
-import { maxStrokes, relativeLabel, totals, type Round, type Score } from './golf.ts';
+import { maxStrokes, relativeLabel, sumScores, isScored, type Round, type Score } from './golf.ts';
 import { validCounts } from './shortGame.ts';
 
 // Next, Review and Finish share the same thumb position. Ignore the second
@@ -75,8 +75,17 @@ export function pickScore(score: Score, field: 'strokes' | 'putts', value: numbe
   return validCounts(next) ? next : score;
 }
 
-// Advancing appends an editable default. Don't count that last hole until review.
-export function cardSummary(round: Round, inProgress: boolean) {
-  const count = Math.max(0, round.scores.length - Number(inProgress));
-  return { count, ...totals(round, 0, count) };
+export function cardSummary(
+  round: Round,
+  inProgress: boolean,
+  start = 0,
+  end = round.scores.length,
+) {
+  return sumScores(
+    round,
+    (slot) =>
+      slot >= start &&
+      slot < end &&
+      ((!inProgress && !('scored' in round)) || isScored(round, slot)),
+  );
 }

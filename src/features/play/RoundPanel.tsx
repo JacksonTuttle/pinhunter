@@ -27,7 +27,6 @@ function compactName(name: string) {
 interface Props {
   recap?: {
     last: string;
-    total: string;
     edit: () => void;
     card: () => void;
   };
@@ -161,7 +160,7 @@ export function RoundPanel({
         {summary && (
           <Tap
             style={[styles.row, { flex: 1, gap: 3, justifyContent: 'flex-end' }]}
-            accessibilityLabel={'Round scorecard, ' + summary.total}
+            accessibilityLabel="Round scorecard"
             onPress={summary.card}
           >
             <Txt
@@ -170,7 +169,7 @@ export function RoundPanel({
               style={{ flexShrink: 1, fontSize: small ? 12 : 13 }}
               color={c.lightGold}
             >
-              {summary.total}
+              Scorecard
             </Txt>
             <ChevronRight size={14} color={c.gold} />
           </Tap>

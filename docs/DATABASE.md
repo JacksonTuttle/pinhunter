@@ -15,6 +15,7 @@ AsyncStorage stores one JSON snapshot under `pinhunter:progress:v1`. The key ide
 
 ### Backward-compatible additions
 
+- `active.scored` is an optional list of unique zero-based confirmed score slots, each within `active.scores`. Entries outside the list are editable drafts, including defaults created when jumping ahead. For older active cards without this list, all slots except the last are confirmed. The first jump or confirmation preserves that interpretation. Require every slot before saving a round with explicit confirmations. Omit this metadata from completed cards.
 - An optional `startHole: 10` identifies a nine-hole published card starting on the back, both active and completed. Its score slots 0–8 map to holes 10–18. The active index always points into the scores array. An absent start means hole 1, including old front nines and full cards. Reject other starts, a back nine without a published card, or a back start with length 18. Validate landings and par against the actual course hole.
 
 The v1 key and required fields are unchanged. New fields are optional. Existing histories, drafts, RSVPs, read status and checked steps load without migration.

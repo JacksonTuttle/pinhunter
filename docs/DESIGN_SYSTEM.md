@@ -67,6 +67,8 @@ Use the shared section selector for Schedule, Friends and Leaderboard within Eve
 
 ## Score entry and review
 
+Use the hole title and chevron to open the hole picker. Highlight the active hole in champagne, mark confirmed holes with a check and give each nine a count. Put previous and next below the title, leaving the map center free for the flag. Use the upper right for Scorecard before the first confirmation, then show gross strokes, relative score and the number of scored holes there. Keep the scorecard one tap away. Use dashes for open scores. Keep the current preview immediately above the primary action in score entry.
+
 Place a save warning and **Retry save** below the current sheet title. Keep the advance action separate. A failed finish replaces the review action with **Retry save** and keeps all scores visible. During a final write, protect the snapshot from changes and show **Saving…**.
 
 Advancing or going back guards the same direction for 400 ms after the next hole appears. The same protection spans Review scorecard and Finish & save. Reversing direction, editing a score or changing putts stays responsive.

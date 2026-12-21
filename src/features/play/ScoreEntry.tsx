@@ -33,10 +33,11 @@ import {
   editHole,
   canChooseEleven,
   chooseEleven,
-  moveTo,
+  isScored,
+  nextUnscored,
   maxStrokes,
   relativeLabel,
-  totals,
+  sumScores,
   type InProgress,
   type Score,
 } from './golf';
@@ -49,9 +50,9 @@ type Field = 'strokes' | 'putts';
 
 export function ScoreEntry({
   round,
-  beginStep,
+  step,
   close,
-  review,
+  changeHole,
   card,
   showStats,
   toggleStats,
@@ -59,9 +60,9 @@ export function ScoreEntry({
   toggleContinuous,
 }: {
   round: InProgress;
-  beginStep: (step: 1 | -1) => boolean;
+  step: (slot: number | null, confirm: boolean) => void;
   close: () => void;
-  review: () => void;
+  changeHole: () => void;
   card: () => void;
   showStats: boolean;
   toggleStats: () => void;
@@ -72,36 +73,79 @@ export function ScoreEntry({
   const { fontScale } = useWindowDimensions();
   const { scores, index, length } = round;
   const hole = courseIndex(round, index);
-  const last = index === length - 1;
-  const result = totals(round, 0, index + 1);
+  const next = nextUnscored(round);
+  const last = next === null;
+  const result = sumScores(round, (i) => i === index || isScored(round, i));
   const change = (fn: (current: InProgress) => InProgress) =>
     update((d) =>
       d.active?.id === round.id && d.active.index === index ? { ...d, active: fn(d.active) } : d,
     );
-  function go(step: 1 | -1) {
-    if (!beginStep(step)) return;
-    if (step === 1 && last) return review();
-    change((r) => moveTo(r, r.index + step));
-    if (!continuous) close();
-  }
   return (
     <Sheet
       scrollKey={index}
-      title={<HoleTitle index={hole} selected={round.card} card={card} />}
+      title={<HoleTitle index={hole} selected={round.card} card={card} changeHole={changeHole} />}
       close={close}
       footer={
-        <View style={styles.row}>
-          {index > 0 && (
-            <Tap accessibilityLabel="Previous hole" style={s.previous} onPress={() => go(-1)}>
-              <ChevronLeft color={c.pearl} size={23} />
-            </Tap>
-          )}
-          <View style={{ flex: 1 }}>
-            <Button
-              label={last ? 'Review scorecard' : 'Next hole'}
-              icon={last ? TableProperties : ArrowRight}
-              onPress={() => go(1)}
-            />
+        <View style={{ gap: space.xs }}>
+          <View style={[styles.between, { flexWrap: 'wrap' }]}>
+            <View style={{ flex: 1 }} accessible accessibilityLiveRegion="polite">
+              <Txt variant="strong">
+                {result.strokes} {result.strokes === 1 ? 'stroke' : 'strokes'} ·{' '}
+                <Txt variant="strong" color={c.lightGold}>
+                  {relativeLabel(result.relative)}
+                </Txt>
+              </Txt>
+              <Txt variant="caption" color={c.secondary}>
+                {isScored(round, index)
+                  ? `Total · ${result.count} ${result.count === 1 ? 'hole' : 'holes'}`
+                  : 'With this hole'}
+              </Txt>
+            </View>
+            {!last && (
+              <Tap
+                accessibilityRole="checkbox"
+                haptic
+                accessibilityLabel="Keep open"
+                aria-checked={continuous}
+                accessibilityState={{ checked: continuous }}
+                accessibilityHint="Keep score entry open when moving between holes."
+                onPress={toggleContinuous}
+                style={styles.row}
+              >
+                <View
+                  style={[s.check, continuous && { backgroundColor: c.gold, borderColor: c.gold }]}
+                >
+                  {continuous && <Check size={15} color={c.navy} strokeWidth={3} />}
+                </View>
+                <Txt variant="caption" color={continuous ? c.lightGold : c.pearl}>
+                  Keep open
+                </Txt>
+              </Tap>
+            )}
+          </View>
+          <View style={styles.row}>
+            {index > 0 && (
+              <Tap
+                accessibilityLabel="Previous hole"
+                style={s.previous}
+                onPress={() => step(index - 1, false)}
+              >
+                <ChevronLeft color={c.pearl} size={23} />
+              </Tap>
+            )}
+            <View style={{ flex: 1 }}>
+              <Button
+                label={
+                  last
+                    ? 'Review scorecard'
+                    : next === index + 1
+                      ? 'Next hole'
+                      : 'Continue to hole ' + (courseIndex(round, next) + 1)
+                }
+                icon={last ? TableProperties : ArrowRight}
+                onPress={() => step(next, true)}
+              />
+            </View>
           </View>
         </View>
       }
@@ -117,8 +161,7 @@ export function ScoreEntry({
             style={[
               s.segment,
               {
-                backgroundColor:
-                  i === index ? c.lightGold : i < scores.length - 1 ? c.gold : c.stroke,
+                backgroundColor: i === index ? c.lightGold : isScored(round, i) ? c.gold : c.stroke,
                 opacity: i === index ? 1 : 0.68,
               },
             ]}
@@ -135,33 +178,6 @@ export function ScoreEntry({
         showStats={showStats}
         toggleStats={toggleStats}
       />
-      <View style={[styles.between, { flexWrap: 'wrap' }]}>
-        <Txt variant="caption" color={c.secondary} accessibilityLiveRegion="polite">
-          {result.strokes} {result.strokes === 1 ? 'stroke' : 'strokes'} ·{' '}
-          <Txt variant="caption" color={c.lightGold}>
-            {relativeLabel(result.relative)} thru {index + 1} {index === 0 ? 'hole' : 'holes'}
-          </Txt>
-        </Txt>
-        {!last && (
-          <Tap
-            accessibilityRole="checkbox"
-            haptic
-            accessibilityLabel="Keep open"
-            aria-checked={continuous}
-            accessibilityState={{ checked: continuous }}
-            accessibilityHint="Keep score entry open when moving between holes."
-            onPress={toggleContinuous}
-            style={styles.row}
-          >
-            <View style={[s.check, continuous && { backgroundColor: c.gold, borderColor: c.gold }]}>
-              {continuous && <Check size={15} color={c.navy} strokeWidth={3} />}
-            </View>
-            <Txt variant="caption" color={continuous ? c.lightGold : c.pearl}>
-              Keep open
-            </Txt>
-          </Tap>
-        )}
-      </View>
       {hole === 10 && round.card && canChooseEleven(round) && (
         <Eleventh
           card={round.card}
@@ -185,23 +201,39 @@ function HoleTitle({
   index,
   selected,
   card,
+  changeHole,
 }: {
   index: number;
   selected: Card | undefined;
   card?: () => void;
+  changeHole?: () => void;
 }) {
   const { fontScale } = useWindowDimensions();
   return (
     <View style={[styles.row, { gap: 10 }]}>
       <View style={[styles.row, { flex: 1, flexWrap: 'wrap', rowGap: 0 }]}>
-        <Txt
-          accessibilityRole="header"
-          variant="heading"
-          accessibilityLiveRegion="polite"
-          style={{ maxWidth: '100%' }}
-        >
-          {card ? 'Hole' : 'Edit hole'} {index + 1}
-        </Txt>
+        {changeHole ? (
+          <Tap
+            accessibilityLabel="Change hole"
+            accessibilityValue={{ text: 'Hole ' + (index + 1) }}
+            onPress={changeHole}
+            style={[styles.row, { gap: space.xs }]}
+          >
+            <Txt variant="heading" accessibilityLiveRegion="polite">
+              Hole {index + 1}
+            </Txt>
+            <ChevronDown size={16} color={c.lightGold} />
+          </Tap>
+        ) : (
+          <Txt
+            accessibilityRole="header"
+            variant="heading"
+            accessibilityLiveRegion="polite"
+            style={{ maxWidth: '100%' }}
+          >
+            Edit hole {index + 1}
+          </Txt>
+        )}
         {fontScale <= 1.5 && <HoleDetails index={index} selected={selected} />}
       </View>
       {card && (
