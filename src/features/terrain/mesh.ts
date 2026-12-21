@@ -22,7 +22,7 @@ export function scenery(land: typeof eagle) {
   return { buildings: taraBuildings, crowns: taraCrowns, water: taraWater };
 }
 
-const stands: Record<number, string> = woodland;
+const stands: Record<number, { crowns: string; forest: string }> = woodland;
 
 // One draw call for ground, water, estimated roofs and vegetation.
 export function terrain(land = eagle) {
@@ -41,9 +41,10 @@ export function terrain(land = eagle) {
   let vertexCount = n * n;
   const roofCorners = buildings.reduce((count, [, pts]) => count + pts.length / 2, 0);
   const roofIndices = buildings.reduce((count, [, , faces]) => count + faces.length, 0);
-  const forest = land.preview ? '' : (stands[land.id] ?? '');
+  const canopy = land.preview ? undefined : stands[land.id];
+  const forest = canopy?.forest ?? '';
   const count = forest.length / 5;
-  const trees = clusters.join('');
+  const trees = canopy?.crowns ?? clusters.join('');
   const treeCount = trees.length / 5;
   const skySides = 4;
   const fineCells = detail?.keys.length ?? 0;

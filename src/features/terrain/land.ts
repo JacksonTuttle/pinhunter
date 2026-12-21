@@ -129,9 +129,7 @@ export const { area, gridSize, heightAt } = eagle;
 export type Land = typeof eagle;
 
 export function imageryCredit(land: Land) {
-  const usgs = land.preview
-    ? !land.preview.naip
-    : land.id === courses['river-wilds-2026'].id || land.id === courses['quarry-oaks-2026'].id;
+  const usgs = land.preview ? !land.preview.naip : land.id === courses['quarry-oaks-2026'].id;
   return usgs ? 'USGS imagery' : 'USDA NAIP';
 }
 export const goodman = surface(

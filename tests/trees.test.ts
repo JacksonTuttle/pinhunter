@@ -3,7 +3,14 @@ import { test } from 'node:test';
 import woodland from '../assets/course/woodland.json' with { type: 'json' };
 import { distanceToHole } from '../src/features/play/greenDistance.ts';
 import { cards } from '../src/features/play/yardages.ts';
-import { mapHoles, quarry, separation } from '../src/features/terrain/land.ts';
+import {
+  type Land,
+  siteHoles,
+  quarry,
+  river,
+  separation,
+  imageryCredit,
+} from '../src/features/terrain/land.ts';
 import { inside } from '../src/features/terrain/polygon.ts';
 import {
   tree,
@@ -70,26 +77,37 @@ test('dense forest crowns share the root and lighting tags with a bounded triang
   }
 });
 
-test('bundled forest stands avoid greens, sand and tee positions and keep lidar courses unchanged', () => {
-  const packs: Record<number, string> = woodland;
+const packs: Record<number, { crowns: string; forest: string }> = woodland;
+
+function decode(land: Land, code: string, columns: number, rows: number) {
+  assert.match(code, /^(?:[0-9a-z]{5})*$/);
+  return (code.match(/.{5}/g) ?? []).map((value) => ({
+    x: (parseInt(value.slice(0, 2), 36) * land.area.width) / columns,
+    z: (parseInt(value.slice(2, 4), 36) * land.area.depth) / rows,
+    height: parseInt(value[4]!, 36),
+  }));
+}
+
+test('both layers keep clear of every physical hole and avoid duplicate crowns', () => {
   for (const card of cards) {
-    const holes = mapHoles(card);
+    const holes = siteHoles(card);
     const { land } = holes[0]!;
-    const code = packs[land.id];
+    const pack = packs[land.id];
     if (!land.scenery) {
-      assert.equal(code, undefined);
+      assert.equal(pack, undefined);
       continue;
     }
-    assert.ok(code && code.length % 5 === 0);
-    assert.ok(code.length / 5 <= 10000);
-    const heights = new Set<number>();
-    for (const value of code.match(/.{5}/g)!) {
-      const x = (parseInt(value.slice(0, 2), 36) * land.area.width) / 1295;
-      const z = (parseInt(value.slice(2, 4), 36) * land.area.depth) / 1295;
-      const p = { x, z };
-      const height = parseInt(value[4]!, 36);
-      heights.add(height);
-      assert.ok(height >= 10 && height <= 21);
+    assert.ok(pack);
+    const crowns = decode(land, pack.crowns, 672, 611);
+    const forest = decode(land, pack.forest, 1295, 1295);
+    assert.ok(crowns.length > 0 && forest.length <= 10000);
+    assert.ok(crowns.length * treeVertices + forest.length * woodlandVertices <= 250000);
+    for (const p of forest) {
+      assert.ok(p.height >= 10 && p.height <= 21);
+      assert.ok(!crowns.some((q) => (q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 36));
+    }
+    for (const p of [...crowns, ...forest]) {
+      assert.ok(p.height >= 4 && p.height <= 25);
       assert.ok(land.bunkerEdge(p) < -1);
       for (const hole of holes) {
         assert.ok(separation(hole.tee, p) >= 11);
@@ -97,8 +115,31 @@ test('bundled forest stands avoid greens, sand and tee positions and keep lidar 
         assert.ok(!inside(p, hole.boundary));
       }
     }
-    if (land === quarry) assert.ok(code.length / 5 > 5000 && heights.size > 6);
+    if (land === quarry) {
+      assert.ok(forest.length > 5000 && new Set(forest.map((p) => p.height)).size > 6);
+    }
   }
+});
+
+test('River Wilds 1 keeps its open fairway, isolated right trees and creek canopy', () => {
+  assert.equal(imageryCredit(river), 'USDA NAIP');
+  const pack = packs[river.id]!;
+  assert.equal(pack.forest, '');
+  const crowns = decode(river, pack.crowns, 672, 611);
+  // Local metres on the September 2025 photo. A dark strip beside the
+  // path runs between the tee and creek. The scattered trees are east of it.
+  assert.ok(!crowns.some(({ x, z }) => x > 445 && x < 508 && z > 450 && z < 550));
+  for (const [x, z] of [
+    [561, 477],
+    [550, 505],
+    [521, 543],
+    [503, 581],
+  ] as const) {
+    const nearby = crowns.filter((p) => separation({ x, z }, p) < 6);
+    assert.equal(nearby.length, 1);
+    assert.ok(nearby[0]!.height <= 10);
+  }
+  assert.ok(crowns.filter(({ x, z }) => x > 556 && x < 640 && z > 310 && z < 370).length >= 12);
 });
 
 test('the same tree keeps its shape across rebuilds while neighbouring crowns vary', () => {

@@ -1,10 +1,10 @@
-// Read the bundled aerials offline. Emit only estimated canopy roots and illustrative heights.
-// The three lidar courses keep their surveyed canopy. Run from the project root with Node 24.
+// Build the two tree layers together from the bundled course data.
+// The three original lidar courses and preview packs bypass this generator.
 import { writeFileSync } from 'node:fs';
 import Jimp from 'jimp-compact';
 import { distanceToHole } from '../src/features/play/greenDistance.ts';
 import { cards, courses } from '../src/features/play/yardages.ts';
-import { siteHoles } from '../src/features/terrain/land.ts';
+import { river, siteHoles } from '../src/features/terrain/land.ts';
 import { inside } from '../src/features/terrain/polygon.ts';
 import { turfTexture, pathTexture } from '../src/features/terrain/turf.ts';
 
@@ -22,10 +22,11 @@ function classify(holes, image) {
   const size = 1024;
   // Newer high-resolution NAIP frames are brighter and less saturated.
   const bright = w >= 4096;
-  const prior = scenery.crowns
+  const candidates = scenery.crowns
     .join('')
     .match(/.{5}/g)
     .map((v) => ({
+      code: v,
       x: (parseInt(v.slice(0, 2), 36) * width) / 672,
       z: (parseInt(v.slice(2, 4), 36) * depth) / 611,
     }));
@@ -65,26 +66,41 @@ function classify(holes, image) {
   for (const face of scenery.water.indices.join('').match(/.{9}/g) ?? [])
     omit(face.match(/.{3}/g).map((v) => vertices[parseInt(v, 36)]));
 
-  // Restrict extra geometry to the surroundings of a playable route.
-  function open(x, z) {
+  // Evaluate both layers after quantization. Keep individual trees closer to
+  // paths than the larger stand models while keeping all roots off the cuts.
+  function open(x, z, padding) {
     const i = Math.floor((x * size) / width),
       j = Math.floor((z * size) / depth);
-    for (let y = j - 2; y <= j + 2; y++)
-      for (let u = i - 2; u <= i + 2; u++) if (excluded[y * size + u]) return false;
+    if (i < padding || j < padding || i + padding >= size || j + padding >= size) return false;
+    for (let y = j - padding; y <= j + padding; y++)
+      for (let u = i - padding; u <= i + padding; u++) if (excluded[y * size + u]) return false;
     if (land.bunkerEdge({ x, z }) >= -1) return false;
     let d = Infinity;
     for (const hole of holes) d = Math.min(d, distanceToHole({ x, z }, hole));
-    if (d < 11 || d >= 215) return false;
-    if (!bright) return true;
-    // Only extend existing stands on the brighter imagery.
-    return prior.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 32 ** 2);
+    return d >= 11 && d < 215;
+  }
+  const prior = candidates.filter(({ x, z }) => open(x, z, 1));
+  const crowns = prior.map(({ code }) => code).join('');
+  // River Wilds already has height-based candidates. A dark fairway or
+  // shadow in the photo should never add a second stand here.
+  if (land === river) return { crowns, forest: '' };
+
+  function spaced(x, z) {
+    let near = !bright;
+    for (const p of prior) {
+      const d2 = (p.x - x) ** 2 + (p.z - z) ** 2;
+      if (d2 < 6 ** 2) return false;
+      if (d2 < 32 ** 2) near = true;
+    }
+    return near;
   }
   // Look for a stand of foliage, not a single dark pixel, shadow or uniform short grass.
   function wooded(x, z) {
     const px = Math.round((x * w) / width),
       py = Math.round((z * h) / depth);
     const step = Math.max(1, Math.round((2.5 * w) / width));
-    let dark = 0,
+    let texture = 0,
+      dark = 0,
       sum = 0,
       sum2 = 0,
       green = 0;
@@ -96,9 +112,15 @@ function classify(holes, image) {
           b = data[k + 2];
         if (bright ? g > r * 0.98 && g > b * 1.02 : g > r * 1.08 && g > b * 1.12) green++;
         if (g < (bright ? 120 : 84)) dark++;
+        // A single shadow edge can have high variance. Look for repeated
+        // light and dark changes across the patch in both directions.
+        const delta = bright ? 20 : 10;
+        if (i > -3 && Math.abs(g - data[k + 1 - 4 * step]) > delta) texture++;
+        if (j > -3 && Math.abs(g - data[k + 1 - 4 * w * step]) > delta) texture++;
         sum += g;
         sum2 += g * g;
       }
+    if (texture < 14) return false;
     const variance = sum2 / 49 - (sum / 49) ** 2;
     return bright
       ? green >= 26 && dark >= 26 && variance > 380
@@ -116,14 +138,22 @@ function classify(holes, image) {
       const v = Math.round(((j + 0.56 * (noise(-seed * 1.81) - 0.5)) * spacing * 1295) / depth);
       const x = (u * width) / 1295,
         z = (v * depth) / 1295;
-      if (x < 10 || z < 10 || x > width - 10 || z > depth - 10 || !wooded(x, z) || !open(x, z))
+      if (
+        x < 10 ||
+        z < 10 ||
+        x > width - 10 ||
+        z > depth - 10 ||
+        !wooded(x, z) ||
+        !open(x, z, 2) ||
+        !spaced(x, z)
+      )
         continue;
       const height = Math.round(
         12 + noise(seed * 0.79) * 7 + 1.8 * Math.sin(x * 0.062 + z * 0.035),
       );
       roots.push(encode(u) + encode(v) + height.toString(36));
     }
-  return roots.join('');
+  return { crowns, forest: roots.join('') };
 }
 
 const output = {};
@@ -134,6 +164,6 @@ for (const card of cards) {
   const photo = await Jimp.read('assets/course/' + stem + '.jpg');
   const packed = classify(holes, photo);
   output[courses[card.version].id] = packed;
-  console.log(stem, packed.length / 5);
+  console.log(stem, packed.crowns.length / 5, packed.forest.length / 5);
 }
 writeFileSync('assets/course/woodland.json', JSON.stringify(output) + '\n');

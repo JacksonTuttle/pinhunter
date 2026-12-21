@@ -75,6 +75,7 @@
 - [x] Add Indian Creek and Tiburon with all six named nines, 9- and 18-hole scoring, mapped greens, offline Scout, GPS support and matched ratings.
 - [x] Include Stone Creek’s three nines and published pairings, both Eagle Run nines and Benson Park in first-release play, offline Scout and recovery.
 - [ ] Walk each new nine with a rangefinder and check tees, mapped green edges, doglegs and the turn before field sign-off.
+- [x] Check River Wilds tree positions against height data and a sharper aerial. Apply the same shot corridor exclusions to both layers on the ten courses that use the woodland builder.
 - [x] Add River Wilds and Quarry Oaks. Verify all eight tee columns and 36 mapped greens. Keep River Wilds 10 fairway manual.
 - [ ] Verify route and fairway at River Wilds 10 and starting tees at Quarry Oaks 9. Upgrade aerials if newer sources align.
 - [x] Test email accounts, friend codes, mutual acceptance, removal and opt-in activity using [local emulators](FRIENDS.md).
