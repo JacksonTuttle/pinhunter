@@ -13,6 +13,7 @@ import { Button, Tap, Txt, styles, feedback } from '@/ui/components';
 import {
   Map as MapIcon,
   Flag,
+  Eye,
   UserRound,
   Info,
   Minus,
@@ -48,6 +49,7 @@ import {
   overview,
   degrees,
   preset,
+  playerRange,
   transition,
   flyover,
   type Camera,
@@ -239,7 +241,8 @@ function MapView({
   function go(place: Stop) {
     setStop(place);
     if (!play && !mark && place === 'Tee') setWalker(hole.tee);
-    const next = place === 'Hole' ? opening : preset(hole, place, position);
+    const next =
+      place === 'Hole' ? opening : preset(hole, place, position, aim ?? mark ?? hole.pin);
     animate(450, (t) => transition(cam, next, t));
   }
   function fly() {
@@ -328,7 +331,8 @@ function MapView({
   const ModeIcon = move ? Move : Orbit;
   const canFly = !reduce && height - top > 365;
   const compact = height - top < 340;
-  const zoom = zoomLabel(opening.range, cam.range);
+  const player = !flat && cam.player === 1;
+  const zoom = zoomLabel(player ? playerRange : opening.range, cam.range);
   const changeZoom = (closer: boolean) =>
     adjust({ range: closer ? cam.range * 0.72 : cam.range / 0.72 });
   const distances = play && shotDistances(play.ball, play.target, { x: 0, y: play.yards });
@@ -365,6 +369,19 @@ function MapView({
     if (play) exit();
     else setFlat(!flat);
   }
+  const sideInfo = !flat && width < 360;
+  const infoButton = (
+    <Tap
+      accessibilityLabel="Map controls and golfer"
+      onPress={() => {
+        stopAnimation();
+        setInfo(true);
+      }}
+      style={[s.icon, s.glass]}
+    >
+      <Info color={c.pearl} size={20} />
+    </Tap>
+  );
   if (failed && !flat)
     return (
       <ScrollView
@@ -398,7 +415,8 @@ function MapView({
         height={height}
         position={position}
         hole={hole}
-        hideRoute={!!mark}
+        hideRoute={!!mark || player}
+        player={player}
         traces={play?.traces}
         aim={aim}
       />
@@ -431,7 +449,7 @@ function MapView({
               ? 'Tap to move your golfer'
               : 'Drag to orbit and tilt. Pinch to zoom or use the map buttons.'
         }
-        accessibilityValue={flat ? undefined : { text: zoom }}
+        accessibilityValue={flat ? undefined : { text: player ? 'Player view. ' + zoom : zoom }}
         accessibilityActions={
           flat
             ? undefined
@@ -518,6 +536,7 @@ function MapView({
             )}
           </Tap>
         )}
+        {sideInfo && infoButton}
       </View>
       <View
         style={{
@@ -530,20 +549,11 @@ function MapView({
         }}
         pointerEvents="box-none"
       >
-        <View style={[styles.row, { gap: width < 360 ? 6 : space.sm }]}>
-          <Tap
-            accessibilityLabel="Map controls and golfer"
-            onPress={() => {
-              stopAnimation();
-              setInfo(true);
-            }}
-            style={[s.icon, s.glass]}
-          >
-            <Info color={c.pearl} size={20} />
-          </Tap>
+        <View style={[styles.row, { gap: width < 390 ? 5 : space.sm }]}>
+          {!sideInfo && infoButton}
           {!flat && (
             <View style={[styles.row, s.glass, { gap: 0, padding: 2 }]}>
-              {(['Hole', following ? 'Ball' : 'Tee', 'Green'] as const).map((place) => (
+              {(['Hole', following ? 'Ball' : 'Tee', 'Player', 'Green'] as const).map((place) => (
                 <Tap
                   key={place}
                   style={[
@@ -556,10 +566,15 @@ function MapView({
                   ]}
                   accessibilityState={{ selected: stop === place }}
                   accessibilityLabel={place + ' camera'}
+                  accessibilityHint={
+                    place === 'Player' ? 'Look down the hole from behind the ball.' : undefined
+                  }
                   onPress={() => go(place)}
                 >
                   {place === 'Hole' ? (
                     <MapIcon size={20} color={stop === place ? c.navy : c.pearl} />
+                  ) : place === 'Player' ? (
+                    <Eye size={20} color={stop === place ? c.navy : c.pearl} />
                   ) : place === 'Green' ? (
                     <Flag size={20} color={stop === place ? c.navy : c.pearl} />
                   ) : (
@@ -578,7 +593,7 @@ function MapView({
               {flat ? '3D' : '2D'}
             </Txt>
           </Tap>
-          {!play && !mark && <MeasureButton compact={!flat && width < 430} open={beginMeasure} />}
+          {!play && !mark && <MeasureButton compact={!flat && width < 470} open={beginMeasure} />}
           {play && (
             <Tap
               accessibilityLabel={locked ? 'Unlock aim' : 'Lock aim'}
@@ -661,7 +676,10 @@ function MapView({
               }}
               move={(point) => {
                 if (mark) setMark(point);
-                else setWalker(point);
+                else {
+                  setWalker(point);
+                  if (cam.player === 1) setCam({ ...cam, focus: point });
+                }
               }}
             />
           )}
@@ -692,7 +710,8 @@ function MapView({
             </View>
           )}
           <Txt>
-            {!flat && 'Drag to orbit and tilt. Pinch to zoom. Use two fingers to pan. '}
+            {!flat &&
+              'Tap the eye for Player view behind the ball. Drag to look around, pinch to zoom or pan with two fingers. '}
             {play
               ? 'Tap the course to plan a shot. Lock aim to explore without moving the target. Tap the ring for landing distances or the flag for the green.'
               : mark
@@ -734,8 +753,9 @@ function MapView({
           <View style={styles.line} />
           <Txt variant="strong">About this map</Txt>
           <Txt variant="caption" color={c.secondary}>
-            Bunker depth and grass height are illustrative. Rough and tall grass are estimated from
-            mapped features and aerial photos. Check conditions on the course.
+            The flag marks the mapped center even behind a hill. Bunker depth and grass height are
+            illustrative. Rough and tall grass are estimated from mapped features and aerial photos.
+            Check conditions on the course.
           </Txt>
           <Txt variant="caption" color={c.secondary}>
             {hole.land.preview

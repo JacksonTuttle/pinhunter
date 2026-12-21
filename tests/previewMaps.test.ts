@@ -88,6 +88,13 @@ test('preview routes keep playable scorecards separate and use green edges only 
         assert.equal(reading.front, undefined);
         assert.equal(reading.back, undefined);
       }
+      const player = cameraFrame(preset(hole, 'Player'), 320, 337);
+      const ball = player.project(hole.tee);
+      const picked = player.pick(ball.x, ball.y);
+      assert.ok(
+        ball.visible && ball.y < 265 && picked && separation(picked, hole.tee) < 0.1,
+        site.name,
+      );
       const view = cameraFrame(preset(hole, 'Green'), 375, 667);
       const flag = view.project(hole.pin);
       const point = view.pick(flag.x, flag.y);

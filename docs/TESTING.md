@@ -204,6 +204,12 @@ On Windows the initial implementation was checked with Node 24, the automated su
 2. Save a bag with a 181-yard 7-iron and an empty putter carry. Aim 185 yards. Expect the 7-iron and **4 yd short** in Landing zone. Choose the putter, then move the ring. Confirm manual selection remains. Use the suggested club in the sheet and check the ring stays put. Save a demo shot and check the next comparison starts at the new ball. Undo and inspect the original score.
 3. With all personal carries blank, inspect a landing spot and use **Edit bag** to add a distance. Check the target stays fixed and the comparison uses only your saved data. Compare Scout and GPS measurements with the same bag. [Club tests](../tests/clubAim.test.ts) cover midpoint ties, both legs and missing estimates.
 
+## Player view and fine terrain
+
+1. In Scout, try [Eagle Hills 16](previews/player-view.png), Tara Hills 5, Quarry Oaks 9 and a numbered preview. Tap the eye. Check the ball, shoreline, grass, sky and flag at standing height. Place the golfer, turn and tilt, zoom, measure, switch to 2D and return. Tap the eye again to reframe. Try a steep tee with a short screen. Check that the four camera controls, Info and Measure remain reachable.
+2. In [active play](previews/player-aim.png), aim off the green, lock aim and switch between Hole, Player, Tee or Ball and Green. Check both distances, flag inspection, scoring and the current target. Unlock and retarget. Start a flyover in Player and check it returns to Tee. With Reduce Motion enabled verify immediate camera changes and no flyover.
+3. [Terrain](../tests/terrain.test.ts), [preview](../tests/previewMaps.test.ts) and [surface](../tests/turf.test.ts) tests cover the Player projection on all numbered tees, terrain joins, on-screen picks, reference heights and flyover endpoints. On an iPhone check the horizon as the phone rotates, surface detail while zooming, repeated loads, foreground redraw, GPU time, memory and battery.
+
 ## Grass and bunker detail
 
 1. In Scout open Eagle Hills 1. Switch from [Tee](previews/tall-grass.png) to [Green](previews/bunker-depth.png). Check the rough against the cut, upright blades at low angles, and the lit and shaded sides of the sand. Orbit and zoom. Check the ground for gaps, sliding textures or blades on the green.

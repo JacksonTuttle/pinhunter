@@ -17,6 +17,7 @@ interface Props {
   aim?: Ground;
   traces?: Traces;
   hideRoute?: boolean;
+  player?: boolean;
 }
 
 export function RouteOverlay({
@@ -29,6 +30,7 @@ export function RouteOverlay({
   aim,
   traces,
   hideRoute,
+  player,
 }: Props) {
   const { surfaceAt: heightAt } = hole.land;
   const start = frame.project(position),
@@ -38,7 +40,8 @@ export function RouteOverlay({
     if (!aim) return null;
     const startHeight = heightAt(position),
       endHeight = heightAt(aim);
-    const peak = Math.min(30, separation(position, aim) * 0.16);
+    // Use a shallower illustrative arc at eye level to keep it below the header.
+    const peak = Math.min(30, separation(position, aim) * (player ? 0.05 : 0.16));
     return flightPath(
       { x: position.x, y: position.z },
       { x: aim.x, y: aim.z },
@@ -102,14 +105,14 @@ export function RouteOverlay({
                 <Path d={segment(start, goal)} stroke="white" strokeWidth={2} />
               </>
             )}
-            {end.visible && (
+            {end.visible && (!player || (aim && separation(aim, hole.pin) > 1)) && (
               <Path d={segment(goal, end)} stroke="white" strokeWidth={2} strokeDasharray="3 5" />
             )}
             <Ellipse
               cx={goal.x}
               cy={goal.y}
-              rx={35}
-              ry={16}
+              rx={player ? 17 : 35}
+              ry={player ? 7.5 : 16}
               fill="#3CC8AB55"
               stroke="#8CF3D5"
               strokeWidth={1.4}
@@ -117,10 +120,10 @@ export function RouteOverlay({
             <Ellipse
               cx={goal.x}
               cy={goal.y}
-              rx={10}
-              ry={5}
+              rx={player ? 6 : 10}
+              ry={player ? 3 : 5}
               stroke="white"
-              strokeWidth={3}
+              strokeWidth={player ? 2 : 3}
               fill="#11292A88"
             />
           </>
@@ -147,7 +150,7 @@ export function RouteOverlay({
             <Circle cx={end.x} cy={end.y} r={2.8} fill="#FFDF90" stroke="#132826" />
           </>
         )}
-        {start.visible && (
+        {start.visible && !player && (
           <>
             <Ellipse
               cx={start.x}
@@ -161,8 +164,15 @@ export function RouteOverlay({
             <Circle cx={start.x} cy={start.y} r={3.3} fill="white" />
           </>
         )}
+        {start.visible && player && (
+          <>
+            <Ellipse cx={start.x + 1} cy={start.y + 1} rx={8} ry={2.5} fill="#07180999" />
+            <Circle cx={start.x} cy={start.y - 5} r={6} fill="#D5DEDB" stroke="#1B2A29" />
+            <Circle cx={start.x - 1} cy={start.y - 6.5} r={4} fill="white" />
+          </>
+        )}
       </Svg>
-      {start.visible && (
+      {start.visible && !player && (
         <View
           style={{ position: 'absolute', left: start.x - size * 0.88, top: start.y - size * 0.93 }}
         >

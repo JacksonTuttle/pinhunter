@@ -15,7 +15,7 @@ export function scenery(land: typeof eagle) {
 
 // One draw call for ground, water, estimated roofs and vegetation.
 export function terrain(land = eagle) {
-  const { area, gridSize, heightAt, cells, steps } = land;
+  const { area, gridSize, heightAt, cells, steps, detail, surfaceAt } = land;
   const { turf } = land;
   const hasGrass =
     turf && (turf.fringe.length || turf.long.length || turf.fairway.length || turf.short.length);
@@ -33,9 +33,12 @@ export function terrain(land = eagle) {
   const treeCount = trees.length / 5;
   const sides = 7;
   const skySides = 4;
+  const fineCells = detail?.keys.length ?? 0;
+  const fineSteps = detail?.steps ?? 1;
   const vertices = new Float32Array(
     (vertexCount +
       skySides * 2 +
+      fineCells * (fineSteps + 1) ** 2 +
       roots.length * 8 +
       cells.size * (steps + 1) ** 2 +
       waterVertices.length / 7 +
@@ -47,6 +50,7 @@ export function terrain(land = eagle) {
   const indices = new Uint32Array(
     (n - 1) ** 2 * 6 +
       skySides * 6 +
+      fineCells * (fineSteps ** 2 - 1) * 6 +
       roots.length * 12 +
       cells.size * (steps ** 2 - 1) * 6 +
       waterFaces.length / 3 +
@@ -63,12 +67,12 @@ export function terrain(land = eagle) {
     indices[index++] = c;
     indices[index++] = d;
   }
-  function vertex(id: number, u: number, v: number, light: number) {
+  function vertex(id: number, u: number, v: number, y: number, light: number) {
     const x = u * area.width,
       z = v * area.depth,
       offset = id * 6;
     vertices[offset] = x;
-    vertices[offset + 1] = heightAt({ x, z });
+    vertices[offset + 1] = y;
     vertices[offset + 2] = z;
     vertices[offset + 3] = u;
     vertices[offset + 4] = v;
@@ -84,9 +88,45 @@ export function terrain(land = eagle) {
       const dx = heightAt({ x: x + 5, z }) - heightAt({ x: x - 5, z });
       const dz = heightAt({ x, z: z + 5 }) - heightAt({ x, z: z - 5 });
       const k = j * n + i;
-      vertex(k, u, v, clamp(1 + dx * 0.15 + dz * 0.11, 0.59, 1.32));
-      if (i < n - 1 && j < n - 1 && !cells.has(i + j * (n - 1))) quad(k, k + 1, k + n, k + n + 1);
+      vertex(k, u, v, heightAt({ x, z }), clamp(1 + dx * 0.15 + dz * 0.11, 0.59, 1.32));
+      const key = i + j * (n - 1);
+      if (i < n - 1 && j < n - 1 && !cells.has(key) && !detail?.starts[key])
+        quad(k, k + 1, k + n, k + n + 1);
     }
+  // Subdivide only the playable corridors. Share the fine vertices across
+  // adjacent tiles, and light the slope using its actual spacing in metres.
+  if (detail) {
+    const grid = (n - 1) * fineSteps;
+    const stride = grid + 1;
+    const ids = new Uint32Array(stride * stride);
+    const sx = area.width / grid,
+      sz = area.depth / grid;
+    function point(i: number, j: number) {
+      const k = i + j * stride;
+      if (ids[k]) return ids[k]!;
+      const x = i * sx,
+        z = j * sz;
+      const dx = (surfaceAt({ x: x + sx, z }) - surfaceAt({ x: x - sx, z })) / (2 * sx);
+      const dz = (surfaceAt({ x, z: z + sz }) - surfaceAt({ x, z: z - sz })) / (2 * sz);
+      const id = vertexCount++;
+      ids[k] = id;
+      vertex(
+        id,
+        i / grid,
+        j / grid,
+        surfaceAt({ x, z }),
+        clamp(1 + dx * 1.5 + dz * 1.1, 0.59, 1.32),
+      );
+      return id;
+    }
+    for (const key of detail.keys) {
+      const x = (key % (n - 1)) * fineSteps;
+      const z = Math.floor(key / (n - 1)) * fineSteps;
+      for (let j = z; j < z + fineSteps; j++)
+        for (let i = x; i < x + fineSteps; i++)
+          quad(point(i, j), point(i + 1, j), point(i, j + 1), point(i + 1, j + 1));
+    }
+  }
   // The last three values encode a material and its local parameters. Keep
   // these tags in sync with the terrain shaders in render.ts.
   function material(x: number, y: number, z: number, tag: number, s: number, t: number) {
@@ -203,7 +243,7 @@ export function terrain(land = eagle) {
     const x = (parseInt(trees.slice(i, i + 2), 36) * area.width) / 672;
     const z = (parseInt(trees.slice(i + 2, i + 4), 36) * area.depth) / 611;
     const h = parseInt(trees[i + 4]!, 36);
-    const y = heightAt({ x, z });
+    const y = surfaceAt({ x, z });
     const phase = i * 1.71;
     const habit = Math.sin(phase * 0.32);
     const radius = Math.min(6.3, h * 0.47) * (1 + 0.19 * habit);
@@ -259,7 +299,7 @@ export function terrain(land = eagle) {
       for (const side of [-1, 1]) {
         const px = x + side * radius * Math.sin(axis),
           pz = z + side * radius * Math.cos(axis);
-        const ground = heightAt({ x: px, z: pz });
+        const ground = surfaceAt({ x: px, z: pz });
         material(px, ground - 0.1, pz, 8, side, 0);
         material(px + 0.12, ground + h, pz - 0.08, 8, side, 1);
       }
@@ -273,9 +313,9 @@ export function terrain(land = eagle) {
     const x = i === 0 || i === 3 ? -1 : 1;
     const z = i < 2 ? -1 : 1;
     const p = material(x, -0.035, z, 9, 0, 0);
-    material(x, 0.32, z, 9, 0, 0);
+    material(x, 2.4, z, 9, 0, 0);
     const q = sky + ((i + 1) % skySides) * 2;
     quad(p, p + 1, q, q + 1);
   }
-  return { vertices, indices, mask, size };
+  return { vertices: vertices.subarray(0, vertexCount * 6), indices, mask, size };
 }

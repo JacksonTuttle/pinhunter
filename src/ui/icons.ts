@@ -22,6 +22,7 @@ export { default as X } from 'lucide-react-native/icons/x';
 export { default as Play } from 'lucide-react-native/icons/play';
 export { default as Bookmark } from 'lucide-react-native/icons/bookmark';
 export { default as Globe } from 'lucide-react-native/icons/globe';
+export { default as Eye } from 'lucide-react-native/icons/eye';
 export { default as Orbit } from 'lucide-react-native/icons/orbit';
 export { default as Pause } from 'lucide-react-native/icons/pause';
 export { default as Info } from 'lucide-react-native/icons/info';

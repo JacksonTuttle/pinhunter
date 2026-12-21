@@ -22,6 +22,10 @@ npm.cmd run check
 4. The [turf builder](course_turf.py) reads the Nebraska extract, catalog, existing maps and checked-in aerials for all 141 sites. It writes `assets/course/turf.json` and caches raw shapes under `.expo/coverage`. Rerun this step after changing a map extent, elevation grid size, aerial or site ID. To rebuild only the surfaces, use the same package list, extract and checked-in assets and run just the turf builder.
 5. Review the asset diff, alignment at tee and green, navigator and ruler behavior, storage impact and [device checklist](../docs/TESTING.md). An automated geometry pass cannot confirm that the imagery is current or that a course is operating.
 
+## Fine terrain for playable holes
+
+After changing a playable course, rebuild its surfaces first. Then run `uv run --with numpy==2.5.5 --with rasterio==1.5.2 --with requests==2.34.2 python tools/course_relief.py` from the project root with Node 24 on PATH. Use a fresh `.expo/coverage/relief` for new bounds or source revisions. The builder reads the checked-in reference grids, routes, water and bunker cells and caches USGS GeoTIFFs there. Commit only the [packed offsets](../assets/course/relief.json). Verify each printed spacing and datum, run `npm.cmd run check` and inspect the tee, green, slopes and shoreline in Scout. See [sources and limitations](../docs/COURSE_DATA.md#fine-terrain-near-playable-holes).
+
 ## Playable course photographs
 
 The preview pipeline skips playable listings. River Wilds and Quarry Oaks retain their original 1,536-pixel USGS preview photos in `assets/course`. Preserve the [hand-traced roofs and mapping notes](../docs/COURSE_DATA.md#river-wilds-and-quarry-oaks) during any rebuild. For Willow Lakes, Benson Park, Bay Hills and Ashland the original terrain and scenery JSON moved to `assets/course` when the courses gained scorecards. To reproduce their higher resolution photos from the repository root, set `$packages` as above and run the following command.

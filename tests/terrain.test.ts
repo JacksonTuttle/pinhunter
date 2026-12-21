@@ -178,6 +178,54 @@ test('overview fits doglegs and terrain picking recovers points on all 18 holes'
     }
 });
 
+test('Player keeps the ball visible and the eye above the tee on all published holes', () => {
+  for (const hole of cards.flatMap(mapHoles)) {
+    const view = preset(hole, 'Player');
+    for (const [width, height] of [
+      [320, 337],
+      [430, 820],
+    ] as const) {
+      const frame = cameraFrame(view, width, height);
+      const x = frame.eye[0],
+        y = frame.eye[1],
+        z = frame.eye[2];
+      assert.ok(Math.abs(y - hole.land.surfaceAt({ x, z }) - 1.75) < 0.001);
+      const ball = frame.project(hole.tee);
+      assert.ok(ball.visible && ball.x > 54 && ball.x < width - 54);
+      assert.ok(ball.y > 100 && ball.y < height - 70);
+      const hit = frame.pick(ball.x, ball.y);
+      assert.ok(hit && separation(hit, hole.tee) < 0.1);
+      const flag = frame.project(hole.pin);
+      assert.ok(flag.visible && flag.y > 85 && flag.y < ball.y);
+    }
+  }
+});
+
+test('Player faces the chosen layup, changes lens on zoom and leaves a flyover at the tee', () => {
+  const hole = holes[0]!;
+  const ball = along(hole, 0.24),
+    target = along(hole, 0.61);
+  const player = preset(hole, 'Player', ball, target);
+  const frame = cameraFrame(player, 393, 670);
+  const projected = frame.project(target);
+  assert.ok(projected.visible && Math.abs(projected.x - 196.5) < 10);
+  const closer = bounded({ ...player, range: player.range / 2 });
+  const zoomed = cameraFrame(closer, 393, 670);
+  assert.deepEqual(zoomed.eye, frame.eye);
+  assert.ok(zoomed.project(ball).x < frame.project(ball).x);
+  const turn = drag(player, { x: 0, y: 0, gap: 0 }, { x: 43, y: -40, gap: 0 }, 670, false);
+  assert.deepEqual(turn.focus, ball);
+  assert.notEqual(turn.yaw, player.yaw);
+  const opening = overview(hole, 393, 670, 54);
+  const sample = flyover(hole, player, opening);
+  assert.deepEqual(sample(0), player);
+  assert.deepEqual(sample(1), preset(hole, 'Tee'));
+  for (const t of [0.01, 0.05, 0.099]) {
+    const camera = cameraFrame(sample(t), 393, 670);
+    assert.ok([...camera.matrix].every(Number.isFinite));
+  }
+});
+
 test('orbit, pan, pinch, flight and reset keep a usable camera', () => {
   const h = holes[8]!,
     base = preset(h, 'Hole');

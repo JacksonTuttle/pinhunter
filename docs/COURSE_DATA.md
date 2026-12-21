@@ -134,6 +134,12 @@ The mapped tee is approximate. The displayed tee length comes from the selected 
 
 Scouting uses a temporary golfer position. The screen-facing golfer marker uses original vector artwork. The optional course finder uses a single foreground position for in-memory distance sorting. The separate green view requests updates only while open in the foreground. The Earth link includes only a public hole midpoint, terrain altitude and suggested camera settings. It excludes player and score information. The app uses no Google imagery, SDK, credentials or billing services.
 
+## Fine terrain near playable holes
+
+The [terrain builder](../tools/course_relief.py) requested WGS84 bare-earth rasters from the [USGS 3DEP elevation service](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer) on December 20, 2026. The [local offsets](../assets/course/relief.json) cover all nine published courses. The selected cells have centers within 34 metres of the mapped route. The builder skips mapped bunker cells and protects water geometry and the original tee and pin heights. The route and exclusion inputs use the OpenStreetMap and course data credited above. Retain those credits and the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) terms for derived data.
+
+Each block starts with a three-digit grid index followed by row-major heights in the same alphabet as the turf data. Offsets relative to the reference triangles are rounded to 2 cm and limited to ±62 cm. Borders rejoin the original surface. The 48,092 refined cells have vertex spacing of roughly 2.5–3.6 metres. These are rendering intervals. Source resolution varies and this detail cannot establish putt breaks, daily pin locations or obstacle clearance. Preview-only listings retain their original terrain. Procedural turf blades, grass cuts and sand grains add close-range detail without changing aerial resolution.
+
 ## Grass and bunker surfaces
 
 The [surface builder](../tools/course_turf.py) clips ways and multipolygons from the December 19, 2026 [Geofabrik Nebraska extract](https://download.geofabrik.de/north-america/us/nebraska.html) to each golf property. [Derived data](../assets/course/turf.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It uses the bundled USDA NAIP and USGS aerials described above. See the [rebuild steps](../tools/README.md).

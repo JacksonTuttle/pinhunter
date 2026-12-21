@@ -118,6 +118,33 @@ const fragment = `
    }
    return rgb;
  }
+ // Course-local metre coordinates keep the close-up grain fixed during a
+ // pan. Fade finer frequencies first to avoid sparkling in the distance.
+ vec3 surfaceDetail(vec3 base,vec3 mask,float sand){
+   if(depth>130.) return base;
+   float grass=smoothstep(.08,.8,dot(mask,vec3(1.)))*(1.-smoothstep(-.15,.2,sand));
+   float proximity=1.-smoothstep(10.,95.,depth);
+   vec2 q=mat2(.8,.6,-.6,.8)*ground;
+   float clump=noiseAt(q*2.6)-.5;
+   float grainLight=(noiseAt(q*8.2)-.5)*.15+clump*.10;
+   if(depth<38.){
+     float fine=1.-smoothstep(7.,38.,depth);
+     float cut=smoothstep(.42,.96,mask.r);
+     vec2 stem=q+clump*vec2(.08,.02);
+     float blade=noiseAt(stem*vec2(47.,13.+17.*cut))-.5;
+     float thatch=noiseAt((q.yx+clump*.05)*vec2(27.,15.))-.5;
+     grainLight+=fine*(.33*blade+.21*thatch);
+     if(depth<12.){
+       float tips=noiseAt(stem*vec2(121.,49.))-.5;
+       grainLight+=tips*.24*(1.-smoothstep(4.,12.,depth));
+     }
+   }
+   float shortTurf=smoothstep(.6,.96,mask.r);
+   float variation=mix(.4,1.-.36*shortTurf,grass)*grainLight;
+   if(sand>.0) variation+=.13*(noiseAt(ground*27.)-.5);
+   base*=1.+variation*(.31+.69*proximity)*(1.-smoothstep(70.,130.,depth));
+   return base;
+ }
  // Interpolate between slices instead of projecting a flat pattern through
  // the crown. This avoids long streaks when looking along a branch.
  float leafNoise(vec3 p){
@@ -151,11 +178,12 @@ const fragment = `
  // location. This is fixed illustrative lighting, with no weather input.
  vec3 skyColor(vec3 direction){
    float rise=max(0.,direction.y);
-   vec2 p=direction.xz/(.09+rise);
-   float wisps=.62*noiseAt(p*1.6)+.26*noiseAt(p*3.5)+.12*noiseAt(p*8.);
-   vec3 blue=mix(horizon,vec3(.32,.64,.87),smoothstep(0.,.17,rise));
-   float scatter=smoothstep(.43,.78,wisps)*smoothstep(.0,.065,rise);
-   return mix(blue,vec3(1.,.977,.916),scatter*.82);
+   vec2 p=direction.xz/(.11+rise);
+   float wisps=.54*noiseAt(p*1.8)+.24*noiseAt(p*4.3)+.14*noiseAt(p*10.3)
+     +.06*noiseAt(p*21.)+.02*noiseAt(p*48.);
+   vec3 blue=mix(horizon,vec3(.225,.545,.818),smoothstep(0.,.36,rise));
+   float scatter=smoothstep(.46,.74,wisps)*smoothstep(.0,.075,rise);
+   return mix(blue,vec3(1.,.982,.935),scatter*.86);
  }
  void main(){
    if(surface.x < -8.5){
@@ -194,7 +222,7 @@ const fragment = `
      }else{
        if(bunker || dot(mask,vec3(1.))>.01)
          rgb=turfColor(rgb,mask,bunker?surface.y:-2.);
-       rgb*=surface.z*(1.+(grain(floor(ground*10.))-.5)*.09*(1.-smoothstep(50.,190.,depth)));
+       rgb=surfaceDetail(rgb,mask,bunker?surface.y:-2.)*surface.z;
      }
      if(layers.a>.001){
        float shade=layers.a*(.88+.22*noiseAt(ground*1.4));

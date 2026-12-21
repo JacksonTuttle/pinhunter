@@ -5,6 +5,7 @@ import { taraElevation } from './taraElevation.ts';
 import { courses, type Card } from '../play/yardages.ts';
 import { outlines } from '../courses/outlines.ts';
 import { decodeHeights, routeLines, type MapPack } from './mapPack.ts';
+import { courseRelief } from './courseRelief.ts';
 import { playingSurface } from './turf.ts';
 import willowMap from '../../../assets/course/willow-lakes.json' with { type: 'json' };
 import bensonMap from '../../../assets/course/benson-park.json' with { type: 'json' };
@@ -90,13 +91,19 @@ export function groundSurface(
     return f + g <= 1 ? a + f * (b - a) + g * (c - a) : d + (1 - f) * (c - d) + (1 - g) * (b - d);
   }
   const preview = scenery && 'photo' in scenery ? scenery : undefined;
+  const grass = playingSurface(id, area, edge, heightAt);
+  const detail = courseRelief(id, area, edge);
   return {
     area,
     gridSize,
     heightAt,
     scenery,
     preview,
-    ...playingSurface(id, area, edge, heightAt),
+    ...grass,
+    detail,
+    surfaceAt: detail
+      ? (point: Ground) => grass.surfaceAt(point) + detail.offset(point)
+      : grass.surfaceAt,
   };
 }
 export const eagle = surface(courses['eagle-hills-2026'].id, eagleBounds, elevation);

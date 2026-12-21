@@ -6,6 +6,7 @@ import { cameraFrame, degrees } from '../src/features/terrain/camera.ts';
 import { groundSurface, mapHoles, separation, type Ground } from '../src/features/terrain/land.ts';
 import { terrain } from '../src/features/terrain/mesh.ts';
 import { canopyShade, grassRoots, turfTexture, relief } from '../src/features/terrain/turf.ts';
+import detailPacks from '../assets/course/relief.json' with { type: 'json' };
 import packs from '../assets/course/turf.json' with { type: 'json' };
 
 test('each site has a complete set of local rings and bunker tiles', () => {
@@ -89,6 +90,41 @@ test('on maps without cuts the shadow layer leaves aerial coverage intact', () =
   assert.ok(mask.every((value, i) => i % 4 === 3 || value === 0));
 });
 
+test('fine terrain rejoins the original grid and preserves the tee, pin and bunker heights', () => {
+  assert.equal(Object.keys(detailPacks).length, cards.length);
+  for (const card of cards) {
+    const holes = mapHoles(card);
+    const { land } = holes[0]!;
+    const { area, detail } = land;
+    assert.ok(detail);
+    const { steps, keys, starts, offset } = detail;
+    const n = land.gridSize - 1;
+    assert.ok(keys.length && keys.length === new Set(keys).size);
+    assert.ok(Math.max(area.width, area.depth) / (steps * n) < 3.7);
+    for (const key of keys) {
+      assert.ok(starts[key] && !land.cells.has(key));
+      const i = key % n,
+        j = Math.floor(key / n);
+      for (const t of [0.25, 0.5, 0.75]) {
+        const x = ((i + t) * area.width) / n,
+          z = ((j + t) * area.depth) / n;
+        const edgeX = (i * area.width) / n,
+          edgeZ = (j * area.depth) / n;
+        assert.ok(
+          Math.abs(offset({ x: edgeX - 0.0001, z }) - offset({ x: edgeX + 0.0001, z })) < 0.001,
+        );
+        assert.ok(
+          Math.abs(offset({ x, z: edgeZ - 0.0001 }) - offset({ x, z: edgeZ + 0.0001 })) < 0.001,
+        );
+      }
+    }
+    for (const h of holes) {
+      assert.equal(offset(h.tee), 0);
+      assert.equal(offset(h.pin), 0);
+    }
+  }
+});
+
 test('modeled lips and floors match the mesh, ray picks and original green heights', () => {
   assert.equal(relief(-1.6), 0);
   assert.ok(relief(0) > 0);
@@ -97,6 +133,13 @@ test('modeled lips and floors match the mesh, ray picks and original green heigh
     const holes = mapHoles(card);
     const { land } = holes[0]!;
     const { vertices, mask, size } = terrain(land);
+    let refined = 0;
+    for (let i = land.gridSize ** 2 * 6; i < vertices.length && vertices[i + 3]! >= 0; i += 6) {
+      const point = { x: vertices[i]!, z: vertices[i + 2]! };
+      assert.ok(Math.abs(land.surfaceAt(point) - vertices[i + 1]!) < 0.002);
+      if (Math.abs(land.heightAt(point) - vertices[i + 1]!) > 0.05) refined++;
+    }
+    assert.ok(refined > 100, card.version);
     assert.equal(mask.length, size * size * 4);
     assert.ok(land.turf?.fairway.length && land.turf.long.length);
     let floor: Ground | undefined;

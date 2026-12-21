@@ -14,16 +14,30 @@ import {
 export interface Camera {
   land: Land;
   wholeCourse?: boolean;
+  // Blend the anchored eye into an ordinary orbit during camera transitions.
+  player?: number;
+  lens?: number;
   focus: Ground;
   yaw: number;
   pitch: number;
   range: number;
 }
-export type Stop = 'Hole' | 'Tee' | 'Green' | 'Ball';
+export type Stop = 'Hole' | 'Tee' | 'Green' | 'Ball' | 'Player';
+export const playerRange = 5.8;
+const playerPitch = (7 * Math.PI) / 180;
+const eyeHeight = 1.75;
 export const degrees = Math.PI / 180;
 
 export function bounded(c: Camera): Camera {
   const { area } = c.land;
+  if (c.player === 1) {
+    return {
+      ...c,
+      focus: { x: clamp(c.focus.x, 0, area.width), z: clamp(c.focus.z, 0, area.depth) },
+      range: clamp(c.range, playerRange * 0.5, playerRange * 1.25),
+      pitch: clamp(c.pitch, -6 * degrees, 48 * degrees),
+    };
+  }
   return {
     ...c,
     focus: { x: clamp(c.focus.x, 90, area.width - 90), z: clamp(c.focus.z, 90, area.depth - 90) },
@@ -37,14 +51,29 @@ export function bounded(c: Camera): Camera {
 }
 // A visible pin can still have a ridge hiding the approach (Quarry Oaks 9).
 // Keep the tee and ball presets low unless terrain blocks the line of play.
-function clearRidge(camera: Camera, from: Ground, pin: Ground) {
+function clearRidge(camera: Camera, from: Ground, hole: MappedHole, aim: Ground) {
+  const { pin } = hole;
   // Close to the green, keep enough separation on screen to aim short shots.
   const longView = separation(from, pin) > camera.range * 1.5;
   const targets = longView
     ? [pin, ...[0.5, 0.625, 0.75].map((t) => interpolate(from, pin, t))]
     : [pin];
+  // A dogleg can put a landing well off the straight tee-to-pin line.
+  // Probe the edges of the landing corridor as well as the selected spot.
+  if (longView && separation(from, hole.tee) < 1) {
+    for (const fraction of [0.5, 0.65, 0.8]) {
+      const center = along(hole, fraction);
+      for (const side of [-10, 10]) {
+        targets.push({
+          x: center.x + side * 0.9144 * Math.cos(hole.bearing),
+          z: center.z + side * 0.9144 * Math.sin(hole.bearing),
+        });
+      }
+    }
+  }
+  if (aim !== pin && separation(from, aim) > 1) targets.push(aim);
   let next = camera;
-  for (let i = 0; i < (longView ? 10 : 6); i++) {
+  for (let i = 0; i < (longView ? 13 : 6); i++) {
     const frame = cameraFrame(next, 1, 1);
     const clear = targets.every((point) => {
       const p = frame.project(point);
@@ -56,9 +85,14 @@ function clearRidge(camera: Camera, from: Ground, pin: Ground) {
   }
   return next;
 }
-export function preset(h: MappedHole, stop: Stop, ball: Ground = h.tee): Camera {
+export function preset(h: MappedHole, stop: Stop, ball: Ground = h.tee, target = h.pin): Camera {
   const length = separation(h.tee, h.pin);
   const base = { land: h.land, yaw: h.bearing, pitch: 34 * degrees };
+  if (stop === 'Player') {
+    const facing = separation(ball, target) > 1 ? target : h.pin;
+    const yaw = separation(ball, facing) > 1 ? heading(ball, facing) : h.bearing;
+    return { land: h.land, focus: ball, yaw, range: playerRange, pitch: playerPitch, player: 1 };
+  }
   if (stop === 'Hole')
     return { ...base, focus: interpolate(h.tee, h.pin, 0.34), range: length * 0.86 };
   if (stop === 'Green') return { ...base, focus: h.pin, range: 75, pitch: 55 * degrees };
@@ -74,7 +108,8 @@ export function preset(h: MappedHole, stop: Stop, ball: Ground = h.tee): Camera 
         range,
       },
       ball,
-      h.pin,
+      h,
+      target,
     );
   }
   const from = h.tee;
@@ -86,7 +121,8 @@ export function preset(h: MappedHole, stop: Stop, ball: Ground = h.tee): Camera 
       pitch: 19 * degrees,
     },
     from,
-    h.pin,
+    h,
+    target,
   );
 }
 
@@ -113,10 +149,17 @@ export function overview(h: MappedHole, width: number, height: number, top: numb
   return camera;
 }
 
+function lensFor(camera: Camera) {
+  return camera.player === 1 ? camera.range / playerRange : (camera.lens ?? 1);
+}
 export function transition(a: Camera, b: Camera, t: number): Camera {
+  if (t <= 0) return a;
+  if (t >= 1) return b;
   const turn = b.yaw - a.yaw;
   return {
     land: b.land,
+    player: mix(a.player ?? 0, b.player ?? 0, t),
+    lens: mix(lensFor(a), lensFor(b), t),
     focus: interpolate(a.focus, b.focus, t),
     yaw: a.yaw + Math.atan2(Math.sin(turn), Math.cos(turn)) * t,
     pitch: mix(a.pitch, b.pitch, t),
@@ -158,7 +201,7 @@ export function flyover(hole: MappedHole, from: Camera, opening: Camera) {
 export function pan(c: Camera, dx: number, dy: number, height: number): Camera {
   const m = c.range / height;
   const side = -dx * m,
-    forward = (dy * m) / Math.sin(c.pitch);
+    forward = (dy * m) / Math.max(0.25, Math.sin(c.pitch));
   const co = Math.cos(c.yaw),
     si = Math.sin(c.yaw);
   return bounded({
@@ -171,20 +214,53 @@ export function cameraFrame(c: Camera, width: number, height: number, top = 0) {
   const { focus: f, yaw, pitch, range } = c;
   const { area, surfaceAt: heightAt } = c.land;
   const ground = heightAt(f);
-  const reach = range * Math.cos(pitch);
-  const eye = vec3.fromValues(
-    f.x - reach * Math.sin(yaw),
-    ground + Math.sin(pitch) * range,
-    f.z + reach * Math.cos(yaw),
-  );
-  const view = mat4.lookAt(mat4.create(), eye, [f.x, ground, f.z], [0, 1, 0]);
+  const player = c.player ?? 0;
+  // At eye level pinch changes field of view. The same ray math still applies,
+  // and a downhill lie cannot put the viewpoint underground.
+  let reach = mix(range * Math.cos(pitch), playerRange, player);
+  // Look past the ball from slightly to one side. A shot seen straight down
+  // its axis collapses into one vertical line and obscures the flag.
+  const shoulder = player * Math.min(0.8, (playerRange * 0.17 * width) / height);
+  const sideX = shoulder * Math.cos(yaw),
+    sideZ = shoulder * Math.sin(yaw);
+  const sx = Math.sin(yaw),
+    sz = Math.cos(yaw);
+  let x = f.x + sideX - reach * sx;
+  let z = f.z + sideZ + reach * sz;
+  const orbitHeight = ground + Math.sin(pitch) * range;
+  let y = orbitHeight;
+  let lens = lensFor(c);
+  if (player) {
+    let standing = heightAt({ x, z }) + eyeHeight;
+    // A raised tee or a bunker lip can hide the ball. Step closer while
+    // keeping the eye the same height above the surface underfoot.
+    while (reach > 3 && reach < playerRange + 1 && standing < ground + 0.95) {
+      reach -= 0.5;
+      x = f.x + sideX - reach * sx;
+      z = f.z + sideZ + reach * sz;
+      standing = heightAt({ x, z }) + eyeHeight;
+    }
+    y = Math.max(standing, mix(orbitHeight, standing, player));
+    // Leave room for the toolbar below the ball on downhill lies.
+    const slope = Math.atan2(standing - ground, reach) - playerPitch;
+    lens *= mix(1, clamp(Math.tan(slope) / 0.215, 1, 1.8), player);
+  }
+  const eye = vec3.fromValues(x, y, z);
+  const look = player ? y - reach * Math.tan(pitch) : ground;
+  const view = mat4.lookAt(mat4.create(), eye, [f.x + sideX, look, f.z + sideZ], [0, 1, 0]);
   const far =
     c.wholeCourse || c.land.preview ? Math.max(2800, area.width * 2.5, area.depth * 2.5) : 2800;
-  const projection = mat4.perspective(mat4.create(), 2 * Math.atan(0.5), width / height, 1, far);
+  const projection = mat4.perspective(
+    mat4.create(),
+    2 * Math.atan(0.5 * lens),
+    width / height,
+    1,
+    far,
+  );
   // Leave space below the header at the lower tee and ball angles. Put the
   // offset in the matrix so rendering, picking and the flag always agree.
   const lowAngle = clamp((34 - pitch / degrees) / 12, 0, 1);
-  projection[9] = lowAngle * 2 * clamp((top + 89) / height - 0.155, 0, 0.1);
+  projection[9] = (1 - player) * lowAngle * 2 * clamp((top + 89) / height - 0.155, 0, 0.1);
   const matrix = mat4.multiply(mat4.create(), projection, view);
   function project(p: Ground, up = 0) {
     const v = vec3.transformMat4(vec3.create(), [p.x, heightAt(p) + up, p.z], matrix);
@@ -226,7 +302,7 @@ export function cameraFrame(c: Camera, width: number, height: number, top = 0) {
     }
     return null;
   }
-  const foreground = Math.min(39, reach * 0.59) * lowAngle;
+  const foreground = mix(Math.min(39, reach * 0.59) * lowAngle, playerRange + 1, player);
   return { width, height, land: c.land, matrix, eye, foreground, project, pick };
 }
 export type Frame = ReturnType<typeof cameraFrame>;
