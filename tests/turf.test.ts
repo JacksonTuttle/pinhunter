@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { catalog } from '../src/features/courses/catalog.ts';
 import { cards } from '../src/features/play/yardages.ts';
 import { cameraFrame, degrees } from '../src/features/terrain/camera.ts';
-import { mapHoles, separation, type Ground } from '../src/features/terrain/land.ts';
+import { groundSurface, mapHoles, separation, type Ground } from '../src/features/terrain/land.ts';
 import { terrain } from '../src/features/terrain/mesh.ts';
-import { grassRoots, turfTexture, relief } from '../src/features/terrain/turf.ts';
+import { canopyShade, grassRoots, turfTexture, relief } from '../src/features/terrain/turf.ts';
 import packs from '../assets/course/turf.json' with { type: 'json' };
 
 test('each site has a complete set of local rings and bunker tiles', () => {
@@ -45,12 +45,48 @@ test('rough surrounds a cut opening and grass clumps stay out of excluded areas'
     8,
   );
   assert.deepEqual([...mask.slice(0, 4)], [0, 0, 0, 0]);
-  assert.deepEqual([...mask.slice(144, 148)], [0, 255, 0, 255]);
+  assert.deepEqual([...mask.slice(144, 148)], [0, 255, 0, 0]);
   const roots = grassRoots(mask, 10);
   assert.equal(roots.length, 10);
   assert.deepEqual(grassRoots(mask, 10), roots);
   assert.ok(roots.every((at) => mask[at * 4 + 2] === 255));
   assert.equal(grassRoots(turfTexture(undefined, 1), 10).length, 0);
+});
+
+test('canopy shade stays registered to the tree without changing grass coverage', () => {
+  const size = 64;
+  const mask = turfTexture(undefined, size);
+  mask.fill(85);
+  const shade = canopyShade(mask, size, { width: 128, depth: 64 });
+  const alpha = (x: number, z: number) => mask[4 * (z * size + x) + 3]!;
+  shade(61, 30.5, 16, 5);
+  assert.equal(alpha(30, 30), 172);
+  assert.equal(alpha(33, 34), 255);
+  assert.equal(alpha(27, 26), 85);
+  const first = mask.slice();
+  shade(61, 30.5, 16, 5);
+  assert.deepEqual(mask, first);
+  shade(127, 20, 10, 6);
+  shade(0, 0, 10, 6);
+  assert.equal(alpha(0, 21), 85);
+  assert.equal(alpha(63, 1), 85);
+  assert.ok(mask.every((v, i) => i % 4 === 3 || v === 85));
+});
+
+test('on maps without cuts the shadow layer leaves aerial coverage intact', () => {
+  const { area } = mapHoles(cards[0]!)[0]!.land;
+  const land = groundSurface(-1, area, new Float32Array(4), {
+    base: 0,
+    buildings: [],
+    // One 13-metre crown at grid column 336, row 305.
+    crowns: ['9c8hd'],
+    water: { vertices: [], indices: [] },
+  });
+  const { mask, size } = terrain(land);
+  assert.equal(size, 512);
+  assert.equal(mask.length, size * size * 4);
+  assert.ok(mask.some((value) => value > 0));
+  assert.ok(mask.every((value, i) => i % 4 === 3 || value === 0));
 });
 
 test('modeled lips and floors match the mesh, ray picks and original green heights', () => {

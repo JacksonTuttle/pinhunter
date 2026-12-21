@@ -82,6 +82,7 @@ export function playingSurface(
 
 // Rasterize rings once per renderer. Even-odd filling leaves interior holes
 // intact. RGB stores short grass, rough and tall grass coverage independently.
+// Reserve alpha for tree shade, including on land with no mapped cuts.
 export function turfTexture(turf: Turf | undefined, size: number) {
   const pixels = new Uint32Array(size * size);
   function paint(rings: string[], color: number) {
@@ -116,13 +117,49 @@ export function turfTexture(turf: Turf | undefined, size: number) {
   }
   if (turf) {
     // RGBA bytes, little-endian on iPhone and supported browsers.
-    paint(turf.fringe, 0xff00ff00);
-    paint(turf.long, 0xffff0000);
-    paint(turf.fairway, 0xff000090);
-    paint(turf.short, 0xff0000ff);
+    paint(turf.fringe, 0x0000ff00);
+    paint(turf.long, 0x00ff0000);
+    paint(turf.fairway, 0x00000090);
+    paint(turf.short, 0x000000ff);
     paint(turf.omit, 0);
   }
   return new Uint8Array(pixels.buffer);
+}
+
+// Stamp one soft contact patch and a projected crown per tree at mesh creation.
+// Work in metres so the light falls in the same direction on rectangular maps.
+// Taking the stronger shadow keeps overlapping crowns from turning woods black.
+export function canopyShade(
+  mask: Uint8Array,
+  size: number,
+  area: { width: number; depth: number },
+) {
+  const sx = size / area.width,
+    sz = size / area.depth;
+  function patch(x: number, z: number, rx: number, rz: number, strength: number) {
+    const cx = x * sx - 0.5,
+      cz = z * sz - 0.5;
+    const w = Math.max(1, rx * sx),
+      h = Math.max(1, rz * sz);
+    const left = Math.max(0, Math.ceil(cx - w)),
+      right = Math.min(size - 1, Math.floor(cx + w));
+    const top = Math.max(0, Math.ceil(cz - h)),
+      bottom = Math.min(size - 1, Math.floor(cz + h));
+    for (let j = top; j <= bottom; j++) {
+      const dz = (j - cz) / h;
+      for (let i = left; i <= right; i++) {
+        const dx = (i - cx) / w;
+        const falloff = 1 - dx * dx - dz * dz;
+        if (falloff <= 0) continue;
+        const index = (j * size + i) * 4 + 3;
+        mask[index] = Math.max(mask[index]!, strength * smooth(falloff * 1.35));
+      }
+    }
+  }
+  return (x: number, z: number, height: number, radius: number) => {
+    patch(x, z, radius, radius, 172);
+    patch(x + height * 0.38, z + height * 0.25, radius * 1.35, radius * 1.2, 255);
+  };
 }
 
 // Space stems throughout the tall patches. Cap geometry independently of the

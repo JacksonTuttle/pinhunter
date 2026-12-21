@@ -268,7 +268,7 @@ for (const card of cards)
         assert.ok(Math.abs(vertices[i + 1]! - y - 0.12) < 0.005);
       }
     }
-    for (const tag of [2, 3, 5, 6]) assert.ok(materials.has(tag), 'Missing material ' + tag);
+    for (const tag of [2, 3, 4, 5, 6, 9]) assert.ok(materials.has(tag), 'Missing material ' + tag);
   });
 
 test('a dropped move event or a long hold cannot turn a camera change into a tap', () => {

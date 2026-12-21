@@ -209,7 +209,8 @@ On Windows the initial implementation was checked with Node 24, the automated su
 1. In Scout open Eagle Hills 1. Switch from [Tee](previews/tall-grass.png) to [Green](previews/bunker-depth.png). Check the rough against the cut, upright blades at low angles, and the lit and shaded sides of the sand. Orbit and zoom. Check the ground for gaps, sliding textures or blades on the green.
 2. Try [Willow Lakes 6](previews/willow-lakes-6.png) and Tara Hills 17. Inspect water and bunker edges, select a spot in the sand and switch between 3D and 2D. The spot, measured legs and reference elevation should agree. Check the estimates in **About this map**. Repeat in a round with aim locked and unlocked.
 3. In a preview, measure across the overview, change views and reopen the hole. Check recovery to 2D with graphics unavailable. On an iPhone, profile repeated flyovers and course changes, including background and resume. Check memory and input latency on the smallest supported device.
-4. [Surface tests](../tests/turf.test.ts) check catalog coverage, encoded tiles, mask cutouts, geometry limits, modeled lips and floors, camera taps and the reference elevation at playable flags.
+4. Compare [Eagle Hills 16](previews/eagle-pond.png) from Hole and Tee. Orbit past the trees. Check that the shadows stay on the ground, the water picks up the sky and tree line at low angles and the flag stays visible. Let a flyover finish and compare the terrain with the Tee preset. Check the horizon for gaps at the lowest angle. Verify that the GrayBull overview stays legible at its widest zoom and preserves a measurement across a 2D switch.
+5. [Surface tests](../tests/turf.test.ts) check catalog coverage, encoded tiles, mask cutouts, shadow placement and edge clipping, maps without grass cuts, geometry limits, modeled lips and floors, camera taps and the reference elevation at playable flags.
 
 ## Pin inspection and terrain
 

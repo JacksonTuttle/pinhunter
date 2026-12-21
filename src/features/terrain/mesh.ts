@@ -1,5 +1,5 @@
 import { eagle, goodman, clamp } from './land.ts';
-import { grassRoots, relief, turfTexture } from './turf.ts';
+import { canopyShade, grassRoots, relief, turfTexture } from './turf.ts';
 import { buildings as eagleBuildings } from './buildings.ts';
 import { crowns } from './relief.ts';
 import { goodmanBuildings, goodmanCrowns, taraBuildings, taraCrowns } from './neighborhoods.ts';
@@ -19,7 +19,7 @@ export function terrain(land = eagle) {
   const { turf } = land;
   const hasGrass =
     turf && (turf.fringe.length || turf.long.length || turf.fairway.length || turf.short.length);
-  const size = !hasGrass ? 1 : land.preview ? 1024 : 2048;
+  const size = !hasGrass ? 512 : land.preview ? 1024 : 2048;
   const mask = turfTexture(land.turf, size);
   const roots = turf?.long.length ? grassRoots(mask, land.preview ? 4500 : 11000) : [];
   const { buildings, crowns: clusters, water } = scenery(land);
@@ -32,8 +32,10 @@ export function terrain(land = eagle) {
   const trees = clusters.join('');
   const treeCount = trees.length / 5;
   const sides = 7;
+  const skySides = 4;
   const vertices = new Float32Array(
     (vertexCount +
+      skySides * 2 +
       roots.length * 8 +
       cells.size * (steps + 1) ** 2 +
       waterVertices.length / 7 +
@@ -44,6 +46,7 @@ export function terrain(land = eagle) {
   );
   const indices = new Uint32Array(
     (n - 1) ** 2 * 6 +
+      skySides * 6 +
       roots.length * 12 +
       cells.size * (steps ** 2 - 1) * 6 +
       waterFaces.length / 3 +
@@ -60,12 +63,12 @@ export function terrain(land = eagle) {
     indices[index++] = c;
     indices[index++] = d;
   }
-  function vertex(id: number, u: number, v: number, up: number, light: number) {
+  function vertex(id: number, u: number, v: number, light: number) {
     const x = u * area.width,
       z = v * area.depth,
       offset = id * 6;
     vertices[offset] = x;
-    vertices[offset + 1] = heightAt({ x, z }) + up;
+    vertices[offset + 1] = heightAt({ x, z });
     vertices[offset + 2] = z;
     vertices[offset + 3] = u;
     vertices[offset + 4] = v;
@@ -81,7 +84,7 @@ export function terrain(land = eagle) {
       const dx = heightAt({ x: x + 5, z }) - heightAt({ x: x - 5, z });
       const dz = heightAt({ x, z: z + 5 }) - heightAt({ x, z: z - 5 });
       const k = j * n + i;
-      vertex(k, u, v, 0, clamp(1 + dx * 0.15 + dz * 0.11, 0.59, 1.32));
+      vertex(k, u, v, clamp(1 + dx * 0.15 + dz * 0.11, 0.59, 1.32));
       if (i < n - 1 && j < n - 1 && !cells.has(i + j * (n - 1))) quad(k, k + 1, k + n, k + n + 1);
     }
   // The last three values encode a material and its local parameters. Keep
@@ -144,10 +147,11 @@ export function terrain(land = eagle) {
     const corners = points.length / 2;
     const pitch = height < 11 && corners <= 16 ? Math.min(2.2, height * 0.32) : 0;
     const roof = baseHeight / corners + height - pitch * 0.55;
+    const tint = 0.5 + 0.5 * Math.sin(points[0]! * 4.7 + points[1]!);
     for (let i = 0; i < points.length; i += 2) {
       const x = points[i]!,
         z = points[i + 1]!;
-      vertex(vertexCount++, x / area.width, z / area.depth, roof - heightAt({ x, z }), 0.77);
+      material(x, roof, z, 4, tint, 0.77);
     }
     // Raise shared interior edges of small roofs, leaving eaves level. The
     // midpoint of a shared edge is identical for both adjacent triangles.
@@ -156,14 +160,7 @@ export function terrain(land = eagle) {
       const x = (points[2 * a]! + points[2 * b]!) / 2,
         z = (points[2 * a + 1]! + points[2 * b + 1]!) / 2;
       const rise = gap === 1 || gap === corners - 1 ? 0 : pitch;
-      vertex(
-        vertexCount++,
-        x / area.width,
-        z / area.depth,
-        roof + rise - heightAt({ x, z }),
-        rise ? 1.13 : 0.77,
-      );
-      return vertexCount - 1;
+      return material(x, roof + rise, z, 4, tint, rise ? 1.13 : 0.77);
     }
     for (let i = 0; i < faces.length; i += 3) {
       const a = faces[i]!,
@@ -183,7 +180,8 @@ export function terrain(land = eagle) {
         z = points[i + 1]!,
         x2 = points[next]!,
         z2 = points[next + 1]!;
-      const light = 0.44 + 0.29 * Math.abs(Math.sin(Math.atan2(z2 - z, x2 - x) + 0.65));
+      const light =
+        0.4 + 0.29 * Math.abs(Math.sin(Math.atan2(z2 - z, x2 - x) + 0.65)) + 0.08 * tint;
       const wall = vertexCount;
       for (const [px, pz] of [
         [x, z],
@@ -198,44 +196,44 @@ export function terrain(land = eagle) {
     }
   }
   // Canopy locations come from lidar or aerial classification depending on the course.
+  // The last two attributes hold the shared root so a tree can be culled as
+  // a unit at low angles. The fraction of tag 5 encodes height in the crown.
+  const shade = canopyShade(mask, size, area);
   for (let i = 0; i < trees.length; i += 5) {
     const x = (parseInt(trees.slice(i, i + 2), 36) * area.width) / 672;
     const z = (parseInt(trees.slice(i + 2, i + 4), 36) * area.depth) / 611;
     const h = parseInt(trees[i + 4]!, 36);
     const y = heightAt({ x, z });
     const phase = i * 1.71;
-    const radius = Math.min(5.4, h * 0.45) * (0.92 + 0.15 * Math.sin(phase));
+    const habit = Math.sin(phase * 0.32);
+    const radius = Math.min(6.3, h * 0.47) * (1 + 0.19 * habit);
+    shade(x, z, h, radius);
+    const trunk = clamp(h * 0.022, 0.12, 0.38);
     const bark = vertexCount;
     for (let j = 0; j < 3; j++) {
-      const dx = 0.2 * Math.sin(j * 2.094),
-        dz = 0.2 * Math.cos(j * 2.094);
-      material(x + dx, y - 0.4, z + dz, 6, x, z);
-      material(x + dx, y + h * 0.49, z + dz, 6, x, z);
+      const dx = trunk * Math.sin(j * 2.094),
+        dz = trunk * Math.cos(j * 2.094);
+      material(x + dx, y - 0.4, z + dz, 6.25, x, z);
+      material(x + dx * 0.48, y + h * 0.54, z + dz * 0.48, 6.25, x, z);
       const p = bark + 2 * j,
         q = bark + ((2 * j + 2) % 6);
       quad(p, q, p + 1, q + 1);
     }
-    const base = material(x, y + 0.16 * h, z, 5.13, x, z);
-    const green = 0.32 + 0.065 * Math.sin(i * 0.547);
+    const low = 0.22 + habit * 0.07;
+    const base = material(x, y + low * h, z, 5.01, x, z);
     for (let row = 0; row < 4; row++) {
-      const rise = [0.27, 0.5, 0.75, 0.91][row]!;
-      const spread = [0.65, 1, 0.83, 0.5][row]!;
+      const rise = [0.15, 0.4, 0.68, 0.87][row]!;
+      const spread = [0.69, 1, 0.92, 0.59][row]!;
       for (let j = 0; j < sides; j++) {
-        const a = phase + (Math.PI * 2 * (j + 0.18 * row)) / sides;
-        const light = clamp(
-          0.37 +
-            rise * 0.97 +
-            (Math.sin(a) - Math.cos(a)) * 0.32 +
-            0.13 * Math.sin(j * 17 + phase + row),
-          0.35,
-          1.64,
-        );
-        const scale = radius * spread * (1 + 0.22 * Math.cos(a * 5 + phase));
+        const a = phase + (Math.PI * 2 * (j + 0.38 * row)) / sides;
+        const scale =
+          radius * spread * (1 + 0.14 * Math.cos(a * 3 + phase) + 0.11 * Math.sin(a * 5 + row));
+        const level = rise + 0.084 * Math.cos(j * 23 + row + phase);
         const p = material(
           x + scale * Math.sin(a),
-          y + h * (rise + 0.054 * Math.cos(j * 23 + row + phase)),
+          y + h * (low + level * (1 - low)),
           z + scale * Math.cos(a),
-          5 + green * light,
+          5 + level,
           x,
           z,
         );
@@ -244,7 +242,7 @@ export function terrain(land = eagle) {
         else quad(p - sides, q - sides, p, q);
       }
     }
-    const peak = material(x + radius * 0.14, y + h, z, 5 + green * 1.45, x, z);
+    const peak = material(x + radius * 0.14, y + h, z, 5.99, x, z);
     for (let j = 0; j < sides; j++) tri(peak, peak - sides + j, peak - sides + ((j + 1) % sides));
   }
   // Two intersecting clusters per root give grass a silhouette from every
@@ -267,6 +265,17 @@ export function terrain(land = eagle) {
       }
       quad(k, k + 1, k + 2, k + 3);
     }
+  }
+  // A narrow band around the camera covers the open sky at the lowest pitch.
+  // Its four sides share corners and use the existing draw call.
+  const sky = vertexCount;
+  for (let i = 0; i < skySides; i++) {
+    const x = i === 0 || i === 3 ? -1 : 1;
+    const z = i < 2 ? -1 : 1;
+    const p = material(x, -0.035, z, 9, 0, 0);
+    material(x, 0.32, z, 9, 0, 0);
+    const q = sky + ((i + 1) % skySides) * 2;
+    quad(p, p + 1, q, q + 1);
   }
   return { vertices, indices, mask, size };
 }
