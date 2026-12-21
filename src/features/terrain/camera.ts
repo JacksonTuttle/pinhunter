@@ -14,6 +14,8 @@ import {
 export interface Camera {
   land: Land;
   wholeCourse?: boolean;
+  // For the elevated stops keep a clear view from the camera to the golfer.
+  golfer?: Ground;
   // Blend the anchored eye into an ordinary orbit during camera transitions.
   player?: number;
   lens?: number;
@@ -83,7 +85,7 @@ function clearRidge(camera: Camera, from: Ground, hole: MappedHole, aim: Ground)
     if (clear) break;
     next = { ...next, range: next.range * 1.14 };
   }
-  return next;
+  return { ...next, golfer: from };
 }
 export function preset(h: MappedHole, stop: Stop, ball: Ground = h.tee, target = h.pin): Camera {
   const length = separation(h.tee, h.pin);
@@ -158,6 +160,7 @@ export function transition(a: Camera, b: Camera, t: number): Camera {
   const turn = b.yaw - a.yaw;
   return {
     land: b.land,
+    golfer: a.golfer && b.golfer ? interpolate(a.golfer, b.golfer, t) : (a.golfer ?? b.golfer),
     player: mix(a.player ?? 0, b.player ?? 0, t),
     lens: mix(lensFor(a), lensFor(b), t),
     focus: interpolate(a.focus, b.focus, t),
@@ -302,7 +305,13 @@ export function cameraFrame(c: Camera, width: number, height: number, top = 0) {
     }
     return null;
   }
+  // Trees in the shot direction stay visible. Only clear a narrow corridor
+  // behind the golfer when the camera backs away to look over a ridge.
+  const clearance = lowAngle * (1 - player);
+  const goal = clearance && c.golfer && project(c.golfer).visible ? c.golfer : undefined;
+  const sightX = goal ? (goal.x - eye[0]) * clearance : 0;
+  const sightZ = goal ? (goal.z - eye[2]) * clearance : 0;
   const foreground = mix(Math.min(39, reach * 0.59) * lowAngle, playerRange + 1, player);
-  return { width, height, land: c.land, matrix, eye, foreground, project, pick };
+  return { width, height, land: c.land, matrix, eye, foreground, sightX, sightZ, project, pick };
 }
 export type Frame = ReturnType<typeof cameraFrame>;

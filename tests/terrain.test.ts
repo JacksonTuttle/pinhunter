@@ -201,6 +201,33 @@ test('Player keeps the ball visible and the eye above the tee on all published h
   }
 });
 
+test('low Tee and Ball cameras clear the view to the golfer through the flyover return', () => {
+  const hole = holes[15]!;
+  const ball = along(hole, 0.47);
+  const teeView = preset(hole, 'Tee');
+  const frame = (camera: typeof teeView) => cameraFrame(camera, 393, 770);
+  for (const stop of ['Tee', 'Ball'] as const) {
+    const { eye, sightX, sightZ } = frame(preset(hole, stop, ball));
+    const origin = stop === 'Tee' ? hole.tee : ball;
+    assert.ok(Math.abs(eye[0] + sightX - origin.x) < 0.001);
+    assert.ok(Math.abs(eye[2] + sightZ - origin.z) < 0.001);
+  }
+  const away = frame({ ...teeView, focus: hole.pin });
+  assert.deepEqual([away.sightX, away.sightZ], [0, 0]);
+  const high = frame({ ...teeView, pitch: 60 * degrees });
+  assert.deepEqual([high.sightX, high.sightZ], [0, 0]);
+  const player = preset(hole, 'Player');
+  const opening = overview(hole, 393, 770, 54);
+  const sample = flyover(hole, player, opening);
+  for (const camera of [opening, player, preset(hole, 'Green')]) {
+    const { sightX, sightZ } = frame(camera);
+    assert.deepEqual([sightX, sightZ], [0, 0]);
+  }
+  const landing = frame(sample(0.99999));
+  assert.ok(Math.abs(landing.sightX - frame(teeView).sightX) < 1);
+  assert.ok(Math.abs(landing.sightZ - frame(teeView).sightZ) < 1);
+});
+
 test('Player faces the chosen layup, changes lens on zoom and leaves a flyover at the tee', () => {
   const hole = holes[0]!;
   const ball = along(hole, 0.24),

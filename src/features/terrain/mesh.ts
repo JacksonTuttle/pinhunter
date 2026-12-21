@@ -2,6 +2,7 @@ import { eagle, goodman, clamp } from './land.ts';
 import { canopyShade, grassRoots, relief, turfTexture } from './turf.ts';
 import { buildings as eagleBuildings } from './buildings.ts';
 import { crowns } from './relief.ts';
+import { tree, treeTriangles, treeVertices } from './trees.ts';
 import { goodmanBuildings, goodmanCrowns, taraBuildings, taraCrowns } from './neighborhoods.ts';
 import { eagleWater, goodmanWater, taraWater } from './water.ts';
 
@@ -31,7 +32,6 @@ export function terrain(land = eagle) {
   const roofIndices = buildings.reduce((count, [, , faces]) => count + faces.length, 0);
   const trees = clusters.join('');
   const treeCount = trees.length / 5;
-  const sides = 7;
   const skySides = 4;
   const fineCells = detail?.keys.length ?? 0;
   const fineSteps = detail?.steps ?? 1;
@@ -44,7 +44,7 @@ export function terrain(land = eagle) {
       waterVertices.length / 7 +
       roofCorners * 5 +
       roofIndices +
-      treeCount * (sides * 4 + 2 + 6)) *
+      treeCount * treeVertices) *
       6,
   );
   const indices = new Uint32Array(
@@ -56,7 +56,7 @@ export function terrain(land = eagle) {
       waterFaces.length / 3 +
       roofCorners * 6 +
       roofIndices * 4 +
-      treeCount * (sides * 8 + 6) * 3,
+      treeCount * treeTriangles * 3,
   );
   let index = 0;
   function quad(a: number, b: number, c: number, d: number) {
@@ -236,54 +236,14 @@ export function terrain(land = eagle) {
     }
   }
   // Canopy locations come from lidar or aerial classification depending on the course.
-  // The last two attributes hold the shared root so a tree can be culled as
-  // a unit at low angles. The fraction of tag 5 encodes height in the crown.
   const shade = canopyShade(mask, size, area);
   for (let i = 0; i < trees.length; i += 5) {
     const x = (parseInt(trees.slice(i, i + 2), 36) * area.width) / 672;
     const z = (parseInt(trees.slice(i + 2, i + 4), 36) * area.depth) / 611;
     const h = parseInt(trees[i + 4]!, 36);
     const y = surfaceAt({ x, z });
-    const phase = i * 1.71;
-    const habit = Math.sin(phase * 0.32);
-    const radius = Math.min(6.3, h * 0.47) * (1 + 0.19 * habit);
+    const radius = tree(material, tri, x, y, z, h);
     shade(x, z, h, radius);
-    const trunk = clamp(h * 0.022, 0.12, 0.38);
-    const bark = vertexCount;
-    for (let j = 0; j < 3; j++) {
-      const dx = trunk * Math.sin(j * 2.094),
-        dz = trunk * Math.cos(j * 2.094);
-      material(x + dx, y - 0.4, z + dz, 6.25, x, z);
-      material(x + dx * 0.48, y + h * 0.54, z + dz * 0.48, 6.25, x, z);
-      const p = bark + 2 * j,
-        q = bark + ((2 * j + 2) % 6);
-      quad(p, q, p + 1, q + 1);
-    }
-    const low = 0.22 + habit * 0.07;
-    const base = material(x, y + low * h, z, 5.01, x, z);
-    for (let row = 0; row < 4; row++) {
-      const rise = [0.15, 0.4, 0.68, 0.87][row]!;
-      const spread = [0.69, 1, 0.92, 0.59][row]!;
-      for (let j = 0; j < sides; j++) {
-        const a = phase + (Math.PI * 2 * (j + 0.38 * row)) / sides;
-        const scale =
-          radius * spread * (1 + 0.14 * Math.cos(a * 3 + phase) + 0.11 * Math.sin(a * 5 + row));
-        const level = rise + 0.084 * Math.cos(j * 23 + row + phase);
-        const p = material(
-          x + scale * Math.sin(a),
-          y + h * (low + level * (1 - low)),
-          z + scale * Math.cos(a),
-          5 + level,
-          x,
-          z,
-        );
-        const q = j === sides - 1 ? p - sides + 1 : p + 1;
-        if (row === 0) tri(base, p, q);
-        else quad(p - sides, q - sides, p, q);
-      }
-    }
-    const peak = material(x + radius * 0.14, y + h, z, 5.99, x, z);
-    for (let j = 0; j < sides; j++) tri(peak, peak - sides + j, peak - sides + ((j + 1) % sides));
   }
   // Two intersecting clusters per root give grass a silhouette from every
   // direction. The shader cuts fine individual blades from each cluster.
@@ -292,7 +252,8 @@ export function terrain(land = eagle) {
     const spread = Math.sin(root * 0.38);
     const x = (((root % size) + 0.5 + 0.36 * Math.sin(angle)) * area.width) / size;
     const z = ((Math.floor(root / size) + 0.5 + 0.36 * Math.cos(angle)) * area.depth) / size;
-    const radius = 1.34 + 0.32 * spread;
+    const radius = 1.68 + 0.4 * spread;
+    const lean = 0.12 + 0.13 * Math.cos(angle);
     const h = 0.76 + 0.22 * Math.sin(root * 0.07);
     for (const axis of [angle, angle + Math.PI / 2]) {
       const k = vertexCount;
@@ -301,7 +262,7 @@ export function terrain(land = eagle) {
           pz = z + side * radius * Math.cos(axis);
         const ground = surfaceAt({ x: px, z: pz });
         material(px, ground - 0.1, pz, 8, side, 0);
-        material(px + 0.12, ground + h, pz - 0.08, 8, side, 1);
+        material(px + lean, ground + h, pz - 0.1 * spread, 8, side, 1);
       }
       quad(k, k + 1, k + 2, k + 3);
     }

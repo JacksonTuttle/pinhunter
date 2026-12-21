@@ -13,7 +13,7 @@ const vertex = `
  uniform mat4 camera;
  uniform vec3 cup;
  uniform vec3 eye;
- uniform float foreground;
+ uniform vec3 foreground;
  uniform vec2 pixel;
  varying vec3 surface;
  varying float depth;
@@ -38,16 +38,22 @@ const vertex = `
    if(textureLight.x < -5. && textureLight.x > -6.5){
      // All vertices of a tree carry its root. Clear whole crowns between
      // the camera and player at low angles, never slice through the branches.
-     vec2 branch=ground-textureLight.yz;
-     if(distance(textureLight.yz,eye.xz)<foreground) gl_Position=vec4(2.,2.,2.,1.);
+     vec2 root=textureLight.yz-eye.xz;
+     float along=dot(root,foreground.xy);
+     float crossTrack=dot(root,vec2(-foreground.y,foreground.x));
+     float span=dot(foreground.xy,foreground.xy);
+     bool inFront=along>0. && along<span && crossTrack*crossTrack<81.*span;
+     if(inFront || dot(root,root)<foreground.z*foreground.z) gl_Position=vec4(2.,2.,2.,1.);
      if(textureLight.x > -6.){
-       float rise=-textureLight.x-5.;
-       float up=clamp(2.25*rise-1.06,-1.,1.);
-       vec2 side=branch*inversesqrt(max(dot(branch,branch),.001))*sqrt(1.-up*up);
-       vec3 normal=vec3(side.x,up,side.y);
+       // Decode the three 5-bit normal components from trees.ts before
+       // interpolation, so each branch is lit independently.
+       float code=floor((-textureLight.x-5.)*32768.);
+       vec3 digits=mod(floor(code/vec3(1024.,32.,1.)),32.);
+       vec3 normal=normalize(digits-15.5);
        float light=dot(normal,vec3(-.52,.78,-.34));
        float tint=fract(dot(textureLight.yz,vec2(.213,.307)));
-       surface.y=.30+.20*rise+.43*light+.15*(tint-.5);
+       surface.x=-5.2-.6*tint;
+       surface.y=.41+.49*light+.14*(tint-.5);
        surface.z=dot(normal,normalize(eye-position));
      }
    }
@@ -106,14 +112,21 @@ const fragment = `
      if(sand>-1.5){
        // Vary the cut edge, darken the inside wall and let the rake marks
        // disappear at distance. All three use the same mapped sand outline.
-       float d=sand+(tuft-.5)*.24+(blades-.5*closeUp)*.19;
-       rgb=mix(rgb,grass,smoothstep(-1.5,-.22,d)*.84);
-       rgb=mix(rgb,vec3(.29,.26,.13),smoothstep(-.23,.04,d));
-       float rake=sin(dot(ground,vec2(17.,6.))+field*9.);
-       vec3 grains=vec3(.91,.816,.637)*(.945+.12*field+.019*rake*closeUp);
-       float wall=smoothstep(.10,2.25,d);
-       grains*=mix(vec3(.58,.535,.49),vec3(1.),wall);
-       rgb=mix(rgb,grains,smoothstep(.0,.29,d));
+       float edgeGrain=noiseAt(ground*12.)-.5;
+       float d=sand+(tuft-.5)*.24+(blades-.5*closeUp)*.19+.14*edgeGrain*closeUp;
+       float lip=smoothstep(-1.45,-.14,d);
+       rgb=mix(rgb,grass*(1.-.21*lip+.28*edgeGrain*closeUp),lip*.89);
+       vec3 earth=mix(vec3(.255,.208,.115),vec3(.476,.357,.197),tuft);
+       rgb=mix(rgb,earth,smoothstep(-.105,.04,d));
+       // The rake follows the curved rim, then makes longer passes across
+       // the floor. Blend the two grains before the edge distance saturates.
+       float wall=smoothstep(.09,1.74,d);
+       float grooves=sin(dot(ground,vec2(8.,19.))+field*5.);
+       float rake=mix(sin(sand*21.+tuft*.9),grooves,smoothstep(1.1,3.15,sand));
+       float rakeLight=(.047*rake+.019*grooves)*(1.-smoothstep(17.,85.,depth));
+       vec3 grains=vec3(.885,.803,.655)*(.934+.125*field+rakeLight+.055*edgeGrain*closeUp);
+       grains*=mix(vec3(.48,.414,.351),vec3(1.),wall);
+       rgb=mix(rgb,grains,smoothstep(.025,.24,d));
      }
    }
    return rgb;
@@ -160,19 +173,45 @@ const fragment = `
  vec3 foliage(){
    vec3 p=vec3(ground.x,altitude,ground.y);
    float nearDetail=1.-smoothstep(85.,285.,depth);
-   float clump=leafNoise(p*.87);
+   float clump=leafNoise(p*1.04);
    float leaves=leafNoise(p*2.55);
-   float tips=nearDetail>.0?leafNoise(p*7.35):.5;
+   float tips=nearDetail>.0?leafNoise(p*8.8):.5;
+   if(depth<32.) tips=mix(tips,leafNoise(p*21.),.48*(1.-smoothstep(8.,32.,depth)));
    float coverage=.48*clump+.32*leaves+.20*mix(.5,tips,nearDetail);
    float rim=abs(surface.z);
-   if(coverage+.52*rim < .565) discard;
+   float closeUp=1.-smoothstep(10.,52.,depth);
+   if(coverage+(.48-.065*closeUp)*rim < .598+.063*closeUp) discard;
    float light=surface.y+.75*(clump-.5)+.66*(leaves-.5)+nearDetail*.48*(tips-.5);
-   vec3 shade=vec3(.045,.151,.109);
-   vec3 mid=vec3(.225,.388,.158);
-   vec3 lit=vec3(.56,.67,.285);
+   float variety=clamp((-surface.x-5.2)/.6,0.,1.);
+   vec3 shade=mix(vec3(.032,.125,.103),vec3(.087,.157,.068),variety);
+   vec3 mid=mix(vec3(.119,.309,.192),vec3(.31,.415,.123),variety);
+   vec3 lit=mix(vec3(.395,.614,.283),vec3(.64,.674,.25),variety);
    vec3 rgb=mix(shade,mid,smoothstep(-.1,.61,light));
    rgb=mix(rgb,lit,smoothstep(.52,1.29,light));
    return rgb+vec3(.11,.12,.041)*smoothstep(.68,.91,tips)*nearDetail;
+ }
+ // Curve and taper a band of stalks on each of the two intersecting
+ // planes. Their edges thin out first, so individual clumps blend together.
+ vec3 seedGrass(vec3 photo,vec3 mask){
+   if(mask.b<.48 || depth>168.) discard;
+   float t=surface.z;
+   float side=surface.y;
+   float tuft=noiseAt(ground*.52);
+   float edge=1.-smoothstep(.52,1.,abs(side));
+   float bend=(4.7-9.8*side+8.*(tuft-.5))*t*t;
+   float across=side*89.+bend+tuft*9.;
+   float seed=grain(vec2(floor(across),12.3));
+   float h=(.18+.82*seed)*(.29+.71*edge)*(.78+.22*tuft);
+   h*=smoothstep(.42,.92,mask.b);
+   float level=t/max(.001,h);
+   float width=.54-.45*level*level;
+   if(level>1. || abs(fract(across)-.5)>width) discard;
+   float straw=clamp(.55*tuft+.33*seed+.22*t,0.,1.);
+   vec3 tips=mix(vec3(.35,.446,.172),vec3(.789,.687,.391),straw);
+   vec3 blade=mix(vec3(.205,.25,.09),tips,smoothstep(.04,1.,t+.22*seed));
+   blade*=.76+.29*seed;
+   float blend=(.24+.76*smoothstep(.04,.31,t))*(1.-smoothstep(32.,155.,depth));
+   return mix(turfColor(photo,mask,-2.),blade,blend);
  }
  // The sky moves with the compass bearing, independent of the golfer's
  // location. This is fixed illustrative lighting, with no weather input.
@@ -184,6 +223,37 @@ const fragment = `
    vec3 blue=mix(horizon,vec3(.225,.545,.818),smoothstep(0.,.36,rise));
    float scatter=smoothstep(.46,.74,wisps)*smoothstep(.0,.075,rise);
    return mix(blue,vec3(1.,.982,.935),scatter*.86);
+ }
+ // Sample the projected canopy along the reflected ray, at several heights.
+ // The waves are fixed in metres. The reflection moves only with the view.
+ vec3 waterColor(float bank){
+   vec3 view=normalize(vec3(ground.x,altitude,ground.y)-eye);
+   float small=1.-smoothstep(35.,190.,depth);
+   float swell=noiseAt(ground*vec2(.21,.8))-.5;
+   float ripple=noiseAt(ground*vec2(1.06,3.1)+swell*.34)-.5;
+   float glint=(noiseAt(ground*vec2(2.8,11.2)+ripple*.54)-.5)*small;
+   float wave=.24*swell+.6*ripple+.36*glint;
+   // Bound the reach at grazing angles. Distorting the slope with each
+   // ripple would send neighbouring pixels to different texture levels.
+   float slope=max(.064,-view.y);
+   vec2 stepUV=view.xz/(extent*slope);
+   vec2 start=(ground+wave*vec2(.82,.47))/extent;
+   vec2 shadow=vec2(.38,.25)/extent;
+   float lower=texture2D(cuts,start+3.5*(stepUV+shadow)).a;
+   float middle=texture2D(cuts,start+6.5*(stepUV+shadow)).a;
+   float upper=texture2D(cuts,start+10.*(stepUV+shadow)).a;
+   float trees=max(lower*.87,max(middle,upper*.65))*(.92+.16*wave);
+   float shore=smoothstep(.05,2.9,bank+wave*.53);
+   vec3 shallows=mix(vec3(.19,.26,.148),vec3(.178,.338,.289),smoothstep(0.,.87,bank));
+   vec3 deep=mix(shallows,vec3(.042,.222,.271),shore);
+   float grazing=clamp(1.+view.y-.16*wave,0.,1.);
+   vec3 sky=mix(vec3(.37,.607,.763),horizon,grazing*grazing);
+   vec3 reflection=mix(sky,vec3(.075,.209,.148)+swell*.046,trees);
+   float strength=(.092+.535*grazing*grazing)*(.52+.48*shore);
+   vec3 water=mix(deep,reflection,strength);
+   water+=vec3(.12,.15,.16)*wave;
+   water+=vec3(.139,.166,.176)*smoothstep(.25,.53,wave)*(.3+.7*small);
+   return water*(.7+.3*smoothstep(.0,.54,bank));
  }
  void main(){
    if(surface.x < -8.5){
@@ -211,14 +281,7 @@ const fragment = `
      rgb=mix(vec3(luma),rgb,1.32)*vec3(0.94,1.06,0.98);
      rgb=min(vec3(0.94),rgb+vec3(0.008,0.022,0.035));
      if(stems){
-       float t=surface.z;
-       float blade=grain(floor(ground*19.+vec2(-2.28,1.52)*t));
-       float height=(.26+.74*blade)*(1.-abs(surface.y*surface.y*surface.y));
-       if(t>height || mask.b<.45 || depth>175.) discard;
-       float seed=noiseAt(ground*.66);
-       vec3 tips=mix(vec3(.42,.474,.213),vec3(.82,.737,.45),seed);
-       vec3 stalk=mix(vec3(.27,.31,.12),tips,min(1.,t+.28*blade));
-       rgb=mix(stalk,turfColor(rgb,mask,-2.),smoothstep(45.,160.,depth));
+       rgb=seedGrass(rgb,mask);
      }else{
        if(bunker || dot(mask,vec3(1.))>.01)
          rgb=turfColor(rgb,mask,bunker?surface.y:-2.);
@@ -229,7 +292,10 @@ const fragment = `
        rgb*=1.-shade*vec3(.49,.41,.28);
      }
    }else if(surface.x <= -6.){
-     rgb=vec3(.195,.145,.094)*(.76+.42*noiseAt(ground*3.+altitude*.24));
+     vec2 bark=ground*vec2(22.,26.)+altitude*vec2(.38,-.6);
+     float ridge=noiseAt(bark);
+     rgb=mix(vec3(.145,.111,.085),vec3(.324,.269,.194),ridge);
+     rgb*=.47+2.1*(-surface.x-6.);
    }else if(surface.x < -5.){
      rgb=foliage();
    }else if(surface.x < -3.9){
@@ -244,21 +310,7 @@ const fragment = `
      rgb=mix(vec3(.95,.91,.84)*light*siding,window,glass*.88);
      rgb*=mix(.50,1.,smoothstep(.0,.65,surface.z));
    }else{
-     // At shallow viewing angles water reflects more sky. Estimate reflected
-     // banks from the same tree mask along the view direction across the pond.
-     vec3 ray=normalize(vec3(ground.x,altitude,ground.y)-eye);
-     float grazing=1.-clamp(-ray.y,0.,1.);
-     float ripple=noiseAt(ground*vec2(.7,2.8))-.5;
-     float wave=noiseAt(ground*vec2(.14,.68)+ripple*.18)-.5;
-     float shore=smoothstep(.0,3.4,surface.y+wave*.76);
-     vec2 across=ray.xz*min(38.,8./max(.1,-ray.y));
-     vec2 reflection=ground+across*(.9+.26*wave+.12*ripple)+vec2(4.,2.6);
-     float trees=texture2D(cuts,reflection/extent).a;
-     vec3 sky=mix(vec3(.59,.76,.84),vec3(.091,.237,.168),trees);
-     vec3 deep=mix(vec3(.164,.318,.261),vec3(.036,.223,.274),shore);
-     float reflectance=.105+grazing*grazing*.67;
-     rgb=mix(deep,sky,reflectance*(.94+.12*wave+.14*ripple));
-     rgb+=vec3(.15,.18,.185)*smoothstep(.27,.53,ripple+wave*.45)*(1.-smoothstep(80.,280.,depth));
+     rgb=waterColor(surface.y);
    }
    vec2 edges=groundLayer?min(uv,1.-uv):vec2(1.);
    float fade=1.-smoothstep(0.,0.068,min(edges.x,edges.y));
@@ -363,7 +415,7 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniformMatrix4fv(matrix, false, frame.matrix as Float32Array);
       gl.uniform3f(eye, frame.eye[0], frame.eye[1], frame.eye[2]);
-      gl.uniform1f(foreground, frame.foreground);
+      gl.uniform3f(foreground, frame.sightX, frame.sightZ, frame.foreground);
       // At overview altitude reduce atmospheric wash across the entire map.
       gl.uniform1f(hazeScale, 270 / Math.max(270, frame.eye[1]));
       bind(position);

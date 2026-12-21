@@ -19,6 +19,7 @@
 - [x] Make flags and yardage labels tappable, preserve both shot distances while adjusting the camera or club panel, and add 3D aim lock. Extend mapped water and estimated tree and building geometry across playable courses.
 - [x] Show fairway cuts, rough, tall grass and sculpted bunkers using mapped features and aerial estimates. Align terrain taps with the modeled surface.
 - [x] Add [Player view](previews/player-view.png) to mapped holes, finer 3DEP terrain around playable holes and close-range turf and sand textures.
+- [x] Clear the golfer’s sightline in elevated Tee and Ball views. Add branching trees, tapered grass, shoreline reflections and [bunker lip detail](previews/bunker-lip.png) where mapped.
 - [ ] Check the estimated grass patches and bunker edges on the course. Compare on-site bunker carries and layup targets with field measurements. Check which tee each mapped starting point represents.
 - [ ] Check 3D alignment with verified tees and pins. Profile GPU memory and frame time through repeated flyovers, app backgrounding and low-memory events.
 - [ ] Add calibration and baselines before offering dispersion heatmaps, handicap progression or strokes gained. Provide licensed video and swing review in Phase 8.
