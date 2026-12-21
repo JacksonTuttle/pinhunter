@@ -12,6 +12,7 @@ import {
   finish,
   moveTo,
   roundLabel,
+  roundMode,
   startRound,
   totals,
   type InProgress,
@@ -27,6 +28,37 @@ function play(round: InProgress) {
   for (let i = round.scores.length; i < round.length; i++) round = moveTo(round, i);
   return finish(round);
 }
+
+test('published rounds use GPS unless a development test round was explicitly started', () => {
+  for (const published of [startRound(18, date), startRound(9, date), back()]) {
+    assert.equal(roundMode(published, true), 'gps');
+    assert.equal(roundMode(published, false), 'gps');
+    const testDraft = { ...published, testMode: true as const };
+    const restored = decode(JSON.stringify({ ...initialProgress, active: testDraft })).active!;
+    assert.equal(roundMode(restored, true), 'test');
+    assert.equal(roundMode(restored, false), 'gps');
+    assert.equal(roundMode(moveTo(restored, 1), true), 'test');
+    assert.equal('testMode' in play(restored), false);
+  }
+  assert.throws(() =>
+    decode(JSON.stringify({ ...initialProgress, active: { ...back(), testMode: 'yes' } })),
+  );
+});
+
+test('preserve older demo drafts without enabling simulated shots in real GPS rounds', () => {
+  const original = { ...back(), card: undefined, startHole: undefined };
+  assert.equal(roundMode(original, true), 'map');
+  assert.equal(roundMode(original, false), 'map');
+  const previous = editHole(back(), { shots: [{ club: 'Driver', landing: { x: 0, y: 285 } }] });
+  const next = moveTo(previous, 1);
+  assert.equal(roundMode(next, true), 'test');
+  assert.equal(roundMode(next, false), 'gps');
+  const gps = editHole(next, {
+    gpsShots: [{ club: 'Driver', yards: 260, errorYards: 5, green: 'Short' }],
+  });
+  assert.equal(roundMode(gps, true), 'gps');
+  assert.equal(roundMode({ ...gps, testMode: true }, true), 'gps');
+});
 
 test('name-only profiles and older profiles with tee preferences both round trip', () => {
   for (const profile of [{ name: 'Alex' }, { name: 'Alex', home: defaultCard, handicap: 0 }]) {

@@ -25,6 +25,7 @@ import { ShotReadings } from './ShotReadings';
 import { Scorecard } from './Scorecard';
 import {
   courseIndex,
+  roundMode,
   isScored,
   jumpToHole,
   canChooseEleven,
@@ -148,7 +149,7 @@ function HoleView({
         : teeLabel(round.card);
   const current = scores[slot]!;
   const gpsCount = current.gpsShots?.length ?? 0;
-  const testing = __DEV__ && !gpsCount;
+  const testing = __DEV__ && roundMode(round, true) === 'test';
   const shots = testing ? (current.shots ?? []) : [];
   const completedShots = gpsCount || shots.length;
   const lastShot = shots.at(-1);
@@ -156,7 +157,9 @@ function HoleView({
   const pin = { x: 0, y: yards };
   const hole = mapHoles(round.card)[index]!;
   const beyond = round.card ? maxBeyondCenter : 0;
-  const [gps, showGps] = useState(!startInScoring && !!round.card && gpsRound === round.id);
+  const [gps, showGps] = useState(
+    !startInScoring && !testing && !!round.card && gpsRound === round.id,
+  );
   const [tracking, setTracking] = useState(false);
   const [pending, setPending] = useState<Move | null>(null);
   function setGps(enabled: boolean) {
@@ -239,7 +242,7 @@ function HoleView({
         ? {
             ...d,
             active: jumpToHole(
-              move.confirm ? confirmScore(d.active, __DEV__) : d.active,
+              move.confirm ? confirmScore(d.active, testing) : d.active,
               move.slot,
             ),
           }
@@ -272,7 +275,7 @@ function HoleView({
       d.active?.id === round.id &&
       d.active.index === slot &&
       (d.active.scores[slot]?.shots?.length ?? 0) === shots.length
-        ? { ...d, active: editHole(d.active, { shots: next }) }
+        ? { ...d, active: editHole({ ...d.active, testMode: true }, { shots: next }) }
         : d,
     );
     close();
@@ -442,7 +445,7 @@ function HoleView({
           />
         </Sheet>
       )}
-      {!gps && round.card && (
+      {!gps && !testing && round.card && (
         <Tap
           accessibilityLabel="GPS distances"
           style={[styles.row, s.gps, { top: Math.max(10, top) + 46 }]}
@@ -454,7 +457,7 @@ function HoleView({
           </Txt>
         </Tap>
       )}
-      {menu === 'gps' && (
+      {!testing && menu === 'gps' && (
         <GreenInfo
           active={gps}
           close={close}
@@ -704,7 +707,9 @@ function HoleView({
           </Txt>
           <Txt color={c.secondary}>
             {round.card
-              ? 'Map distances start at the selected tee. Start GPS for estimates from your position and to track shots.'
+              ? testing
+                ? 'Map distances start at the tee or your last demo shot.'
+                : 'Map distances start at the selected tee. Start GPS for estimates from your position and to track shots.'
               : 'This older round uses the original practice layout.'}
           </Txt>
           {testing && (

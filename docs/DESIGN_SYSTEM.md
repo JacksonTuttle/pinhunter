@@ -57,7 +57,7 @@ Keep personal results separate from the demo screen. Show no demo badge on perso
 
 ## Play setup and forms
 
-Use a course portrait, a single length selection, applicable tees and the map or GPS choice in [Play](previews/quality/play-setup.png). Keep the primary action above the tab bar and scroll the remaining content. Label GPS actions explicitly. The [shot sheet](previews/quality/gps-shot.png) pairs club and total yards with uncertainty, tentative results and one save action. Keep carry settings distinct.
+Use a course portrait, a single length selection, applicable tees, one Scout row and Plays like on Play. Anchor Start or Resume above the tab bar. Explain foreground location at launch. Development builds ask **Test mode?** on new rounds with GPS primary and test mode secondary. Dismissal preserves setup. Keep score entry on the course. The [shot sheet](previews/quality/gps-shot.png) pairs club and total yards with uncertainty, tentative results and one save action. Keep carry settings distinct.
 
 Use [draft navigation](../src/ui/useDraft.tsx) for profile and bag edits. Keep invalid input visible through retry, provide Done on iOS numeric keyboards and ask before leaving unsaved work. Render [friend activity](previews/quality/friend-activity.png) only when relevant, with text for the status and a link to manage sharing.
 

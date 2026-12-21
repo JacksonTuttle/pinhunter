@@ -18,7 +18,7 @@ The references inform decisions about hierarchy, focus during an activity, usefu
 | Surface             | First read and action                                           | Secondary information                                                         |
 | ------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Home                | Course and Start or Resume, with the active hole when available | Personal results at one length, recent cards, optional setup and local events |
-| Play                | Confirm course, holes and tees, then start or resume            | Published yardages, direct score entry and Scout                              |
+| Play                | Confirm course, holes and tees, then start or resume            | Published yardages, Scout and playing adjustments                             |
 | Active round        | Hole, distance source, current distance and Score               | Club, target, correction and view tools                                       |
 | GPS                 | Estimated center distance, flanked by front and back            | Accuracy, Measure, Stop GPS and Score                                         |
 | Scout               | Study the selected hole without editing a round                 | Camera, ruler, hole picker and credits                                        |

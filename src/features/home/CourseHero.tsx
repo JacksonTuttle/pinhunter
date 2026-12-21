@@ -16,6 +16,7 @@ import { useNearestCourse } from './useNearestCourse';
 import { CoursePortrait } from '../terrain/OverheadPhoto';
 import { mapHoles } from '../terrain/land';
 import { courseFor, courseIndex, relativeLabel, roundLabel } from '../play/golf';
+import { useRoundLaunch } from '../play/useRoundLaunch';
 import { cardSummary } from '../play/scoring';
 
 export function HomeBar({ compact }: { compact: boolean }) {
@@ -58,8 +59,8 @@ export function HomeBar({ compact }: { compact: boolean }) {
 export function CourseHero() {
   const {
     data: { active, profile },
-    gpsRound,
   } = useGame();
+  const { launch, resumeLabel } = useRoundLaunch();
   const { top } = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const { state, refresh } = useNearestCourse(!active);
@@ -182,16 +183,14 @@ export function CourseHero() {
       <Tap
         style={s.action}
         onPress={() => {
-          if (active) router.push('/active-round');
+          if (active) launch();
           else if (preview) setPicker(preview);
           else setup(card ?? home);
         }}
       >
         <Txt variant="strong" color={c.navy} style={{ fontSize: 16, flex: 1 }}>
           {active
-            ? (gpsRound === active.id ? 'Resume GPS' : 'Resume round') +
-              ' · Hole ' +
-              (courseIndex(active, active.index) + 1)
+            ? resumeLabel + ' · Hole ' + (courseIndex(active, active.index) + 1)
             : preview
               ? 'Preview course'
               : 'Start round'}

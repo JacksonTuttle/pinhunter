@@ -2,10 +2,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ScrollView, useWindowDimensions, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useCallback, useState, useRef } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useGame } from '@/services/GameProvider';
 import { Section, Button, Options, Tap, Txt, styles } from '@/ui/components';
-import { MapPin, Globe, TableProperties, ChevronRight } from '@/ui/icons';
+import { MapPin, Globe, ChevronRight } from '@/ui/icons';
 import { colors as c, space } from '@/ui/theme';
 import { CoursePicker } from '../courses/CoursePicker';
 import { mapHoles } from '../terrain/land';
@@ -16,6 +16,7 @@ import { TeePicker, YardageGuide } from './YardageGuide';
 import { courseFor, courseIndex, relativeLabel, roundLabel, startRound } from './golf';
 import { PlaysLikePreference } from './PlayingConditions';
 import { cardSummary } from './scoring';
+import { useRoundLaunch } from './useRoundLaunch';
 
 export default function PlayScreen() {
   const { data } = useGame();
@@ -23,27 +24,37 @@ export default function PlayScreen() {
   return <RoundSetup key={data.active?.id ?? home.version + home.tee} home={home} />;
 }
 
+function TestModePrompt({ close, start }: { close: () => void; start: (test: boolean) => void }) {
+  // The GPS action can appear directly under Start round on compact phones.
+  // Ignore the second tap of a double tap while the sheet opens.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), 350);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <Sheet title="Test mode?" close={close}>
+      <Txt>
+        Use GPS on the course for distances and shot tracking. Test mode lets you place demo shots
+        without using your location.
+      </Txt>
+      <Button disabled={!ready} label="No, use GPS" onPress={() => start(false)} />
+      <Button disabled={!ready} label="Yes, test mode" secondary onPress={() => start(true)} />
+    </Sheet>
+  );
+}
+
 function RoundSetup({ home }: { home: Card }) {
   const {
     data: { active },
-    update,
-    gpsRound,
-    setGpsRound,
   } = useGame();
+  const { launch, mode } = useRoundLaunch();
+  const [prompt, showPrompt] = useState(false);
   const [format, setFormat] = useState<'Front 9' | 'Back 9' | 'Full 18'>('Full 18');
   const [picker, showPicker] = useState(false);
   const { top } = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
   const compact = height < 720;
-  const [prefersGps, chooseGps] = useState(!!active?.card && active.id === gpsRound);
-  const canGps = !active || !!active.card;
-  const launching = useRef(false);
-  useFocusEffect(
-    useCallback(() => {
-      launching.current = false;
-      if (active) chooseGps(!!active.card && active.id === gpsRound);
-    }, [active, gpsRound]),
-  );
   const count = active?.length ?? (format === 'Full 18' ? 18 : 9);
   const startHole = active ? (active.startHole ?? 1) : format === 'Back 9' ? 10 : 1;
   const opening = active ? courseIndex(active, active.index) : startHole - 1;
@@ -74,24 +85,17 @@ function RoundSetup({ home }: { home: Card }) {
     });
   const { par, yards } = layout(count, card, startHole);
   const completed = active && cardSummary(active, true);
-  function start(entry: 'play' | 'scores') {
-    if (launching.current) return;
-    launching.current = true;
-    const round = active ?? startRound(count, new Date().toISOString(), card, startHole);
-    if (!active) update((d) => (d.active ? d : { ...d, active: round }));
-    setGpsRound(entry === 'play' && prefersGps && canGps ? round.id : null);
-    router.push(
-      entry === 'scores' ? { pathname: '/active-round', params: { entry } } : '/active-round',
-    );
+  function start(testMode: boolean) {
+    showPrompt(false);
+    const round = startRound(count, new Date().toISOString(), card, startHole);
+    if (__DEV__ && testMode) round.testMode = true;
+    launch(round);
   }
-  const useGps = canGps && prefersGps;
-  const action = active
-    ? useGps
-      ? 'Resume with GPS'
-      : 'Resume round'
-    : useGps
-      ? 'Start with GPS'
-      : 'Start round';
+  function play() {
+    if (active) launch();
+    else if (__DEV__) showPrompt(true);
+    else start(false);
+  }
   return (
     <View style={styles.screen}>
       <ScrollView
@@ -169,49 +173,27 @@ function RoundSetup({ home }: { home: Card }) {
               </Txt>
             )}
           </View>
-          {canGps ? (
-            <View style={{ gap: space.sm }}>
-              <Options
-                options={['3D map', 'GPS'] as const}
-                selected={prefersGps ? 'GPS' : '3D map'}
-                onSelect={(value) => chooseGps(value === 'GPS')}
-              />
-              <Txt variant="caption" color={c.secondary}>
-                {prefersGps
-                  ? 'Uses your location while playing for green distances. Mark shots yourself.'
-                  : 'Plan from the tee in 3D or 2D. Tap the flag for green distances.'}
-              </Txt>
+          {mode === 'map' ? (
+            <Txt variant="caption" color={c.secondary}>
+              Original practice layout
+            </Txt>
+          ) : (
+            <View style={{ gap: space.xs }}>
+              <Tap
+                style={styles.between}
+                onPress={() => scout(card)}
+                accessibilityHint="Preview the course without changing your round"
+              >
+                <View style={[styles.row, { flex: 1 }]}>
+                  <Globe size={18} color={c.gold} />
+                  <Txt variant="strong" style={{ flexShrink: 1 }}>
+                    Scout
+                  </Txt>
+                </View>
+                <ChevronRight size={16} color={c.gold} />
+              </Tap>
               <PlaysLikePreference />
             </View>
-          ) : (
-            <Txt variant="caption" color={c.secondary}>
-              Original practice layout · Simulated shots
-            </Txt>
-          )}
-          <View style={[styles.between, { flexWrap: 'wrap' }]}>
-            <Tap style={styles.row} onPress={() => start('scores')}>
-              <TableProperties size={17} color={c.gold} />
-              <Txt variant="strong" color={c.lightGold}>
-                Enter scores
-              </Txt>
-            </Tap>
-            <Tap style={styles.row} onPress={() => scout(card)}>
-              <Globe size={17} color={c.gold} />
-              <Txt variant="strong" color={c.lightGold}>
-                Scout in 3D
-              </Txt>
-            </Tap>
-          </View>
-          {__DEV__ && canGps && (
-            <Tap
-              style={[styles.between, { minHeight: 44 }]}
-              onPress={() => router.push('/shot-practice')}
-            >
-              <Txt variant="caption" color={c.secondary} style={{ flex: 1 }}>
-                Try shot tracking without GPS
-              </Txt>
-              <ChevronRight size={16} color={c.gold} />
-            </Tap>
           )}
           <Txt variant="caption" color={c.secondary}>
             USDA NAIP · USGS · © OpenStreetMap contributors
@@ -228,8 +210,16 @@ function RoundSetup({ home }: { home: Card }) {
           },
         ]}
       >
-        <Button label={action} onPress={() => start('play')} />
+        {(mode === 'gps' || (!__DEV__ && !active)) && (
+          <Txt variant="caption" color={c.secondary}>
+            Uses your location during play for distances and shot tracking.
+          </Txt>
+        )}
+        <Button label={active ? 'Resume round' : 'Start round'} onPress={play} />
       </View>
+      {__DEV__ && prompt && !active && (
+        <TestModePrompt close={() => showPrompt(false)} start={start} />
+      )}
       {picker && (
         <CoursePicker
           card={card}

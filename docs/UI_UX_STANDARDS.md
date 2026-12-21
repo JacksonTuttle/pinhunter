@@ -6,17 +6,17 @@ Use this document for every change that affects what a golfer sees, hears, feels
 
 Before building, name the task, the first useful piece of information, its source, the next action and what happens if the golfer leaves halfway through. Remove elements that serve none of those purposes.
 
-| Context             | First read                                                                           | Primary action and return                                                          |
-| ------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| Home                | Active course and hole, otherwise the nearest available course or the saved fallback | Resume, enter setup or preview. Location failure never blocks play.                |
-| Play                | Course, length, tees and applicable yardage                                          | Start or resume. Preserve a direct scoring path and an explicit choice to use GPS. |
-| Active hole         | Hole, source, distance to target and remaining approach                              | Score with one hand. Keep aim while inspecting the green or camera.                |
-| GPS                 | Estimated center distance with front, back, unit and accuracy                        | Keep Score and Stop GPS available even when location is weak.                      |
-| Scout               | Course, hole or overview and map coverage                                            | Inspect or measure, then return with the active round untouched.                   |
-| Entry and review    | Strokes, putts and which holes count                                                 | Advance once, correct a hole or finish one card.                                   |
-| Stats and history   | One credible result, comparison or reason data is missing                            | Inspect the relevant round in the same scope.                                      |
-| Profile and bag     | Current value, unit and whether it is saved                                          | Change one set of preferences. Cancel leaves the prior values intact.              |
-| Events and Training | Local participation or next useful drill                                             | Join locally or complete a step. Keep examples separate.                           |
+| Context             | First read                                                                           | Primary action and return                                                |
+| ------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Home                | Active course and hole, otherwise the nearest available course or the saved fallback | Resume, enter setup or preview. Location failure never blocks play.      |
+| Play                | Course, length, tees and applicable yardage                                          | Start or resume with GPS. Scout opens separately. Score stays available. |
+| Active hole         | Hole, source, distance to target and remaining approach                              | Score with one hand. Keep aim while inspecting the green or camera.      |
+| GPS                 | Estimated center distance with front, back, unit and accuracy                        | Keep Score and Stop GPS available even when location is weak.            |
+| Scout               | Course, hole or overview and map coverage                                            | Inspect or measure, then return with the active round untouched.         |
+| Entry and review    | Strokes, putts and which holes count                                                 | Advance once, correct a hole or finish one card.                         |
+| Stats and history   | One credible result, comparison or reason data is missing                            | Inspect the relevant round in the same scope.                            |
+| Profile and bag     | Current value, unit and whether it is saved                                          | Change one set of preferences. Cancel leaves the prior values intact.    |
+| Events and Training | Local participation or next useful drill                                             | Join locally or complete a step. Keep examples separate.                 |
 
 Use one filled champagne action per active layer. A selected tee or stroke is a state. A secondary action should look secondary. Give primary tasks the lower, thumb-reachable area. Keep infrequent controls such as Help higher up. Check left and right hands, wet fingers, bright sun, a small phone and the largest supported phone.
 
@@ -95,7 +95,7 @@ Preserve navy, pearl, champagne, mint and the planned blue path. Use semantic pa
 
 ### GPS, battery and performance
 
-- Location is optional. Explain why at the point of action, request foreground permission only after an explicit choice and keep scoring available on denial. Home may use an existing grant for a bounded lookup. A nearby result cannot overwrite profile defaults or an active round.
+- Explain location use at Start or Resume. Request foreground permission only after that action or an explicit location request. Keep scoring available on denial. Setup, Scout, test rounds and draft recovery alone never start a round watch. Home may use an existing grant for a bounded lookup. A nearby result cannot overwrite profile defaults or an active round.
 - Own one foreground watch per visible GPS task. Stop on exit, background, loss of focus or a covering task that does not need live data. Cancel timers, ignore late results and wait for a fresh accepted fix on return. Use the least demanding accuracy and refresh behavior that passes field checks. Keep fixes in memory and out of logs, saved shots and caches.
 - Use the [quality checks](../src/features/play/greenDistance.ts) for age, accuracy, route and mapped edges. Hide unreliable distances and dependent measurements immediately. Explain the reason. Keep Stop GPS, recovery and Score accessible. Recalculate any restored target from the fresh position.
 - Keep the existing replaceable renderer. Draw on meaningful changes, release textures and subscriptions, preserve the 2D fallback and stop optional work when covered. Measure cold and warm load, list scrolling, gesture responsiveness, memory, heat and battery on hardware. Compare like-for-like on the same course, settings and device before changing sampling or detail.

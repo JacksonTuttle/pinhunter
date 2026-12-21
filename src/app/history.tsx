@@ -11,11 +11,13 @@ import {
   type Period,
 } from '@/features/play/history';
 import { useGame } from '@/services/GameProvider';
+import { useRoundLaunch } from '@/features/play/useRoundLaunch';
 import { RoundList } from '@/features/play/RoundList';
 
 const filters = ['All', '18 holes', '9 holes'] as const;
 export default function History() {
   const { data } = useGame();
+  const { launch, resumeLabel } = useRoundLaunch();
   const {
     demo,
     practice,
@@ -99,10 +101,8 @@ export default function History() {
             />
           ) : (
             <Button
-              label={data.active ? 'Resume round' : 'Go to Play'}
-              onPress={() =>
-                data.active ? router.push('/active-round') : router.navigate('/play')
-              }
+              label={data.active ? resumeLabel : 'Go to Play'}
+              onPress={() => (data.active ? launch() : router.navigate('/play'))}
             />
           )}
         </View>

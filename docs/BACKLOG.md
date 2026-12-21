@@ -50,7 +50,7 @@
 - [x] Recover from unavailable scorecard and map links, correct miss instructions and separate demo labels from saved activity.
 - [x] Add visible selection marks, adaptable score rows, map adjustments, delayed loading states and selective feedback. Track the remaining device checks in the [interaction follow-up](UI_UX_AUDIT.md#interaction-follow-up).
 - [x] Show confirmed progress on Home, distinguish single results from trends, and carry Stats filters into History. Pilot [compact headers](UI_UX_AUDIT.md#personal-screens) on Home, Stats, History and Profile.
-- [x] Open Play directly in GPS by choice and support start and finish marks, GPS shot summaries, confirmed results, separate club totals and a no-location rehearsal.
+- [x] Start and resume published rounds in GPS, isolate test mode in development and support start and finish marks, GPS shot summaries, confirmed results, separate club totals and a no-location rehearsal.
 - [x] Restore a validated local backup on request, archive the damaged original and guard edits to profile, bag and events.
 - [ ] Add independent export for damaged local saves, revision-aware edits and durable writes per round. Simulate interrupted saves and low storage.
 - [x] Support front, back and full rounds across all playable tees. Aim at the mapped center for the approach and keep manual layups. Restrict demo shot entry to development.

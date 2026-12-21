@@ -51,10 +51,24 @@ export function isPersonal(round: Round) {
 }
 
 export interface InProgress extends Round {
+  /** Only development builds can create or run a test round. */
+  testMode?: true;
   length: Length;
   index: number;
   /** Confirmed score slots. Older linear cards leave only their last slot open. */
   scored?: number[];
+}
+
+// Preserve older test drafts with demo landings. Never enable test shots on
+// a round with measured shots, or let a stored flag enable them in a release.
+export function roundMode(round: InProgress, development: boolean) {
+  if (
+    development &&
+    (round.testMode || round.scores.some((s) => s.shots?.length)) &&
+    !round.scores.some((s) => s.gpsShots?.length)
+  )
+    return 'test';
+  return round.card ? 'gps' : 'map';
 }
 
 // Scores are always packed from zero. Maps and published cards use the full course.

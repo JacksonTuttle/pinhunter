@@ -112,6 +112,7 @@ function validRound(round: Round, length: number) {
 function validActive(round: InProgress) {
   return (
     validRound(round, round?.length) &&
+    (round.testMode === undefined || round.testMode === true) &&
     Number.isInteger(round.index) &&
     round.index >= 0 &&
     round.index < round.scores.length &&

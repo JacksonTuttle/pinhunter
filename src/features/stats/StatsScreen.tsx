@@ -18,6 +18,7 @@ import {
 } from '../play/history';
 import { handicapLabel } from '../profile/profile';
 import { HandicapRow } from './HandicapRow';
+import { useRoundLaunch } from '../play/useRoundLaunch';
 import { RoundList } from '../play/RoundList';
 import { ClubDistances } from './ClubRow';
 import { RoundFigures } from './RoundFigures';
@@ -41,6 +42,7 @@ export function DemoStats() {
 
 function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
   const { data } = useGame();
+  const { launch, resumeLabel } = useRoundLaunch();
   const [length, setLength] = useState<Length>(latestLength(rounds));
   const [period, setPeriod] = useState<Period>('All');
   const [metric, setMetric] = useState<'strokes' | 'putts'>('strokes');
@@ -132,14 +134,14 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
               alternateAvailable
                 ? `Show ${alternate}-hole rounds`
                 : data.active
-                  ? 'Resume round'
+                  ? resumeLabel
                   : 'Go to Play'
             }
             onPress={() =>
               alternateAvailable
                 ? setLength(alternate)
                 : data.active
-                  ? router.push('/active-round')
+                  ? launch()
                   : router.navigate('/play')
             }
           />
