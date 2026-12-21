@@ -11,7 +11,7 @@ import { View, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { golfer } from '@/data/mock';
 import { useGame } from '@/services/GameProvider';
-import { Button, Demo, Divider, Metric, Screen, Tap, Txt, feedback, styles } from '@/ui/components';
+import { Button, Divider, Metric, Screen, Tap, Txt, feedback, styles } from '@/ui/components';
 import { ChevronLeft, Check, ChevronDown, LocateFixed, Info } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { colors as c } from '@/ui/theme';
@@ -382,7 +382,7 @@ function HoleView({
         ]}
       >
         <HoleArrows round={round} select={(slot) => requestMove({ slot, destination: null })} />
-        {gps ? (
+        {gps && (
           <Tap
             accessibilityLabel="About GPS distances"
             style={[styles.row, s.about, { marginLeft: 'auto' }]}
@@ -390,28 +390,21 @@ function HoleView({
           >
             <Info size={21} color={c.lightGold} />
           </Tap>
-        ) : (
+        )}
+        {!gps && !testing && round.card && (
           <Tap
             accessibilityLabel="About map yardages"
             onPress={() => setMenu('info')}
             style={[s.about, width < 360 && { paddingHorizontal: 0, width: 44 }]}
           >
-            {width < 360 ? (
-              <Txt
-                variant="caption"
-                style={{ fontSize: 11, textAlign: 'center' }}
-                maxFontSizeMultiplier={1.2}
-                color={c.lightGold}
-              >
-                {testing || !round.card ? 'Demo' : 'Tee plan'}
-              </Txt>
-            ) : testing || !round.card ? (
-              <Demo compact />
-            ) : (
-              <Txt variant="caption" color={c.lightGold} maxFontSizeMultiplier={1.15}>
-                Tee plan
-              </Txt>
-            )}
+            <Txt
+              variant="caption"
+              style={width < 360 && { fontSize: 11, textAlign: 'center' }}
+              color={c.lightGold}
+              maxFontSizeMultiplier={1.15}
+            >
+              Tee plan
+            </Txt>
           </Tap>
         )}
       </View>
@@ -661,6 +654,14 @@ function HoleView({
           close={close}
           footer={<Button label="Done" onPress={close} />}
         >
+          {testing && !gps && (
+            <Tap style={styles.row} onPress={() => setMenu('info')}>
+              <Info size={18} color={c.lightGold} />
+              <Txt variant="strong" color={c.lightGold}>
+                About map yardages
+              </Txt>
+            </Tap>
+          )}
           <YardageGuide
             card={round.card}
             count={round.length}

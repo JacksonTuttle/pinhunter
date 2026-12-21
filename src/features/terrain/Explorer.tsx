@@ -24,8 +24,6 @@ import {
   ArrowUp,
   ArrowDown,
   ExternalLink,
-  Lock,
-  LockOpen,
 } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { colors as c, space } from '@/ui/theme';
@@ -167,8 +165,6 @@ function MapView({
   const destination = useRef<Camera | null>(null);
   const reduce = useReducedMotion();
   const frame = useMemo(() => cameraFrame(cam, width, height, top), [cam, width, height, top]);
-  const [locked, setLocked] = useState(false);
-  const LockIcon = locked ? Lock : LockOpen;
   const stopAnimation = useCallback(() => {
     cancelAnimationFrame(raf.current);
     destination.current = null;
@@ -177,7 +173,6 @@ function MapView({
   const [lastHole, setLastHole] = useState(index);
   const [lastBall, setLastBall] = useState(play?.ball);
   if (lastBall !== play?.ball) {
-    setLocked(false);
     setLastBall(play?.ball);
     setCam(initialCamera());
     setStop(initialStop);
@@ -189,7 +184,6 @@ function MapView({
     if (lastHole === index && lastBall === play?.ball && stop === 'Hole') setCam(opening);
   }
   if (lastHole !== index) {
-    setLocked(false);
     setLastHole(index);
     setCam(initialCamera());
     setStop(initialStop);
@@ -275,7 +269,6 @@ function MapView({
         play.inspectTarget();
         return;
       }
-      if (locked) return;
     }
     const p = pick(locationX, locationY);
     if (!p || !onMap(hole, p)) return;
@@ -307,7 +300,7 @@ function MapView({
   const distances = play && shotDistances(play.ball, play.target, { x: 0, y: play.yards });
   const aim = play && toGround(hole, play.target, play.yards);
   const pin = (flat ? aerial : frame).project(hole.pin);
-  const selectGreen = !locked ? play?.selectGreen : undefined;
+  const selectGreen = play?.selectGreen;
   function hitsTarget(tap: Point) {
     const goal = aim && frame.project(aim);
     return (
@@ -338,7 +331,7 @@ function MapView({
     if (play) exit();
     else setFlat(!flat);
   }
-  const sideInfo = !flat && width < 360;
+  const sideInfo = !play && !flat && width < 360;
   const controlTop = Math.max(top + (play ? 105 : 74), height * 0.31);
   const infoButton = (
     <Tap
@@ -547,17 +540,6 @@ function MapView({
             </Txt>
           </Tap>
           {!play && !mark && <MeasureButton compact={!flat && width < 470} open={beginMeasure} />}
-          {play && (
-            <Tap
-              accessibilityLabel={locked ? 'Unlock aim' : 'Lock aim'}
-              haptic
-              accessibilityState={{ selected: locked }}
-              style={[s.glass, s.icon, locked && { backgroundColor: c.lightGold }]}
-              onPress={() => setLocked(!locked)}
-            >
-              <LockIcon size={19} color={locked ? c.navy : c.lightGold} />
-            </Tap>
-          )}
         </View>
         <Txt
           maxFontSizeMultiplier={1.15}
@@ -598,23 +580,19 @@ function MapView({
       {info && (
         <Sheet title="Course explorer" close={() => setInfo(false)}>
           {play && distances ? (
-            locked ? (
-              <Txt>Aim is locked. Unlock it on the map to adjust your target.</Txt>
-            ) : (
-              <MapSteps
-                label="Move aim"
-                value={
-                  distances.left
-                    ? `Plan · ${distances.shot} yd to target · ${distances.left} yd left to center`
-                    : `Plan · ${distances.direct} yd to center`
-                }
-                step={(direction) => {
-                  const point = stepAim(play.target, play.yards + play.beyond, direction);
-                  return distance(point, play.target) > 0 ? point : null;
-                }}
-                move={play.aim}
-              />
-            )
+            <MapSteps
+              label="Move aim"
+              value={
+                distances.left
+                  ? `Plan · ${distances.shot} yd to target · ${distances.left} yd left to center`
+                  : `Plan · ${distances.direct} yd to center`
+              }
+              step={(direction) => {
+                const point = stepAim(play.target, play.yards + play.beyond, direction);
+                return distance(point, play.target) > 0 ? point : null;
+              }}
+              move={play.aim}
+            />
           ) : (
             <MapSteps
               label={mark ? 'Move target' : 'Move golfer'}
@@ -637,11 +615,9 @@ function MapView({
               }}
             />
           )}
-          {!locked && (
-            <Txt variant="caption" color={c.secondary}>
-              Forward follows the hole from tee to green, even when the camera turns.
-            </Txt>
-          )}
+          <Txt variant="caption" color={c.secondary}>
+            Forward follows the hole from tee to green, even when the camera turns.
+          </Txt>
           {!flat && compact && (
             <View style={styles.between}>
               <Tap style={s.icon} accessibilityLabel="Zoom out" onPress={() => changeZoom(false)}>
@@ -658,7 +634,7 @@ function MapView({
           <Txt>
             {!flat && `${cameraHelp} Tap the eye for Player view behind the ball. `}
             {play
-              ? 'Tap the course to plan a shot. Lock aim to explore without moving the target. Tap the ring for landing distances or the flag for the green.'
+              ? 'Tap the ground to aim. Drag to look around without moving your target. Tap the ring for landing distances or the flag for the green.'
               : mark
                 ? 'Tap the ground to move your target.'
                 : 'Tap the ground to place your golfer.'}
