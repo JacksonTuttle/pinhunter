@@ -1,29 +1,108 @@
 import { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { Options, Txt, styles } from '@/ui/components';
-import { colors as c } from '@/ui/theme';
-import { grid, type Distribution, type Target } from '../play/accuracy';
+import { Options, Tap, Txt, styles } from '@/ui/components';
+import { Sheet } from '@/ui/Sheet';
+import { ChevronRight } from '@/ui/icons';
+import { colors as c, radius, space } from '@/ui/theme';
+import { initialTarget, type Patterns } from './metrics';
+import { grid, type Target } from '../play/accuracy';
 
-export function MissChart(values: Record<Target, Distribution>) {
-  const [target, select] = useState<Target>('fairway');
-  const { hits, misses, unknown, cells } = values[target];
+function countLabel(count: number) {
+  return count + (count === 1 ? ' miss' : ' misses');
+}
+
+export function MissChart({
+  patterns,
+  simulated,
+  extraGps,
+  sample,
+  tracked,
+}: {
+  patterns: Patterns;
+  simulated: Patterns;
+  extraGps: Record<Target, number>;
+  sample: boolean;
+  tracked: boolean;
+}) {
+  const [preview, setPreview] = useState(false);
+  const logged = patterns.fairway.count + patterns.gir.count;
+  const estimates = simulated.fairway.count + simulated.gir.count;
   return (
-    <View style={{ gap: 10 }}>
-      <View style={styles.between}>
-        <Txt variant="heading" style={{ flexShrink: 1 }}>
-          Miss patterns
+    <View style={styles.group}>
+      <Txt accessibilityRole="header" variant="heading">
+        Miss patterns
+      </Txt>
+      {logged > 0 ? (
+        <PatternGrid values={patterns} extraGps={extraGps} />
+      ) : estimates > 0 ? (
+        <DemoPatterns values={simulated} />
+      ) : (
+        <Txt color={c.secondary}>
+          {sample
+            ? 'These sample scorecards have no fairway or green results.'
+            : tracked
+              ? 'No clear result from these shots. Tap a hole on the saved scorecard to add a miss direction.'
+              : 'No accuracy results yet. In Score, tap an arrow for a miss or the center for a hit. Choose “Miss only” to skip the direction.'}
         </Txt>
-        <Txt variant="caption" color={c.secondary}>
-          {misses} {misses === 1 ? 'miss' : 'misses'}
-        </Txt>
-      </View>
+      )}
+      {logged > 0 && estimates > 0 && (
+        <Tap style={styles.between} onPress={() => setPreview(true)}>
+          <Txt variant="strong" color={c.gold} style={{ flex: 1 }}>
+            Demo shot patterns · {countLabel(simulated.fairway.misses + simulated.gir.misses)}
+          </Txt>
+          <ChevronRight color={c.gold} size={18} />
+        </Tap>
+      )}
+      {preview && (
+        <Sheet title="Demo shot patterns" close={() => setPreview(false)}>
+          <DemoPatterns values={simulated} />
+        </Sheet>
+      )}
+    </View>
+  );
+}
+
+function DemoPatterns({ values }: { values: Patterns }) {
+  return (
+    <View style={styles.group}>
+      <Txt variant="caption" color={c.lightGold}>
+        Demo shot estimates · Excluded from personal stats
+      </Txt>
+      <PatternGrid values={values} />
+    </View>
+  );
+}
+
+function PatternGrid({
+  values,
+  extraGps,
+}: {
+  values: Patterns;
+  extraGps?: Record<Target, number>;
+}) {
+  const [selected, select] = useState<Target>();
+  const target = selected ?? initialTarget(values);
+  const { hits, misses, unknown, cells } = values[target];
+  const gps = extraGps?.[target] ?? 0;
+  const name = target === 'fairway' ? 'fairway' : 'green';
+  return (
+    <View style={{ gap: space.sm }}>
       <Options
         options={['fairway', 'gir'] as const}
         selected={target}
         onSelect={select}
-        label={(k) => (k === 'fairway' ? 'Fairways' : 'Greens')}
+        label={(key) => {
+          const title = key === 'fairway' ? 'Fairways' : 'Greens';
+          return values[key].count ? title + ' · ' + countLabel(values[key].misses) : title;
+        }}
       />
-      {misses > 0 ? (
+      {gps > 0 && (
+        <Txt variant="caption" color={c.secondary}>
+          Includes {gps} GPS {gps === 1 ? 'estimate' : 'estimates'} from tracked shots without a
+          saved accuracy answer.
+        </Txt>
+      )}
+      {misses > unknown ? (
         <>
           <View style={{ gap: 6 }}>
             {grid.map((row, i) => (
@@ -46,8 +125,8 @@ export function MissChart(values: Record<Target, Distribution>) {
                       accessible
                       accessibilityLabel={
                         cell
-                          ? `${label}, ${cell.count} of ${misses} misses, ${cell.percent} percent`
-                          : hits + ' hits'
+                          ? `${label}, ${cell.count} of ${countLabel(misses)}, ${cell.percent} percent`
+                          : hits + (hits === 1 ? ' hit' : ' hits')
                       }
                     >
                       <Txt
@@ -71,15 +150,20 @@ export function MissChart(values: Record<Target, Distribution>) {
             ))}
           </View>
           <Txt variant="caption" color={c.secondary}>
-            Count · share of all misses. Unspecified · {unknown} of {misses}. Read directions facing
-            the target.
+            Count · share of all {name} misses. {unknown ? unknown + ' without a direction. ' : ''}
+            Read directions facing the target.
           </Txt>
         </>
       ) : (
         <Txt variant="caption" color={c.secondary}>
-          {hits
-            ? 'You hit every logged target in this selection.'
-            : 'In Score, tap an arrow to record the direction of a miss. Choose “Miss only” to skip the direction.'}
+          {unknown
+            ? countLabel(unknown) +
+              ' without a direction. Open the saved scorecard and choose an arrow on the hole to add one.'
+            : hits
+              ? hits + ' ' + name + (hits === 1 ? ' hit.' : 's hit.') + ' No misses recorded.'
+              : target === 'fairway'
+                ? 'No fairway results. Track the tee shot on a par 4 or 5, or log the result in Score.'
+                : 'No green results. Track shots through the regulation approach or log the result in Score.'}
         </Txt>
       )}
     </View>
@@ -93,6 +177,6 @@ const s = StyleSheet.create({
     gap: 5,
     minHeight: 65,
     padding: 5,
-    borderRadius: 12,
+    borderRadius: radius.small,
   },
 });

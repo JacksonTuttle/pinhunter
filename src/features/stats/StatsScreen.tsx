@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import { golfer } from '@/data/mock';
 import { useGame } from '@/services/GameProvider';
@@ -31,7 +31,7 @@ const palette = [c.mint, c.blue, c.gold, '#AD9CD9'];
 
 export default function StatsScreen() {
   const { data } = useGame();
-  const rounds = roundHistory(data.rounds);
+  const rounds = useMemo(() => roundHistory(data.rounds), [data.rounds]);
   return <Results key={rounds[0]?.id} rounds={rounds} demo={false} />;
 }
 
@@ -45,15 +45,24 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
   const [period, setPeriod] = useState<Period>('All');
   const [metric, setMetric] = useState<'strokes' | 'putts'>('strokes');
   const [showShots, setShowShots] = useState(false);
-  const group = roundSelection(rounds, length, period);
+  const group = useMemo(() => roundSelection(rounds, length, period), [rounds, length, period]);
   const latest = group[0];
   const trend = hasTrend(group);
   const single = group.length === 1;
   const { width, fontScale } = useWindowDimensions();
   const narrow = width / fontScale < 365;
   const summary = stats(group, length);
-  const { buckets, fairway, gir, fairwayMisses, greenMisses, clubCounts, gpsClubs, gpsEstimates } =
-    breakdown(group);
+  const {
+    buckets,
+    fairway,
+    gir,
+    patterns,
+    demoPatterns,
+    extraGps,
+    clubCounts,
+    gpsClubs,
+    gpsEstimates,
+  } = useMemo(() => breakdown(group), [group]);
   const bag = demo ? golfer.clubs : data.bag;
   const handicap = data.profile?.handicap;
   const history = () =>
@@ -230,13 +239,15 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
                 review.
               </Txt>
             )}
-            {(!gir.count || !fairway.count) && (
-              <Txt variant="caption" color={c.secondary}>
-                Mark fairways and greens when scoring to see your percentages.
-              </Txt>
-            )}
           </View>
-          <MissChart fairway={fairwayMisses} gir={greenMisses} />
+          <MissChart
+            key={length + period}
+            patterns={patterns}
+            simulated={demoPatterns}
+            extraGps={extraGps}
+            sample={demo}
+            tracked={clubCounts.size > 0 || gpsClubs.size > 0}
+          />
           <ShortGameTotals scores={group.flatMap((round) => round.scores)} />
         </>
       )}

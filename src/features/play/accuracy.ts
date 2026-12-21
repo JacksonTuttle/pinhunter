@@ -68,16 +68,20 @@ export function describe(score: Score, key: Target) {
 }
 
 export type Outcome = Direction | 'Hit' | 'Unspecified';
+export function recordedAnswer(score: Score, key: Target): Outcome | undefined {
+  if (score[key] === undefined) return;
+  return score[key] ? 'Hit' : (score[missKey[key]] ?? 'Unspecified');
+}
+
 export function outcome(round: Round, index: number, key: Target): Outcome | undefined {
   const score = round.scores[index];
   if (
     !score ||
-    score[key] === undefined ||
     score[reviewKey[key]] === 'demo' ||
     (key === 'fairway' && holesFor(round.card)[courseIndex(round, index)]!.par === 3)
   )
     return;
-  return score[key] ? 'Hit' : (score[missKey[key]] ?? 'Unspecified');
+  return recordedAnswer(score, key);
 }
 
 export function distribution(values: Outcome[]) {

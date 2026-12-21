@@ -1,6 +1,15 @@
-import { distribution, outcome, type Outcome } from '../play/accuracy.ts';
+import {
+  distribution,
+  outcome,
+  recordedAnswer,
+  reviewKey,
+  type Distribution,
+  type Target,
+  type Outcome,
+} from '../play/accuracy.ts';
 import { holesFor } from '../play/yardages.ts';
-import { courseIndex, type Length, type Round, totals } from '../play/golf.ts';
+import { accuracyEstimates, canAutoSave } from '../play/scoreReview.ts';
+import { courseIndex, isPersonal, type Length, type Round, totals } from '../play/golf.ts';
 
 export function stats(rounds: Round[], length: Length, limit?: number) {
   const group = rounds.filter((r) => r.scores.length === length).slice(0, limit);
@@ -17,9 +26,44 @@ export function stats(rounds: Round[], length: Length, limit?: number) {
   };
 }
 
+type Answers = Record<Target, Outcome[]>;
+export type Patterns = Record<Target, Distribution>;
+
+// Prefer a chart with directions, then misses without directions, then logged hits.
+export function initialTarget({ fairway, gir }: Patterns): Target {
+  const rank = (d: Distribution) => (d.misses > d.unknown ? 3 : d.misses ? 2 : d.hits ? 1 : 0);
+  return rank(gir) > rank(fairway) ? 'gir' : 'fairway';
+}
+
+// Keep unconfirmed simulations out of personal results. Older scorecards may have
+// tracked shots but no saved estimates. Derive those for this chart only.
+function trackedAnswers(round: Round, slot: number, par: number, demo: Answers, gps: Answers) {
+  const { card } = round;
+  if (!card || !isPersonal(round) || 'length' in round) return;
+  const score = round.scores[slot]!;
+  const measured = !!score.gpsShots?.length;
+  if (!measured && !score.shots?.length) return;
+  let missing = false;
+  for (const field of ['fairway', 'gir'] as const) {
+    if (field === 'fairway' && par === 3) continue;
+    const source = score[reviewKey[field]];
+    const answer = recordedAnswer(score, field);
+    if (answer && source === 'demo' && !measured) demo[field].push(answer);
+    if (!answer && source !== 'cleared') missing = true;
+  }
+  if (!missing) return;
+  const estimates = accuracyEstimates(card, courseIndex(round, slot), score.shots, score.gpsShots);
+  for (const item of estimates) {
+    if (item.result === 'Unclear' || !canAutoSave(score, item)) continue;
+    (measured ? gps : demo)[item.field].push(item.result);
+  }
+}
+
 export function breakdown(rounds: Round[]) {
   const buckets = [0, 0, 0, 0];
   let gpsEstimates = 0;
+  const demo: Answers = { fairway: [], gir: [] };
+  const gps: Answers = { fairway: [], gir: [] };
   const greens: Outcome[] = [];
   const fairways: Outcome[] = [];
   const clubCounts = new Map<string, number>();
@@ -27,6 +71,7 @@ export function breakdown(rounds: Round[]) {
   for (const r of rounds)
     r.scores.forEach((score, i) => {
       const par = holesFor(r.card)[courseIndex(r, i)]!.par;
+      trackedAnswers(r, i, par, demo, gps);
       const bucket = Math.min(3, Math.max(0, score.strokes - par + 1));
       buckets[bucket] = buckets[bucket]! + 1;
       const green = outcome(r, i, 'gir'),
@@ -52,6 +97,12 @@ export function breakdown(rounds: Round[]) {
     gpsEstimates,
     fairwayMisses,
     greenMisses,
+    patterns: {
+      fairway: gps.fairway.length ? distribution([...fairways, ...gps.fairway]) : fairwayMisses,
+      gir: gps.gir.length ? distribution([...greens, ...gps.gir]) : greenMisses,
+    },
+    extraGps: { fairway: gps.fairway.length, gir: gps.gir.length },
+    demoPatterns: { fairway: distribution(demo.fairway), gir: distribution(demo.gir) },
     clubCounts,
     gpsClubs,
   };

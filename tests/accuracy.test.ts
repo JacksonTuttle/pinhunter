@@ -18,7 +18,7 @@ import {
   type Score,
 } from '../src/features/play/golf.ts';
 import { defaultCard } from '../src/features/play/yardages.ts';
-import { breakdown } from '../src/features/stats/metrics.ts';
+import { breakdown, initialTarget } from '../src/features/stats/metrics.ts';
 import { initialProgress, decode } from '../src/services/progress.ts';
 
 const date = '2026-12-19T16:00:00Z';
@@ -88,6 +88,109 @@ test('miss percentages include unspecified misses and exclude hits, blanks and i
   );
   assert.equal(distribution([]).percent, null);
   assert.equal(distribution(['Hit']).cells[0]!.percent, null);
+});
+
+test('the miss chart opens on a recorded direction, including green-only misses', () => {
+  const choose = (local: Score) => initialTarget(breakdown([record('local', [local])]).patterns);
+  assert.equal(choose({ ...hit, gir: false, girMiss: 'Short' }), 'gir');
+  assert.equal(choose({ ...miss(), girMiss: 'Left' }), 'gir');
+  assert.equal(choose({ ...score, gir: false }), 'gir');
+  assert.equal(choose({ ...score, gir: true }), 'gir');
+  assert.equal(choose({ ...hit, fairway: false, fairwayMiss: 'Right' }), 'fairway');
+  assert.equal(choose(miss('Long left')), 'fairway');
+});
+
+const tracked: Score = {
+  ...score,
+  shots: [
+    { club: 'Driver', landing: { x: -35, y: 290 } },
+    { club: 'Wedge', landing: { x: 0, y: 384 }, beyondCenter: 38 },
+  ],
+};
+const count = (values: ReturnType<typeof distribution>, dir: Direction) =>
+  values.cells.find((c) => c.direction === dir)!.count;
+
+test('old landings and saved demo estimates appear once in a separate chart, never in accuracy', () => {
+  const pending: Score = {
+    ...tracked,
+    fairway: false,
+    fairwayMiss: 'Left',
+    fairwayReview: 'demo',
+    gir: false,
+    girMiss: 'Long',
+    girReview: 'demo',
+  };
+  const rounds = [reload(record('old', [tracked])), reload(record('new', [pending]))];
+  const before = structuredClone(rounds);
+  const stats = breakdown(rounds);
+  assert.equal(stats.fairway.count + stats.gir.count, 0);
+  assert.equal(stats.patterns.fairway.count + stats.patterns.gir.count, 0);
+  assert.equal(count(stats.demoPatterns.fairway, 'Left'), 2);
+  assert.equal(count(stats.demoPatterns.gir, 'Long'), 2);
+  assert.deepEqual(rounds, before);
+  const corrected = setOutcome(setOutcome(pending, 'fairway', false, 'Right'), 'gir', undefined);
+  const changed = breakdown([reload(correctScore(rounds[1]!, 0, corrected))]);
+  assert.equal(changed.demoPatterns.fairway.count + changed.demoPatterns.gir.count, 0);
+  assert.equal(count(changed.patterns.fairway, 'Right'), 1);
+  assert.equal(changed.patterns.gir.count, 0);
+});
+
+test('the chart respects GPS priority, manual answers, clear flags, penalties and back-nine pars', () => {
+  const drive = {
+    club: 'Driver',
+    yards: 180,
+    errorYards: 5,
+    fairway: 'Right',
+    green: 'Short',
+  } as const;
+  const wedge = { ...drive, club: 'Wedge', green: 'Long' } as const;
+  const both: Score = { ...score, shots: tracked.shots!.slice(0, 1), gpsShots: [drive, wedge] };
+  const back = reload({
+    ...record('back', [both, { ...both, fairway: false }, { ...score, gpsShots: [drive] }]),
+    startHole: 10,
+  });
+  const summary = breakdown([back]);
+  assert.equal(summary.demoPatterns.fairway.count + summary.demoPatterns.gir.count, 0);
+  assert.equal(summary.fairway.count, 1);
+  assert.equal(summary.gir.count, 0);
+  assert.deepEqual(summary.extraGps, { fairway: 1, gir: 2 });
+  assert.equal(summary.patterns.fairway.unknown, 1);
+  assert.equal(count(summary.patterns.fairway, 'Right'), 1);
+  assert.equal(count(summary.patterns.gir, 'Short'), 1);
+  assert.equal(count(summary.patterns.gir, 'Long'), 1);
+  const pending: Score = {
+    ...both,
+    fairway: false,
+    fairwayMiss: 'Right',
+    fairwayReview: 'gps',
+    girReview: 'cleared',
+  };
+  const result = breakdown([
+    reload(
+      record('edited', [
+        pending,
+        { ...both, penalties: 1, gpsShots: [{ ...drive, fairway: undefined, green: 'Hit' }] },
+      ]),
+    ),
+  ]);
+  assert.equal(result.gpsEstimates, 1);
+  assert.equal(result.patterns.fairway.count, 1);
+  assert.deepEqual(result.extraGps, { fairway: 0, gir: 0 });
+  assert.equal(result.patterns.gir.count, 0);
+});
+
+test('close calls, incomplete approaches and ineligible rounds never create estimated misses', () => {
+  const edge = { ...score, shots: [{ club: 'Driver', landing: { x: -15, y: 290 } }] };
+  const full = record('test', [tracked]);
+  const stats = breakdown([
+    record('close', [edge]),
+    { ...full, practice: true },
+    { ...full, id: 'sample-test' },
+    { ...full, card: undefined },
+    { ...active, scores: [tracked] },
+  ]);
+  assert.equal(stats.demoPatterns.fairway.count + stats.demoPatterns.gir.count, 0);
+  assert.equal(stats.patterns.fairway.count + stats.patterns.gir.count, 0);
 });
 
 test('forecast uses personal outcomes only and does not look ahead, infer shots or force a pattern', () => {

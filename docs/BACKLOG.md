@@ -41,6 +41,7 @@
 
 - [x] Switch holes in any order within the selected nine or 18, show running strokes and score to par, retain drafts and return to skipped holes before review.
 - [x] Save the tee and course edition with new rounds. Keep unversioned scores and demo shots on the old layout.
+- [x] Show tracked misses from saved rounds, including older landings. Isolate demo estimates and distinguish unspecified directions from unrecorded results.
 - [x] Capture directional misses, chart the results and add a personal hit-rate estimate and illustrative shot paths.
 - [x] Save clear GPS or development demo fairway and GIR estimates on first score advance, with [optional review](TESTING.md#shot-accuracy) during play and on saved scorecards.
 - [ ] Compare forecasts prospectively against later recorded outcomes. Check sample size, calibration by tee and hole, and improvement over the golfer’s overall rate. Add club and approach distance once measured shots are available.
