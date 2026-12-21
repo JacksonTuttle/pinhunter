@@ -32,6 +32,7 @@
 
 ## Playing tools
 
+- [x] Choose both halves independently at each 27-hole course, including repeats. Keep repeated nines in personal stats and out of handicap estimates.
 - [x] Add estimated hazard crossings, warnings at the landing spot and a manual flag on playable greens.
 - [x] Offer a quick GPS start, reviewed putt-based scores and personal GPS distance ranges alongside saved carries.
 - [x] Save local course corrections with an aerial preview. Add independent backups and additive round transfer.

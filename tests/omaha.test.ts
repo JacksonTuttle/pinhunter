@@ -11,6 +11,9 @@ import {
   isCard,
   layout,
   nineAt,
+  nineLabel,
+  nines,
+  defaultCard,
   routeCard,
   siteIndex,
   teesFor,
@@ -18,6 +21,9 @@ import {
 } from '../src/features/play/yardages.ts';
 import {
   finish,
+  editHole,
+  correctScore,
+  isPersonal,
   jumpToHole,
   moveTo,
   roundLabel,
@@ -30,6 +36,7 @@ import { mapHoles, siteHoles } from '../src/features/terrain/land.ts';
 import { estimateHandicap } from '../src/features/stats/handicap.ts';
 import { teeRating } from '../src/features/stats/teeRatings.ts';
 import { forecast } from '../src/features/play/forecast.ts';
+import { exportBackup, parseBackup } from '../src/services/roundBackup.ts';
 import { decode, initialProgress } from '../src/services/progress.ts';
 
 const date = '2026-12-21T15:00:00Z';
@@ -147,6 +154,140 @@ test('27-hole venues follow the published nine pair and preserve the turn across
   }
   assert.equal(estimateHandicap([completed(sand), completed(sand, 9, 2)], 'Men').unmatched, 2);
   assert.equal(estimateHandicap([completed(links), completed(meadows, 9, 2)], 'Men').unrated, 2);
+});
+
+test('all 27 ordered layouts route each half independently for every tee and both rating sets', () => {
+  let layouts = 0;
+  for (const venue of [stoneCard, indianCard, tiburonCard]) {
+    const names = nines(venue);
+    for (const front of names)
+      for (const back of names) {
+        layouts++;
+        const first = routeCard(venue, front);
+        const last = routeCard(venue, back);
+        const pair = routeCard(venue, front, back);
+        assert.ok(isCard(pair));
+        assert.equal(nineAt(pair, 0), front);
+        assert.equal(nineAt(pair, 9), back);
+        assert.equal(roundLabel(startRound(18, date, pair)), front + ' / ' + back);
+        const map = mapHoles(pair);
+        const canonical = nineAt(first, 9) === back ? first : last;
+        for (const tee of teesFor(venue)) {
+          const card = { ...pair, tee };
+          const holes = holesFor(card);
+          assert.equal(mapHoles(card), map);
+          assert.equal(holesFor({ ...card }), holes);
+          assert.equal(
+            layout(18, card).yards,
+            layout(9, { ...first, tee }).yards + layout(9, { ...last, tee }).yards,
+          );
+          for (let i = 0; i < 18; i++) {
+            const half = i < 9 ? first : last;
+            assert.equal(map[i], mapHoles(half)[i % 9]);
+            assert.equal(holes[i], holesFor({ ...half, tee })[i % 9]);
+            assert.equal(siteIndex(card, i), siteIndex(half, i % 9));
+          }
+          for (const set of ['Men', 'Women'] as const) {
+            const actual = teeRating(card, set);
+            const expected = front === back ? undefined : teeRating({ ...canonical, tee }, set);
+            assert.equal(actual?.course, expected?.course);
+            assert.equal(actual?.slope, expected?.slope);
+            if (actual && expected) {
+              const allocation =
+                canonical === first
+                  ? expected.allocation
+                  : [
+                      ...expected.allocation.slice(9).map((rank) => rank - 1),
+                      ...expected.allocation.slice(0, 9).map((rank) => rank + 1),
+                    ];
+              assert.deepEqual(actual.allocation, allocation);
+            }
+          }
+        }
+      }
+  }
+  assert.equal(layouts, 27);
+});
+
+test('playing one nine twice keeps separate scores, notes, flags and shots and skips the handicap', () => {
+  const card = routeCard(stoneCard, 'Blackstone', 'Blackstone');
+  assert.equal(nineLabel(card, 0), 'Front nine · Blackstone');
+  assert.equal(nineLabel(card, 9), 'Back nine · Blackstone');
+  let active = editHole(startRound(18, date, card), {
+    strokes: 5,
+    gpsShots: [{ club: 'Driver', yards: 228, errorYards: 5, green: 'Short' }],
+  });
+  for (let i = 1; i < 18; i++) active = moveTo(active, i);
+  active = editHole(moveTo(active, 9), { strokes: 3, putts: 1 });
+  const yards = holesFor(card)[0]!.yards;
+  active.flags = { 0: { x: 1, y: yards }, 9: { x: -1, y: yards } };
+  const note = {
+    id: 'turn',
+    kind: 'Green',
+    card,
+    index: 9,
+    spot: { x: 0, y: yards },
+    detail: 'Back edge',
+  };
+  const saved = decode(JSON.stringify({ ...initialProgress, active, courseNotes: [note] }));
+  assert.deepEqual(saved.courseNotes, [note]);
+  const restored = parseBackup(exportBackup(saved)).active!;
+  assert.deepEqual(restored, active);
+  assert.equal(restored.scores[9]!.gpsShots, undefined);
+  const result = finish(restored);
+  assert.equal(result.scores[0]!.gpsShots![0]?.yards, 228);
+  assert.equal(result.scores[0]!.strokes, 5);
+  assert.equal(result.scores[9]!.strokes, 3);
+  assert.ok(isPersonal(result));
+  const edited = correctScore(result, 9, { strokes: 4, putts: 2 });
+  assert.equal(edited.scores[0]!.strokes, 5);
+  assert.equal(edited.scores[9]!.strokes, 4);
+  const existing = [completed(sand, 18, 1), completed(grey, 18, 2), completed(black, 18, 3)];
+  const before = estimateHandicap(existing, 'Men');
+  const after = estimateHandicap([...existing, edited], 'Men');
+  assert.equal(after.unrated, 1);
+  assert.deepEqual(after.recent, before.recent);
+  assert.equal(after.value, before.value);
+  assert.equal(estimateHandicap([completed(black), completed(black, 9, 2)], 'Men').unmatched, 2);
+});
+
+test('custom pairs survive history and backup, preserve older rotations and stay off standalone nines', () => {
+  const reverse = routeCard(stoneCard, 'Blackstone', 'Greystone');
+  const full = completed(reverse, 18);
+  const single = startRound(9, date, reverse);
+  assert.equal(single.card?.backNine, undefined);
+  assert.equal(roundLabel(single), 'Blackstone · 9 holes');
+  const legacy = { ...completed(black, 18, 2), card: black };
+  const oldest = { ...completed(stoneCard, 18, 3), card: stoneCard };
+  const restored = parseBackup(exportBackup({ active: single, rounds: [full, legacy, oldest] }));
+  assert.deepEqual(restored.rounds.map(roundLabel), [
+    'Blackstone / Greystone',
+    'Blackstone / Sandstone',
+    'Sandstone / Greystone',
+  ]);
+  assert.equal(estimateHandicap([full], 'Men').recent[0]?.course, 70.7);
+  assert.equal(mapHoles(restored.rounds[0]?.card)[9], mapHoles(grey)[0]);
+  assert.equal(mapHoles(restored.rounds[1]?.card)[9], mapHoles(sand)[0]);
+  assert.deepEqual(
+    startRound(18, date, stoneCard).card,
+    routeCard(stoneCard, 'Sandstone', 'Greystone'),
+  );
+  for (const card of [
+    { ...defaultCard, backNine: 'Greystone' },
+    { ...links, backNine: 'The Meadows' },
+    { ...stoneCard, backNine: 'Sandstone' },
+    { ...black, backNine: 'Mako' },
+    { ...black, backNine: null },
+  ])
+    assert.equal(isCard(card), false);
+  assert.throws(() =>
+    decode(JSON.stringify({ ...initialProgress, active: { ...single, card: reverse } })),
+  );
+  assert.throws(() =>
+    decode(
+      JSON.stringify({ ...initialProgress, rounds: [{ ...completed(black), card: reverse }] }),
+    ),
+  );
 });
 
 test('Tiburon Green ratings follow the exact nine pair and rating set', () => {

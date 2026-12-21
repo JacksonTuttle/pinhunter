@@ -27,7 +27,7 @@ function checkFields(round: Round, active: boolean) {
     (!active && round.scores.length !== 9 && round.scores.length !== 18)
   )
     throw Error('Invalid round');
-  if (round.card) only(round.card, ['version', 'tee', 'short11', 'routing']);
+  if (round.card) only(round.card, ['version', 'tee', 'short11', 'routing', 'backNine']);
   for (const score of round.scores) {
     only(score, [
       'strokes',

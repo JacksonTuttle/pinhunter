@@ -1,7 +1,7 @@
 import { Alert, Linking, StyleSheet, View } from 'react-native';
 import { Tap, Txt, styles, Options } from '@/ui/components';
 import { ExternalLink } from '@/ui/icons';
-import { colors as c } from '@/ui/theme';
+import { colors as c, space } from '@/ui/theme';
 import {
   type Card,
   type Tee,
@@ -13,6 +13,7 @@ import {
   nines,
   openingNine,
   nineAt,
+  nineLabel,
   routeCard,
   runCard,
 } from './yardages';
@@ -27,15 +28,55 @@ const swatch: Partial<Record<Tee, string>> = {
   Red: '#EE6359',
 };
 
-export function NinePicker({ card, select }: { card: Card; select: (card: Card) => void }) {
+export function NinePicker({
+  card,
+  select,
+  both = false,
+}: {
+  card: Card;
+  select: (card: Card, start: 0 | 9) => void;
+  both?: boolean;
+}) {
   const first = openingNine(card);
   if (!first) return null;
+  const second = both ? nineAt(card, 9) : undefined;
+  const names = nines(card);
+  if (!second)
+    return (
+      <Options
+        options={names}
+        selected={first}
+        onSelect={(name) => select(routeCard(card, name, card.backNine), 0)}
+      />
+    );
   return (
-    <Options
-      options={nines(card)}
-      selected={first}
-      onSelect={(name) => select(routeCard(card, name))}
-    />
+    <>
+      {([0, 9] as const).map((start) => {
+        const label = start === 0 ? 'Front nine' : 'Back nine';
+        const yards = layout(9, card, start === 0 ? 1 : 10).yards;
+        return (
+          <View key={start} style={{ gap: space.xs }}>
+            <View style={[styles.between, { flexWrap: 'wrap' }]}>
+              <Txt variant="strong">{label}</Txt>
+              <Txt variant="caption" color={c.secondary}>
+                {yards.toLocaleString('en-US')} yd
+              </Txt>
+            </View>
+            <Options
+              options={names}
+              selected={start === 0 ? first : second}
+              accessibilityLabel={(name) => label + ', ' + name}
+              onSelect={(name) =>
+                select(
+                  start === 0 ? routeCard(card, name, second) : routeCard(card, first, name),
+                  start,
+                )
+              }
+            />
+          </View>
+        );
+      })}
+    </>
   );
 }
 
@@ -225,7 +266,9 @@ export function YardageGuide({
         .map((start) => (
           <View key={start}>
             {nineAt(card, start + startHole - 1) && (
-              <Txt variant="strong">{nineAt(card, start + startHole - 1)}</Txt>
+              <Txt variant="strong">
+                {count === 18 ? nineLabel(card, start) : nineAt(card, start + startHole - 1)}
+              </Txt>
             )}
             {line('Hole', ['Par', ...tees], true)}
             {columns[0]!.holes

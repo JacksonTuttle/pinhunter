@@ -1,4 +1,4 @@
-import { openingNine, routed, type Card, type Tee } from '../play/yardages.ts';
+import { nineAt, nines, routed, type Card, type Tee } from '../play/yardages.ts';
 
 export const ratingSets = ['Men', 'Women'] as const;
 export type RatingSet = (typeof ratingSets)[number];
@@ -22,7 +22,7 @@ const tiburonOrder = [
   5, 4, 1, 3, 7, 8, 6, 9, 2, 5, 8, 6, 7, 4, 1, 9, 3, 2, 3, 7, 1, 5, 2, 8, 9, 6, 4,
 ];
 
-// An opening nine selects one published combination. Keep only ratings
+// Keys are the first nine in the published order. Keep only ratings
 // that match the hole totals. The men's Green rating including Great White
 // is for a shorter layout.
 const multiNine = {
@@ -200,8 +200,14 @@ export function teeRating(card: Card, set: RatingSet) {
   if (hasPairings(card.version)) {
     const group = multiNine[card.version];
     const pairs: Record<string, Edition['tees']> = group.tees;
-    const first = openingNine(card);
-    const tees = first && pairs[first];
+    const first = nineAt(card, 0),
+      second = nineAt(card, 9);
+    if (!first || !second || first === second) return;
+    // The two nines identify the rating in either order. Stroke allocation
+    // below follows the order actually played, including a reversed pair.
+    const names = nines(card);
+    const published = names[(names.indexOf(first) + 1) % names.length] === second ? first : second;
+    const tees = pairs[published];
     if (!tees) return;
     // Alternate odd and even indexes for the local 18-hole estimate.
     edition = {

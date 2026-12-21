@@ -81,7 +81,9 @@ export function validNote(note: CourseNote) {
   const info = holesFor(note.card)[note.index];
   return (
     !!info &&
-    Object.keys(note.card).every((k) => ['version', 'tee', 'short11', 'routing'].includes(k)) &&
+    Object.keys(note.card).every((k) =>
+      ['version', 'tee', 'short11', 'routing', 'backNine'].includes(k),
+    ) &&
     typeof note.id === 'string' &&
     !!note.id &&
     issues.includes(note.kind) &&

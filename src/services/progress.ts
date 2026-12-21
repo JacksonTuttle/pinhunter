@@ -107,6 +107,7 @@ function validRound(round: Round, length: number) {
     round.scores.length <= length &&
     (round.card === undefined ||
       (isCard(round.card) &&
+        (round.card.backNine === undefined || length === 18) &&
         length <= holesFor(round.card).length &&
         (!round.startHole || !nines(round.card).length))) &&
     round.scores.every((score, i) =>

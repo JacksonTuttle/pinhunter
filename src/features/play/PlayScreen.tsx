@@ -65,13 +65,13 @@ function RoundSetup({ home }: { home: Card }) {
   const { top } = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
   const compact = height < 720;
-  const [stoneLength, setStoneLength] = useState<'9 holes' | '18 holes'>('18 holes');
+  const [namedLength, setNamedLength] = useState<'9 holes' | '18 holes'>('18 holes');
   const { fromHome } = useLocalSearchParams<{ fromHome?: string }>();
   const requested = cards.find((candidate) => candidate.version === fromHome);
   const [selection, select] = useState(() => (requested ? selectCard(requested, home.tee) : home));
   const named = nines(selection).length > 0;
   const justNine = selection.version === runCard.version;
-  const full = named ? !justNine && stoneLength === '18 holes' : format === 'Full 18';
+  const full = named ? !justNine && namedLength === '18 holes' : format === 'Full 18';
   const count = active?.length ?? (full ? 18 : 9);
   const startHole = active ? (active.startHole ?? 1) : !named && format === 'Back 9' ? 10 : 1;
   const opening = active ? courseIndex(active, active.index) : startHole - 1;
@@ -95,6 +95,7 @@ function RoundSetup({ home }: { home: Card }) {
         version: choice.version,
         tee: choice.tee,
         routing: choice.routing,
+        backNine: choice.backNine,
         short11: choice.short11 ? '1' : '0',
       },
     });
@@ -172,17 +173,17 @@ function RoundSetup({ home }: { home: Card }) {
               {!justNine && (
                 <Options
                   options={['9 holes', '18 holes'] as const}
-                  selected={stoneLength}
-                  onSelect={setStoneLength}
+                  selected={namedLength}
+                  onSelect={setNamedLength}
                 />
               )}
-              <Txt variant="strong">
-                {justNine ? 'Choose a nine' : count === 18 ? 'Starting nine' : 'Play 9 holes'}
-              </Txt>
-              <NinePicker card={card} select={select} />
-              {count === 18 && (
-                <Txt variant="caption" color={c.secondary}>
-                  Holes 10–18 · {nineAt(card, 9)}
+              {count === 9 && (
+                <Txt variant="strong">{justNine ? 'Choose a nine' : 'Play 9 holes'}</Txt>
+              )}
+              <NinePicker card={card} select={select} both={count === 18} />
+              {count === 18 && nineAt(card, 0) === nineAt(card, 9) && (
+                <Txt variant="caption" color={c.lightGold} accessibilityLiveRegion="polite">
+                  Playing the same nine twice won’t count toward your handicap estimate.
                 </Txt>
               )}
             </View>

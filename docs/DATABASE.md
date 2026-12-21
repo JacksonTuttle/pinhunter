@@ -48,6 +48,12 @@ Older step checks have no timestamps, so they remain checked without backfilling
 
 The stroke cap is a demo input constraint. The decoder resolves each round’s own [scorecard edition](COURSE_DATA.md) before validating shot bounds. Old records retain their original practice pars and shot limits. Unknown editions, unsupported tees, invalid directions and contradictory answers fail validation. Predictions and projected tracers are derived on demand and never saved as shots. Samples never enter the saved rounds array. Gross score and putting averages exclude the active round and group by hole count.
 
+## Ordered nines
+
+New 18-hole rounds at Stone Creek, Indian Creek and Tiburon save both `card.routing` (front) and `card.backNine` (back). Accept the same nine twice. Validate both against the same venue. Reject a back nine on a single-nine round, a card without an explicit front, Eagle Run or a conventional course. Score slots remain 0–17 and map through the selected order. Round backups and correction notes preserve these fields.
+
+No rewrite is needed for existing rounds. Without `backNine`, the original cyclic order is retained. Older builds cannot reliably interpret custom pairs. Use a compatible build when restoring a newer backup.
+
 ## Manual map information
 
 - Optional `active.flags` maps packed score slots to `{x,y}` demo yards. Validate against the corresponding course hole, selected nine, scorecard length and green polygon. An absent key uses green center. Changing the length on Eagle Hills 11 clears that slot. Finishing omits flags. Scout flags are transient.

@@ -315,7 +315,7 @@ function HoleView({
     <View style={styles.screen}>
       {gps ? (
         <GreenView
-          key={hole.way}
+          key={index}
           base={base}
           setFlag={setFlag}
           round={round}

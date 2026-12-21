@@ -59,6 +59,8 @@ Keep personal results separate from the demo screen. Show no demo badge on perso
 
 Use a course portrait, a single length selection, applicable tees, one Scout row and Plays like on Play. Anchor Start or Resume above the tab bar. Explain foreground location at launch. Development builds ask **Test mode?** on new rounds with GPS primary and test mode secondary. Dismissal preserves setup. Keep score entry on the course. The [shot sheet](previews/quality/gps-shot.png) pairs club and total yards with uncertainty, tentative results and one save action. Keep carry settings distinct.
 
+When playing 18 holes at a 27-hole course, give **Front nine** and **Back nine** their own [three-choice controls](previews/stone-creek-nines.png). Show the yardage for each half and include the half and nine name in the accessible label. Neither row changes the other. Explain the handicap exclusion for a repeated nine before starting, and distinguish both halves on the scorecard. Keep one selector for a nine-hole round.
+
 Use [draft navigation](../src/ui/useDraft.tsx) for profile and bag edits. Keep invalid input visible through retry, provide Done on iOS numeric keyboards and ask before leaving unsaved work. Render [friend activity](previews/quality/friend-activity.png) only when relevant, with text for the status and a link to manage sharing.
 
 ## Events and friends

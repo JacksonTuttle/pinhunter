@@ -6,15 +6,7 @@ import indianMap from '../../../assets/course/indian-creek.json' with { type: 'j
 import tiburonMap from '../../../assets/course/tiburon.json' with { type: 'json' };
 import stoneMap from '../../../assets/course/stone-creek.json' with { type: 'json' };
 import runMap from '../../../assets/course/eagle-run.json' with { type: 'json' };
-import {
-  courses,
-  cards,
-  nines,
-  routed,
-  openingNine,
-  type Nine,
-  type Card,
-} from '../play/yardages.ts';
+import { courses, nines, createRouteLookup, type Card } from '../play/yardages.ts';
 import { outlines } from '../courses/outlines.ts';
 import { decodeHeights, routeLines, type MapPack } from './mapPack.ts';
 import { courseRelief } from './courseRelief.ts';
@@ -231,15 +223,10 @@ const layouts = {
   'ashland-2026': ashlandHoles,
 } satisfies Record<Card['version'], typeof holes>;
 export const siteHoles = (card: Card) => layouts[card.version];
-const byNine = new Map<Nine, readonly MappedHole[]>();
-for (const card of cards)
-  for (const routing of nines(card))
-    byNine.set(routing, routed({ ...card, routing }, siteHoles(card)));
+const routeMap = createRouteLookup<MappedHole>();
 
 export function mapHoles(card?: Card) {
-  if (!card) return holes;
-  const first = openingNine(card);
-  return first ? byNine.get(first)! : siteHoles(card);
+  return card ? routeMap(card, siteHoles(card)) : holes;
 }
 export type MappedHole = (typeof holes)[number] & { mappedCenter?: Ground };
 

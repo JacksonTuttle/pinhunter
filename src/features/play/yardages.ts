@@ -134,6 +134,8 @@ export type Nine =
   | (typeof tiburonNines)[number];
 export interface Card {
   readonly routing?: Nine;
+  /** Explicit holes 10–18 at a 27-hole venue. Older cards use the next nine. */
+  readonly backNine?: Nine;
   readonly version: keyof typeof courses;
   readonly tee: Tee;
   readonly short11: boolean;
@@ -188,9 +190,13 @@ export function openingNine(card: Card) {
   return card.routing ?? nines(card)[0];
 }
 
-export function routeCard(card: Card, name?: string): Card {
-  const routing = nines(card).find((nine) => nine === name);
-  return routing ? { ...card, routing } : card;
+export function routeCard(card: Card, name?: string, back?: string): Card {
+  const names = nines(card);
+  const routing = names.find((nine) => nine === name);
+  if (!routing) return card;
+  const backNine = names.length === 3 ? names.find((nine) => nine === back) : undefined;
+  const { version, tee, short11 } = card;
+  return { version, tee, short11, routing, ...(backNine ? { backNine } : {}) };
 }
 
 export function venueLabel(card: Card) {
@@ -201,9 +207,13 @@ export function venueLabel(card: Card) {
 
 export function nineAt(card: Card | undefined, index: number) {
   if (!card) return undefined;
+  if (index < 0 || index >= 18) return undefined;
+  const first = openingNine(card);
+  if (!first || index < 9) return first;
   const names = nines(card);
-  if (index < 0 || index >= (card.version === runCard.version ? 9 : 18)) return undefined;
-  return names.length ? names[Math.floor(siteIndex(card, index) / 9)] : undefined;
+  if (names.length !== 3) return undefined;
+  // Preserve the original cyclic route on saved rounds and old Scout links.
+  return card.backNine ?? names[(names.indexOf(first) + 1) % names.length];
 }
 
 export function routingLabel(card: Card | undefined, count: number) {
@@ -213,13 +223,15 @@ export function routingLabel(card: Card | undefined, count: number) {
 }
 
 export function nineLabel(card: Card | undefined, index: number) {
-  return nineAt(card, index) ?? (index < 9 ? 'Front nine' : 'Back nine');
+  const half = index < 9 ? 'Front nine' : 'Back nine';
+  const name = nineAt(card, index);
+  if (!name) return half;
+  return nineAt(card, 0) === nineAt(card, 9) ? half + ' · ' + name : name;
 }
 
 export function siteIndex(card: Card, index: number) {
-  const names = nines(card);
-  if (!names.length) return index;
-  return (names.indexOf(openingNine(card)!) * 9 + index) % (9 * names.length);
+  const name = nineAt(card, index);
+  return name ? nines(card).indexOf(name) * 9 + (index % 9) : index;
 }
 
 export function routed<T>(card: Card, rows: readonly T[]) {
@@ -227,6 +239,29 @@ export function routed<T>(card: Card, rows: readonly T[]) {
   const count = card.version === runCard.version ? 9 : 18;
   return Array.from({ length: count }, (_, i) => rows[siteIndex(card, i)]!);
 }
+
+// Map and tee tables are immutable. Keep a stable slice per source and ordered
+// pair so a render or tee change doesn't reset the map.
+export function createRouteLookup<T>() {
+  const cache = new WeakMap<readonly T[], Map<string, readonly T[]>>();
+  return (card: Card, rows: readonly T[]) => {
+    const front = openingNine(card);
+    if (!front) return rows;
+    const key = front + '/' + (nineAt(card, 9) ?? '');
+    let layouts = cache.get(rows);
+    if (!layouts) {
+      layouts = new Map();
+      cache.set(rows, layouts);
+    }
+    let ordered = layouts.get(key);
+    if (!ordered) {
+      ordered = routed(card, rows);
+      layouts.set(key, ordered);
+    }
+    return ordered;
+  };
+}
+
 export function teesFor(card: Card): readonly Tee[] {
   return courses[card.version].tees;
 }
@@ -248,6 +283,10 @@ export function isCard(value: unknown): value is Card {
   return (
     !!base &&
     (!('routing' in value) || nines(base).some((name) => name === value.routing)) &&
+    (!('backNine' in value) ||
+      ('routing' in value &&
+        nines(base).length === 3 &&
+        nines(base).some((name) => name === value.backNine))) &&
     teesFor(base).some((t) => t === value.tee) &&
     typeof value.short11 === 'boolean' &&
     (!value.short11 || base.version === defaultCard.version)
@@ -618,24 +657,15 @@ const practice: readonly Hole[] = (
   ] satisfies [number, number][]
 ).map(([par, yards]): Hole => ({ par, yards }));
 
-const byNine = new Map<Nine, Map<Tee, readonly Hole[]>>();
-for (const card of cards) {
-  for (const routing of nines(card)) {
-    const ordered = new Map<Tee, readonly Hole[]>();
-    for (const [tee, rows] of published[card.version])
-      ordered.set(tee, routed({ ...card, routing }, rows));
-    byNine.set(routing, ordered);
-  }
-}
+const routeHoles = createRouteLookup<Hole>();
 
 export function holesFor(card: Card | undefined): readonly Hole[] {
   if (!card) return practice;
   const table =
     card.short11 && card.version === defaultCard.version ? short : published[card.version];
-  const first = openingNine(card);
-  const layout = (first ? byNine.get(first) : table)?.get(card.tee);
+  const layout = table.get(card.tee);
   if (!layout) throw new Error('Tee unavailable at this course');
-  return layout;
+  return routeHoles(card, layout);
 }
 
 export function layout(count: number, card: Card | undefined, startHole: 1 | 10 = 1) {

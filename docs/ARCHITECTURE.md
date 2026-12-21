@@ -2,7 +2,7 @@
 
 ## Named nines
 
-A venue has one catalog entry, versioned card and terrain pack. For multi-nine properties, the optional starting nine selects an ordered slice of the physical holes. `siteIndex` maps the round index into that pack for both published lengths and map routes. Same-hole forecasts compare physical holes across rotations. The local handicap estimator checks the full pairing by starting nine, tee and rating set. A nine can qualify as the second half of a rated combination even if its own starting combination has no rating. Offline asset builders use `siteHoles` so every route contributes to relief and tree clearance even when the default card omits a nine.
+A venue has one catalog entry, versioned card and terrain pack. At 27-hole venues, resolve each half through `nineAt`. Older cards retain the original rotation. `siteIndex` maps each round slot to its physical hole. `createRouteLookup` caches yardages and maps by source table and ordered pair. Score slots, manual flags and in-progress GPS tracking stay distinct even on a repeated nine. Same-hole forecasts compare physical holes. The local handicap estimator looks up a pair of distinct nines by its published order, tee and rating set, then allocates strokes in the actual playing order. A nine can qualify as the second half of a rated combination even if its own starting combination has no rating. Offline asset builders use `siteHoles` so every route contributes to relief and tree clearance even when the default card omits a nine.
 
 ## Runtime
 

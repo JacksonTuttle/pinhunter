@@ -100,7 +100,8 @@ export function HandicapRow() {
               </Txt>
             )}
             <Txt color={c.secondary}>
-              PinHunter pairs two nines from the same tees when they form a rated 18-hole course.
+              PinHunter pairs two different nines from the same tees when they form a rated 18-hole
+              course. Playing the same nine twice is excluded.
             </Txt>
             {result && result.unmatched > 0 && (
               <Txt>

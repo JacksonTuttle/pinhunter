@@ -189,7 +189,9 @@ export function Options<T extends string | number>({
   selected,
   onSelect,
   label = String,
+  accessibilityLabel,
 }: {
+  accessibilityLabel?: (value: T) => string;
   options: readonly T[];
   selected: T;
   onSelect: (value: T) => void;
@@ -204,6 +206,8 @@ export function Options<T extends string | number>({
         return (
           <Tap
             key={value}
+            accessibilityLabel={accessibilityLabel?.(value)}
+            aria-pressed={Platform.OS === 'web' ? active : undefined}
             haptic={!active}
             onPress={() => onSelect(value)}
             accessibilityState={{ selected: active }}

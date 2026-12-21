@@ -32,8 +32,9 @@ function leave() {
   else router.replace('/play');
 }
 export default function Scout() {
-  const { preview, hole, version, tee, short11, routing } = useLocalSearchParams<{
+  const { preview, hole, version, tee, short11, routing, backNine } = useLocalSearchParams<{
     routing?: string;
+    backNine?: string;
     preview?: string;
     hole?: string;
     version?: string;
@@ -54,7 +55,7 @@ export default function Scout() {
         <Button label="Go to Play" onPress={() => router.replace('/play')} />
       </Screen>
     );
-  const card = routeCard(selectCard(base ?? defaultCard, tee), routing);
+  const card = routeCard(selectCard(base ?? defaultCard, tee), routing, backNine);
   const initialHole = Number(hole);
   return (
     <PublishedScout
@@ -182,9 +183,10 @@ function PublishedScout({ initialCard, initialHole }: { initialCard: Card; initi
         <Sheet title="Scout a hole" close={() => setSelect(false)}>
           <NinePicker
             card={card}
-            select={(next) => {
+            both
+            select={(next, start) => {
               setCard(next);
-              setIndex(0);
+              setIndex(start);
             }}
           />
           <TeePicker card={card} select={setCard} />
