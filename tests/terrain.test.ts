@@ -30,6 +30,7 @@ import {
   cameraFrame,
   flight,
   flyover,
+  greenRelief,
   overview,
   preset,
   transition,
@@ -178,6 +179,22 @@ test('overview fits doglegs and terrain picking recovers points on all 18 holes'
         assert.ok(hit && separation(hit, p) < 0.15);
       }
     }
+});
+
+test('green contours follow the close camera and stay off on coarse terrain', () => {
+  for (const card of cards) {
+    for (const hole of mapHoles(card)) {
+      const green = preset(hole, 'Green');
+      assert.equal(greenRelief(green, hole), 1);
+      assert.equal(greenRelief({ ...green, range: 150 }, hole), 0);
+      assert.equal(greenRelief({ ...green, focus: hole.tee }, hole), 0);
+      assert.equal(greenRelief({ ...green, range: 102.5 }, hole), 0.5);
+      assert.equal(greenRelief(preset(hole, 'Player', hole.pin), hole), 0);
+      assert.equal(greenRelief(green, { ...hole, green: undefined }), 0);
+      assert.equal(greenRelief(green, { ...hole, land: { ...hole.land, detail: undefined } }), 0);
+      for (const p of hole.boundary) assert.ok(separation(p, hole.pin) < 25);
+    }
+  }
 });
 
 test('Player keeps the ball visible and the eye above the tee on all published holes', () => {
@@ -485,7 +502,7 @@ for (const card of cards)
       if (tag >= 0) continue;
       materials.add(Math.floor(-tag));
       if (tag === -2) {
-        const y = land.heightAt({ x: vertices[i]!, z: vertices[i + 2]! });
+        const y = land.displayHeightAt({ x: vertices[i]!, z: vertices[i + 2]! });
         assert.ok(Math.abs(vertices[i + 1]! - y - 0.12) < 0.005);
       }
     }

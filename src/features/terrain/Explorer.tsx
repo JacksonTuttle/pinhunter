@@ -38,10 +38,19 @@ import {
   type Point,
   type RoundViewport,
 } from '../play/geometry';
-import { type MappedHole, earthUrl, separation, toGround, toDemo, type Ground } from './land';
+import {
+  type MappedHole,
+  earthUrl,
+  separation,
+  terrainScale,
+  toGround,
+  toDemo,
+  type Ground,
+} from './land';
 import {
   bounded,
   cameraFrame,
+  greenRelief,
   overview,
   degrees,
   preset,
@@ -276,7 +285,7 @@ function MapView({
     if (play) {
       if (hitsTarget({ x: locationX, y: locationY })) {
         e.preventDefault();
-        play.inspectTarget();
+        tapRing();
         return;
       }
     }
@@ -286,7 +295,7 @@ function MapView({
       if (separation(mark, p) > 0.01) feedback();
       setMark(p);
     } else if (play) {
-      // A repeat green tap can open a sheet under the pending web click.
+      // Consume the gesture before any controls under the tap can receive a click.
       e.preventDefault();
       play.tapMap(toDemo(hole, p, play.yards, play.beyond));
     } else {
@@ -311,6 +320,11 @@ function MapView({
   const aim = play && toGround(hole, play.target, play.yards);
   const pin = (flat ? aerial : frame).project(hole.pin);
   const selectGreen = play?.selectGreen;
+  const contours = flat ? 0 : greenRelief(cam, hole);
+  function tapRing() {
+    if (selectGreen && aim && separation(aim, hole.pin) < 0.01) return selectGreen();
+    play?.inspectTarget();
+  }
   function hitsTarget(tap: Point) {
     const goal = aim && frame.project(aim);
     return (
@@ -379,7 +393,7 @@ function MapView({
       {flat ? (
         <OverheadPhoto frame={aerial} land={hole.land} />
       ) : (
-        <Surface pin={hole.pin} frame={frame} onFail={unavailable} />
+        <Surface pin={hole.pin} frame={frame} contours={contours} onFail={unavailable} />
       )}
       <RouteOverlay
         flat={flat}
@@ -435,8 +449,7 @@ function MapView({
             stopAnimation();
             if (!play) return setShowPin(true);
             const tap = localTap(e);
-            if (tap && hitsTarget({ x: pin.x - 20 + tap.x, y: pin.y - 39 + tap.y }))
-              play.inspectTarget();
+            if (tap && hitsTarget({ x: pin.x - 20 + tap.x, y: pin.y - 39 + tap.y })) tapRing();
             else if (selectGreen) selectGreen();
             else play.inspectPin();
           }}
@@ -506,6 +519,21 @@ function MapView({
         }}
         pointerEvents="box-none"
       >
+        {contours > 0.5 && !compact && !flying && (
+          <Txt
+            variant="caption"
+            style={{
+              textAlign: 'center',
+              textShadowColor: c.navy,
+              textShadowRadius: 3,
+              textShadowOffset: { width: 0, height: 1 },
+            }}
+            maxFontSizeMultiplier={1.25}
+            accessibilityLabel="Estimated green contours. Lighter areas are higher. Lines are about one foot apart in elevation."
+          >
+            Lighter is higher · ≈1 ft contours
+          </Txt>
+        )}
         <View style={[styles.row, { gap: width < 390 ? 5 : space.sm }]}>
           {!sideInfo && infoButton}
           {!flat && (
@@ -645,7 +673,9 @@ function MapView({
           <Txt>
             {!flat && `${cameraHelp} Tap the eye for Player view behind the ball. `}
             {play
-              ? 'Tap the ground to aim. Drag to look around without moving your target. Tap the ring for landing distances or the flag for the green.'
+              ? selectGreen
+                ? 'Tap the flag or green to aim at center. Tap the yardage below the map for distances.'
+                : 'Tap the ground to aim. Drag to look around without moving your target. Tap the ring for landing distances or the flag for the green.'
               : mark
                 ? 'Tap the ground to move your target.'
                 : 'Tap the ground to place your golfer.'}
@@ -684,6 +714,12 @@ function MapView({
           <GolferStyle />
           <View style={styles.line} />
           <Txt variant="strong">About this map</Txt>
+          <Txt variant="caption" color={c.secondary}>
+            3D shows slopes at {terrainScale}×. Elevation readings use the original terrain.
+            {hole.land.detail &&
+              hole.green &&
+              ' In Green view, lighter areas are higher. Lines show about one foot of elevation change. These estimates are too coarse to read a putt.'}
+          </Txt>
           <Txt variant="caption" color={c.secondary}>
             The flag marks the mapped center even behind a hill. Bunker depth and grass height are
             illustrative. Rough and tall grass are estimated from mapped features and aerial photos.

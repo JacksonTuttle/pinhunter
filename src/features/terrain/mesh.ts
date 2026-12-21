@@ -16,7 +16,7 @@ export function scenery(land: typeof eagle) {
 
 // One draw call for ground, water, estimated roofs and vegetation.
 export function terrain(land = eagle) {
-  const { area, gridSize, heightAt, cells, steps, detail, surfaceAt } = land;
+  const { area, gridSize, displayHeightAt: heightAt, cells, steps, detail, surfaceAt } = land;
   const { turf } = land;
   const hasGrass =
     turf && (turf.fringe.length || turf.long.length || turf.fairway.length || turf.short.length);
@@ -85,7 +85,7 @@ export function terrain(land = eagle) {
         v = j / (n - 1),
         x = u * area.width,
         z = v * area.depth;
-      // Oblique light brings out banks and hills without rescaling the ground.
+      // Use the displayed slope for the same oblique lighting as the fine mesh.
       const dx = heightAt({ x: x + 5, z }) - heightAt({ x: x - 5, z });
       const dz = heightAt({ x, z: z + 5 }) - heightAt({ x, z: z - 5 });
       const k = j * n + i;

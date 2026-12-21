@@ -33,9 +33,11 @@ class GraphicsBoundary extends Component<
 export function Surface({
   frame,
   pin,
+  contours = 0,
   onFail,
 }: {
   pin?: Ground;
+  contours?: number;
   frame: Frame;
   onFail: () => void;
 }) {
@@ -67,14 +69,14 @@ export function Surface({
   }, [ready, onFail]);
   const draw = useEffectEvent(() => {
     try {
-      renderer.current?.draw(frame, pin);
+      renderer.current?.draw(frame, pin, contours);
     } catch {
       onFail();
     }
   });
   useLayoutEffect(() => {
     if (ready) draw();
-  }, [frame, ready, pin]);
+  }, [frame, ready, pin, contours]);
   // On iOS the GL drawable can finish resizing after the React layout pass.
   // Redraw with the latest camera after a window size change.
   useEffect(() => {

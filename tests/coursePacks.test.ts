@@ -179,7 +179,7 @@ test('green anchors survive 360° orbits and pitch changes, including Eagle Hill
     for (const h of mapHoles(card)) {
       const pose = preset(h, 'Green');
       for (let n = 0; n < 12; n++)
-        for (const tilt of [24, 55, 86]) {
+        for (const tilt of [18, 24, 55, 86]) {
           const frame = cameraFrame(
             { ...pose, yaw: pose.yaw + n * 30 * degrees, pitch: tilt * degrees },
             393,

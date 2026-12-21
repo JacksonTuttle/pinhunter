@@ -95,11 +95,11 @@ export function targetOnGreen(hole: MappedHole | undefined, target: Point, yards
   return greenEdges(point, hole.pin, hole.boundary, hole.bearing)?.onGreen ?? false;
 }
 
-// On a par 5 the second shot starts as a layup. A tap on the putting
-// surface or flag can replace it. A second flag tap goes back to inspection.
-export function greenTapAction(par: number, completed: number, target: Point, yards: number) {
-  if (par !== 5 || completed !== 1) return 'place';
-  return target.x === 0 && target.y === yards ? 'inspect' : 'center';
+// After the tee shot the flag is an aiming control, even on a par 4
+// where the default approach already targets center. Keep repeats silent.
+export function greenTapAction(completed: number, target: Point, yards: number) {
+  if (completed === 0) return 'inspect';
+  return target.x === 0 && target.y === yards ? 'hold' : 'center';
 }
 
 // The simulated ball uses scorecard yards. Borrow only the green's depth along

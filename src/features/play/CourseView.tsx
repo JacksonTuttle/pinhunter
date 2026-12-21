@@ -97,6 +97,7 @@ function HoleMap({
   const labelX = putLeft ? aim.x - 103 : aim.x + 28;
   const nearPin = distance(aim, end) < 85;
   const tapFlag = selectGreen ?? inspectPin;
+  const tapRing = selectGreen && distance(target, pin) === 0 ? selectGreen : inspectTarget;
   return (
     <>
       <OverheadPhoto frame={transform.frame} land={hole.land} />
@@ -177,7 +178,7 @@ function HoleMap({
         onPress={({ nativeEvent: e }) => {
           const tap = localTap(e);
           if (!tap) return;
-          if (rx && inLandingZone(tap, aim, rx, rx * 0.55)) inspectTarget();
+          if (rx && inLandingZone(tap, aim, rx, rx * 0.55)) tapRing();
           else tapMap(transform.unproject(tap));
         }}
       />
@@ -277,7 +278,7 @@ function HoleMap({
             y: handleTop + e.nativeEvent.locationY,
           };
           if (prefersFlag(tap, end, aim)) tapFlag();
-          else inspectTarget();
+          else tapRing();
         }}
         accessible
         accessibilityRole="adjustable"

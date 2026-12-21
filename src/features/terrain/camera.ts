@@ -19,6 +19,8 @@ export interface Camera {
   // Blend the anchored eye into an ordinary orbit during camera transitions.
   player?: number;
   lens?: number;
+  headerLift?: number;
+  greenOrbit?: number;
   focus: Ground;
   yaw: number;
   pitch: number;
@@ -83,9 +85,15 @@ function clearRidge(camera: Camera, from: Ground, hole: MappedHole, aim: Ground)
       return hit && separation(hit, point) < 0.5;
     });
     if (clear) break;
-    next = { ...next, range: next.range * 1.14 };
+    // On steep holes, backing away at the same angle can leave the
+    // approach hidden even from beyond the tee. Look over the ridge.
+    next = {
+      ...next,
+      range: next.range * 1.14,
+      pitch: next.pitch + (next.range > 120 ? 2 * degrees : 0),
+    };
   }
-  return { ...next, golfer: from };
+  return { ...next, golfer: from, headerLift: next.pitch > camera.pitch ? 1 : undefined };
 }
 export function preset(h: MappedHole, stop: Stop, ball: Ground = h.tee, target = h.pin): Camera {
   const length = separation(h.tee, h.pin);
@@ -97,7 +105,8 @@ export function preset(h: MappedHole, stop: Stop, ball: Ground = h.tee, target =
   }
   if (stop === 'Hole')
     return { ...base, focus: interpolate(h.tee, h.pin, 0.34), range: length * 0.86 };
-  if (stop === 'Green') return { ...base, focus: h.pin, range: 75, pitch: 55 * degrees };
+  if (stop === 'Green')
+    return { ...base, focus: h.pin, range: 75, pitch: 55 * degrees, greenOrbit: 1 };
   if (stop === 'Ball') {
     const remaining = separation(ball, h.pin);
     const range = clamp(remaining * 0.78, 35, 102);
@@ -151,6 +160,19 @@ export function overview(h: MappedHole, width: number, height: number, top: numb
   return camera;
 }
 
+// Reveal the mapped green only when it occupies a useful part of the view.
+// Preview grids are too coarse for green contours.
+export function greenRelief(camera: Camera, hole: MappedHole) {
+  if (!hole.green || !hole.land.detail || camera.player === 1) return 0;
+  const near = clamp((125 - camera.range) / 45, 0, 1);
+  const centered = clamp((42 - separation(camera.focus, hole.pin)) / 22, 0, 1);
+  return near * centered * clamp((camera.pitch / degrees - 18) / 14, 0, 1);
+}
+
+function liftFor(camera: Camera) {
+  return camera.headerLift ?? clamp((34 - camera.pitch / degrees) / 12, 0, 1);
+}
+
 function lensFor(camera: Camera) {
   return camera.player === 1 ? camera.range / playerRange : (camera.lens ?? 1);
 }
@@ -163,6 +185,8 @@ export function transition(a: Camera, b: Camera, t: number): Camera {
     golfer: a.golfer && b.golfer ? interpolate(a.golfer, b.golfer, t) : (a.golfer ?? b.golfer),
     player: mix(a.player ?? 0, b.player ?? 0, t),
     lens: mix(lensFor(a), lensFor(b), t),
+    headerLift: mix(liftFor(a), liftFor(b), t),
+    greenOrbit: mix(a.greenOrbit ?? 0, b.greenOrbit ?? 0, t),
     focus: interpolate(a.focus, b.focus, t),
     yaw: a.yaw + Math.atan2(Math.sin(turn), Math.cos(turn)) * t,
     pitch: mix(a.pitch, b.pitch, t),
@@ -236,7 +260,21 @@ export function cameraFrame(
     sz = Math.cos(yaw);
   let x = f.x + sideX - reach * sx;
   let z = f.z + sideZ + reach * sz;
-  const orbitHeight = ground + Math.sin(pitch) * range;
+  let orbitHeight = ground + Math.sin(pitch) * range;
+  // A steep bank behind the green can cross the sightline as the golfer
+  // orbits. Raise only the close orbit, keeping its focus fixed on the turf.
+  const clearanceWeight = (c.greenOrbit ?? 0) * clamp((45 - pitch / degrees) / 12, 0, 1);
+  if (clearanceWeight) {
+    let clearHeight = orbitHeight;
+    // At the Green preset this is just over a metre between samples.
+    const samples = 64;
+    for (let i = 1; i <= samples; i++) {
+      const t = i / samples;
+      const bank = heightAt({ x: mix(f.x, x, t), z: mix(f.z, z, t) });
+      clearHeight = Math.max(clearHeight, ground + (bank - ground) / t + eyeHeight);
+    }
+    orbitHeight = mix(orbitHeight, clearHeight, clearanceWeight);
+  }
   let y = orbitHeight;
   let lens = lensFor(c);
   if (player) {
@@ -252,7 +290,7 @@ export function cameraFrame(
     y = Math.max(standing, mix(orbitHeight, standing, player));
     // Leave room for the toolbar below the ball on downhill lies.
     const slope = Math.atan2(standing - ground, reach) - playerPitch;
-    lens *= mix(1, clamp(Math.tan(slope) / 0.215, 1, 1.8), player);
+    lens *= mix(1, clamp(Math.tan(slope) / 0.215, 1, 2.2), player);
   }
   const eye = vec3.fromValues(x, y, z);
   const look = player ? y - reach * Math.tan(pitch) : ground;
@@ -269,7 +307,8 @@ export function cameraFrame(
   // Leave space below the header at the lower tee and ball angles. Put the
   // offset in the matrix so rendering, picking and the flag always agree.
   const lowAngle = clamp((34 - pitch / degrees) / 12, 0, 1);
-  projection[9] = (1 - player) * lowAngle * 2 * clamp((top + 89) / height - 0.155, 0, 0.1);
+  const headerLift = liftFor(c);
+  projection[9] = (1 - player) * headerLift * 2 * clamp((top + 89) / height - 0.155, 0, 0.1);
   // Extend the frustum below the shot, keeping screen coordinates above
   // the score panel identical for the GPU, overlays and touch rays.
   const fraction = height / canvasHeight;

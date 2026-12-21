@@ -105,3 +105,7 @@ Use local elevation data and the [National Weather Service API](https://www.weat
 ## 022 · Let players review shot accuracy after advancing
 
 Save eligible estimates once, when the player first submits the hole score. Keep the source with each estimate so the golfer can correct either result independently during play or later. Repeated visits never count as confirmation. This extends decision 018 while keeping automatic demo estimates out of personal statistics. Count GPS estimates with a visible disclosure and wait for a confirmed miss before recommending practice.
+
+## 023 · Make course relief readable at phone size
+
+Use a 1.5× vertical scale for the 3D terrain. Keep tree, building and bunker dimensions separate and scale the ground beneath them. Project markers and resolve taps on the displayed surface. Leave the source elevations unchanged for all readings. Limit green contours to close views on the nine refined courses. A smooth color change and approximate one-foot intervals convey the broad slope. The source grid cannot support putting advice.

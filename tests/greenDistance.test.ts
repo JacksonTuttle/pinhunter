@@ -75,22 +75,20 @@ test('landing inspection follows the mapped target, including lateral misses and
   }
 });
 
-test('a par 5 second shot can switch from layup to center and inspect it on the next tap', () => {
+test('approach taps select center from a layup and stay there without opening a sheet', () => {
   const hole = mapHoles()[10]!;
   const pin = { x: 0, y: 529 };
   const drive = { x: 0, y: 290 };
   const layup = defaultTarget(drive, pin, 240, 5, 1);
   assert.equal(targetOnGreen(hole, layup, pin.y), false);
   assert.equal(targetOnGreen(hole, { x: 1, y: 528 }, pin.y), true);
-  assert.equal(greenTapAction(5, 1, layup, pin.y), 'center');
   assert.equal(shotDistances(drive, pin, pin).shot, 239);
-  assert.equal(greenTapAction(5, 1, pin, pin.y), 'inspect');
-  assert.equal(greenTapAction(5, 1, { x: 4, y: pin.y }, pin.y), 'center');
-  for (const par of [3, 4, 5]) {
-    for (const completed of [0, 1, 2, 3]) {
-      if (par !== 5 || completed !== 1)
-        assert.equal(greenTapAction(par, completed, layup, pin.y), 'place');
-    }
+  assert.equal(greenTapAction(0, layup, pin.y), 'inspect');
+  assert.equal(greenTapAction(0, pin, pin.y), 'inspect');
+  for (const completed of [1, 2, 3]) {
+    assert.equal(greenTapAction(completed, layup, pin.y), 'center');
+    assert.equal(greenTapAction(completed, { x: 4, y: pin.y }, pin.y), 'center');
+    assert.equal(greenTapAction(completed, pin, pin.y), 'hold');
   }
 });
 

@@ -206,18 +206,19 @@ function HoleView({
     if (selection && selection.yards !== null) setSelection(null);
   }
   const inspectPin = () => setMenu('pin');
-  const greenAction = greenTapAction(par, completedShots, target, yards);
+  const greenAction = greenTapAction(completedShots, target, yards);
   const selectGreen =
-    greenAction === 'center'
-      ? () => {
+    greenAction === 'inspect'
+      ? undefined
+      : () => {
+          if (greenAction === 'hold') return;
           feedback();
           aim(pin);
-        }
-      : undefined;
+        };
   // Only snap deliberate taps. Dragging and five-yard adjustments stay precise.
   function tapMap(point: Point) {
-    if (greenAction !== 'place' && targetOnGreen(round.card ? hole : undefined, point, yards))
-      return (selectGreen ?? inspectPin)();
+    if (selectGreen && targetOnGreen(round.card ? hole : undefined, point, yards))
+      return selectGreen();
     if (distance(point, target) > 0.01) feedback();
     aim(point);
   }
@@ -693,7 +694,7 @@ function HoleView({
         <Sheet title="Map yardages" close={close}>
           <Txt>
             {selectGreen
-              ? 'Going for it in two? Tap the green or flag to aim at center. Tap again for yardages.'
+              ? 'Tap the green or flag to aim at center. Tap the yardage below the map for distances.'
               : 'Tap the flag for front, center and back.'}{' '}
             The flag marks the mapped center. Check the daily pin on the course.
           </Txt>

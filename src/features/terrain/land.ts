@@ -22,6 +22,9 @@ export interface Ground {
   x: number;
   z: number;
 }
+// Raise only the terrain in the 3D scene. Elevations and playing distances use
+// unscaled heightAt, and objects such as trees and bunker lips keep their size.
+export const terrainScale = 1.5;
 const eagleBounds = {
   west: -96.0085,
   north: 41.1645,
@@ -91,18 +94,20 @@ export function groundSurface(
     return f + g <= 1 ? a + f * (b - a) + g * (c - a) : d + (1 - f) * (c - d) + (1 - g) * (b - d);
   }
   const preview = scenery && 'photo' in scenery ? scenery : undefined;
-  const grass = playingSurface(id, area, edge, heightAt);
+  const displayHeightAt = (p: Ground) => heightAt(p) * terrainScale;
+  const grass = playingSurface(id, area, edge, displayHeightAt);
   const detail = courseRelief(id, area, edge);
   return {
     area,
     gridSize,
     heightAt,
+    displayHeightAt,
     scenery,
     preview,
     ...grass,
     detail,
     surfaceAt: detail
-      ? (point: Ground) => grass.surfaceAt(point) + detail.offset(point)
+      ? (point: Ground) => grass.surfaceAt(point) + detail.offset(point) * terrainScale
       : grass.surfaceAt,
   };
 }

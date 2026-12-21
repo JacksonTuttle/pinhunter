@@ -13,7 +13,7 @@ import { useCameraGestures } from '../terrain/useCameraGestures';
 import { MapSteps } from '../terrain/MapSteps';
 import { bounded, cameraFrame, degrees, type Camera } from '../terrain/camera';
 import { mapYards } from '../terrain/measure';
-import { separation, type Land, type Ground } from '../terrain/land';
+import { separation, terrainScale, type Land, type Ground } from '../terrain/land';
 
 export function CourseOverview({ land, top }: { land: Land; top: number }) {
   const { width: east, depth: south } = land.area;
@@ -231,7 +231,12 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
       </View>
       <View style={[s.gutter, { gap: space.sm }]}>
         <Txt variant="caption" color={c.secondary}>
-          {flat ? 'Drag to pan. Pinch to zoom.' : cameraHelp}
+          {flat
+            ? 'Drag to pan. Pinch to zoom.'
+            : cameraHelp +
+              ' 3D shows slopes at ' +
+              terrainScale +
+              '×. Elevation readings stay unscaled.'}
         </Txt>
         <Txt variant="caption" color={c.secondary}>
           {land.preview && !land.preview.naip ? 'USGS imagery' : 'USDA NAIP'} · USGS terrain · ©

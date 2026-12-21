@@ -3,7 +3,14 @@ import assert from 'node:assert/strict';
 import { catalog } from '../src/features/courses/catalog.ts';
 import { cards } from '../src/features/play/yardages.ts';
 import { cameraFrame, degrees } from '../src/features/terrain/camera.ts';
-import { groundSurface, mapHoles, separation, type Ground } from '../src/features/terrain/land.ts';
+import {
+  groundSurface,
+  mapHoles,
+  separation,
+  terrainScale,
+  type Ground,
+} from '../src/features/terrain/land.ts';
+import { greenSpan, greenTexture } from '../src/features/terrain/greenTexture.ts';
 import { terrain } from '../src/features/terrain/mesh.ts';
 import {
   cartPaths,
@@ -191,7 +198,39 @@ test('fine terrain rejoins the original grid and preserves the tee, pin and bunk
   }
 });
 
-test('modeled lips and floors match the mesh, ray picks and original green heights', () => {
+test('display relief exaggerates only the terrain while measured elevations stay in metres', () => {
+  const area = mapHoles()[0]!.land.area;
+  const land = groundSurface(-1, area, new Float32Array([10, 10, 20, 20]));
+  const low = { x: 0, z: 0 };
+  const high = { x: 0, z: area.depth };
+  const mid = { x: area.width / 2, z: area.depth / 2 };
+  assert.equal(land.heightAt(mid), 15);
+  assert.equal(land.heightAt(high) - land.heightAt(low), 10);
+  assert.equal(land.surfaceAt(high) - land.surfaceAt(low), 15);
+  assert.equal(land.surfaceAt(mid), 22.5);
+  assert.equal(land.surfaceAt(low), land.surfaceAt({ x: area.width, z: 0 }));
+});
+
+test('a green uses unscaled feet, preserves the downhill direction and leaves level ground flat', () => {
+  const pin = { x: 32, z: 32 };
+  const field = (rise: number) =>
+    greenTexture({ heightAt: (p) => 100 + (p.x - pin.x) * rise * 0.3048, detail: undefined }, pin);
+  const flat = field(0);
+  const slope = field(0.1);
+  const index = (x: number) => 4 * (x + 32 * greenSpan);
+  function feet(pixels: Uint8Array, x: number) {
+    const i = index(x);
+    return (pixels[i]! * 256 + pixels[i + 1]! - 32768) / 1024;
+  }
+  for (let i = 6; i <= 57; i++) {
+    assert.equal(feet(flat, i), 0);
+    assert.equal(flat[index(i) + 2], 0);
+    assert.ok(Math.abs(feet(slope, i) - (i + 0.5 - pin.x) * 0.1) < 0.001);
+    assert.ok(Math.abs(slope[index(i) + 2]! / 255 - 0.1) < 0.003);
+  }
+});
+
+test('modeled lips and floors match the mesh, ray picks and displayed green heights', () => {
   assert.equal(relief(-1.6), 0);
   assert.ok(relief(0) > 0);
   assert.ok(relief(3) < -1);
@@ -203,7 +242,7 @@ test('modeled lips and floors match the mesh, ray picks and original green heigh
     for (let i = land.gridSize ** 2 * 6; i < vertices.length && vertices[i + 3]! >= 0; i += 6) {
       const point = { x: vertices[i]!, z: vertices[i + 2]! };
       assert.ok(Math.abs(land.surfaceAt(point) - vertices[i + 1]!) < 0.002);
-      if (Math.abs(land.heightAt(point) - vertices[i + 1]!) > 0.05) refined++;
+      if (Math.abs(land.displayHeightAt(point) - vertices[i + 1]!) > 0.05) refined++;
     }
     assert.ok(refined > 100, card.version);
     assert.equal(mask.length, size * size * 4);
@@ -218,12 +257,12 @@ test('modeled lips and floors match the mesh, ray picks and original green heigh
       const p = { x: vertices[i]!, z: vertices[i + 2]! };
       const y = vertices[i + 1]!;
       assert.ok(Math.abs(land.surfaceAt(p) - y) < 0.002, card.version);
-      if (y > land.heightAt(p) + 0.15) lip = true;
+      if (y > land.displayHeightAt(p) + 0.15) lip = true;
       if (vertices[i + 4]! > 3.5) floor = p;
     }
     assert.ok(stems > 0 && stems <= 11000 * 8, card.version);
     assert.ok(lip && floor, card.version);
-    assert.ok(land.heightAt(floor) - land.surfaceAt(floor) > 1);
+    assert.ok(land.displayHeightAt(floor) - land.surfaceAt(floor) > 1);
     for (const yaw of [0, 90, 180, 270]) {
       const view = cameraFrame(
         { land, focus: floor, range: 40, yaw: yaw * degrees, pitch: 62 * degrees },
@@ -233,6 +272,10 @@ test('modeled lips and floors match the mesh, ray picks and original green heigh
       const hit = view.pick(196.5, 320);
       assert.ok(hit && separation(hit, floor) < 0.05, card.version);
     }
-    for (const h of holes) assert.equal(land.heightAt(h.pin), land.surfaceAt(h.pin));
+    for (const h of holes) {
+      for (const point of [h.pin, h.tee]) {
+        assert.equal(land.heightAt(point) * terrainScale, land.surfaceAt(point));
+      }
+    }
   }
 });

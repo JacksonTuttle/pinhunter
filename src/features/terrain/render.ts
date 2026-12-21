@@ -1,5 +1,6 @@
 import { flagVertices } from './flag';
 import type { Ground, Land } from './land';
+import { greenSpan, greenTexture } from './greenTexture';
 import { aerial } from './aerial';
 import { Asset } from 'expo-asset';
 import { Platform } from 'react-native';
@@ -61,6 +62,9 @@ const vertex = `
 `;
 const fragment = `
  precision highp float;
+ uniform vec3 cup;
+ uniform float contours;
+ uniform sampler2D levels;
  uniform sampler2D aerial;
  uniform sampler2D cuts;
  uniform sampler2D paths;
@@ -131,6 +135,24 @@ const fragment = `
      }
    }
    return rgb;
+ }
+ // Fade at the edge of the short grass and limit the field to the active pin.
+ vec3 greenColor(vec3 rgb, float cut) {
+   vec2 offset=ground-cup.xz;
+   float cover=contours*smoothstep(.65,.94,cut)*(1.-smoothstep(625.,729.,dot(offset,offset)));
+   vec3 field=texture2D(levels,.5+offset/${greenSpan}.).rgb;
+   float feet=dot(field.rg,vec2(256.,1.))*(255./1024.)-32.;
+   vec3 low=vec3(.105,.397,.313);
+   vec3 mid=vec3(.453,.683,.318);
+   vec3 high=vec3(.868,.831,.412);
+   vec3 tone=mix(low,mid,smoothstep(-1.25,.12,feet));
+   tone=mix(tone,high,smoothstep(-.1,1.25,feet));
+   float width=clamp(field.b*depth*.0019,.002,.11);
+   float line=1.-smoothstep(.26,1.24,abs(fract(feet+.5)-.5)/width);
+   line*=smoothstep(.005,.025,field.b);
+   vec3 shaded=mix(rgb,tone,.77);
+   shaded=mix(shaded,vec3(.995,.986,.797),line*.76);
+   return mix(rgb,shaded,cover);
  }
  // Course-local metre coordinates keep the close-up grain fixed during a
  // pan. Fade finer frequencies first to avoid sparkling in the distance.
@@ -303,6 +325,8 @@ const fragment = `
      }else{
        if(bunker || dot(mask,vec3(1.))>.01)
          rgb=turfColor(rgb,mask,bunker?surface.y:-2.);
+       if(contours>0. && mask.r>.65 && (!bunker || surface.y < -1.5))
+         rgb=greenColor(rgb,mask.r);
        rgb=surfaceDetail(rgb,mask,bunker?surface.y:-2.);
        if(path>.01 && (!bunker || surface.y < -.25)) rgb=cartPath(rgb,path,luma);
        rgb*=surface.z;
@@ -401,6 +425,7 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
   }
   const pixel = gl.getUniformLocation(program, 'pixel');
   const cup = gl.getUniformLocation(program, 'cup');
+  const contourStrength = gl.getUniformLocation(program, 'contours');
   const matrix = gl.getUniformLocation(program, 'camera');
   const foreground = gl.getUniformLocation(program, 'foreground');
   const eye = gl.getUniformLocation(program, 'eye');
@@ -441,13 +466,25 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
   );
   filterTexture();
   gl.uniform1i(gl.getUniformLocation(program, 'paths'), 2);
+  // Keep a single small texture for the selected green. A camera gesture
+  // only changes the fade, never the sampled heights.
+  const levels = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE3);
+  gl.bindTexture(gl.TEXTURE_2D, levels);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  gl.uniform1i(gl.getUniformLocation(program, 'levels'), 3);
+  let green: Ground | undefined;
   gl.uniform2f(gl.getUniformLocation(program, 'extent'), land.area.width, land.area.depth);
   gl.activeTexture(gl.TEXTURE0);
   if (gl.getError() !== gl.NO_ERROR) throw new Error('Unable to load the course');
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(0.745, 0.853, 0.889, 1);
   return {
-    draw(frame: Frame, pin?: Ground) {
+    draw(frame: Frame, pin?: Ground, contours = 0) {
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniformMatrix4fv(matrix, false, frame.matrix as Float32Array);
@@ -455,6 +492,24 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
       gl.uniform3f(foreground, frame.sightX, frame.sightZ, frame.foreground);
       // At overview altitude reduce atmospheric wash across the entire map.
       gl.uniform1f(hazeScale, 270 / Math.max(270, frame.eye[1]));
+      if (pin && contours > 0 && green !== pin) {
+        gl.activeTexture(gl.TEXTURE3);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA,
+          greenSpan,
+          greenSpan,
+          0,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          greenTexture(land, pin),
+        );
+        gl.activeTexture(gl.TEXTURE0);
+        green = pin;
+      }
+      gl.uniform1f(contourStrength, pin ? contours : 0);
+      if (pin) gl.uniform3f(cup, pin.x, land.surfaceAt(pin), pin.z);
       bind(position);
       gl.uniform2f(pixel, 0, 0);
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
@@ -462,7 +517,6 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
       if (pin) {
         bind(flag);
         gl.uniform2f(pixel, 2 / frame.width, 2 / frame.height);
-        gl.uniform3f(cup, pin.x, land.surfaceAt(pin), pin.z);
         gl.disable(gl.DEPTH_TEST);
         gl.drawArrays(gl.TRIANGLES, 0, offsets.length / 6);
         gl.enable(gl.DEPTH_TEST);
@@ -476,6 +530,7 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
       gl.deleteTexture(texture);
       gl.deleteTexture(cuts);
       gl.deleteTexture(pavement);
+      gl.deleteTexture(levels);
       gl.deleteProgram(program);
     },
   };
