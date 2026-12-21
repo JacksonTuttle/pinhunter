@@ -64,6 +64,7 @@ const fragment = `
  precision highp float;
  uniform vec3 cup;
  uniform float contours;
+ uniform vec2 greenCenter;
  uniform float pixelScale;
  uniform sampler2D levels;
  uniform sampler2D aerial;
@@ -159,13 +160,13 @@ const fragment = `
    float ink=max(.095,footprint*.84);
    float edge=ink+max(.092,footprint*.7);
    // Leave room for the fixed-size flag on short viewports.
-   float clearFlag=smoothstep(23.,28.,length(cell)/footprint);
+   float clearFlag=smoothstep(23.,28.,length(cell+greenCenter-cup.xz)/footprint);
    rgb=mix(rgb,vec3(.025,.10,.12),clearFlag*.9*(1.-smoothstep(edge-aa,edge+aa,stroke)));
    return mix(rgb,vec3(.985,.975,.885),clearFlag*(1.-smoothstep(ink-aa,ink+aa,stroke)));
  }
- // Fade at the edge of the short grass and limit the field to the active pin.
+ // Keep the contour datum and arrow grid fixed when the golfer moves the flag.
  vec3 greenColor(vec3 rgb, float cut) {
-   vec2 offset=ground-cup.xz;
+   vec2 offset=ground-greenCenter;
    float cover=contours*smoothstep(.65,.94,cut)*(1.-smoothstep(625.,729.,dot(offset,offset)));
    vec3 field=texture2D(levels,.5+offset/${greenSpan}.).rgb;
    float feet=dot(field.rg,vec2(256.,1.))*(255./1024.)-32.;
@@ -452,6 +453,7 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
   }
   const pixel = gl.getUniformLocation(program, 'pixel');
   const cup = gl.getUniformLocation(program, 'cup');
+  const greenCenter = gl.getUniformLocation(program, 'greenCenter');
   const pixelScale = gl.getUniformLocation(program, 'pixelScale');
   const contourStrength = gl.getUniformLocation(program, 'contours');
   const matrix = gl.getUniformLocation(program, 'camera');
@@ -521,7 +523,9 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
       gl.uniform3f(foreground, frame.sightX, frame.sightZ, frame.foreground);
       // At overview altitude reduce atmospheric wash across the entire map.
       gl.uniform1f(hazeScale, 270 / Math.max(270, frame.eye[1]));
-      if (hole && contours > 0 && green !== hole) {
+      if (hole && contours > 0 && green?.boundary !== hole.boundary) {
+        const center = hole.mappedCenter ?? hole.pin;
+        gl.uniform2f(greenCenter, center.x, center.z);
         gl.activeTexture(gl.TEXTURE3);
         gl.texImage2D(
           gl.TEXTURE_2D,
@@ -532,7 +536,7 @@ export async function createRenderer(gl: GL, cancelled: () => boolean, land: Lan
           0,
           gl.RGBA,
           gl.UNSIGNED_BYTE,
-          greenTexture(land, hole.pin, hole.boundary),
+          greenTexture(land, center, hole.boundary),
         );
         gl.activeTexture(gl.TEXTURE0);
         green = hole;

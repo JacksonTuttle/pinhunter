@@ -78,8 +78,9 @@ export function RoundPanel({
       `Closest ${demoBag ? 'demo' : 'saved'} carry, ${match.name}, ${match.yards} yards, ${carryDifference(match.yards, estimate?.adjusted ?? shot)}`
     : `${club.name}, ${carry}`;
   const toCenter = !left;
+  const destination = green.flag !== undefined ? 'flag' : 'center';
   const summaryYards = toCenter
-    ? green.center + ' yd to center'
+    ? (green.flag ?? green.center) + ' yd to ' + destination
     : shot + ' yd · ' + left + ' yd left';
   const [level, setLevel] = useState(1);
   const change = useMemo(
@@ -223,8 +224,10 @@ export function RoundPanel({
                   accessibilityLabel="Pin yardages"
                   accessibilityValue={{
                     text:
-                      'Estimated yards to center, ' +
-                      green.center +
+                      'Estimated yards to ' +
+                      destination +
+                      ', ' +
+                      (green.flag ?? green.center) +
                       (green.front === undefined
                         ? ''
                         : ', front ' + green.front + ', back ' + green.back),
@@ -233,10 +236,10 @@ export function RoundPanel({
                   onPress={inspectPin}
                 >
                   <Txt variant="caption" color={c.secondary}>
-                    Green center
+                    {green.flag !== undefined ? 'My flag' : 'Green center'}
                   </Txt>
                   <Txt variant="number" color={c.lightGold} maxFontSizeMultiplier={1.3}>
-                    {green.center} yd
+                    {green.flag ?? green.center} yd
                   </Txt>
                   {green.front !== undefined && green.back !== undefined && (
                     <View
@@ -296,7 +299,7 @@ export function RoundPanel({
                 <View style={s.divider} />
                 <Tap
                   accessibilityLabel="Pin yardages"
-                  accessibilityValue={{ text: 'Plan, ' + left + ' yards left to center' }}
+                  accessibilityValue={{ text: 'Plan, ' + left + ' yards left to ' + destination }}
                   onPress={inspectPin}
                   style={{ flex: 0.84, alignItems: 'center', justifyContent: 'center' }}
                 >
@@ -306,7 +309,7 @@ export function RoundPanel({
                     color={c.secondary}
                     style={{ fontSize: 11, textAlign: 'center', maxWidth: '100%' }}
                   >
-                    Left to center
+                    Left to {destination}
                   </Txt>
                   <Txt
                     variant="number"
@@ -330,7 +333,9 @@ export function RoundPanel({
               {card && <TeeDistances card={card} index={index} />}
             </View>
           )}
-          {card && <PlaysLikeRow estimate={estimate} center={toCenter} />}
+          {card && (
+            <PlaysLikeRow estimate={estimate} center={toCenter && green.flag === undefined} />
+          )}
           <View style={[styles.row, { marginTop: card ? 0 : 13, gap: 12 }]}>
             {track && (
               <View style={{ flex: 1 }}>

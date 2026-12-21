@@ -100,10 +100,18 @@ Enter your estimated carries in yards or leave them blank for manual aim. A swap
 ## Measure a carry or leave a favorite approach
 
 1. In **Play → Scout**, [tap a landing spot](docs/previews/quarry-woods.png) on a numbered hole. Your golfer starts at the mapped tee. The ruler button also sets an initial layup. Both actions work in GPS play with an accepted position.
-2. In Scout, tap a spot or drag the landing ring. Drag elsewhere to pan in 3D. Pinch, turn or tilt with two fingers, even when starting on the ring. The blue arc illustrates the planned shot. In GPS play, drag the crosshair. **Target** is the estimated distance to that point. **Left** is the next straight-line distance to the center of the green. Toggle 2D and 3D in Scout to see the same point.
-3. Tap the distance bar for your nearest club carry and how far short or long it falls. Choose **75**, **100**, **125** or **150** to leave that many yards to the center along the mapped route when possible. Tap **×** to stop measuring.
+2. In Scout, tap a spot or drag the landing ring. Drag elsewhere to pan in 3D. Pinch, turn or tilt with two fingers, even when starting on the ring. The blue arc illustrates the planned shot. In GPS play, drag the crosshair. **Target** is the estimated distance to that point. **Left** measures the next straight-line distance to green center. With a custom flag, **To flag** measures to that spot. Toggle 2D and 3D in Scout to see the same point.
+3. Tap the distance bar for your nearest club carry and how far short or long it falls. Choose **75**, **100**, **125** or **150** to leave that many yards to your flag or green center along the mapped route when possible. Tap **×** to stop measuring.
 
 The ruler uses horizontal map distances. Scout uses a single approximate tee per hole, regardless of the selected scorecard color. Tap the distance bar and choose **Move golfer here** to try another starting position. Club comparisons use your saved estimates, or the labeled demo bag. Check hazards, wind, elevation and actual conditions before choosing a shot. Measuring never records a shot or changes the score.
+
+## Check hazards and move the flag
+
+- In Scout or GPS play, set a landing spot. Tap **Hazards** or the [target warning](docs/previews/shot-hazards.png) for water and bunkers on that line. **Reach** estimates the near edge. **Carry past** estimates the far edge, even if the target is inside. Allow a margin. An empty list means no crossing was found in the available map data.
+- On a playable hole, tap the green yardages or open the flag in Scout. Choose [Move flag](docs/previews/flag-placement.png), tap the green or use one-yard steps and choose **Use this flag**. **My flag** shows your estimate. The full sheet keeps the mapped center visible. **Reset to green center** clears the override. Scout remembers flags for that session. Play remembers them through active round recovery.
+- For missing trees, a misplaced bunker or another discrepancy, open the same sheet and choose **Report a map issue**. Mark the spot and describe it. Review the map, remove a note or share it yourself under **Profile → Course corrections**. The course stays unchanged until a map update.
+
+These screenshots are browser previews. Distances depend on the mapped geometry. Verify the daily pin, hazards and yardages on the course.
 
 ## Plays like
 
@@ -119,7 +127,7 @@ Use these estimates for practice and casual play. [Rule 4.3](https://www.randa.o
 
 ## Check the distance to the green
 
-Start or resume a round on a published course to open GPS. If you stop it during play, tap **GPS → Start GPS** to return. [GPS opens in 3D](docs/previews/gps-play.png) with a reliable position (browser preview using a simulated tee position). The Ball and Player cameras follow your walk. Drag to look around and tap the golfer camera to resume following. Tap **2D** for the overhead aerial with an accuracy circle. Switching views keeps your target and the start of a tracked shot. Tap the fixed yardages for front, center and back without changing your layup. After a recorded shot, tap the flag to return to center. Drag the crosshair to move your target. The GPS accuracy label reflects the device reading only. Green outlines may be outdated and the cup moves.
+Start or resume a round on a published course to open GPS. If you stop it during play, tap **GPS → Start GPS** to return. [GPS opens in 3D](docs/previews/gps-play.png) with a reliable position (browser preview using a simulated tee position). The Ball and Player cameras follow your walk. Drag to look around and tap the golfer camera to resume following. Tap **2D** for the overhead aerial with an accuracy circle. Switching views keeps your target and the start of a tracked shot. Tap the fixed yardages for front, center and back without changing your layup. After a recorded shot, tap the flag to aim at your chosen pin or the mapped center. Drag the crosshair to move your target. The GPS accuracy label reflects the device reading only. Green outlines may be outdated and the cup moves.
 
 Distances disappear when a reading is 15 seconds old, reports more than 10 m uncertainty or falls over 100 m from the selected route. Check the hole number if you are off the route. **Score** works without a fix. Closing the score sheet restarts the watch. **Stop GPS** returns to the tee plan. This never enables demo shots. Leaving the screen or backgrounding the app pauses updates. No position history is saved or shared with the caddie.
 
@@ -132,11 +140,19 @@ In development and the [internal iPhone preview](docs/IPHONE_PREVIEW.md#test-gps
 ## Track a GPS shot
 
 1. Choose **Play → Start round** or **Resume round**. In development, choose **No, use GPS** when prompted. Resuming from Home, Stats or History also opens GPS for on-course rounds. Reloading saved progress alone does not start tracking.
-2. Tap **Track GPS shot**, check the suggested club or select your own and tap **Mark start**. At the ball, tap **Finish shot**. Review the distance, club and estimates. Choose **Save GPS shot** or **Save & start next** to use this position as the next start. Change clubs before saving if needed. Use **Undo last shot** for an error.
-3. If you forgot to track a shot, adjust the stroke number before saving the next one. Missing strokes have no measured distance. Include them in your score. In **Score → Accuracy**, confirm or correct fairway and green estimates. Skipped strokes and penalties can affect eligibility. Strokes and putts remain manual. Stats averages saved GPS totals by club, including roll. Carry settings stay unchanged. Raw positions stay in memory.
+2. Tap **Mark start** next to the suggested club, or open **Track GPS shot** to choose another club first. At the ball, tap **Finish shot**. Review the distance, club and estimates. Choose **Save GPS shot** or **Save & start next** to use this position as the next start. Change clubs before saving if needed. Use **Undo last shot** for an error.
+3. If you forgot to track a shot, adjust the stroke number before saving the next one. Missing strokes have no measured distance. Include them in your score. In **Score → Accuracy**, confirm or correct fairway and green estimates. Skipped strokes and penalties can affect eligibility. When consecutive GPS shots end on the green, tap a putt count in **Score** to set both strokes and putts. Review the result or enter it manually. Raw positions stay in memory.
 4. Away from the course in development, choose **Start round → Yes, test mode**. Use **Demo shot** on the map. Test scores stay out of your personal stats automatically. You can still review simulated misses and club counts.
 
+**Stats → GPS distances** keeps the average of all saved GPS shots and adds a typical total and middle range after five usable personal shots with that club. Total distance includes roll. Compare it with your club carry while planning or choosing a club. PinHunter leaves your saved carries alone.
+
 The previews above use test accounts and simulated browser readings. No field measurements are shown.
+
+## Keep a backup
+
+Open **Profile → Round backups → Back up now** for a verified local copy independent of automatic saves. **Review saved backup** previews missing rounds. Current scorecards and any open round take priority. If the app cannot open either automatic save, it can offer the separate copy at startup.
+
+To keep your rounds if you lose the phone or delete the app, choose **Export rounds** and keep the text somewhere private. Use **Import rounds** to paste it, review the counts and confirm. The text contains completed and active cards, including test cards and shot summaries. It excludes GPS positions, profile, bag and course corrections.
 
 ## Enter scores on the course
 

@@ -54,6 +54,7 @@ export function isPersonal(round: Round) {
 }
 
 export interface InProgress extends Round {
+  flags?: import('./courseMarks.ts').Flags;
   length: Length;
   index: number;
   /** Confirmed score slots. Older linear cards leave only their last slot open. */
@@ -202,7 +203,13 @@ export function canChooseEleven(round: InProgress) {
 
 export function chooseEleven(round: InProgress, short11: boolean): InProgress {
   if (!round.card || !canChooseEleven(round) || round.card.short11 === short11) return round;
-  return { ...round, card: { ...round.card, short11 } };
+  const card = { ...round.card, short11 };
+  // The short tee changes the demo-yard coordinate frame on 11.
+  const slot = 10 - courseIndex(round, 0);
+  if (!round.flags?.[slot]) return { ...round, card };
+  const flags = { ...round.flags };
+  delete flags[slot];
+  return { ...round, card, flags };
 }
 
 export const maxStrokes = 20;

@@ -43,7 +43,7 @@ import {
 } from './golf';
 import { holesFor, type Card } from './yardages';
 import { Eleventh } from './YardageGuide';
-import { pickScore, quickPutts, resultName, strokeRow } from './scoring';
+import { trackedScore, pickScore, quickPutts, resultName, strokeRow } from './scoring';
 
 type Change = (update: (current: Score) => Score) => void;
 type Field = 'strokes' | 'putts';
@@ -337,6 +337,42 @@ function ScoreFields({
     .join(' · ');
   return (
     <View style={{ gap: 12 }}>
+      {firstEntry && trackedScore(score, 1) && (
+        <View style={{ gap: space.xs }}>
+          <Txt variant="caption" color={c.secondary}>
+            On green in {score.gpsShots!.length} · GPS estimate
+          </Txt>
+          <View style={[styles.row, { flexWrap: 'wrap' }]}>
+            {[1, 2, 3].map((n) => {
+              const value = trackedScore(score, n);
+              if (!value) return null;
+              const selected = score.strokes === value.strokes && score.putts === n;
+              return (
+                <Tap
+                  key={n}
+                  accessibilityLabel={
+                    n + (n === 1 ? ' putt, ' : ' putts, ') + value.strokes + ' strokes'
+                  }
+                  accessibilityState={{ selected }}
+                  haptic={!selected}
+                  onPress={() => change((old) => trackedScore(old, n) ?? old)}
+                  style={{
+                    flexGrow: 1,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderBottomWidth: 2,
+                    borderColor: selected ? c.gold : c.stroke,
+                  }}
+                >
+                  <Txt variant="strong" color={selected ? c.lightGold : c.pearl}>
+                    {n} {n === 1 ? 'putt' : 'putts'} · {value.strokes}
+                  </Txt>
+                </Tap>
+              );
+            })}
+          </View>
+        </View>
+      )}
       {(['strokes', 'putts'] as const).map((field) => (
         <NumberPicker
           key={field}

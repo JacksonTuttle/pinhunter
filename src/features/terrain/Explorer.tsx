@@ -79,7 +79,13 @@ import { Surface } from './Surface';
 import { RouteOverlay } from './RouteOverlay';
 import { GolferStyle } from './Golfer';
 
+import type { Card } from '../play/yardages';
+import type { SetFlag } from '../play/courseMarks';
+import { HoleTools } from '../play/HoleTools';
+import { HazardDistances } from '../play/HazardDistances';
+
 interface Props {
+  scout?: { card: Card; setFlag: SetFlag };
   hole: MappedHole;
   index: number;
   top: number;
@@ -97,6 +103,7 @@ interface Props {
     traces: Traces;
     ball: Point;
     target: Point;
+    pin: Point;
     yards: number;
     beyond: number;
     aim: (point: Point) => void;
@@ -110,7 +117,7 @@ export function Explorer(props: Props) {
   const [walker, setWalker] = useState(props.hole.tee);
   const [mark, setMark] = useState<Ground | null>(null);
   const [previous, setPrevious] = useState(props.hole);
-  if (previous !== props.hole) {
+  if (previous.way !== props.hole.way) {
     setPrevious(props.hole);
     setWalker(props.hole.tee);
     setMark(null);
@@ -155,6 +162,7 @@ export function Explorer(props: Props) {
 
 function MapView({
   hole,
+  scout,
   index,
   top,
   play,
@@ -247,7 +255,7 @@ function MapView({
     if (lastHole === hole && lastBall === play?.ball && stop === 'Hole') setCam(opening);
     if (fix && stop === 'Ball') setCam(ballView());
   }
-  if (lastHole !== hole) {
+  if (lastHole.way !== hole.way) {
     setLastHole(hole);
     setCam(initialCamera());
     setStop(initialStop);
@@ -364,7 +372,7 @@ function MapView({
   const zoom = zoomLabel(player ? playerRange : opening.range, cam.range * (cam.lens ?? 1));
   const changeZoom = (closer: boolean) =>
     adjust({ range: closer ? cam.range * 0.72 : cam.range / 0.72 });
-  const distances = play && shotDistances(play.ball, play.target, { x: 0, y: play.yards });
+  const distances = play && shotDistances(play.ball, play.target, play.pin);
   const aim = play
     ? toGround(hole, play.target, play.yards)
     : gps
@@ -507,7 +515,11 @@ function MapView({
         pin.y < height + 27 && (
           <Tap
             accessibilityLabel={
-              selectGreen || gps?.recorded ? 'Aim at green center' : 'Check pin distance'
+              selectGreen || gps?.recorded
+                ? hole.mappedCenter
+                  ? 'Aim at my flag'
+                  : 'Aim at green center'
+                : 'Check pin distance'
             }
             onPress={({ nativeEvent: e }) => {
               stopAnimation();
@@ -667,28 +679,31 @@ function MapView({
       </View>
       {showPin && (
         <Sheet title={'Hole ' + (index + 1) + ' · Green'} close={() => setShowPin(false)}>
-          <PinDistances
-            from={walker}
-            source="Golfer"
-            hole={hole}
-            yards={mappedGreen(hole, walker)}
-            legs={
-              mark
-                ? {
-                    shot: Math.round(mapYards(position, mark, hole)),
-                    left: Math.round(mapYards(mark, hole.pin, hole)),
-                  }
-                : undefined
-            }
-          >
-            <Button
-              label={mark ? 'Back to measure' : 'Measure'}
-              onPress={() => {
-                setShowPin(false);
-                if (!mark) beginMeasure();
-              }}
-            />
-          </PinDistances>
+          <HoleTools card={scout?.card} index={index} hole={hole} setFlag={scout?.setFlag} scout>
+            <PinDistances
+              from={walker}
+              source="Golfer"
+              hole={hole}
+              yards={mappedGreen(hole, walker)}
+              legs={
+                mark
+                  ? {
+                      shot: Math.round(mapYards(position, mark, hole)),
+                      left: Math.round(mapYards(mark, hole.pin, hole)),
+                    }
+                  : undefined
+              }
+            >
+              <Button
+                label={mark ? 'Back to measure' : 'Measure'}
+                onPress={() => {
+                  setShowPin(false);
+                  if (!mark) beginMeasure();
+                }}
+              />
+            </PinDistances>
+            <HazardDistances hole={hole} from={walker} to={mark ?? hole.pin} />
+          </HoleTools>
         </Sheet>
       )}
       {info && (
@@ -704,8 +719,8 @@ function MapView({
               label="Move aim"
               value={
                 distances.left
-                  ? `Plan · ${distances.shot} yd to target · ${distances.left} yd left to center`
-                  : `Plan · ${distances.direct} yd to center`
+                  ? `Plan · ${distances.shot} yd to target · ${distances.left} yd left to ${hole.mappedCenter ? 'flag' : 'center'}`
+                  : `Plan · ${distances.direct} yd to ${hole.mappedCenter ? 'my flag' : 'center'}`
               }
               step={(direction) => {
                 const point = stepAim(play.target, play.yards + play.beyond, direction);
@@ -718,8 +733,8 @@ function MapView({
               label={mark ? 'Move target' : 'Move golfer'}
               value={
                 mark
-                  ? `Est. ${Math.round(mapYards(position, mark, hole))} yd to target · ${Math.round(mapYards(mark, hole.pin, hole))} yd left to center`
-                  : `Est. ${Math.round(mapYards(walker, hole.pin, hole))} yd to center`
+                  ? `Est. ${Math.round(mapYards(position, mark, hole))} yd to target · ${Math.round(mapYards(mark, hole.pin, hole))} yd left to ${hole.mappedCenter ? 'flag' : 'center'}`
+                  : `Est. ${Math.round(mapYards(walker, hole.pin, hole))} yd to ${hole.mappedCenter ? 'my flag' : 'center'}`
               }
               step={(direction) => {
                 const source = mark ?? walker;
@@ -755,7 +770,7 @@ function MapView({
             {!flat && `${cameraHelp} Tap the eye for Player view behind the ball. `}
             {play
               ? selectGreen
-                ? 'Tap the flag or green to aim at center. Tap the yardage below the map for distances.'
+                ? 'Tap the green to aim at the flag. Tap the yardage below the map for distances.'
                 : 'Tap the ground to aim. Drag to look around without moving your target. Tap the ring for landing distances or the flag for the green.'
               : mark
                 ? 'Tap the ground to move your target.'
@@ -802,8 +817,11 @@ function MapView({
               ' In Green view, arrows point downhill. Longer arrows show steeper slopes. Light gold marks higher ground and dark teal marks lower ground. Lines are about one foot apart in elevation. These estimates are too coarse to read a putt.'}
           </Txt>
           <Txt variant="caption" color={c.secondary}>
-            The flag marks the mapped center even behind a hill. Bunker depth and grass height are
-            illustrative. Rough and tall grass are estimated from mapped features and aerial photos.
+            {hole.mappedCenter
+              ? 'You placed this flag manually.'
+              : 'The flag marks the mapped center.'}{' '}
+            Bunker depth and grass height are illustrative. Rough and tall grass are estimated from
+            mapped features and aerial photos.
             {hole.land.paths.length > 0 && ' Cart paths are approximate and may be incomplete.'}
             {' Check conditions on the course.'}
           </Txt>
@@ -814,7 +832,7 @@ function MapView({
                 ? (imageryCredit(hole.land) === 'USGS imagery'
                     ? 'USGS imagery'
                     : 'September 2025 USDA aerial photography') +
-                  ' over USGS terrain. Tree locations are estimated from imagery. Water and building footprints are approximate and heights are illustrative. Tees change published lengths only. The mapped green center is not the daily pin.'
+                  ' over USGS terrain. Tree locations are estimated from lidar and imagery. Water and building footprints are approximate and heights are illustrative. Tees change published lengths only. The mapped green center is not the daily pin.'
                 : 'September 2025 USDA aerial photography over USGS terrain. Trees and buildings are estimated from 2016 lidar and mapped footprints. Water edges and channel widths are approximate. Features may have changed or be missing. The route, tee and flag positions are approximate. Changing tees changes scorecard yards only. Aiming and shots are simulated.'}
           </Txt>
           <Tap

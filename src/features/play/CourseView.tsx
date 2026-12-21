@@ -183,8 +183,17 @@ function HoleMap({
         }}
       />
       <Tap
-        accessibilityLabel={selectGreen ? 'Aim at green center' : 'Check pin distance'}
-        accessibilityValue={{ text: 'Map estimate, ' + direct + ' yards to center' }}
+        accessibilityLabel={
+          selectGreen
+            ? hole.mappedCenter
+              ? 'Aim at my flag'
+              : 'Aim at green center'
+            : 'Check pin distance'
+        }
+        accessibilityValue={{
+          text:
+            'Map estimate, ' + direct + (hole.mappedCenter ? ' yards to flag' : ' yards to center'),
+        }}
         onPress={tapFlag}
         style={{ position: 'absolute', left: end.x - 20, top: end.y - 39, width: 54, height: 52 }}
       />

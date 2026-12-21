@@ -19,6 +19,7 @@ import { saveCompletedRound, type Progress } from './progress';
 import { localRepository } from './recovery';
 
 const repository = localRepository(AsyncStorage);
+export const roundCopies = { read: repository.savedCopy, save: repository.checkpoint };
 const GameContext = createContext<{
   data: Progress;
   update: Dispatch<SetStateAction<Progress>>;
@@ -85,7 +86,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
                 onPress={async () => {
                   setRestoring(true);
                   try {
-                    setData(await repository.restore());
+                    setData(await repository.restore(backup));
                   } catch {
                     setRestoreError(true);
                     setRestoring(false);

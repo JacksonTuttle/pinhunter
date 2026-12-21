@@ -63,16 +63,19 @@ export function greenEdges(
 
 export interface GreenYards {
   center: number;
+  flag?: number;
   front?: number;
   back?: number;
 }
 
 export function mappedGreen(hole: MappedHole, from: Ground) {
-  const edges = greenEdges(from, hole.pin, hole.boundary, hole.bearing);
+  const center = hole.mappedCenter ?? hole.pin;
+  const edges = greenEdges(from, center, hole.boundary, hole.bearing);
   const yards = (p: Ground) => Math.round(mapYards(from, p, hole));
   return {
     edges,
-    center: yards(hole.pin),
+    center: yards(center),
+    ...(hole.mappedCenter ? { flag: yards(hole.pin) } : {}),
     front: edges ? (edges.onGreen ? 0 : yards(edges.front)) : undefined,
     back: edges ? yards(edges.back) : undefined,
   };
@@ -84,7 +87,9 @@ export function targetOnGreen(hole: MappedHole | undefined, target: Point, yards
   if (target.x === 0 && target.y === yards) return true;
   if (!hole) return false;
   const point = toGround(hole, target, yards);
-  return greenEdges(point, hole.pin, hole.boundary, hole.bearing)?.onGreen ?? false;
+  return (
+    greenEdges(point, hole.mappedCenter ?? hole.pin, hole.boundary, hole.bearing)?.onGreen ?? false
+  );
 }
 
 // After the tee shot the flag is an aiming control, even on a par 4
@@ -99,12 +104,20 @@ export function greenTapAction(completed: number, target: Point, yards: number) 
 export function demoGreen(hole: MappedHole, ball: Point, yards: number): GreenYards {
   const direct = distance(ball, { x: 0, y: yards });
   const center = Math.round(direct);
-  const edges = greenEdges(toGround(hole, ball, yards), hole.pin, hole.boundary, hole.bearing);
+  const edges = greenEdges(
+    toGround(hole, ball, yards),
+    hole.mappedCenter ?? hole.pin,
+    hole.boundary,
+    hole.bearing,
+  );
   if (!edges) return { center };
   return {
     center,
-    front: Math.max(0, Math.round(direct - mapYards(edges.front, hole.pin, hole))),
-    back: Math.round(direct + mapYards(edges.back, hole.pin, hole)),
+    front: Math.max(
+      0,
+      Math.round(direct - mapYards(edges.front, hole.mappedCenter ?? hole.pin, hole)),
+    ),
+    back: Math.round(direct + mapYards(edges.back, hole.mappedCenter ?? hole.pin, hole)),
   };
 }
 

@@ -230,7 +230,7 @@ export function greenView(
 export function greenRelief(camera: Camera, hole: MappedHole) {
   if (!hole.green || !hole.land.detail || camera.player === 1) return 0;
   const near = clamp((125 - camera.range) / 45, 0, 1);
-  const centered = clamp((42 - separation(camera.focus, hole.pin)) / 22, 0, 1);
+  const centered = clamp((42 - separation(camera.focus, hole.mappedCenter ?? hole.pin)) / 22, 0, 1);
   return near * centered * clamp((camera.pitch / degrees - 18) / 14, 0, 1);
 }
 

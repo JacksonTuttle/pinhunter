@@ -75,6 +75,29 @@ export function pickScore(score: Score, field: 'strokes' | 'putts', value: numbe
   return validCounts(next) ? next : score;
 }
 
+// Offer an explicit shortcut only with an uninterrupted sequence that
+// ends on the green. No inference about missing shots or penalties.
+export function trackedScore(score: Score, putts: number): Score | null {
+  const shots = score.gpsShots;
+  if (
+    !shots?.length ||
+    shots.at(-1)?.green !== 'Hit' ||
+    score.penalties ||
+    shots.some(
+      (s, i) =>
+        (s.stroke ?? i + 1) !== i + 1 ||
+        /putter/i.test(s.club) ||
+        s.lie === 'water' ||
+        (i < shots.length - 1 && s.green === 'Hit'),
+    )
+  )
+    return null;
+  const next = { ...score, putts, strokes: shots.length + putts };
+  return Number.isInteger(putts) && putts >= 0 && next.strokes <= maxStrokes && validCounts(next)
+    ? next
+    : null;
+}
+
 export function cardSummary(
   round: Round,
   inProgress: boolean,

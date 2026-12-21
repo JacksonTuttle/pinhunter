@@ -241,7 +241,7 @@ export function mapHoles(card?: Card) {
   const first = openingNine(card);
   return first ? byNine.get(first)! : siteHoles(card);
 }
-export type MappedHole = (typeof holes)[number];
+export type MappedHole = (typeof holes)[number] & { mappedCenter?: Ground };
 
 export function along(h: MappedHole, fraction: number): Ground {
   const d = clamp(fraction, 0, 1) * h.length;
@@ -270,14 +270,15 @@ export function toDemo(h: MappedHole, point: Ground, yards: number, beyond = 0):
   const cos = Math.cos(h.bearing),
     sin = Math.sin(h.bearing);
   const depth = (p: Ground) => (p.x - h.tee.x) * sin - (p.z - h.tee.z) * cos;
-  const past = depth(point) - depth(h.pin);
+  const original = h.mappedCenter ?? h.pin;
+  const past = depth(point) - depth(original);
   if (beyond && past > 0) {
     return {
-      x: clamp(((point.x - h.pin.x) * cos + (point.z - h.pin.z) * sin) / 0.9144, -60, 60),
+      x: clamp(((point.x - original.x) * cos + (point.z - original.z) * sin) / 0.9144, -60, 60),
       y: yards + Math.min(beyond, past / 0.9144),
     };
   }
-  const d = clamp(depth(point), 0, depth(h.pin));
+  const d = clamp(depth(point), 0, depth(original));
   const i = Math.max(
     1,
     h.path.findIndex((p) => depth(p) >= d),

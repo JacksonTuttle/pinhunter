@@ -1,4 +1,8 @@
-import { useRef, useState } from 'react';
+import { ClubInsight } from '../play/ClubInsight';
+import { Sheet } from '@/ui/Sheet';
+import { HazardDistances } from '../play/HazardDistances';
+import { hazards } from '../play/hazards';
+import { useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { golfer } from '@/data/mock';
@@ -114,7 +118,7 @@ export function RulerOverlay({
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel="Distance target"
-        aria-valuetext={`About ${to} yards to target, then ${left} yards to center`}
+        aria-valuetext={`About ${to} yards to target, then ${left} yards to ${hole.mappedCenter ? 'flag' : 'center'}`}
         accessibilityHint="Drag or adjust in five yard steps."
         accessibilityActions={[
           { name: 'increment' },
@@ -207,6 +211,14 @@ export function MeasureBar({
   const { width, fontScale } = useWindowDimensions();
   const compact = width < 365 || fontScale > 1.15;
   const [details, setDetails] = useState(false);
+  const [crossings, showCrossings] = useState(false);
+  const obstacles = useMemo(() => hazards(hole, from, mark), [hole, from, mark]);
+  const obstacle = obstacles.find((item) => item.atTarget) ?? obstacles[0];
+  const warning = obstacle?.atTarget
+    ? obstacle.kind === 'Water'
+      ? 'Target in water'
+      : 'Target in sand'
+    : undefined;
   const bag = data.bag ?? golfer.clubs;
   const { toTarget, remaining, closest: straight } = measureShot(hole, from, mark, bag);
   const estimate = usePlayingDistance(hole.land, from, mark, toTarget);
@@ -226,7 +238,7 @@ export function MeasureBar({
           accessibilityState={{ expanded: details }}
           accessibilityValue={{
             text:
-              `About ${toTarget} yards to target, ${remaining} left to center. ` +
+              `About ${toTarget} yards to target, ${remaining} left to ${hole.mappedCenter ? 'flag' : 'center'}. ` +
               (closest
                 ? `Nearest ${data.bag ? 'saved' : 'demo'} carry, ${closest.name}, ${difference}`
                 : noMatch),
@@ -235,7 +247,7 @@ export function MeasureBar({
         >
           {[
             [toTarget, compact ? 'Target · yd' : 'Target'],
-            [remaining, compact ? 'Left · yd' : 'Left'],
+            [remaining, hole.mappedCenter ? 'To flag' : compact ? 'Left · yd' : 'Left'],
           ].map(([yards, label], i) => (
             <View key={label} style={{ flex: 1, gap: 1 }}>
               <Txt
@@ -287,9 +299,41 @@ export function MeasureBar({
           <X size={20} color={c.pearl} />
         </Tap>
       </View>
-      <View style={{ paddingHorizontal: 12 }}>
-        <PlaysLikeRow estimate={estimate} />
+      <View style={[styles.row, { paddingHorizontal: 12 }]}>
+        <View style={{ flex: 1 }}>
+          <PlaysLikeRow estimate={estimate} />
+        </View>
+        <Tap
+          accessibilityLabel="Hazards"
+          accessibilityValue={{
+            text: obstacle
+              ? (warning ?? obstacle.kind) +
+                ', ' +
+                (obstacle.clear === null
+                  ? 'far edge unknown'
+                  : 'far edge about ' + obstacle.clear + ' yards')
+              : 'Check mapped crossings',
+          }}
+          style={{ justifyContent: 'center', alignItems: 'flex-end', maxWidth: '38%' }}
+          onPress={() => showCrossings(true)}
+        >
+          <Txt variant="strong" color={c.lightGold}>
+            {warning ?? 'Hazards'}
+          </Txt>
+          {obstacle?.clear != null && (
+            <Txt color={c.secondary} variant="caption" style={{ textAlign: 'right' }}>
+              Carry ≈{obstacle.clear} yd
+            </Txt>
+          )}
+        </Tap>
       </View>
+      {crossings && (
+        <Sheet title="Hazard distances" close={() => showCrossings(false)}>
+          <Txt>To target · ≈{toTarget} yd</Txt>
+          <HazardDistances hole={hole} from={from} to={mark} />
+          <ClubInsight yards={estimate?.adjusted ?? toTarget} />
+        </Sheet>
+      )}
       {details && (
         <View style={{ paddingHorizontal: 12, paddingBottom: 8, gap: 6 }}>
           {choices.some(({ point }) => point) && (
@@ -303,7 +347,7 @@ export function MeasureBar({
                   <Tap
                     key={leave}
                     haptic={!selected}
-                    accessibilityLabel={`Leave ${leave} yards to center`}
+                    accessibilityLabel={`Leave ${leave} yards to ${hole.mappedCenter ? 'flag' : 'center'}`}
                     accessibilityState={{ selected, disabled: !point }}
                     disabled={!point}
                     style={[s.option, selected && { backgroundColor: c.lightGold }]}

@@ -1,4 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { maxBeyondCenter } from '../play/geometry';
+import { withFlag } from '../play/courseMarks';
 import { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,7 +22,7 @@ import { ChevronLeft, ChevronRight, ChevronDown } from '@/ui/icons';
 import { colors as c } from '@/ui/theme';
 import { Sheet } from '@/ui/Sheet';
 import { Explorer } from './Explorer';
-import { mapHoles } from './land';
+import { mapHoles, toDemo, toGround, type Ground } from './land';
 import { CourseScout } from '../courses/CourseScout';
 import { ConditionsProvider } from '../play/PlayingConditions';
 import { CourseOverview } from '../courses/CourseOverview';
@@ -75,7 +77,11 @@ function PublishedScout({ initialCard, initialHole }: { initialCard: Card; initi
   const scorecard = holesFor(card);
   const course = courseFor(card);
   const holes = mapHoles(card);
-  const h = holes[index];
+  const [flags, setFlags] = useState<Record<number, Ground | undefined>>({});
+  const base = holes[index];
+  const flag = base && flags[base.way];
+  const yards = scorecard[index]?.yards ?? 0;
+  const h = base && withFlag(base, flag && toDemo(base, flag, yards, maxBeyondCenter), yards);
   const nine = nineAt(card, Math.max(index, 0));
   const land = holes[0]!.land;
   const feet = h ? Math.round((land.heightAt(h.pin) - land.heightAt(h.tee)) / 0.3048) : 0;
@@ -83,7 +89,17 @@ function PublishedScout({ initialCard, initialHole }: { initialCard: Card; initi
     <View style={styles.screen}>
       <ConditionsProvider area={land.area}>
         {h ? (
-          <Explorer hole={h} top={top} index={index} exit={leave} />
+          <Explorer
+            hole={h}
+            top={top}
+            index={index}
+            exit={leave}
+            scout={{
+              card,
+              setFlag: (p) =>
+                setFlags((prev) => ({ ...prev, [h.way]: p && toGround(h, p, yards) })),
+            }}
+          />
         ) : (
           <CourseOverview land={land} top={top} />
         )}

@@ -105,6 +105,13 @@ In [3D GPS play](previews/gps-play.png) (simulated browser position), give the c
 
 Use a champagne crosshair with a 64-point drag area for [Measure](previews/measure.png). The solid first leg ends at the target. A dashed line runs from there to the green center. Keep estimates and the nearest carry in a fixed bar below the map. The expanded bar shows available layups and the carry difference. Treat demo club data and device accuracy as separate labels.
 
+## Playing tools
+
+- Keep the carry match and remaining distance in the ruler. The trailing action names a hazard if the target is inside it. [HazardDistances](../src/features/play/HazardDistances.tsx) aligns reach and far-edge estimates, states the line being measured and announces each row as a unit. Always qualify the coverage.
+- In [HoleTools](../src/features/play/HoleTools.tsx) use gold for the selected flag, a white green outline and a center reference. Pair taps with four labeled steps. Use one yard for the flag and five for a correction. **My flag** takes the emphasized position and the sheet retains the original center reading.
+- Keep **Mark start** next to the suggested club. The tracked scoring shortcut presents putt counts and resulting totals above the normal controls. A tap is required to change the score.
+- [GPS distance rows](../src/features/stats/ClubHistoryRows.tsx) use one scale, a gold median dot and a mint middle range, backed by numeric labels, totals and counts. Typical distance includes roll. Avoid showing a range until the club qualifies.
+
 ## 3D course controls
 
 Draw mapped cart paths as solid, muted stone strokes on the aerial and as a shaded surface on the terrain. Preserve the contrast of white and champagne shot lines above them. Show coverage limits in the map details. Keep the path layer out of touch handling and the accessibility reading order.

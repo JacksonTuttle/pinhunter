@@ -38,9 +38,13 @@ function waterFaces(land: Land) {
 }
 
 const water = new WeakMap<Land, Triangle[]>();
-function nearWater(land: Land, p: Ground) {
+export function mappedWater(land: Land) {
   const faces = water.get(land) ?? waterFaces(land);
   water.set(land, faces);
+  return faces;
+}
+function nearWater(land: Land, p: Ground) {
+  const faces = mappedWater(land);
   const margin = 4; // metres from a mapped shoreline
   return faces.some((face) => {
     const [a, b, c] = face;

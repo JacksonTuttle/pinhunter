@@ -19,7 +19,7 @@ interface Props {
 }
 
 export function PinDistances({ hole, from, source, yards, legs, children }: Props) {
-  const estimate = usePlayingDistance(hole.land, from, hole.pin, yards.center);
+  const estimate = usePlayingDistance(hole.land, from, hole.pin, yards.flag ?? yards.center);
   const [expanded, setExpanded] = useState(false);
   const Icon = expanded ? ChevronUp : ChevronDown;
   return (
@@ -52,7 +52,7 @@ export function PinDistances({ hole, from, source, yards, legs, children }: Prop
                 <Txt variant="strong">≈{legs.shot} yd</Txt>
               </View>
               <View style={styles.between}>
-                <Txt>Target to center</Txt>
+                <Txt>{hole.mappedCenter ? 'Target to flag' : 'Target to center'}</Txt>
                 <Txt variant="strong" color={c.lightGold}>
                   ≈{legs.left} yd
                 </Txt>

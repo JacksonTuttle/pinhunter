@@ -23,8 +23,9 @@ export function GreenNumbers({
       ]}
     >
       {(['front', 'center', 'back'] as const).map((key, i) => {
-        const value = yards?.[key];
-        const label = labels[key];
+        const flag = key === 'center' ? yards?.flag : undefined;
+        const value = flag ?? yards?.[key];
+        const label = flag !== undefined ? 'My flag' : labels[key];
         const center = key === 'center';
         return (
           <View key={key} style={!stack && [styles.row, { flex: center ? 1.35 : 1, gap: 0 }]}>
@@ -77,7 +78,10 @@ export function GreenSummary({
       <GreenNumbers yards={yards} />
       <Txt variant="caption" color={c.secondary} style={{ textAlign: 'center' }}>
         {yards.front === undefined ? 'Green edges unavailable. ' : ''}
-        {routeEnd ? 'Center estimated from route end' : 'Mapped center'} · Daily pin unknown
+        {yards.flag !== undefined
+          ? 'Mapped center ' + yards.center + ' yd · Flag placed manually'
+          : (routeEnd ? 'Center estimated from route end' : 'Mapped center') +
+            ' · Daily pin unknown'}
       </Txt>
     </View>
   );

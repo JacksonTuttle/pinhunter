@@ -25,6 +25,10 @@ The [internal preview](https://docs.expo.dev/tutorial/eas/internal-distribution-
 
 The preview profile sets `EXPO_PUBLIC_GPS_TEST=1` for this tool. Leave it unset for production. Regular rounds keep their course checks and never offer simulated shots in this build.
 
+## Before testing a new build
+
+An installed preview keeps its bundled code until updated. In a build with **Profile → Round backups**, save a checkpoint and keep an exported round copy somewhere private before any reinstall. Use the [playing tools checks](TESTING.md#playing-tools-and-round-backups) for flag movement, GPS scoring, hazard estimates and map corrections.
+
 ## At the course
 
 - Maps, personal scoring, round recovery and club settings use local data. Your Expo Go and browser saves stay separate. Removing the app can erase the preview’s local scores and backup.

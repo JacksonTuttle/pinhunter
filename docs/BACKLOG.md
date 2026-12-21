@@ -30,6 +30,14 @@
 - [ ] Check 3D alignment with verified tees and pins. Profile GPU memory and frame time through repeated flyovers, app backgrounding and low-memory events.
 - [ ] Add calibration and baselines before offering dispersion heatmaps, handicap progression or strokes gained. Provide licensed video and swing review in Phase 8.
 
+## Playing tools
+
+- [x] Add estimated hazard crossings, warnings at the landing spot and a manual flag on playable greens.
+- [x] Offer a quick GPS start, reviewed putt-based scores and personal GPS distance ranges alongside saved carries.
+- [x] Save local course corrections with an aerial preview. Add independent backups and additive round transfer.
+- [ ] Recheck reported features against source imagery and field observations before publishing any geometry corrections. Start with River Wilds 1 and Eagle Hills 16.
+- [ ] Check [the new tools](TESTING.md#playing-tools-and-round-backups) on iPhone, including weak GPS, Share, interruptions and restoring a private export.
+
 ## Next on device
 
 - [ ] Run the [iPhone checklist](TESTING.md) on at least one small and one current large iPhone. Record device, iOS, Expo Go version, font scale and failures.

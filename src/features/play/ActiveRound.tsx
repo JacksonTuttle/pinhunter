@@ -1,3 +1,7 @@
+import { ClubInsight } from './ClubInsight';
+import { HoleTools } from './HoleTools';
+import { withFlag } from './courseMarks';
+import { HazardDistances } from './HazardDistances';
 import { nextGpsStroke } from './gpsShots';
 import { GreenView, GreenInfo } from './GreenView';
 import { demoGreen, greenTapAction, targetOnGreen } from './greenDistance';
@@ -162,8 +166,10 @@ function HoleView({
   const completedShots = gpsCount || shots.length;
   const lastShot = shots.at(-1);
   const ball = useMemo(() => (lastShot ? shotEnd(lastShot) : tee), [lastShot]);
-  const pin = { x: 0, y: yards };
-  const hole = mapHoles(round.card)[index]!;
+  const flag = round.flags?.[slot];
+  const pin = flag ?? { x: 0, y: yards };
+  const base = mapHoles(round.card)[index]!;
+  const hole = withFlag(base, flag, yards);
   const beyond = round.card ? maxBeyondCenter : 0;
   const [gps, showGps] = useState(
     !startInScoring && !testing && !!round.card && gpsRound === round.id,
@@ -205,7 +211,19 @@ function HoleView({
   const tally = cardSummary(round, true);
   const previous = scores[slot - 1];
   const { shot, left, direct } = shotDistances(ball, target, pin);
-  const green = round.card ? demoGreen(hole, ball, yards) : { center: direct };
+  const green = round.card
+    ? { ...demoGreen(hole, ball, yards), flag: flag ? direct : undefined }
+    : { center: direct };
+  function setFlag(point?: Point) {
+    if (distance(pin, target) < 0.01) setTarget(point ?? { x: 0, y: yards });
+    update((d) => {
+      if (!d.active || d.active.id !== round.id || d.active.index !== slot) return d;
+      const flags = { ...d.active.flags };
+      if (point) flags[slot] = point;
+      else delete flags[slot];
+      return { ...d, active: { ...d.active, flags } };
+    });
+  }
   const origin = round.card ? toGround(hole, ball, yards) : undefined;
   const estimate = usePlayingDistance(hole.land, origin, toGround(hole, target, yards), shot);
   const carryTarget = estimate?.adjusted ?? shot;
@@ -217,7 +235,12 @@ function HoleView({
     if (selection && selection.yards !== null) setSelection(null);
   }
   const inspectPin = () => setMenu('pin');
-  const greenAction = greenTapAction(completedShots, target, yards);
+  const greenAction =
+    flag && completedShots
+      ? distance(target, pin) < 0.01
+        ? 'hold'
+        : 'center'
+      : greenTapAction(completedShots, target, yards);
   const selectGreen =
     greenAction === 'inspect'
       ? undefined
@@ -293,6 +316,8 @@ function HoleView({
       {gps ? (
         <GreenView
           key={hole.way}
+          base={base}
+          setFlag={setFlag}
           round={round}
           hole={hole}
           paused={menu !== null || editing !== null}
@@ -310,6 +335,7 @@ function HoleView({
           exit={() => setView('2D')}
           play={{
             traces,
+            pin,
             club: club.name,
             ball,
             target,
@@ -561,9 +587,13 @@ function HoleView({
           <View style={styles.metrics}>
             <Metric label="To target" value={shot + ' yd'} accent />
             <Divider />
-            <Metric label="Left to center" value={left + ' yd'} />
+            <Metric label={flag ? 'Left to flag' : 'Left to center'} value={left + ' yd'} />
           </View>
           <AdjustmentSummary estimate={estimate} />
+          {origin && (
+            <HazardDistances hole={hole} from={origin} to={toGround(hole, target, yards)} />
+          )}
+          <ClubInsight yards={carryTarget} />
           {match ? (
             <>
               <View style={{ gap: 4, alignItems: 'center' }}>
@@ -607,31 +637,34 @@ function HoleView({
       )}
       {menu === 'pin' && (
         <Sheet title={'Hole ' + (index + 1) + ' · Green'} close={close}>
-          <PinDistances
-            from={origin}
-            source={shots.length || !round.card ? 'Ball' : 'Tee'}
-            hole={hole}
-            yards={green}
-            legs={{ shot, left }}
-          >
-            <Button
-              label="Aim at pin"
-              onPress={() => {
-                aim(pin);
-                close();
-              }}
-            />
-            {club.yards !== null && (
+          <HoleTools card={round.card} index={index} hole={hole} setFlag={setFlag}>
+            <PinDistances
+              from={origin}
+              source={shots.length || !round.card ? 'Ball' : 'Tee'}
+              hole={hole}
+              yards={green}
+              legs={{ shot, left }}
+            >
               <Button
-                label={'Reset to ' + club.name}
-                secondary
+                label="Aim at pin"
                 onPress={() => {
-                  resetAim();
+                  aim(pin);
                   close();
                 }}
               />
-            )}
-          </PinDistances>
+              {club.yards !== null && (
+                <Button
+                  label={'Reset to ' + club.name}
+                  secondary
+                  onPress={() => {
+                    resetAim();
+                    close();
+                  }}
+                />
+              )}
+            </PinDistances>
+            {origin && <HazardDistances hole={hole} from={origin} to={hole.pin} />}
+          </HoleTools>
         </Sheet>
       )}
       {menu === 'clubs' && (
@@ -706,9 +739,9 @@ function HoleView({
         <Sheet title="Map yardages" close={close}>
           <Txt>
             {selectGreen
-              ? 'Tap the green or flag to aim at center. Tap the yardage below the map for distances.'
+              ? 'Tap the green or flag to aim at the flag. Tap the yardage below the map for distances.'
               : 'Tap the flag for front, center and back.'}{' '}
-            The flag marks the mapped center. Check the daily pin on the course.
+            Open yardages to place your flag. Check the daily pin on the course.
           </Txt>
           <Txt>
             Tap to plan a layup or drag the ring in 2D. The club follows the closest carry in your

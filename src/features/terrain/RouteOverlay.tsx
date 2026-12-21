@@ -70,7 +70,7 @@ export function RouteOverlay({
   let path = '',
     connected = false;
   for (let j = 0; routeOpacity > 0 && j <= 60; j++) {
-    const p = frame.project(along(hole, j / 60));
+    const p = frame.project(j === 60 ? hole.pin : along(hole, j / 60));
     if (!p.visible || Math.abs(p.x) > width * 6 || Math.abs(p.y) > height * 6) {
       connected = false;
       continue;

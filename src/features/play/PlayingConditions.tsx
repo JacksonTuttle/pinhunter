@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { AppState, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { courseWeather, type CourseBounds, type CourseForecast } from '@/services/courseWeather';
+import { ClubInsight } from './ClubInsight';
 import { golfer } from '@/data/mock';
 import { useGame } from '@/services/GameProvider';
 import { Button, Options, Tap, Txt, styles } from '@/ui/components';
@@ -261,6 +262,7 @@ export function ConditionsSheet({
               </Txt>
             )}
           </View>
+          <ClubInsight yards={estimate.adjusted} />
           <View style={styles.line} />
           <View style={[styles.between, { flexWrap: 'wrap' }]}>
             <Txt>{slopeLabel(estimate.riseFeet)}</Txt>

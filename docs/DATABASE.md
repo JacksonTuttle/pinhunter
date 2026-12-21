@@ -48,10 +48,22 @@ Older step checks have no timestamps, so they remain checked without backfilling
 
 The stroke cap is a demo input constraint. The decoder resolves each round’s own [scorecard edition](COURSE_DATA.md) before validating shot bounds. Old records retain their original practice pars and shot limits. Unknown editions, unsupported tees, invalid directions and contradictory answers fail validation. Predictions and projected tracers are derived on demand and never saved as shots. Samples never enter the saved rounds array. Gross score and putting averages exclude the active round and group by hole count.
 
+## Manual map information
+
+- Optional `active.flags` maps packed score slots to `{x,y}` demo yards. Validate against the corresponding course hole, selected nine, scorecard length and green polygon. An absent key uses green center. Changing the length on Eagle Hills 11 clears that slot. Finishing omits flags. Scout flags are transient.
+- Optional `courseNotes` stores local `{id,card,index,kind,spot,detail}` entries. Use the published card and full zero-based hole index, a supported issue category, a manually chosen demo-yard spot and 1–300 characters of description. Reject duplicate IDs and unknown properties. Never seed a spot from the live player. Notes are outside portable round backups.
+- Both spot types support 60 yards either side and up to 40 yards past center. GPS summaries retain their existing strict field list.
+
+## Checkpoints and round transfer
+
+`pinhunter:progress:v1:checkpoint` holds a user-initiated `{date,snapshot}` independent of the automatic mirror. The date records when the copy was made. Validate the full local snapshot and read the stored text back before reporting success. Normal review adds missing rounds only. Startup recovery can restore the full snapshot after both automatic copies fail.
+
+The `pinhunter-rounds-v1` JSON envelope includes only `format`, `active` and `rounds`. Reject unknown fields, duplicate round IDs, sample fixtures, unreadable versions and invalid scorecards. Keep imported simulated landings in test history. A matching ID or a different open round takes precedence over an import. Never overwrite a current scorecard, profile, event, bag or preference through round transfer. Treat this text as private. All on-device copies can be lost on uninstall.
+
 ## Failure and migration rules
 
-- Only initialize an empty snapshot when both the primary key and its `:backup` are absent. After each successful primary save, refresh the backup on a best-effort basis. This is a mirror and may lag when storage is full.
-- A damaged or missing primary with a readable backup offers Retry and an explicit Restore. [Recovery](../src/services/recovery.ts) checks the primary again and saves any unreadable original under `:damaged:<milliseconds>` before replacing it. An archive failure blocks replacement. Invalid copies never restore. Both copies share the same storage and can be lost together.
+- Only initialize an empty snapshot when the primary key, its `:backup` and the separate `:checkpoint` are all absent. After each successful primary save, refresh the backup on a best-effort basis. This is a mirror and may lag when storage is full.
+- A damaged or missing primary with a readable backup offers Retry and an explicit Restore. [Recovery](../src/services/recovery.ts) rechecks the preview and the primary and archives each damaged automatic copy with a `:damaged:<milliseconds>` suffix before replacing it. An archive failure blocks replacement. Invalid copies never restore. Both copies share the same storage and can be lost together.
 - Serialized writes prevent an older slow write from replacing newer progress. A failed write can be retried. The final snapshot replaces the active round with one history record. Only a successful write closes review. An abrupt process kill before the write completes can still lose the newest change.
 - Builds predating optional carries can read numeric bags only. Keep the current decoder when testing a device with saved blank carries. Do not clear progress on a downgrade.
 - Builds with earlier GPS allowlists reject shots containing unfamiliar fields, including `stroke`. Keep the updated reader when working with these saves.

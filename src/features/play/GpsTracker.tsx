@@ -1,7 +1,8 @@
+import { ClubInsight } from './ClubInsight';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Minus, Plus } from '@/ui/icons';
-import { Button, Tap, Txt, styles, Options, Screen } from '@/ui/components';
+import { ChevronDown, Minus, Plus } from '@/ui/icons';
+import { Button, Tap, Txt, styles, Options, Screen, feedback } from '@/ui/components';
 import { Sheet } from '@/ui/Sheet';
 import { colors as c, space } from '@/ui/theme';
 import { golfer } from '@/data/mock';
@@ -52,14 +53,24 @@ function Tracker({
   const [changingClub, changeClub] = useState(false);
   const distance = start && mark ? measureShot(hole, club, start, mark, mark.timestamp) : null;
   const result = distance ? { ...distance, stroke } : null;
+  function begin(name: string) {
+    if (start || !mark || !freshMark(mark, rehearsal ? mark.timestamp : Date.now())) {
+      setError('Wait for a fresh position.');
+      show(true);
+      return;
+    }
+    select(name);
+    onTracking?.(true);
+    setStart({ position: mark.position, accuracy: mark.accuracy, timestamp: mark.timestamp });
+    feedback();
+    show(false);
+  }
   function act(chain = false) {
     if (stroke > maxStrokes || !open) return;
     if (!mark || !freshMark(mark, rehearsal ? mark.timestamp : Date.now()))
       return setError('Wait for a fresh position.');
     if (!start) {
-      select(club);
-      onTracking?.(true);
-      setStart({ position: mark.position, accuracy: mark.accuracy, timestamp: mark.timestamp });
+      return begin(club);
     } else {
       const end = measureShot(hole, club, start, mark, rehearsal ? mark.timestamp : Date.now());
       if (!end) return setError('Move to your ball and wait for a clearer reading.');
@@ -78,36 +89,62 @@ function Tracker({
   }
   return (
     <>
-      <Tap
-        style={[styles.between, { flexWrap: 'wrap' }]}
-        onPress={() => {
-          setError('');
-          changeClub(false);
-          if (!start) {
-            skip(0);
-            select(undefined);
-          }
-          show(true);
-        }}
+      <View
+        style={[
+          styles.row,
+          { gap: space.sm, borderTopWidth: 1, borderTopColor: c.stroke, marginBottom: space.xs },
+        ]}
       >
-        <Txt variant="strong" color={c.lightGold}>
-          {start ? 'Finish shot' : rehearsal ? 'Try a shot' : 'Track GPS shot'}
-        </Txt>
-        <Txt
-          variant="caption"
-          color={c.secondary}
-          style={{ flexShrink: 1 }}
-          accessibilityLiveRegion="polite"
+        <Tap
+          style={[styles.row, { flex: 1, flexWrap: 'wrap', alignContent: 'center', rowGap: 0 }]}
+          onPress={() => {
+            setError('');
+            changeClub(false);
+            if (!start) {
+              skip(0);
+              select(undefined);
+            }
+            show(true);
+          }}
         >
-          {start
-            ? club + (result ? ' · ≈' + result.yards + ' yd' : ' · At ball?')
-            : shots.length
-              ? 'Last · ' + shots.at(-1)!.club + ' · ≈' + shots.at(-1)!.yards + ' yd'
-              : suggested
+          <Txt variant="strong" color={c.lightGold}>
+            {start ? 'Finish shot' : rehearsal ? 'Try a shot' : 'Track GPS shot'}
+          </Txt>
+          {!rehearsal && !start && <ChevronDown color={c.lightGold} size={15} />}
+          <Txt variant="caption" color={c.secondary} style={{ flexShrink: 1 }}>
+            {start
+              ? club + (result ? ' · ≈' + result.yards + ' yd' : ' · At ball?')
+              : !rehearsal && suggested && mark
                 ? (data.bag ? '' : 'Demo · ') + suggested
-                : 'Mark your start'}
-        </Txt>
-      </Tap>
+                : shots.length
+                  ? 'Last · ' + shots.at(-1)!.club + ' · ≈' + shots.at(-1)!.yards + ' yd'
+                  : suggested
+                    ? (data.bag ? '' : 'Demo · ') + suggested
+                    : 'Mark your start'}
+          </Txt>
+        </Tap>
+        {!rehearsal && !start && suggested && mark && next <= maxStrokes && (
+          <Tap
+            accessibilityLabel={'Mark start with ' + suggested}
+            style={{
+              justifyContent: 'center',
+              paddingHorizontal: space.sm,
+              borderLeftWidth: 1,
+              borderLeftColor: c.stroke,
+            }}
+            onPress={() => {
+              skip(0);
+              setError('');
+              changeClub(false);
+              begin(suggested);
+            }}
+          >
+            <Txt variant="strong" color={c.lightGold}>
+              Mark start
+            </Txt>
+          </Tap>
+        )}
+      </View>
       {open && (
         <Sheet
           title={rehearsal ? 'Practice · Sample positions' : 'GPS shot'}
@@ -125,6 +162,11 @@ function Tracker({
             </View>
           }
         >
+          {!rehearsal && !start && !!shots.length && (
+            <Txt color={c.secondary}>
+              Last shot · {shots.at(-1)!.club} · ≈{shots.at(-1)!.yards} yd
+            </Txt>
+          )}
           {!rehearsal && next <= maxStrokes && (
             <>
               <View style={styles.between}>
@@ -257,6 +299,7 @@ function Tracker({
               </View>
             </>
           )}
+          {!rehearsal && <ClubInsight club={club} />}
           {next > maxStrokes && <Txt>Shot limit reached for this hole.</Txt>}
           {!mark && (
             <Txt accessibilityRole="alert">Waiting for an accurate position on this hole.</Txt>

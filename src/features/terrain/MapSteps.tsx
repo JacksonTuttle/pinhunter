@@ -40,7 +40,7 @@ export function MapSteps<T>({
           return (
             <Tap
               key={direction}
-              accessibilityLabel={`${label} ${name.toLowerCase()} ${yards} yards`}
+              accessibilityLabel={`${label} ${name.toLowerCase()} ${yards} ${yards === 1 ? 'yard' : 'yards'}`}
               accessibilityValue={{ text: value }}
               disabled={!point}
               haptic

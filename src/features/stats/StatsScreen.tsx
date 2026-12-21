@@ -20,6 +20,8 @@ import { handicapLabel } from '../profile/profile';
 import { HandicapRow } from './HandicapRow';
 import { useRoundLaunch } from '../play/useRoundLaunch';
 import { RoundList } from '../play/RoundList';
+import { ClubHistoryRows } from './ClubHistoryRows';
+import { clubHistory } from '../play/clubHistory';
 import { ClubDistances } from './ClubRow';
 import { RoundFigures } from './RoundFigures';
 import { ScoreTrend } from './ScoreTrend';
@@ -53,6 +55,7 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
   const [showShots, setShowShots] = useState(false);
   const group = useMemo(() => roundSelection(rounds, length, period), [rounds, length, period]);
   const latest = group[0];
+  const samples = useMemo(() => clubHistory(group), [group]);
   const trend = hasTrend(group);
   const single = group.length === 1;
   const { width, fontScale } = useWindowDimensions();
@@ -293,25 +296,7 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
               : 'Customize your 14 clubs and enter your own carry distances.'}
         </Txt>
         {bag && <ClubDistances clubs={bag} />}
-        {!demo && gpsClubs.size > 0 && (
-          <View style={styles.group}>
-            <Txt variant="heading">GPS distances</Txt>
-            <Txt variant="caption" color={c.secondary}>
-              Estimated average total distance, including roll
-            </Txt>
-            {Array.from(gpsClubs, ([name, { total, count }]) => (
-              <View key={name} style={[styles.between, { flexWrap: 'wrap' }]}>
-                <View style={{ flexShrink: 1 }}>
-                  <Txt>{name}</Txt>
-                  <Txt variant="caption" color={c.secondary}>
-                    {count} {count === 1 ? 'shot' : 'shots'}
-                  </Txt>
-                </View>
-                <Txt variant="strong">≈{Math.round(total / count)} yd</Txt>
-              </View>
-            ))}
-          </View>
-        )}
+        {!demo && gpsClubs.size > 0 && <ClubHistoryRows samples={samples} clubs={gpsClubs} />}
         {clubCounts.size > 0 && (
           <Tap style={styles.row} onPress={() => setShowShots(true)}>
             <Txt variant="caption" color={c.gold}>

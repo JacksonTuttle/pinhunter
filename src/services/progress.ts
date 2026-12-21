@@ -1,3 +1,4 @@
+import { validFlags, validNote, type CourseNote } from '../features/play/courseMarks.ts';
 import { ratingSets, type RatingSet } from '../features/stats/teeRatings.ts';
 import { validBag, type Club } from '../features/play/bag.ts';
 import { validProfile, type GolferProfile } from '../features/profile/profile.ts';
@@ -19,6 +20,7 @@ import {
 } from '../features/play/golf.ts';
 
 export interface Progress {
+  courseNotes?: CourseNote[];
   profile?: GolferProfile;
   bag?: Club[];
   appearance?: Appearance;
@@ -116,6 +118,7 @@ function validRound(round: Round, length: number) {
 function validActive(round: InProgress) {
   return (
     validRound(round, round?.length) &&
+    validFlags(round.flags, round.card, courseIndex(round, 0), round.length) &&
     Number.isInteger(round.index) &&
     round.index >= 0 &&
     round.index < round.scores.length &&
@@ -137,6 +140,10 @@ export function decode(raw: string | null): Progress {
   const data: Progress = JSON.parse(raw);
   if (
     !data ||
+    (data.courseNotes !== undefined &&
+      (!Array.isArray(data.courseNotes) ||
+        !data.courseNotes.every(validNote) ||
+        new Set(data.courseNotes.map((n) => n.id)).size !== data.courseNotes.length)) ||
     (data.profile !== undefined && !validProfile(data.profile)) ||
     (data.ratingSet !== undefined && !ratingSets.includes(data.ratingSet)) ||
     (data.bag !== undefined && !validBag(data.bag)) ||

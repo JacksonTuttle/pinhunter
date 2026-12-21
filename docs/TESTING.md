@@ -133,6 +133,18 @@ The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pix
 4. On a compact phone test a valid GPS center, a layup, a stale fix and a hole change. Verify no player coordinates in traffic or storage. In Scout test both a numbered ruler and an overview with two points. Confirm the original target and remaining yards stay visible. Use [the automated cases](../tests/playsLike.test.ts) for crosswinds, terrain coverage and invalid forecasts.
 5. On 3D Play, Scout and overview, verify a northerly forecast points down when facing north and right when facing east. Turn, tilt, change cameras and run a flyover. Speed stays upright, shot estimates stay fixed and the arrow follows the view. Tap the control to check source and time. Check calm, reduced motion, compact expanded tee yardages, larger text, VoiceOver and switching to 2D. Only 3D shows the control and calm has no arrow.
 
+## Playing tools and round backups
+
+1. On a published Scout hole, place and drag a target across a mapped pond or bunker in both views. Verify reach, carry past, the warning inside, multiple crossings and an empty line. Confirm a hazard beyond the mark stays hidden. Compare map estimates with authorized reference markers outdoors.
+2. Move the flag by tapping inside the green and by stepping a yard. Check an outside tap, a layup, reset, tee changes and a second hole. In Green camera, verify the flag moves while contours and arrows stay fixed. In Play, change views and holes, reopen the draft and finish it. Verify center, front and back remain tied to the mapped green. Start another round to check reset.
+3. Begin a correction, weaken GPS and verify the text survives while live numbers clear. Save, restart offline and inspect the marker in Profile. Test Share cancellation, review, duplicate taps and removal. Verify no upload or map edits occur.
+4. Use **Mark start**, switch views, change club, finish at a green and review the shot. Check the one-, two- and three-putt totals. Skip a stroke or add a penalty to withhold the shortcut. Verify manual entry without GPS. Keep device positions and timestamps out of all saves.
+5. Compare four and five eligible GPS totals for the same club. Verify typical distance, the middle range, sample count and the independent carry match. Test a recovery, water, a poor fix and a test round.
+6. In disposable storage, verify local checkpoint creation, replacement confirmation, export, invalid paste, import preview and repeat restore. Preserve a newer round and scorecard edits. Damage both automatic saves and explicitly restore the checkpoint. Check the damaged originals were archived. Never corrupt owner data.
+7. Repeat on compact and large iPhones with larger text, VoiceOver, reduced motion, the keyboard open, backgrounding and limited connectivity. Test iOS Share with private test data.
+
+Browser checks covered 375 × 667, 390 × 844 and 430 × 932 layouts, including a simulated GPS walk, signal loss during editing, enlarged flag controls and isolated recovery. These checks use browser location overrides. Physical iPhone and field checks remain open.
+
 ## Round launch and recovery
 
 1. At compact and large phone widths, select Back 9 and White. Open **Scout** once and check Hole 10, the correct tees and no active draft or GPS watch. Return to setup. Verify the old mode selector, extra Scout, direct scoring and rehearsal links are absent.

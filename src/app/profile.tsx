@@ -46,6 +46,20 @@ export default function Profile() {
           <Button label="Set up profile" onPress={() => router.push('/edit-profile')} />
         </View>
       )}
+      <View style={styles.group}>
+        <Section title="On this device" />
+        <Tap style={styles.between} onPress={() => router.push('/round-backups')}>
+          <Txt variant="strong">Round backups</Txt>
+          <ChevronRight size={18} color={c.secondary} />
+        </Tap>
+        <Tap style={styles.between} onPress={() => router.push('/course-corrections')}>
+          <Txt variant="strong" style={{ flex: 1 }}>
+            Course corrections
+          </Txt>
+          {!!data.courseNotes?.length && <Txt color={c.secondary}>{data.courseNotes.length}</Txt>}
+          <ChevronRight size={18} color={c.secondary} />
+        </Tap>
+      </View>
       {gpsTestEnabled && (
         <Tap
           accessibilityLabel="GPS Test"
