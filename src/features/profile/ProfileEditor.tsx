@@ -89,7 +89,7 @@ export default function ProfileEditor() {
         >
           {handicap === null
             ? 'Enter 0 to 54 or a plus handicap up to +9.9, with at most one decimal.'
-            : 'Enter your own value. It stays fixed until you edit it.'}
+            : 'Stats calculates a separate estimate from your rounds.'}
         </Txt>
       </View>
       {profile && (

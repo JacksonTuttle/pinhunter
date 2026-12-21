@@ -1,3 +1,4 @@
+import { ratingSets, type RatingSet } from '../features/stats/teeRatings.ts';
 import { validBag, type Club } from '../features/play/bag.ts';
 import { validProfile, type GolferProfile } from '../features/profile/profile.ts';
 import { validMiss, validReview } from '../features/play/accuracy.ts';
@@ -22,6 +23,7 @@ export interface Progress {
   bag?: Club[];
   appearance?: Appearance;
   adjustmentMode?: AdjustmentMode;
+  ratingSet?: RatingSet;
   localEvents?: Competition[];
   templates?: string[];
   practiceLog?: { date: string; minutes: number; drill: string }[];
@@ -132,6 +134,7 @@ export function decode(raw: string | null): Progress {
   if (
     !data ||
     (data.profile !== undefined && !validProfile(data.profile)) ||
+    (data.ratingSet !== undefined && !ratingSets.includes(data.ratingSet)) ||
     (data.bag !== undefined && !validBag(data.bag)) ||
     (data.appearance !== undefined && !validLook(data.appearance)) ||
     (data.adjustmentMode !== undefined && !adjustmentModes.includes(data.adjustmentMode)) ||

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { latestLength, roundHistory } from '../play/history';
+import { useHandicap } from '../stats/HandicapRow';
 import { handicapLabel } from '../profile/profile';
 import { Golfer } from '../terrain/Golfer';
 import { useGame } from '@/services/GameProvider';
@@ -26,7 +27,8 @@ export default function HomeScreen() {
   const practiceOnly = !rounds.length && roundHistory(data.rounds, 'Practice').length > 0;
   const length = latestLength(rounds);
   const summary = stats(rounds, length);
-  const handicap = data.profile?.handicap;
+  const estimate = useHandicap()?.value;
+  const handicap = estimate ?? data.profile?.handicap;
   const { upcoming } = useSchedule();
   const events = upcoming.filter(isLocalEvent);
   return (
@@ -59,7 +61,9 @@ export default function HomeScreen() {
               {summary && <RoundFigures home latest={rounds[0]!} summary={summary} />}
               {handicap !== undefined && (
                 <Txt variant="caption" color={c.secondary}>
-                  Handicap {handicapLabel(handicap)} · Self-reported
+                  {estimate === undefined
+                    ? 'Handicap ' + handicapLabel(handicap) + ' · Self-reported'
+                    : 'Estimated handicap ' + handicapLabel(estimate)}
                 </Txt>
               )}
             </View>

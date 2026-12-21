@@ -93,6 +93,13 @@ Use the [launch instructions](../README.md). Keep sample and entered scores clea
 
 `tests/profile.test.ts` checks the v1 snapshot, input validation, source selection, corrections and exclusion of practice rounds from recommendations. Edge touch checks covered phone widths from 320 to 430 pixels. The [profile](previews/profile.png) and [stats](previews/personal-stats.png) captures use test entries in an isolated session.
 
+## Personal handicap
+
+1. Open **Stats → Estimated handicap** with no saved ratings. Choose the men’s ratings and check that the choice survives an offline restart and profile edits. Confirm progress before the third eligible score and no change to the fixed 8.0 demo estimate.
+2. On standard Eagle Hills Black, save rounds of 82, 83 and 84 by scoring one over on the first 10, 11 and 12 holes respectively and par elsewhere. Use manual scores without simulated shots. Expect 7.3 with 9.3 marked Used. Check Home and Profile, including a separate self-reported value. Change the Stats filters, correct a score, then move one round to practice and back.
+3. Change to the women’s ratings. Confirm the three Black rounds are unrated. Return to the men’s ratings and check the same result. Save opposite nines on the same tees, then mismatched nines. Check the paired label and remaining count. Verify an adjusted blow-up hole leaves the gross scorecard untouched.
+4. At compact and large phone widths check the sheet, large type, selected rating announcement, Used labels and Close with VoiceOver. Check reduced motion, scrolling through 20 scores and persistence after a save failure. See [automated coverage](../tests/handicap.test.ts).
+
 ## Quick scoring checks
 
 1. Select **Play → Front 9 → Enter scores**. Verify that **Keep open** is checked. On a par 4, check the [quick picks](previews/score-marks.png) from left to right for a double circle, circle, plain par, square and double square. Check that the selected outline stays clear on champagne and that enlarged text keeps each label with its number. Pick 3 strokes and 1 putt. Advance to the par 4. Confirm that par stays centered and the editor stays open.

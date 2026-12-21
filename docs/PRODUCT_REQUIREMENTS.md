@@ -19,7 +19,7 @@ The primary user wants to log a round one-handed and understand progress afterwa
 
 | Area     | Acceptance criteria                                                                                                                                                   |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Home     | Show the active or nearest course, recent personal scorecards, optional self-reported handicap and an appropriate Resume, Start or Preview action.                    |
+| Home     | Show the active or nearest course, recent personal scorecards, an estimated or self-reported handicap and an appropriate Resume, Start or Preview action.             |
 | Stats    | Filter 9 and 18 holes separately. Calculate stroke and putting averages and best gross score for selected completed rounds. Show editable carry estimates.            |
 | Play     | Support a solo front nine, back nine or full eighteen. Retain edits across tab changes and reloads, allow corrections, confirm discard, and keep finished scorecards. |
 | Events   | Explain sample formats and allow reversible local participation without making a booking.                                                                             |
@@ -32,6 +32,7 @@ Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. 
 
 - Play without signing in or completing setup. Ask only for a display name and optional self-reported handicap. Pick course and tees in Play. Allow optional defaults after setup. Keep local profiles separate from email and password sign-in for Friends tests. Keep previous rounds and active play intact. Offer Eagle Hills by default.
 - Use completed personal rounds on Home and in Stats. Default to the most recent personal round length. Offer a next step when the selected length has no results. Show score, strokes to par and putts for one round. Draw a trend only when results span at least two dates. Carry the Stats source, length and range into History. On resume, show totals only for confirmed holes. Keep the mock name, fixed estimate and sample rounds in separate demo views. Only show locally created upcoming events on Home.
+- Offer a local handicap estimate in Stats and Profile after the golfer selects a tee rating set and records three eligible 18-hole scores. Count paired front and back nines from matching tees on the same course. Exclude missing ratings and rounds with simulated shots. Show progress, exclusions, adjusted scores and the differentials used across all filters. Keep the user’s self-reported number and original scores intact. Never claim official status or use the estimate for standings.
 - Let the player mark a round as practice during review or on a saved scorecard. Keep these records editable and reversible in a separate history. Exclude them from personal statistics, caddie forecasts and training suggestions.
 
 ## Phase 2 acceptance
@@ -86,7 +87,7 @@ Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. 
 - **Course management** will use a persistent golfer profile, carry distributions, directional misses, conditions and Monte Carlo simulations. Present club and aim recommendations with uncertainty only when supported by actual inputs.
 - **Replay** will support animated 3D tracers, round playback, highlights, course history and predicted versus actual comparisons. Label measured and estimated trajectories separately.
 - **Events** will support 1v1, 2v2, 3v3, 4v4, 2v2v2v2 and configurable teams, Ryder Cup-style sessions, scramble, alternate shot, best ball, match and stroke play, per-hole formats, handicaps, live leaderboards and templates.
-- **Analytics** will add an estimated handicap history, strokes gained, club breakdowns, tee and approach accuracy, putting, trends and dispersion maps.
+- **Analytics** will add handicap progression over time, strokes gained, club breakdowns, tee and approach accuracy, putting, trends and dispersion maps.
 - **Training** will connect measured gaps with instructional videos, practice plans, challenges, swing analysis and improvement tracking.
 
 ## Boundaries

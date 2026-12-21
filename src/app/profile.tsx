@@ -4,6 +4,7 @@ import { Bell, ChevronRight } from '@/ui/icons';
 import { useGame } from '@/services/GameProvider';
 import { View } from 'react-native';
 import { handicapLabel } from '@/features/profile/profile';
+import { HandicapRow } from '@/features/stats/HandicapRow';
 import { ClubDistances } from '@/features/stats/ClubRow';
 import { canTestAccounts, useFriends } from '@/features/friends/FriendsProvider';
 import { Button, Section, Screen, Txt, styles, Tap } from '@/ui/components';
@@ -44,6 +45,7 @@ export default function Profile() {
           <Button label="Set up profile" onPress={() => router.push('/edit-profile')} />
         </View>
       )}
+      <HandicapRow />
       <View style={styles.line} />
       <Tap style={styles.between} onPress={() => router.push('/friends')}>
         <View style={{ flex: 1 }}>

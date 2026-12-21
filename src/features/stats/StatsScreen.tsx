@@ -17,6 +17,7 @@ import {
   type Period,
 } from '../play/history';
 import { handicapLabel } from '../profile/profile';
+import { HandicapRow } from './HandicapRow';
 import { RoundList } from '../play/RoundList';
 import { ClubDistances } from './ClubRow';
 import { RoundFigures } from './RoundFigures';
@@ -109,7 +110,7 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
         )}
         {summary && latest && <RoundFigures latest={latest} summary={summary} />}
       </View>
-      {!summary ? (
+      {!summary && (
         <View style={[styles.group, { paddingVertical: space.sm }]}>
           <Txt variant="heading">No {length}-hole rounds yet</Txt>
           <Txt color={c.secondary}>
@@ -134,7 +135,9 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
             }
           />
         </View>
-      ) : (
+      )}
+      {!demo && <HandicapRow />}
+      {summary && (
         <>
           <View style={styles.line} />
           {trend && (
@@ -316,7 +319,7 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
           <Txt variant="heading">Handicap</Txt>
         ) : (
           <Section
-            title="Handicap"
+            title="My profile"
             action="Edit profile"
             onPress={() => router.push('/edit-profile')}
           />
@@ -325,8 +328,8 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
           {demo
             ? golfer.estimatedHandicap.toFixed(1) + ' · Fixed demo estimate'
             : handicap === undefined
-              ? 'Add your handicap in your profile if you know it.'
-              : handicapLabel(handicap) + ' · Self-reported'}
+              ? 'You can also save a handicap you already know.'
+              : handicapLabel(handicap) + ' · Self-reported handicap'}
         </Txt>
       </View>
     </Screen>

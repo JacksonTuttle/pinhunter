@@ -15,7 +15,7 @@ On December 19, 2026 the [City of Papillion layout](https://www.papillion.org/36
 | Gold  | 2,625 | 2,657 | 5,282 | 450              | 420           |
 | Red   | 2,322 | 2,293 | 4,615 | 422              | 392           |
 
-The city lists a second length on Hole 11. The longer number matches the association and official totals. Selecting the shorter one reduces the back nine and overall length by 30 yards. Confirm the setup at the course. No tee ratings or slopes are used.
+The city lists a second length on Hole 11. The longer number matches the association and official totals. Selecting the shorter one reduces the back nine and overall length by 30 yards. Confirm the setup at the course. Only the standard-length setup has a matched rating.
 
 The [versioned data](../src/features/play/yardages.ts) uses the city’s hole order. [Regression tests](../tests/yardages.test.ts) compare it against the association’s separate front and back tables, both layouts on the 11th, the totals and the original demo constraints. Recheck the sources before release and add a new edition for any change so old rounds retain their original card.
 
@@ -56,6 +56,22 @@ The Nebraska Golf Association tables below supply hole order, pars, tee names an
 
 - The [Willow Lakes comparison card](https://www.golfusainfo.com/clubs/willow-lakes-golf-course-bellevue-ne/) uses different tee names. We use the association’s colors. [Benson Park](https://18birdies.com/golf-courses/club/b49ea430-86ac-11e4-8c28-020000005b00/benson-park-championship-golf-course) also lists a 6,702-yard layout. [Ashland Golf Club](https://www.ashlandgolfclub.com/golf/course) confirms par 71 and 6,242 yards.
 - **Bay Hills, hole 4 from Red** uses 269 yards from [Golfify](https://www.golfify.io/courses/bay-hills-golf-course). The [association](https://www.nebgolf.org/course-directory/bay-hills-golf-club/) lists 369 for that hole. Only 269 adds up to its published 2,343-yard front nine and 4,803-yard total. The yardage guide calls out the discrepancy. Verify against the tee sign.
+
+## Handicap inputs
+
+The [rating table](../src/features/stats/teeRatings.ts) uses the Nebraska Golf Association’s full 18-hole Course Rating and Slope Rating for each listed tee and rating set. Checked December 21, 2026 against the stored editions for [Eagle Hills](https://www.nebgolf.org/course-directory/eagle-hills-golf-course/), [Tara Hills](https://www.nebgolf.org/course-directory/tara-hills-golf-course/), [Johnny Goodman](https://www.nebgolf.org/course-directory/johnny-goodman-golf-course/), [Willow Lakes](https://www.nebgolf.org/course-directory/willow-lakes-golf-course/), [Benson Park](https://www.nebgolf.org/course-directory/benson-golf-course/), [Bay Hills](https://www.nebgolf.org/course-directory/bay-hills-golf-club/), [Ashland](https://www.nebgolf.org/course-directory/ashland-golf-club/), [River Wilds](https://www.nebgolf.org/course-directory/river-wilds-golf-course/) and [Quarry Oaks](https://www.nebgolf.org/course-directory/quarry-oaks-golf-club/). All 36 tee lengths match. There are 34 men’s and 24 women’s rating pairs. Leave absent pairs unavailable. Older unversioned cards and the shorter Eagle Hills 11 have no matched rating.
+
+Stroke indexes follow the City of Papillion’s separate allocations for [Eagle Hills](https://www.papillion.org/364/Course-Layout) and [Tara Hills](https://www.papillion.org/442/Course-Layout). For the other seven, use the single handicap row on each GreenChipGolf card as an **approximate** allocation for both sets. The hole pars match but some tee yardages differ, so use these sources only for stroke order. Confirm with each course before release.
+
+- [Johnny Goodman](https://greenchipgolf.com/golf/ne/omaha/johnny-goodman-golf-course)
+- [Willow Lakes](https://greenchipgolf.com/golf/ne/bellevue/willow-lakes-golf-course)
+- [Benson Park](https://greenchipgolf.com/golf/ne/omaha/benson-championship-golf-course)
+- [Bay Hills](https://greenchipgolf.com/golf/ne/plattsmouth/bay-hills-golf-club)
+- [Ashland](https://greenchipgolf.com/golf/ne/ashland/ashland-golf-club)
+- [River Wilds](https://greenchipgolf.com/golf/ne/blair/river-wilds-golf-club)
+- [Quarry Oaks](https://greenchipgolf.com/golf/ne/ashland/quarry-oaks-golf-club)
+
+[Tests](../tests/handicap.test.ts) check yardages, index permutations and rating coverage. Add a new edition when the rated layout changes. See [decision 024](DECISIONS.md#024--estimate-a-personal-handicap-on-device) for limitations.
 
 ## Nebraska discovery
 

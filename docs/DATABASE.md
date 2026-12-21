@@ -20,6 +20,7 @@ AsyncStorage stores one JSON snapshot under `pinhunter:progress:v1`. The key ide
 
 The v1 key and required fields are unchanged. New fields are optional. Existing histories, drafts, RSVPs, read status and checked steps load without migration.
 
+- Optional `ratingSet` stores the golfer’s selection of `Men` or `Women` for local tee ratings. Older snapshots leave it unset. Keep this preference on-device and independent of profile edits. Recompute pairings, adjustments and estimates from saved rounds without writing them into scorecards or the profile.
 - `profile` holds one trimmed display name (1–32 characters), an optional supported home card with `short11: false` and an optional self-reported handicap. Values have at most one decimal and range from −9.9 to 54. Golf plus handicaps are stored as negative numbers. Omitting the field leaves the handicap unset. This profile is local and provides no authentication.
 - `active.practice` and `rounds[].practice` are optional booleans. True excludes a scorecard from personal results. Absent or false keeps previous local records eligible. Practice changes preserve dates, scores and simulated shots. Sample IDs stay read-only.
 

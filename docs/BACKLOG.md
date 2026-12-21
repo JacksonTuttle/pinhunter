@@ -55,6 +55,7 @@
 - [x] Support front, back and full rounds across all playable tees. Aim at the mapped center for the approach and keep manual layups. Restrict demo shot entry to development.
 - [x] Track per-hole chips, greenside bunker shots and penalty strokes. Prompt from mapped landings and short recoveries. Support [corrections, recovery and Stats](TESTING.md#short-game-and-penalties).
 - [ ] Add player groups, measured shot locations, verified club results and penalty reasons and timing. Write tests for exceptional scores and abandoned holes.
+- [x] Calculate a local handicap estimate from rated personal scores. Explain paired nines and show which differentials contribute. Preserve self-reported handicaps.
 - [x] Save a local golfer by name, with optional handicap and optional round defaults after setup. Separate personal scores, practice rounds and read-only demos across Home, Stats and History.
 - [ ] Add integration tests for tabs, scorecard and save recovery to the regular test suite.
 - [ ] Recheck lint plugin support for ESLint 10 and remove temporary npm overrides once upstream versions include fixes.
