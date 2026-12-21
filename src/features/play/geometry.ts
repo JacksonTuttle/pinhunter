@@ -10,7 +10,8 @@ export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 export const panelLayout = { grip: 44, club: 64, overlap: 4, bottom: 14 };
 
 // Fit the shot above the tee table, but draw down to the collapsed grip.
-// Neither dimension depends on which panel level the golfer chooses.
+// Play and Scout share this projection. Neither dimension depends on the
+// score panel, Scout's distance bar or its expanded layup controls.
 export function roundViewport(screenHeight: number, bottom: number, fontScale: number) {
   const { grip, club, overlap } = panelLayout;
   const base = screenHeight - Math.max(bottom, panelLayout.bottom) - grip + overlap;

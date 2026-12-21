@@ -5,9 +5,11 @@ import {
   Linking,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
   type GestureResponderEvent,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Tap, Txt, styles, feedback } from '@/ui/components';
 import {
   Map as MapIcon,
@@ -33,10 +35,10 @@ import {
   inLandingZone,
   localTap,
   prefersFlag,
+  roundViewport,
   shotDistances,
   stepAim,
   type Point,
-  type RoundViewport,
 } from '../play/geometry';
 import {
   imageryCredit,
@@ -91,7 +93,6 @@ interface Props {
     club?: string;
   };
   play?: {
-    viewport: RoundViewport;
     club: string;
     traces: Traces;
     ball: Point;
@@ -174,9 +175,17 @@ function MapView({
   setMark: (p: Ground) => void;
 }) {
   const [flat, setFlat] = useState(false);
-  const aerial = useMemo(() => overhead(hole, width, height, top), [hole, width, height, top]);
-  const fitHeight = play?.viewport.fitHeight ?? height;
-  const canvasHeight = play?.viewport.canvasHeight ?? height;
+  const { height: screenHeight, fontScale } = useWindowDimensions();
+  const { bottom } = useSafeAreaInsets();
+  // Scout's ruler changes the visible crop, never the camera, picking rays or
+  // gesture scale. Match the framing used for the same shot in Play.
+  const { fitHeight, canvasHeight } = gps
+    ? { fitHeight: height, canvasHeight: height }
+    : roundViewport(screenHeight, bottom, fontScale);
+  const aerial = useMemo(
+    () => overhead(hole, width, fitHeight, top),
+    [hole, width, fitHeight, top],
+  );
   const opening = useMemo(
     () => overview(hole, width, fitHeight, top),
     [hole, width, fitHeight, top],
@@ -224,7 +233,7 @@ function MapView({
     setStop(next);
     setCam(next === 'Ball' ? ballView() : preset(hole, next, position, mark ?? hole.pin));
   }
-  const [lastHole, setLastHole] = useState(index);
+  const [lastHole, setLastHole] = useState(hole);
   const [lastBall, setLastBall] = useState(play?.ball);
   if (lastBall !== play?.ball) {
     setLastBall(play?.ball);
@@ -235,11 +244,11 @@ function MapView({
   const [lastOpening, setLastOpening] = useState(opening);
   if (lastOpening !== opening) {
     setLastOpening(opening);
-    if (lastHole === index && lastBall === play?.ball && stop === 'Hole') setCam(opening);
+    if (lastHole === hole && lastBall === play?.ball && stop === 'Hole') setCam(opening);
     if (fix && stop === 'Ball') setCam(ballView());
   }
-  if (lastHole !== index) {
-    setLastHole(index);
+  if (lastHole !== hole) {
+    setLastHole(hole);
     setCam(initialCamera());
     setStop(initialStop);
     setFlying(false);
@@ -249,7 +258,7 @@ function MapView({
       cancelAnimationFrame(raf.current);
       destination.current = null;
     },
-    [index, play?.ball, anchor],
+    [hole, play?.ball, anchor],
   );
   useEffect(() => {
     if (!reduce) return;
@@ -286,7 +295,7 @@ function MapView({
       place === 'Hole'
         ? opening
         : place === 'Green'
-          ? greenView(hole, width, fitHeight, top, !!play || !!gps)
+          ? greenView(hole, width, fitHeight, top, true)
           : fix && place === 'Ball'
             ? ballView()
             : preset(hole, place, position, aim ?? mark ?? hole.pin);
@@ -356,7 +365,11 @@ function MapView({
   const changeZoom = (closer: boolean) =>
     adjust({ range: closer ? cam.range * 0.72 : cam.range / 0.72 });
   const distances = play && shotDistances(play.ball, play.target, { x: 0, y: play.yards });
-  const aim = play && toGround(hole, play.target, play.yards);
+  const aim = play
+    ? toGround(hole, play.target, play.yards)
+    : gps
+      ? undefined
+      : (mark ?? undefined);
   const pin = (flat ? aerial : frame).project(hole.pin);
   const selectGreen = play?.selectGreen;
   const contours = flat ? 0 : greenRelief(cam, hole);
@@ -443,10 +456,10 @@ function MapView({
         position={position}
         hidePlayer={!!gps && !fix}
         hole={hole}
-        routeOpacity={mark || player ? 0 : 1 - contours}
+        routeOpacity={(gps && mark) || player ? 0 : 1 - contours}
         player={player}
         club={gps?.club ?? play?.club}
-        traces={play?.traces}
+        traces={play?.traces ?? (aim && !flat ? { enabled: true } : undefined)}
         aim={aim}
       />
       <View
@@ -518,6 +531,7 @@ function MapView({
         <RulerOverlay
           hole={hole}
           pinShape="flag"
+          scoutGestures={gps ? undefined : gestures}
           inspectPin={gps?.inspect ?? (() => setShowPin(true))}
           from={position}
           mark={mark}
@@ -749,8 +763,9 @@ function MapView({
           </Txt>
           {!play && !gps && (
             <Txt variant="caption" color={c.secondary}>
-              Open the distance bar to choose a layup, compare club carries or move your golfer to
-              the target. These map estimates use a single approximate tee for all colors.
+              Drag the ring to move your target. Drag elsewhere to pan in 3D. The blue arc is a
+              planned shot. Open the distance bar to choose a layup, compare clubs or move your
+              golfer. These map estimates use one approximate tee for all colors.
             </Txt>
           )}
           {!flat && (

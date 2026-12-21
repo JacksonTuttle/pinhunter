@@ -11,6 +11,7 @@ import { Ruler, ChevronDown, ChevronUp, X } from '@/ui/icons';
 import { colors as c } from '@/ui/theme';
 import { isMapTap, stepGround } from './controls';
 import type { Frame } from './camera';
+import type { useCameraGestures } from './useCameraGestures';
 import { type Ground, type MappedHole } from './land';
 import { layupPoint, leaveOptions, mapYards, measureShot, onMap } from './measure';
 
@@ -48,10 +49,14 @@ export function RulerOverlay({
   height,
   pick,
   pinShape,
+  scoutGestures,
   inspectPin,
   onDrag,
 }: Plan & {
   pinShape: 'center' | 'flag';
+  // Scout shares Play's landing zone in RouteOverlay. Keep this hit area
+  // for target adjustment and pass multi-touch back to the same camera.
+  scoutGestures?: ReturnType<typeof useCameraGestures>;
   inspectPin: () => void;
   onDrag?: (active: boolean) => void;
   frame: Pick<Frame, 'project'>;
@@ -78,31 +83,33 @@ export function RulerOverlay({
     left = Math.round(mapYards(mark, hole.pin, hole));
   return (
     <>
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Svg width={width} height={height} aria-hidden>
-          {visible(origin) && (
-            <>
-              <Path d={line(origin)} stroke="#05131DA0" strokeWidth={4.5} />
-              <Path d={line(origin)} stroke={c.lightGold} strokeWidth={2.4} />
-            </>
-          )}
-          {visible(end) && (
-            <>
-              <Path d={line(end)} stroke="#05131D9A" strokeWidth={3.6} />
-              <Path d={line(end)} stroke="white" strokeWidth={2} strokeDasharray="4 5" />
-            </>
-          )}
-          <Circle cx={x} cy={y} r={13} fill="#07131DA6" stroke={c.navy} strokeWidth={5} />
-          <Circle cx={x} cy={y} r={13} fill="none" stroke={c.lightGold} strokeWidth={2.6} />
-          <Path
-            d={`M${x - 18} ${y}h10m16 0h10M${x} ${y - 18}v10m0 16v10`}
-            stroke={c.lightGold}
-            strokeWidth={2.5}
-            strokeLinecap="round"
-          />
-          <Circle cx={x} cy={y} r={3} fill="white" />
-        </Svg>
-      </View>
+      {!scoutGestures && (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Svg width={width} height={height} aria-hidden>
+            {visible(origin) && (
+              <>
+                <Path d={line(origin)} stroke="#05131DA0" strokeWidth={4.5} />
+                <Path d={line(origin)} stroke={c.lightGold} strokeWidth={2.4} />
+              </>
+            )}
+            {visible(end) && (
+              <>
+                <Path d={line(end)} stroke="#05131D9A" strokeWidth={3.6} />
+                <Path d={line(end)} stroke="white" strokeWidth={2} strokeDasharray="4 5" />
+              </>
+            )}
+            <Circle cx={x} cy={y} r={13} fill="#07131DA6" stroke={c.navy} strokeWidth={5} />
+            <Circle cx={x} cy={y} r={13} fill="none" stroke={c.lightGold} strokeWidth={2.6} />
+            <Path
+              d={`M${x - 18} ${y}h10m16 0h10M${x} ${y - 18}v10m0 16v10`}
+              stroke={c.lightGold}
+              strokeWidth={2.5}
+              strokeLinecap="round"
+            />
+            <Circle cx={x} cy={y} r={3} fill="white" />
+          </Svg>
+        </View>
+      )}
       <View
         accessible
         accessibilityRole="adjustable"
@@ -141,12 +148,20 @@ export function RulerOverlay({
             dragging: false,
           };
         }}
-        onResponderStart={({ nativeEvent: e }) => {
-          if (e.touches.length > 1) gesture.current = null;
+        onResponderStart={(event) => {
+          if (event.nativeEvent.touches.length < 2) return;
+          if (gesture.current) {
+            gesture.current = null;
+            scoutGestures?.onResponderGrant(event);
+          } else scoutGestures?.onResponderStart(event);
         }}
-        onResponderMove={({ nativeEvent: e }) => {
+        onResponderEnd={(event) => {
+          if (!gesture.current) scoutGestures?.onResponderEnd(event);
+        }}
+        onResponderMove={(event) => {
           const active = gesture.current;
-          if (!active) return;
+          if (!active) return scoutGestures?.onResponderMove(event);
+          const e = event.nativeEvent;
           const dx = e.pageX - active.start.x,
             dy = e.pageY - active.start.y;
           if (!active.dragging && Math.hypot(dx, dy) < 5) return;
@@ -155,6 +170,7 @@ export function RulerOverlay({
           if (point && onMap(hole, point)) move(point);
         }}
         onResponderTerminate={() => {
+          if (!gesture.current) scoutGestures?.onResponderTerminate();
           gesture.current = null;
           onDrag?.(false);
         }}
@@ -162,7 +178,7 @@ export function RulerOverlay({
           const active = gesture.current;
           gesture.current = null;
           onDrag?.(false);
-          if (!active) return;
+          if (!active) return scoutGestures?.onResponderTerminate();
           if (active.dragging) return feedback();
           if (!isMapTap(active.start, e.nativeEvent, e.nativeEvent.timestamp - active.started))
             return;

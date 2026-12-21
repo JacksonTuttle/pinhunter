@@ -12,6 +12,8 @@ import {
 } from '../src/features/play/geometry.ts';
 import { clubShape, golferPlacement, golferSize } from '../src/features/terrain/appearance.ts';
 import { terrain } from '../src/features/terrain/mesh.ts';
+import { overhead as overheadFrame } from '../src/features/terrain/overhead.ts';
+import { measureShot } from '../src/features/terrain/measure.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -416,6 +418,32 @@ test('a flyover visits the green and returns to the tee even when started at the
     assert.ok(separation(returning.focus, hole.pin) > 0);
     assert.deepEqual(sample(1), preset(hole, 'Tee'));
   }
+});
+
+test('a Scout tap stays on the same ground through panel changes, camera gestures and 2D', () => {
+  const hole = holes[0]!;
+  const { fitHeight, canvasHeight } = roundViewport(852, 0, 1);
+  const opening = overview(hole, 393, fitHeight, 0);
+  const frame = (camera: typeof opening) => cameraFrame(camera, 393, fitHeight, 0, canvasHeight);
+  const mark = frame(opening).pick(196, 332)!;
+  const measured = measureShot(hole, hole.tee, mark, []);
+  // Map, distance bar, expanded layups on a 393 x 852 display.
+  for (const crop of [768, 667, 543]) {
+    const view = cameraFrame(opening, 393, fitHeight, 0, crop);
+    const p = view.project(mark);
+    assert.ok(Math.hypot(p.x - 196, p.y - 332) < 0.1);
+    assert.ok(separation(view.pick(p.x, p.y)!, mark) < 0.05);
+  }
+  const pan = cameraGesture(opening, [finger(104, 258)], fitHeight).update([finger(120, 278)])!;
+  const center = frame(pan).project(mark);
+  const zoom = cameraGesture(pan, pair(center.x, center.y, 288, center.y), fitHeight);
+  const rotated = zoom.update(pair(center.x - 18, center.y + 12, 302, center.y + 36))!;
+  assert.ok(rotated.range < pan.range && rotated.yaw !== pan.yaw && rotated.pitch !== pan.pitch);
+  const screen = frame(rotated).project(mark);
+  const point = frame(rotated).pick(screen.x, screen.y)!;
+  assert.ok(separation(point, mark) < 0.05);
+  const flat = overheadFrame(hole, 393, fitHeight, 0);
+  assert.deepEqual(measureShot(hole, hole.tee, flat.pick(flat.project(point)), []), measured);
 });
 
 test('opening more terrain below the panel keeps the ball, layup and pin in the same pixels', () => {

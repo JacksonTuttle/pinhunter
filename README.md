@@ -98,7 +98,7 @@ Enter your estimated carries in yards or leave them blank for manual aim. A swap
 ## Measure a carry or leave a favorite approach
 
 1. In **Play → Scout**, [tap a landing spot](docs/previews/quarry-woods.png) on a numbered hole. Your golfer starts at the mapped tee. The ruler button also sets an initial layup. Both actions work in GPS play with an accepted position.
-2. Tap or drag the crosshair onto a spot such as the far edge of a bunker. **Target** is the estimated distance to that point. **Left** is the next straight-line distance to the center of the green. Toggle 2D and 3D in Scout to see the same point.
+2. In Scout, tap a spot or drag the landing ring. Drag elsewhere to pan in 3D. Pinch, turn or tilt with two fingers, even when starting on the ring. The blue arc illustrates the planned shot. In GPS play, drag the crosshair. **Target** is the estimated distance to that point. **Left** is the next straight-line distance to the center of the green. Toggle 2D and 3D in Scout to see the same point.
 3. Tap the distance bar for your nearest club carry and how far short or long it falls. Choose **75**, **100**, **125** or **150** to leave that many yards to the center along the mapped route when possible. Tap **×** to stop measuring.
 
 The ruler uses horizontal map distances. Scout uses a single approximate tee per hole, regardless of the selected scorecard color. Tap the distance bar and choose **Move golfer here** to try another starting position. Club comparisons use your saved estimates, or the labeled demo bag. Check hazards, wind, elevation and actual conditions before choosing a shot. Measuring never records a shot or changes the score.

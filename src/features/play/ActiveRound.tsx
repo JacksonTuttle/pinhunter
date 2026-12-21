@@ -309,7 +309,6 @@ function HoleView({
           top={top}
           exit={() => setView('2D')}
           play={{
-            viewport,
             traces,
             club: club.name,
             ball,
