@@ -36,7 +36,7 @@ import {
 } from '../src/features/terrain/camera.ts';
 import {
   contact,
-  drag,
+  cameraGesture,
   isMapTap,
   stepGround,
   zoomLabel,
@@ -241,7 +241,9 @@ test('Player faces the chosen layup, changes lens on zoom and leaves a flyover a
   const zoomed = cameraFrame(closer, 393, 670);
   assert.deepEqual(zoomed.eye, frame.eye);
   assert.ok(zoomed.project(ball).x < frame.project(ball).x);
-  const turn = drag(player, { x: 0, y: 0, gap: 0 }, { x: 43, y: -40, gap: 0 }, 670, false);
+  const turn = cameraGesture(player, pair(100, 200, 200, 200), 670).update(
+    pair(150, 150, 150, 250),
+  )!;
   assert.deepEqual(turn.focus, ball);
   assert.notEqual(turn.yaw, player.yaw);
   const opening = overview(hole, 393, 670, 54);
@@ -254,18 +256,82 @@ test('Player faces the chosen layup, changes lens on zoom and leaves a flyover a
   }
 });
 
-test('orbit, pan, pinch, flight and reset keep a usable camera', () => {
+const finger = (pageX: number, pageY: number, identifier = 1) => ({ pageX, pageY, identifier });
+const pair = (x: number, y: number, u: number, v: number) => [finger(x, y), finger(u, v, 2)];
+
+test('drag pans and two fingers tilt, twist and zoom without a mode switch', () => {
+  const base = preset(holes[8]!, 'Hole');
+  const start = pair(100, 200, 200, 200);
+  const moved = cameraGesture(base, [finger(100, 120)], 700).update([finger(154, 150)])!;
+  assert.notDeepEqual(moved.focus, base.focus);
+  assert.equal(moved.pitch, base.pitch);
+  assert.equal(moved.yaw, base.yaw);
+  assert.equal(moved.range, base.range);
+  const tilt = cameraGesture(base, start, 700).update(pair(100, 160, 202, 161))!;
+  assert.ok(tilt.pitch < base.pitch);
+  assert.deepEqual(tilt.focus, base.focus);
+  assert.equal(tilt.yaw, base.yaw);
+  assert.equal(tilt.range, base.range);
+  const twist = cameraGesture(base, start, 700).update(pair(150, 150, 150, 250).reverse())!;
+  assert.deepEqual(twist.focus, base.focus);
+  assert.equal(twist.pitch, base.pitch);
+  assert.equal(twist.range, base.range);
+  assert.equal(twist.yaw, base.yaw - Math.PI / 2);
+  const zoom = cameraGesture(base, start, 700).update(pair(50, 200, 250, 200))!;
+  assert.equal(zoom.range, base.range / 2);
+  assert.equal(zoom.pitch, base.pitch);
+  const asymmetric = cameraGesture(base, pair(80, 100, 80, 200), 700).update(
+    pair(80, 100, 80, 300),
+  )!;
+  assert.equal(asymmetric.pitch, base.pitch);
+  assert.equal(asymmetric.range, base.range / 2);
+  const overhead = cameraGesture(base, start, 700, true).update(pair(50, 160, 250, 160))!;
+  assert.notDeepEqual(overhead.focus, base.focus);
+  assert.equal(overhead.pitch, base.pitch);
+  assert.equal(overhead.yaw, base.yaw);
+  assert.equal(overhead.range, base.range / 2);
+});
+
+test('camera ignores pinch jitter, a collapsed pair and accidental third fingers', () => {
+  const base = preset(holes[3]!, 'Hole');
+  const gesture = cameraGesture(base, pair(100, 200, 200, 200), 640);
+  const steady = gesture.update(pair(99, 202, 201, 199))!;
+  assert.deepEqual(steady, base);
+  const zoom = gesture.update(pair(120, 200, 180, 200))!;
+  assert.ok(zoom.range > base.range);
+  assert.equal(gesture.update(pair(150, 200, 150, 200)), undefined);
+  assert.equal(gesture.update([...pair(150, 200, 150, 200), finger(300, 120, 3)]), undefined);
+  assert.equal(gesture.update(pair(60, 150, 190, 150)), undefined);
+  const tilt = gesture.update(pair(60, 180, 190, 180))!;
+  assert.equal(tilt.range, zoom.range);
+  assert.ok(tilt.pitch > zoom.pitch);
+  assert.equal(gesture.isTap(finger(100, 200), 120), false);
+});
+
+test('finger changes preserve the last camera pose and never place a shot or ruler point', () => {
+  const base = preset(holes[8]!, 'Hole');
+  const touch = cameraGesture(base, [finger(100, 200)], 700);
+  assert.equal(touch.update([finger(101, 201)]), undefined);
+  assert.equal(touch.isTap(finger(101, 201), 80), true);
+  const pan = touch.update([finger(140, 200)])!;
+  assert.equal(touch.update(pair(140, 200, 220, 200)), undefined);
+  const tilt = touch.update(pair(140, 230, 220, 230))!;
+  assert.deepEqual(tilt.focus, pan.focus);
+  assert.ok(tilt.pitch > pan.pitch);
+  assert.equal(touch.update([finger(220, 230, 2)]), undefined);
+  const again = touch.update([finger(220, 280, 2)])!;
+  assert.notDeepEqual(again.focus, pan.focus);
+  assert.equal(again.pitch, tilt.pitch);
+  assert.equal(touch.isTap(finger(100, 200), 190), false);
+  const quick = cameraGesture(base, [finger(100, 200)], 700);
+  quick.update(pair(100, 200, 200, 200));
+  quick.update([finger(100, 200)]);
+  assert.equal(quick.isTap(finger(100, 200), 90), false);
+});
+
+test('flight and reset keep a usable camera', () => {
   const h = holes[8]!,
     base = preset(h, 'Hole');
-  const one = contact([{ pageX: 100, pageY: 120 }]);
-  const next = contact([{ pageX: 154, pageY: 150 }]);
-  const orbit = drag(base, one, next, 700, false);
-  assert.notEqual(orbit.yaw, base.yaw);
-  assert.notEqual(orbit.pitch, base.pitch);
-  assert.deepEqual(orbit.focus, base.focus);
-  assert.notDeepEqual(drag(base, one, next, 700, true).focus, base.focus);
-  const zoom = drag(base, { ...one, gap: 40 }, { ...one, gap: 80 }, 700, false);
-  assert.equal(zoom.range, base.range / 2);
   assert.equal(bounded({ ...base, pitch: 99 }).pitch, 86 * degrees);
   assert.ok(
     Math.abs(transition(base, { ...base, yaw: 2 * Math.PI + base.yaw }, 0.5).yaw - base.yaw) <

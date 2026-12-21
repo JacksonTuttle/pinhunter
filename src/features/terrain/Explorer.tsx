@@ -16,8 +16,6 @@ import {
   UserRound,
   Info,
   Minus,
-  Move,
-  Orbit,
   Pause,
   Play,
   Plus,
@@ -54,7 +52,8 @@ import {
   type Camera,
   type Stop,
 } from './camera';
-import { contact, drag, isMapTap, stepGround, zoomLabel } from './controls';
+import { cameraHelp, stepGround, zoomLabel } from './controls';
+import { useCameraGestures } from './useCameraGestures';
 import { MapSteps } from './MapSteps';
 import { MeasureBar, MeasureButton, RulerOverlay } from './Ruler';
 import { initialMark, onMap, mapYards } from './measure';
@@ -158,7 +157,6 @@ function MapView({
   const initialCamera = () => (following ? preset(hole, 'Ball', position) : opening);
   const [cam, setCam] = useState(initialCamera);
   const [stop, setStop] = useState<Stop | null>(initialStop);
-  const [move, setMove] = useState(false);
   const [info, setInfo] = useState(false);
   const [showPin, setShowPin] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -170,13 +168,6 @@ function MapView({
   const frame = useMemo(() => cameraFrame(cam, width, height, top), [cam, width, height, top]);
   const [locked, setLocked] = useState(false);
   const LockIcon = locked ? Lock : LockOpen;
-  const activity = useRef<{
-    from: ReturnType<typeof contact>;
-    camera: Camera;
-    count: number;
-    tap: boolean;
-    started: number;
-  } | null>(null);
   const stopAnimation = useCallback(() => {
     cancelAnimationFrame(raf.current);
     destination.current = null;
@@ -262,42 +253,20 @@ function MapView({
     setStop(null);
     setCam(bounded({ ...cam, ...next }));
   }
-  function startGesture(e: GestureResponderEvent) {
-    stopAnimation();
-    const touches = e.nativeEvent.touches;
-    if (touches.length)
-      activity.current = {
-        from: contact(touches),
-        camera: cam,
-        count: touches.length,
-        tap: touches.length === 1 && !flying,
-        started: e.nativeEvent.timestamp,
-      };
-  }
-  function changeGesture(e: GestureResponderEvent) {
-    const touches = e.nativeEvent.touches;
-    const active = activity.current;
-    if (!active || !touches.length) return;
-    const to = contact(touches);
-    if (active.count !== touches.length) {
-      activity.current = { ...active, from: to, camera: cam, count: touches.length, tap: false };
-      return;
-    }
-    if (active.tap && Math.hypot(to.x - active.from.x, to.y - active.from.y) < 5) return;
-    active.tap = false;
-    if (flat) return;
-    setStop(null);
-    setCam(drag(active.camera, active.from, to, height, move));
-  }
+  const gestures = useCameraGestures({
+    camera: cam,
+    height,
+    flying,
+    onStart: stopAnimation,
+    onMove: (next) => {
+      if (flat) return;
+      setStop(null);
+      setCam(next);
+    },
+    onTap: tapGround,
+  });
   const pick = (x: number, y: number) => (flat ? aerial.pick({ x, y }) : frame.pick(x, y));
-  function finishGesture(e: GestureResponderEvent) {
-    const active = activity.current;
-    activity.current = null;
-    if (
-      !active?.tap ||
-      !isMapTap(active.from, e.nativeEvent, e.nativeEvent.timestamp - active.started)
-    )
-      return;
+  function tapGround(e: GestureResponderEvent) {
     const { locationX, locationY } = e.nativeEvent;
     if (play) {
       if (hitsTarget({ x: locationX, y: locationY })) {
@@ -328,7 +297,6 @@ function MapView({
       Alert.alert('Google Earth couldn’t open', 'Check your internet connection or try a browser.'),
     );
   }
-  const ModeIcon = move ? Move : Orbit;
   const canFly = !reduce && height - top > 365;
   const compact = height - top < 340;
   const player = !flat && cam.player === 1;
@@ -423,26 +391,12 @@ function MapView({
       />
       <View
         style={[StyleSheet.absoluteFill, { touchAction: 'none' }]}
-        onStartShouldSetResponder={() => true}
-        onResponderTerminationRequest={() => false}
-        onResponderGrant={startGesture}
-        onResponderStart={({ nativeEvent }) => {
-          if (activity.current && nativeEvent.touches.length > 1) activity.current.tap = false;
-        }}
-        onResponderMove={changeGesture}
-        onResponderRelease={finishGesture}
-        onResponderTerminate={() => {
-          activity.current = null;
-        }}
+        {...gestures}
         accessible
         accessibilityRole={flat ? 'image' : 'adjustable'}
         accessibilityLabel={flat ? '2D course' : '3D course'}
         accessibilityHint={
-          mark
-            ? 'Tap to move the distance target.'
-            : flat
-              ? 'Tap to move your golfer'
-              : 'Drag to orbit and tilt. Pinch to zoom or use the map buttons.'
+          mark ? 'Tap to move the distance target.' : flat ? 'Tap to move your golfer' : cameraHelp
         }
         accessibilityValue={flat ? undefined : { text: player ? 'Player view. ' + zoom : zoom }}
         accessibilityActions={
@@ -453,6 +407,8 @@ function MapView({
                 { name: 'decrement' },
                 { name: 'left', label: 'Turn left' },
                 { name: 'right', label: 'Turn right' },
+                { name: 'tiltUp', label: 'Tilt up' },
+                { name: 'tiltDown', label: 'Tilt down' },
                 ...(play ? [{ name: 'landing', label: 'Check landing distances' }] : []),
               ]
         }
@@ -461,6 +417,8 @@ function MapView({
           if (name === 'landing') play?.inspectTarget();
           else if (name === 'left' || name === 'right')
             adjust({ yaw: cam.yaw + (name === 'left' ? -1 : 1) * 30 * degrees });
+          else if (name === 'tiltUp' || name === 'tiltDown')
+            adjust({ pitch: cam.pitch + (name === 'tiltUp' ? -1 : 1) * 15 * degrees });
           else if (name === 'increment' || name === 'decrement') changeZoom(name === 'increment');
         }}
       />
@@ -507,14 +465,6 @@ function MapView({
               <Minus color={c.pearl} size={20} />
             </Tap>
           </View>
-          <Tap
-            style={[s.icon, s.glass]}
-            accessibilityLabel={move ? 'Switch to orbit' : 'Switch to pan'}
-            haptic
-            onPress={() => setMove(!move)}
-          >
-            <ModeIcon size={21} color={move ? c.lightGold : c.pearl} />
-          </Tap>
         </View>
       )}
       <View style={[s.stack, { left: 12, top: Math.max(top + 105, height * 0.31) }]}>
@@ -694,19 +644,10 @@ function MapView({
               <Tap style={s.icon} accessibilityLabel="Zoom in" onPress={() => changeZoom(true)}>
                 <Plus color={c.pearl} size={20} />
               </Tap>
-              <Tap
-                style={s.icon}
-                accessibilityLabel={move ? 'Switch to orbit' : 'Switch to pan'}
-                haptic
-                onPress={() => setMove(!move)}
-              >
-                <ModeIcon size={21} color={move ? c.lightGold : c.pearl} />
-              </Tap>
             </View>
           )}
           <Txt>
-            {!flat &&
-              'Tap the eye for Player view behind the ball. Drag to look around, pinch to zoom or pan with two fingers. '}
+            {!flat && `${cameraHelp} Tap the eye for Player view behind the ball. `}
             {play
               ? 'Tap the course to plan a shot. Lock aim to explore without moving the target. Tap the ring for landing distances or the flag for the green.'
               : mark

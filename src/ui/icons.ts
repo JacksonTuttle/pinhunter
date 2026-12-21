@@ -29,7 +29,6 @@ export { default as Info } from 'lucide-react-native/icons/info';
 export { default as ExternalLink } from 'lucide-react-native/icons/external-link';
 export { default as RotateCcw } from 'lucide-react-native/icons/rotate-ccw';
 export { default as RotateCw } from 'lucide-react-native/icons/rotate-cw';
-export { default as Move } from 'lucide-react-native/icons/move';
 export { default as ArrowUp } from 'lucide-react-native/icons/arrow-up';
 export { default as ArrowDown } from 'lucide-react-native/icons/arrow-down';
 export { default as TableProperties } from 'lucide-react-native/icons/table-properties';

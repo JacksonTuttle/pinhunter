@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import Svg, { Circle, Line } from 'react-native-svg';
 import { Button, Options, Tap, Txt, feedback, styles } from '@/ui/components';
@@ -6,18 +6,12 @@ import { ArrowDown, ArrowUp, Minus, Plus, RotateCcw, RotateCw } from '@/ui/icons
 import { colors as c, space } from '@/ui/theme';
 import { Surface } from '../terrain/Surface';
 import { OverheadPhoto } from '../terrain/OverheadPhoto';
-import { contact, drag, isMapTap, stepGround, zoomLabel } from '../terrain/controls';
+import { cameraHelp, stepGround, zoomLabel } from '../terrain/controls';
+import { useCameraGestures } from '../terrain/useCameraGestures';
 import { MapSteps } from '../terrain/MapSteps';
 import { bounded, cameraFrame, degrees, type Camera } from '../terrain/camera';
 import { mapYards } from '../terrain/measure';
 import { separation, type Land, type Ground } from '../terrain/land';
-
-interface Gesture {
-  start: ReturnType<typeof contact>;
-  camera: Camera;
-  time: number;
-  tap: boolean;
-}
 
 export function CourseOverview({ land, top }: { land: Land; top: number }) {
   const { width: east, depth: south } = land.area;
@@ -36,7 +30,6 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
   const [points, mark] = useState<Ground[]>([]);
   const [endpoint, selectEndpoint] = useState<'Start' | 'End'>('End');
   const [step, setStep] = useState<5 | 25>(25);
-  const gesture = useRef<Gesture | null>(null);
   const unavailable = useCallback(() => fail(true), []);
   const flat = mode === '2D';
   const width = size || 1;
@@ -71,35 +64,14 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
     selectEndpoint('End');
     feedback();
   }
-  function begin({ nativeEvent: e }: GestureResponderEvent) {
-    if (!e.touches.length) return;
-    gesture.current = {
-      start: contact(e.touches),
-      camera,
-      time: e.timestamp,
-      tap: e.touches.length === 1,
-    };
-  }
-  function change(event: GestureResponderEvent) {
-    const active = gesture.current;
-    const touches = event.nativeEvent.touches;
-    if (!active || !touches.length) return;
-    const next = contact(touches);
-    if (!!active.start.gap !== !!next.gap) {
-      begin(event);
-      if (gesture.current) gesture.current.tap = false;
-      return;
-    }
-    if (Math.hypot(next.x - active.start.x, next.y - active.start.y) > 5) active.tap = false;
-    if (active.tap) return;
-    const view = flat ? { ...active.camera, yaw: 0, pitch: Math.PI / 2 } : active.camera;
-    const moved = drag(view, active.start, next, width, flat);
-    move(flat ? { ...active.camera, focus: moved.focus, range: moved.range } : moved);
-  }
-  function finish({ nativeEvent: e }: GestureResponderEvent) {
-    const active = gesture.current;
-    gesture.current = null;
-    if (!active?.tap || !isMapTap(active.start, e, e.timestamp - active.time)) return;
+  const gestures = useCameraGestures({
+    camera,
+    height: width,
+    flat,
+    onMove: move,
+    onTap: tapGround,
+  });
+  function tapGround({ nativeEvent: e }: GestureResponderEvent) {
     const p = flat
       ? {
           x: camera.focus.x + (e.locationX - width / 2) / scale,
@@ -185,18 +157,7 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
                 accessibilityValue={{
                   text: zoomLabel(initial.range, camera.range) + '. ' + result,
                 }}
-                onStartShouldSetResponder={() => true}
-                onResponderTerminationRequest={() => false}
-                onResponderGrant={begin}
-                onResponderMove={change}
-                onResponderRelease={finish}
-                onResponderStart={(e) => {
-                  if (e.nativeEvent.touches.length > 1 && gesture.current)
-                    gesture.current.tap = false;
-                }}
-                onResponderTerminate={() => {
-                  gesture.current = null;
-                }}
+                {...gestures}
               />
             </>
           )
@@ -261,7 +222,7 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
       </View>
       <View style={[s.gutter, { gap: space.sm }]}>
         <Txt variant="caption" color={c.secondary}>
-          {flat ? 'Drag to pan.' : 'Drag to orbit and tilt. Pan with two fingers.'} Pinch to zoom.
+          {flat ? 'Drag to pan. Pinch to zoom.' : cameraHelp}
         </Txt>
         <Txt variant="caption" color={c.secondary}>
           {land.preview && !land.preview.naip ? 'USGS imagery' : 'USDA NAIP'} · USGS terrain · ©

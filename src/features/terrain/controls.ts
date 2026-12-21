@@ -1,4 +1,4 @@
-import { bounded, pan, type Camera } from './camera.ts';
+import { bounded, degrees, pan, type Camera } from './camera.ts';
 import { clamp, type Ground, type Land } from './land.ts';
 import type { Direction } from '../play/geometry.ts';
 
@@ -24,7 +24,11 @@ export function zoomLabel(initialRange: number, range: number) {
   return 'Zoom ' + Math.round((100 * initialRange) / range) + ' percent';
 }
 
+export const cameraHelp =
+  'Drag to pan. Slide two fingers up or down to tilt, twist to rotate or pinch to zoom.';
+
 interface Touch {
+  identifier?: string | number;
   pageX: number;
   pageY: number;
 }
@@ -35,25 +39,94 @@ export function isMapTap(start: { x: number; y: number }, end: Touch, elapsed: n
   return elapsed < 500 && Math.hypot(end.pageX - start.x, end.pageY - start.y) < 6;
 }
 export function contact(touches: readonly Touch[]) {
-  const a = touches[0]!,
+  let a = touches[0]!,
     b = touches[1] ?? a;
+  // Touch array order can change between frames. Keep the same axis for twists.
+  if (Number(a.identifier) > Number(b.identifier)) [a, b] = [b, a];
   return {
     x: (a.pageX + b.pageX) / 2,
     y: (a.pageY + b.pageY) / 2,
     gap: Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY),
+    angle: Math.atan2(b.pageY - a.pageY, b.pageX - a.pageX),
+    verticalGap: b.pageY - a.pageY,
   };
 }
-export function drag(
+
+// Ease out of the finger jitter threshold without a jump on the first frame.
+function smoothStart(delta: number, threshold: number) {
+  const t = clamp((Math.abs(delta) - threshold) / (2 * threshold), 0, 1);
+  return delta * t * t * (3 - 2 * t);
+}
+
+// Measure from the initial contacts, so jitter never accumulates between frames.
+function drag(
   camera: Camera,
   from: ReturnType<typeof contact>,
   to: ReturnType<typeof contact>,
   height: number,
-  moving: boolean,
+  flat: boolean,
+  pair: boolean,
 ) {
   const dx = to.x - from.x,
     dy = to.y - from.y;
-  if (from.gap > 0 && to.gap > 0)
-    return bounded({ ...pan(camera, dx, dy, height), range: (camera.range * from.gap) / to.gap });
-  if (moving) return pan(camera, dx, dy, height);
-  return bounded({ ...camera, yaw: camera.yaw - dx * 0.008, pitch: camera.pitch + dy * 0.005 });
+  const pinch = pair ? smoothStart(to.gap - from.gap, 4) : 0;
+  const range = pinch ? (camera.range * from.gap) / (from.gap + pinch) : camera.range;
+  if (flat) {
+    const { focus } = pan({ ...camera, yaw: 0, pitch: Math.PI / 2 }, dx, dy, height);
+    return bounded({ ...camera, focus, range });
+  }
+  if (!pair) return pan(camera, dx, dy, height);
+
+  const delta = to.angle - from.angle;
+  const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
+  // Only a shared vertical motion should tilt. A stationary finger on a
+  // one-sided pinch or twist must not pull the horizon with it.
+  const spreadY = Math.abs(to.verticalGap - from.verticalGap) / 2;
+  const sharedY = Math.sign(dy) * Math.max(0, Math.abs(dy) - spreadY);
+  return bounded({
+    ...camera,
+    range,
+    pitch: camera.pitch + smoothStart(sharedY, 5) * 0.005,
+    yaw: camera.yaw - smoothStart(turn, 3 * degrees),
+  });
+}
+
+export function cameraGesture(
+  camera: Camera,
+  touches: readonly Touch[],
+  height: number,
+  flat = false,
+) {
+  let count = touches.length;
+  let from = contact(touches);
+  let current = camera;
+  let tap = count === 1;
+  return {
+    update(points: readonly Touch[]) {
+      if (!points.length) return;
+      const to = contact(points);
+      // Rebase on the last rendered pose when fingers join or leave. The
+      // remaining finger can pan immediately but can never place a target.
+      if (count !== points.length) {
+        count = points.length;
+        from = to;
+        camera = current;
+        tap = false;
+        return;
+      }
+      // At contact the axis is undefined. Hold the view until the pair separates.
+      if (count > 2 || (count === 2 && to.gap < 12)) return;
+      if (count === 2 && from.gap < 12) {
+        from = to;
+        return;
+      }
+      if (count === 1 && Math.hypot(to.x - from.x, to.y - from.y) < 5 && current === camera) return;
+      tap = false;
+      current = drag(camera, from, to, height, flat, count === 2);
+      return current;
+    },
+    isTap(end: Touch, elapsed: number) {
+      return tap && isMapTap(from, end, elapsed);
+    },
+  };
 }
