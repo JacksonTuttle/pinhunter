@@ -9,7 +9,10 @@
     "icon": "./assets/icon.png",
     "ios": {
       "bundleIdentifier": "com.jacksontuttle.pinhunter",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "plugins": [
       "expo-router",

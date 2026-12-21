@@ -6,7 +6,8 @@ The [internal preview](https://docs.expo.dev/tutorial/eas/internal-distribution-
 
 1. [Enroll with Apple](https://developer.apple.com/programs/enroll/) and wait for active membership. Complete identity verification, agreements and any purchase directly with Apple. No App Store listing or TestFlight submission is needed for this preview.
 2. Use Node 24 and PowerShell in this repository. Run `npm.cmd ci` on a fresh clone. Sign in to the Expo account with access to the linked project using `npx.cmd expo login` if necessary.
-3. Run `npm.cmd run ios:register`. Authenticate in the official prompts, choose the correct Apple team, then choose **Website**. Open the registration link in Safari on your iPhone and follow the profile instructions. Keep the registration link, device identifier, passwords and verification codes private.
+3. Run `npm.cmd run ios:register`. Authenticate in the official prompts, choose the correct Apple team, then choose **Website**. Scan the QR code with your iPhone and download the registration profile in Safari. Open **Settings → Profile Downloaded**, verify the profile and tap **Install**. Keep the registration link, device identifier, passwords and verification codes private.
+4. If iOS starts a security delay, let it finish. Apple [removes uninstalled profiles after eight minutes](https://support.apple.com/en-us/102400). Download the profile again if needed. Before requesting a build, check that the iPhone appears on the correct team with [Expo’s device list](https://docs.expo.dev/build/internal-distribution/) using `npx.cmd --yes eas-cli@28.5.0 device:list`.
 
 ## Build and install
 
@@ -23,6 +24,6 @@ The [internal preview](https://docs.expo.dev/tutorial/eas/internal-distribution-
 
 ## Build settings
 
-The [preview profile](../eas.json) targets physical iPhones using internal distribution, remote build numbers and a release bundle. The [app configuration](../app.json) uses `com.jacksontuttle.pinhunter`. Apple checks availability during the first signing flow. Keep this identifier stable across upgrades. Do not commit signing files.
+The [preview profile](../eas.json) targets physical iPhones using internal distribution, remote build numbers and a release bundle. The [app configuration](../app.json) uses `com.jacksontuttle.pinhunter`. Keep this identifier stable across upgrades. The first signing flow recorded [ITSAppUsesNonExemptEncryption](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption) as false. Revisit this declaration if the app’s use of encryption changes. Do not commit signing files.
 
 The [upload rules](../.easignore) include only `src`, `assets` and the required root configuration and package files. Recheck the archive whenever a new build input is added. Use `npx.cmd --yes eas-cli@28.5.0 build:inspect -p ios -e preview -s archive -o .expo/preview-inspection` with a fresh output directory. This inspects the upload locally without starting a cloud build.
