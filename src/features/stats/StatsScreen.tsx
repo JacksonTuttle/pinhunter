@@ -51,7 +51,7 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
   const { width, fontScale } = useWindowDimensions();
   const narrow = width / fontScale < 365;
   const summary = stats(group, length);
-  const { buckets, fairway, gir, fairwayMisses, greenMisses, clubCounts, gpsClubs } =
+  const { buckets, fairway, gir, fairwayMisses, greenMisses, clubCounts, gpsClubs, gpsEstimates } =
     breakdown(group);
   const bag = demo ? golfer.clubs : data.bag;
   const handicap = data.profile?.handicap;
@@ -221,6 +221,12 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
                 </Txt>
               </View>
             ))}
+            {gpsEstimates > 0 && (
+              <Txt variant="caption" color={c.secondary}>
+                Includes {gpsEstimates} GPS {gpsEstimates === 1 ? 'estimate' : 'estimates'} awaiting
+                review.
+              </Txt>
+            )}
             {(!gir.count || !fairway.count) && (
               <Txt variant="caption" color={c.secondary}>
                 Mark fairways and greens when scoring to see your percentages.

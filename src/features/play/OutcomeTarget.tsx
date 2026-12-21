@@ -10,7 +10,7 @@ import {
   X,
 } from '@/ui/icons';
 import { colors as c } from '@/ui/theme';
-import { missKey, setOutcome, type Target } from './accuracy';
+import { acceptReview, missKey, pendingReview, setOutcome, type Target } from './accuracy';
 import type { Score } from './golf';
 
 const spots = [
@@ -36,6 +36,7 @@ export function OutcomeTarget({
       : score[field]
         ? 'Hit'
         : (score[missKey[field]] ?? 'Miss');
+  const review = pendingReview(score, field);
   const clear = (old: Score) => setOutcome(old, field, undefined);
   return (
     <View style={{ alignItems: 'center', minWidth: 136, maxWidth: '100%', gap: 6 }}>
@@ -58,7 +59,9 @@ export function OutcomeTarget({
                   : label + ' miss, ' + spot
               }
               accessibilityState={{ selected: active }}
-              accessibilityHint={active ? 'Tap again to clear' : undefined}
+              accessibilityHint={
+                active ? (review ? 'Confirm this estimate' : 'Tap again to clear') : undefined
+              }
               style={[
                 s.spot,
                 { top: y * 44, left: x * 44 },
@@ -67,7 +70,11 @@ export function OutcomeTarget({
               ]}
               onPress={() =>
                 change(
-                  active ? clear : (old) => setOutcome(old, field, hit, hit ? undefined : spot),
+                  active
+                    ? review
+                      ? (old) => acceptReview(old, field)
+                      : clear
+                    : (old) => setOutcome(old, field, hit, hit ? undefined : spot),
                 )
               }
             >

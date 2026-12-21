@@ -1,6 +1,6 @@
 import { validBag, type Club } from '../features/play/bag.ts';
 import { validProfile, type GolferProfile } from '../features/profile/profile.ts';
-import { validMiss } from '../features/play/accuracy.ts';
+import { validMiss, validReview } from '../features/play/accuracy.ts';
 import { maxBeyondCenter } from '../features/play/geometry.ts';
 import { validGpsShot } from '../features/play/gpsShots.ts';
 import { validCounts } from '../features/play/shortGame.ts';
@@ -58,6 +58,8 @@ function validScore(score: Score, { yards, par }: Hole, mapped: boolean) {
     (score.gir === undefined || typeof score.gir === 'boolean') &&
     validMiss(score.gir, score.girMiss) &&
     validMiss(score.fairway, score.fairwayMiss) &&
+    validReview(score, 'gir', par) &&
+    validReview(score, 'fairway', par) &&
     (par !== 3 || score.fairwayMiss === undefined) &&
     (score.gpsShots === undefined ||
       (mapped &&

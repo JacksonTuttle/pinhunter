@@ -19,12 +19,12 @@ import { CourseView } from './CourseView';
 import { HolePicker, RoundTotal, HoleArrows } from './HoleNavigation';
 import { RoundPanel } from './RoundPanel';
 import { PracticeToggle } from './PracticeToggle';
+import { confirmScore } from './scoreReview';
 import { ScoreEntry, Correction } from './ScoreEntry';
 import { ShotReadings } from './ShotReadings';
 import { Scorecard } from './Scorecard';
 import {
   courseIndex,
-  confirmHole,
   isScored,
   jumpToHole,
   canChooseEleven,
@@ -235,7 +235,13 @@ function HoleView({
     if (move.slot !== slot) setTracking(false);
     update((d) =>
       d.active?.id === round.id && d.active.index === slot
-        ? { ...d, active: jumpToHole(move.confirm ? confirmHole(d.active) : d.active, move.slot) }
+        ? {
+            ...d,
+            active: jumpToHole(
+              move.confirm ? confirmScore(d.active, __DEV__) : d.active,
+              move.slot,
+            ),
+          }
         : d,
     );
     if (move.destination) setMenu(move.destination);

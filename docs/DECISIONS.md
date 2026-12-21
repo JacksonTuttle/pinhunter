@@ -101,3 +101,7 @@ The friend board compares gross results across rounds of the same length. Postin
 ## 021 · Keep playing adjustments separate from yardages
 
 Use local elevation data and the [National Weather Service API](https://www.weather.gov/documentation/services-web-api) for the optional practice estimate. The public course center provides an hourly forecast without transmitting a player’s position or requiring a weather SDK, key or subscription. Keep the forecast in memory, display uncertainty and fall back to slope offline. Default to **Slope + wind** for casual play so the 3D map and estimate agree immediately. Remember the player’s choice on this device and expose **Off** in setup before any forecast request. The [Rule 4.3 restrictions](https://www.randa.org/en/rog/the-rules-of-golf/rule-4) on elevation and shot interpretation make this separate from plain distance readings.
+
+## 022 · Let players review shot accuracy after advancing
+
+Save eligible estimates once, when the player first submits the hole score. Keep the source with each estimate so the golfer can correct either result independently during play or later. Repeated visits never count as confirmation. This extends decision 018 while keeping automatic demo estimates out of personal statistics. Count GPS estimates with a visible disclosure and wait for a confirmed miss before recommending practice.

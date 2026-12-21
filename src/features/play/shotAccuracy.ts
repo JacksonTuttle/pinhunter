@@ -155,9 +155,22 @@ export function shotEstimates(
   return results;
 }
 
-// Only an explicit confirmation becomes a normal, editable accuracy answer.
-export function confirmEstimate(score: Score, { field, result }: ShotEstimate) {
-  if (score[field] !== undefined || result === 'Unclear') return score;
+// Manual and automatic entries share eligibility checks.
+export function canConfirmEstimate(
+  score: Score,
+  item: ShotEstimate,
+): item is ShotEstimate & { result: Exclude<Result, 'Unclear'> } {
+  const { field, result } = item;
+  return (
+    score[field] === undefined &&
+    result !== 'Unclear' &&
+    !(field === 'gir' && result === 'Hit' && score.penalties)
+  );
+}
+
+export function confirmEstimate(score: Score, item: ShotEstimate) {
+  if (!canConfirmEstimate(score, item)) return score;
+  const { field, result } = item;
   return result === 'Hit'
     ? setOutcome(score, field, true)
     : setOutcome(score, field, false, result);

@@ -1,6 +1,6 @@
-import type { Direction } from './accuracy.ts';
+import type { Direction, AccuracyReview } from './accuracy.ts';
 import type { GpsShot } from './gpsShots.ts';
-import { validCounts, type ShotCounts } from './shortGame.ts';
+import { checkPenalty, validCounts, type ShotCounts } from './shortGame.ts';
 import { courses, defaultCard, holesFor, type Card } from './yardages.ts';
 import type { Point } from './geometry.ts';
 export interface DemoShot {
@@ -27,6 +27,8 @@ export interface Score extends ShotCounts {
   gir?: boolean;
   fairwayMiss?: Direction;
   girMiss?: Direction;
+  fairwayReview?: AccuracyReview;
+  girReview?: AccuracyReview;
 }
 
 export type Length = 9 | 18;
@@ -215,7 +217,7 @@ export function correctScore<T extends Round>(round: T, index: number, next: Sco
   )
     return round;
   const scores = round.scores.slice();
-  scores[index] = {
+  scores[index] = checkPenalty({
     ...old,
     strokes: next.strokes,
     putts: next.putts,
@@ -226,14 +228,38 @@ export function correctScore<T extends Round>(round: T, index: number, next: Sco
     fairway: next.fairway,
     fairwayMiss: next.fairway === false ? next.fairwayMiss : undefined,
     girMiss: next.gir === false ? next.girMiss : undefined,
-  };
+    fairwayReview: next.fairwayReview,
+    girReview: next.girReview,
+  });
   return { ...round, scores };
 }
 
 export function editHole(round: InProgress, fields: Partial<Score>): InProgress {
   const scores = round.scores.slice();
-  const next = { ...scores[round.index]!, ...fields };
+  const old = scores[round.index]!;
+  const next = checkPenalty({ ...old, ...fields });
   if (!validCounts(next)) return round;
+  // Undo or a switch to GPS can remove the evidence for an automatic answer.
+  // Preserve manual answers and any estimates based on unchanged strokes.
+  if (next.shots !== old.shots || next.gpsShots !== old.gpsShots) {
+    const before = old.gpsShots?.length ? old.gpsShots : old.shots;
+    const after = next.gpsShots?.length ? next.gpsShots : next.shots;
+    if (old.fairwayReview && old.fairway !== undefined && before?.[0] !== after?.[0]) {
+      delete next.fairway;
+      delete next.fairwayMiss;
+      delete next.fairwayReview;
+    }
+    if (old.girReview && old.gir !== undefined) {
+      const par = holesFor(round.card)[courseIndex(round, round.index)]!.par;
+      for (let i = 0; i < par - 2; i++) {
+        if (before?.[i] === after?.[i]) continue;
+        delete next.gir;
+        delete next.girMiss;
+        delete next.girReview;
+        break;
+      }
+    }
+  }
   scores[round.index] = next;
   return { ...round, scores };
 }

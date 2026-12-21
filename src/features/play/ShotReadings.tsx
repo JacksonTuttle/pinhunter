@@ -3,10 +3,18 @@ import { View } from 'react-native';
 import { Tap, Txt, styles } from '@/ui/components';
 import { colors as c, space } from '@/ui/theme';
 import { demoHints, shotQuestions } from './shotHints';
-import { describe } from './accuracy';
-import { confirmEstimate, shotEstimates, type ShotEstimate } from './shotAccuracy';
-import { holesFor, type Card } from './yardages';
-import { gpsEstimates, type GpsShot } from './gpsShots';
+import {
+  acceptReview,
+  describe,
+  needsReview,
+  pendingReview,
+  reviewKey,
+  type Target,
+} from './accuracy';
+import { confirmEstimate, type ShotEstimate } from './shotAccuracy';
+import { accuracyEstimates, canAutoSave } from './scoreReview';
+import type { Card } from './yardages';
+import type { GpsShot } from './gpsShots';
 import type { DemoShot, Score } from './golf';
 
 function label({ field, result }: ShotEstimate) {
@@ -27,9 +35,7 @@ interface Props {
 export function useShotReview({ card, index, shots, measured }: Props) {
   return useMemo(() => {
     const gps = !!measured?.length;
-    const estimates = gps
-      ? gpsEstimates(measured, holesFor(card)[index]!.par)
-      : shotEstimates(card, index, shots ?? []);
+    const estimates = accuracyEstimates(card, index, shots, measured);
     const hints = gps ? measured : demoHints(card, index, shots ?? []);
     return { estimates, hints, gps };
   }, [card, index, shots, measured]);
@@ -47,22 +53,58 @@ export function ShotResults({
 }: {
   review: ReturnType<typeof useShotReview>;
   rehearsal?: boolean;
-  entry?: { score: Score; change: (fn: (current: Score) => Score) => void };
+  entry?: { score: Score; change: (fn: (current: Score) => Score) => void; firstEntry: boolean };
 }) {
   const { estimates, hints, gps } = review;
   const questions = entry || rehearsal ? [] : shotQuestions(hints.slice(-1));
-  if (!estimates.length && !questions.length) return null;
+  const fields: Target[] = ['fairway', 'gir'];
+  if (!estimates.length && !questions.length && !(entry && needsReview(entry.score))) return null;
+  const auto = entry?.firstEntry && estimates.some((item) => canAutoSave(entry.score, item));
+  const estimateSource = gps ? 'GPS' : 'Demo';
   return (
     <View style={{ gap: entry ? space.xs : space.sm }}>
-      <Txt variant="caption" color={c.secondary}>
-        {rehearsal
-          ? 'Sample results'
-          : entry
-            ? (gps ? 'GPS' : 'Demo') + ' estimates · Confirm only if your shots match.'
-            : (gps ? 'GPS' : 'Map') + ' estimates · Review in Score'}
-      </Txt>
-      {estimates.map((item) => {
-        const { field, stroke, result } = item;
+      {(!entry || auto) && (
+        <Txt variant="caption" color={c.secondary}>
+          {rehearsal
+            ? 'Sample results'
+            : entry
+              ? estimateSource + ' estimates · Confirm now or save for review when you advance.'
+              : (gps ? 'GPS' : 'Map') + ' estimates · Review in Score'}
+        </Txt>
+      )}
+      {fields.map((field) => {
+        if (entry && pendingReview(entry.score, field)) {
+          const title =
+            field === 'gir' && entry.score.gir
+              ? 'Green in regulation'
+              : describe(entry.score, field);
+          const source = entry.score[reviewKey[field]] === 'gps' ? 'GPS' : 'Demo';
+          return (
+            <Tap
+              key={field}
+              style={[styles.between, { gap: space.sm, minHeight: 48, paddingVertical: space.xs }]}
+              haptic
+              accessibilityLabel={
+                'Confirm ' + title.toLowerCase() + ', auto-saved ' + source + ' estimate'
+              }
+              accessibilityHint="Confirm this estimate or choose a different result below."
+              onPress={() => entry.change((old) => acceptReview(old, field))}
+            >
+              <View style={{ flex: 1, gap: space.xs }}>
+                <Txt variant="strong">{title}</Txt>
+                <Txt variant="caption" color={c.secondary}>
+                  {source} estimate · Saved for review
+                </Txt>
+              </View>
+              <Txt variant="strong" color={c.lightGold}>
+                Confirm
+              </Txt>
+            </Tap>
+          );
+        }
+        const item = estimates.find((result) => result.field === field);
+        if (!item) return null;
+        const { stroke, result } = item;
         const title = label(item);
         const entered = entry && entry.score[field] !== undefined;
         if (!entry)
@@ -79,7 +121,7 @@ export function ShotResults({
           );
         if (entered || result === 'Unclear')
           return (
-            <View key={field} style={[styles.between, { minHeight: 44, flexWrap: 'wrap' }]}>
+            <View key={field} style={[styles.between, { minHeight: 48, flexWrap: 'wrap' }]}>
               <Txt variant="caption" style={{ flexShrink: 1 }}>
                 {entered ? describe(entry.score, field) : title}
               </Txt>
@@ -98,9 +140,14 @@ export function ShotResults({
             }
             onPress={() => entry.change((old) => confirmEstimate(old, item))}
           >
-            <Txt variant="strong" style={{ flex: 1 }}>
-              {title}
-            </Txt>
+            <View style={{ flex: 1 }}>
+              <Txt variant="strong">{title}</Txt>
+              {!auto && (
+                <Txt variant="caption" color={c.secondary}>
+                  {estimateSource} estimate
+                </Txt>
+              )}
+            </View>
             <Txt variant="strong" color={c.lightGold}>
               Confirm
             </Txt>

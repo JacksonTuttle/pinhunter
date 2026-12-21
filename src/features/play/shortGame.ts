@@ -26,7 +26,14 @@ export function validCounts(score: Score) {
 export function setCount(score: Score, key: ShotCount, value: number | undefined): Score {
   if (score[key] === value) return score;
   const next = { ...score, [key]: value };
-  return validCounts(next) ? next : score;
+  return validCounts(next) ? checkPenalty(next) : score;
+}
+
+// A penalty changes the stroke count needed to reach the green in regulation.
+export function checkPenalty(score: Score): Score {
+  return score.penalties && score.gir && score.girReview
+    ? { ...score, gir: undefined, girReview: undefined }
+    : score;
 }
 
 export function countSummary(counts: ShotCounts) {

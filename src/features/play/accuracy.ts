@@ -11,6 +11,30 @@ export const directions = grid.flat().filter((d) => d !== null);
 export type Direction = (typeof directions)[number];
 export const missKey = { fairway: 'fairwayMiss', gir: 'girMiss' } as const;
 
+export type AccuracyReview = 'gps' | 'demo' | 'cleared';
+export const reviewKey = { fairway: 'fairwayReview', gir: 'girReview' } as const;
+
+export function pendingReview(score: Score, field: Target) {
+  const source = score[reviewKey[field]];
+  return source === 'gps' || source === 'demo';
+}
+
+export function needsReview(score: Score) {
+  return pendingReview(score, 'fairway') || pendingReview(score, 'gir');
+}
+
+export function validReview(score: Score, field: Target, par: number) {
+  const state = score[reviewKey[field]];
+  if (state === undefined) return true;
+  if (field === 'fairway' && par === 3) return false;
+  if (state === 'cleared') return score[field] === undefined;
+  if (!pendingReview(score, field) || score[field] === undefined) return false;
+  const source = score.gpsShots?.length ? 'gps' : score.shots?.length ? 'demo' : undefined;
+  if (state !== source) return false;
+  if (field === 'gir' && score[field] && score.penalties) return false;
+  return score[field] || !!score[missKey[field]];
+}
+
 export function validMiss(answer: unknown, direction: unknown) {
   return direction === undefined || (answer === false && directions.some((d) => d === direction));
 }
@@ -21,7 +45,19 @@ export function setOutcome(
   answer: boolean | undefined,
   direction?: Direction,
 ): Score {
-  return { ...score, [key]: answer, [missKey[key]]: answer === false ? direction : undefined };
+  const next = {
+    ...score,
+    [key]: answer,
+    [missKey[key]]: answer === false ? direction : undefined,
+  };
+  if (answer === undefined && (score.gpsShots?.length || score.shots?.length))
+    next[reviewKey[key]] = 'cleared';
+  else if (score[reviewKey[key]]) next[reviewKey[key]] = undefined;
+  return next;
+}
+
+export function acceptReview(score: Score, field: Target) {
+  return pendingReview(score, field) ? { ...score, [reviewKey[field]]: undefined } : score;
 }
 
 export function describe(score: Score, key: Target) {
@@ -37,6 +73,7 @@ export function outcome(round: Round, index: number, key: Target): Outcome | und
   if (
     !score ||
     score[key] === undefined ||
+    score[reviewKey[key]] === 'demo' ||
     (key === 'fairway' && holesFor(round.card)[courseIndex(round, index)]!.par === 3)
   )
     return;

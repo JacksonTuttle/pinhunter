@@ -1,4 +1,5 @@
 import { drills } from '../../data/mock.ts';
+import { pendingReview } from '../play/accuracy.ts';
 import { isPersonal } from '../play/golf.ts';
 import { type Progress, toggle } from '../../services/progress.ts';
 
@@ -35,12 +36,15 @@ export function recommend(data: Progress) {
   const recent = data.rounds.find(isPersonal)?.scores ?? [];
   if (recent.some((s) => s.putts >= 3) && open.includes(drills[0]!))
     return { drill: drills[0]!, reason: 'You had a three-putt or more last round. Work on pace.' };
-  if (recent.some((s) => s.fairway === false) && open.includes(drills[2]!))
+  if (
+    recent.some((s) => s.fairway === false && !pendingReview(s, 'fairway')) &&
+    open.includes(drills[2]!)
+  )
     return {
       drill: drills[2]!,
       reason: 'You missed a fairway last round. Practice your tee shot.',
     };
-  if (recent.some((s) => s.gir === false) && open.includes(drills[1]!))
+  if (recent.some((s) => s.gir === false && !pendingReview(s, 'gir')) && open.includes(drills[1]!))
     return {
       drill: drills[1]!,
       reason: 'You missed a green last round. Practice distance control.',

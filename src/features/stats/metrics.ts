@@ -19,6 +19,7 @@ export function stats(rounds: Round[], length: Length, limit?: number) {
 
 export function breakdown(rounds: Round[]) {
   const buckets = [0, 0, 0, 0];
+  let gpsEstimates = 0;
   const greens: Outcome[] = [];
   const fairways: Outcome[] = [];
   const clubCounts = new Map<string, number>();
@@ -30,6 +31,8 @@ export function breakdown(rounds: Round[]) {
       buckets[bucket] = buckets[bucket]! + 1;
       const green = outcome(r, i, 'gir'),
         fairway = outcome(r, i, 'fairway');
+      if (green && score.girReview === 'gps') gpsEstimates++;
+      if (fairway && score.fairwayReview === 'gps') gpsEstimates++;
       if (green) greens.push(green);
       if (fairway) fairways.push(fairway);
       for (const shot of score.shots ?? [])
@@ -46,6 +49,7 @@ export function breakdown(rounds: Round[]) {
     buckets,
     fairway: rate(fairwayMisses),
     gir: rate(greenMisses),
+    gpsEstimates,
     fairwayMisses,
     greenMisses,
     clubCounts,

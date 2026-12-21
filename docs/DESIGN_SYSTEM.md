@@ -71,6 +71,10 @@ Use the hole title and chevron to open the hole picker. Highlight the active hol
 
 Place a save warning and **Retry save** below the current sheet title. Keep the advance action separate. A failed finish replaces the review action with **Retry save** and keeps all scores visible. During a final write, protect the snapshot from changes and show **Saving…**.
 
+In a scrolling sheet reserve `space.md` (12 points) outside the controls for the scroll indicator. Keep all three short game increment buttons at least 44 × 44 points in entry and correction.
+
+Label a pending result with its source and **Saved for review**. Keep fairway above green and allow separate confirmation, correction or clearing. Use **Review accuracy** on the collapsed section and affected scorecard rows. Review always leaves the next hole accessible.
+
 Advancing or going back guards the same direction for 400 ms after the next hole appears. The same protection spans Review scorecard and Finish & save. Reversing direction, editing a score or changing putts stays responsive.
 
 Use one horizontal row of strokes from 1 through 20 with snapping and a glimpse of adjacent choices. Center par among five visible choices when possible. Reveal an unusual saved result on entry. Show fewer complete choices as type grows. Scrolling never selects a score. Keep the current result reachable beside **Strokes** if it scrolls away, and retain **All scores** as the grid alternative. Keep each number with its golf term and allow room for two digits in the full picker. Fill the selected stroke count in champagne and outline the selected putt count. Preserve 44-point minimum targets. Keep the primary action above the bottom inset while additional scores and optional stats scroll.

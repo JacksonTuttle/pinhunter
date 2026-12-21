@@ -1,10 +1,10 @@
 import { ShortGameTotals } from './ShortGameFields';
 import { ScoreMark, scoreColor } from './ScoreMark';
 import { countSummary } from './shortGame';
-import { describe } from './accuracy';
+import { describe, needsReview, pendingReview, reviewKey, type Target } from './accuracy';
 import { useState } from 'react';
 import { View, StyleSheet, useWindowDimensions } from 'react-native';
-import { colors as c } from '@/ui/theme';
+import { colors as c, space } from '@/ui/theme';
 import { Divider, Metric, Tap, Txt, styles } from '@/ui/components';
 import { ChevronDown, ChevronUp, ChevronRight } from '@/ui/icons';
 import { distance, tee } from './geometry';
@@ -137,34 +137,42 @@ function HoleRow({
   const { fontScale } = useWindowDimensions();
   const accent = !score ? c.lightGold : scoreColor(score.strokes - par);
   const name = !score ? 'Open' : resultName(score.strokes, par, true);
+  const review = score && needsReview(score);
   const row = (
-    <View style={s.row}>
-      <Txt variant="strong" style={s.cell} maxFontSizeMultiplier={1.45}>
-        {index + 1}
-      </Txt>
-      <Txt variant="body" style={s.cell} color={c.secondary} maxFontSizeMultiplier={1.45}>
-        {par}
-      </Txt>
-      {showYards && (
-        <Txt variant="caption" maxFontSizeMultiplier={1.3} style={s.cell} color={c.secondary}>
-          {yards}
+    <>
+      <View style={s.row}>
+        <Txt variant="strong" style={s.cell} maxFontSizeMultiplier={1.45}>
+          {index + 1}
+        </Txt>
+        <Txt variant="body" style={s.cell} color={c.secondary} maxFontSizeMultiplier={1.45}>
+          {par}
+        </Txt>
+        {showYards && (
+          <Txt variant="caption" maxFontSizeMultiplier={1.3} style={s.cell} color={c.secondary}>
+            {yards}
+          </Txt>
+        )}
+        <View style={s.markCell}>
+          {score ? (
+            <ScoreMark strokes={score.strokes} par={par} scale={fontScale} />
+          ) : (
+            <Txt color={c.secondary}>—</Txt>
+          )}
+        </View>
+        <Txt variant="body" style={s.cell} maxFontSizeMultiplier={1.45}>
+          {score?.putts ?? '—'}
+        </Txt>
+        <Txt variant="caption" style={s.result} color={accent} maxFontSizeMultiplier={1.3}>
+          {name}
+        </Txt>
+        {onEdit && <ChevronRight size={15} color={c.secondary} />}
+      </View>
+      {review && (
+        <Txt variant="caption" color={c.lightGold} style={{ paddingBottom: space.sm }}>
+          Review accuracy
         </Txt>
       )}
-      <View style={s.markCell}>
-        {score ? (
-          <ScoreMark strokes={score.strokes} par={par} scale={fontScale} />
-        ) : (
-          <Txt color={c.secondary}>—</Txt>
-        )}
-      </View>
-      <Txt variant="body" style={s.cell} maxFontSizeMultiplier={1.45}>
-        {score?.putts ?? '—'}
-      </Txt>
-      <Txt variant="caption" style={s.result} color={accent} maxFontSizeMultiplier={1.3}>
-        {name}
-      </Txt>
-      {onEdit && <ChevronRight size={15} color={c.secondary} />}
-    </View>
+    </>
   );
   const label = [
     `hole ${index + 1}`,
@@ -175,6 +183,7 @@ function HoleRow({
           `${score.strokes} ${score.strokes === 1 ? 'stroke' : 'strokes'}`,
           `${score.putts} ${score.putts === 1 ? 'putt' : 'putts'}`,
           resultName(score.strokes, par),
+          ...(review ? ['Review accuracy'] : []),
         ]
       : ['unscored']),
   ].join(', ');
@@ -187,6 +196,11 @@ function HoleRow({
       {row}
     </View>
   );
+}
+
+function reviewNote(score: Score, field: Target) {
+  if (!pendingReview(score, field)) return '';
+  return score[reviewKey[field]] === 'gps' ? ' · GPS estimate' : ' · Demo estimate';
 }
 
 function HoleDetails({ scores, first }: { scores: Score[]; first: number }) {
@@ -219,11 +233,13 @@ function HoleDetails({ scores, first }: { scores: Score[]; first: number }) {
             {score.fairway !== undefined && (
               <Txt variant="caption" color={c.secondary}>
                 {describe(score, 'fairway')}
+                {reviewNote(score, 'fairway')}
               </Txt>
             )}
             {score.gir !== undefined && (
               <Txt variant="caption" color={c.secondary}>
                 {score.gir ? 'Green in regulation' : describe(score, 'gir')}
+                {reviewNote(score, 'gir')}
               </Txt>
             )}
             {!!counts && (

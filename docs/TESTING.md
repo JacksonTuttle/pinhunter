@@ -142,7 +142,7 @@ The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pix
 
 ## Short game and penalties
 
-1. In **Enter scores**, mark a green miss. Scroll below Accuracy and check that the three counts open unanswered. Enter 6 strokes and 1 putt, then 1 chip, 1 greenside bunker shot and 2 penalty strokes. The total stays 6. Verify that further increases and incompatible strokes or putts are disabled. Check the dash for zero, clearing, and one-handed access to Next hole with larger type.
+1. In **Enter scores**, mark a green miss. Scroll below Accuracy and check that the three counts open unanswered. Enter 6 strokes and 1 putt, then 1 chip, 1 greenside bunker shot and 2 penalty strokes. The total stays 6. Verify that further increases and incompatible strokes or putts are disabled. Check the dash for zero, clearing, and one-handed access to Next hole with larger type. While the scroll indicator is visible, check for clear space beside all three + buttons and tap each in both entry and correction on compact and large phones.
 2. Reload, review, correct and save. Verify Hole details and Stats, including zeros, skipped answers and practice exclusion. The current draft stays out of in-progress totals.
 3. Use the [synthetic Eagle Hills 10 marks](../tests/shortGame.test.ts) for a landing near water, greenside sand, short grass and a fairway bunker. Check that only reliable marks prompt, a water carry alone stays silent and undo leaves entered counts intact. Check that a penalty leaves an unconfirmed GIR hit for manual entry. No raw GPS fixes should appear in storage.
 4. On a phone, verify VoiceOver labels and real-world alignment at known safe positions. Treat water and sand as estimates. Never approach a hazard to test tracking.
@@ -150,9 +150,11 @@ The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pix
 ## Shot accuracy
 
 1. Start Eagle Hills 1 on Black with the demo bag. Move the 290-yard target left seven five-yard steps in 3D. Expect **Fairway missed left** in Demo shot. Save, switch to 2D and mark the next shot on the green. Before confirming, check that the accuracy controls remain unanswered.
-2. Confirm just one result in Score. Correct it manually, undo a demo shot and reload. The correction should remain. Skip the other answer and check that it stays out of personal percentages. Test a saved correction with Cancel and Save. Preserve older diagonal and unspecified misses.
+2. Confirm just one result in Score. Correct it manually, undo a demo shot and reload. The correction should remain. Leave the other demo estimate for review and check that it stays out of personal percentages. Test a saved correction with Cancel and Save. Preserve older diagonal and unspecified misses.
 3. On Eagle Hills 3, mark the first shot 35 yards beyond green center. Switch views and check that the target remains reachable. Expect **Green missed long**, no fairway and no change in strokes. Reload, then add a chip onto the green. The GIR miss should remain. On a par 5, check an early green on shot 2 and a layup followed by a miss on shot 3.
 4. Place a landing on a boundary and check for a manual call. Original demo layouts should show no estimates. On a phone, check thumb reach, scroll access to both dials, VoiceOver confirmation labels and separation from GPS.
+5. With two clear results, browse away and back using the map arrows. Check that accuracy stays unanswered. Advance from Score with Accuracy collapsed, return and look for **Review accuracy**. Move on again, reload and verify both estimates still need review. Confirm one, correct or clear the other and ensure neither is filled again.
+6. Repeat with [GPS summaries](../tests/scoreReview.test.ts). Finish with two pending estimates. Check the saved scorecard and Stats count. Cancel an edit, then save a correction and reopen the round. Verify the pending count falls only on save and Training uses confirmed misses only.
 
 [Automated coverage](../tests/shotAccuracy.test.ts) includes all 162 playable holes, adjacent and split fairways, angle of approach, eligibility, storage and confirmed percentages. Windows touch-browser checks used isolated test scores and simulated landings. Physical map alignment remains unverified.
 

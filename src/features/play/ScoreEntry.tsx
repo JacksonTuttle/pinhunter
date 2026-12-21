@@ -3,7 +3,7 @@ import { ScoreMark } from './ScoreMark';
 import { ShotResults, useShotReview } from './ShotReadings';
 import { shotQuestions } from './shotHints';
 import { ShortGameFields } from './ShortGameFields';
-import { describe } from './accuracy';
+import { describe, needsReview } from './accuracy';
 import { useRef, useState } from 'react';
 import {
   Platform,
@@ -174,6 +174,7 @@ export function ScoreEntry({
         selected={round.card}
         index={hole}
         score={scores[index]!}
+        firstEntry={!isScored(round, index)}
         change={(fn) => change((r) => editHole(r, fn(r.scores[index]!)))}
         showStats={showStats}
         toggleStats={toggleStats}
@@ -297,6 +298,7 @@ export function Correction({
 }
 
 function ScoreFields({
+  firstEntry = false,
   selected,
   index,
   score,
@@ -307,6 +309,7 @@ function ScoreFields({
   selected: Card | undefined;
   index: number;
   score: Score;
+  firstEntry?: boolean;
   change: Change;
   showStats: boolean;
   toggleStats: () => void;
@@ -352,6 +355,7 @@ function ScoreFields({
         <Tap
           style={[styles.between, { flexWrap: 'wrap', rowGap: space.xs }]}
           accessibilityLabel="Hole stats"
+          accessibilityValue={needsReview(score) ? { text: 'Review accuracy' } : undefined}
           aria-expanded={showStats}
           accessibilityState={{ expanded: showStats }}
           onPress={toggleStats}
@@ -366,10 +370,12 @@ function ScoreFields({
                 color={summary ? c.lightGold : c.secondary}
                 style={{ textAlign: 'right', flexShrink: 1 }}
               >
-                {summary ||
-                  (selected && ((__DEV__ && score.shots?.length) || score.gpsShots?.length)
-                    ? 'Review shots'
-                    : 'Optional')}
+                {needsReview(score)
+                  ? 'Review accuracy'
+                  : summary ||
+                    (selected && ((__DEV__ && score.shots?.length) || score.gpsShots?.length)
+                      ? 'Review shots'
+                      : 'Optional')}
               </Txt>
             )}
             {showStats ? (
@@ -379,7 +385,7 @@ function ScoreFields({
             )}
           </View>
         </Tap>
-        {showStats && <ShotResults review={review} entry={{ score, change }} />}
+        {showStats && <ShotResults review={review} entry={{ score, change, firstEntry }} />}
         {showStats && (
           <View
             style={{

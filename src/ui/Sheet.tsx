@@ -10,7 +10,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createContext, useContext, useLayoutEffect, type ReactNode, type Ref } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors as c } from './theme';
+import { colors as c, space } from './theme';
 import { X } from './icons';
 import { Tap, Txt, styles } from './components';
 import { useReducedMotion } from './useReducedMotion';
@@ -117,7 +117,10 @@ export function Sheet({
             automaticallyAdjustKeyboardInsets
             keyboardDismissMode={fixedHeader && Platform.OS !== 'web' ? 'on-drag' : undefined}
             keyboardShouldPersistTaps="handled"
+            // Give the scroll indicator its own gutter outside the controls.
+            style={{ marginHorizontal: -space.md }}
             contentContainerStyle={{
+              paddingHorizontal: space.md,
               gap: 14,
               paddingTop: 4,
               paddingBottom: footer ? 10 : Math.max(bottom, 18),

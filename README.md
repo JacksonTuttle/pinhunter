@@ -143,7 +143,9 @@ In Expo Go development only, move the ring to the landing and tap **Demo shot**.
 
 Open **Score → Accuracy** to [confirm individual results](docs/previews/quality/confirm-results.png) if they match your play. Fairway uses the tee shot on par 4s and 5s. A green in regulation (GIR) means reaching the green by shot 1 on a par 3, shot 2 on a par 4 or shot 3 on a par 5. Use manual entry for close calls, skipped shots or penalties. Saving a demo shot never changes scores or accuracy answers on its own.
 
-1. In **Score**, tap the bullseye for a hit. Tap an arrow for left, right, short (down) or long (up). Tap the same choice to clear. **Miss only** records a miss without a direction. On a par 3, only the green applies. Corrections are available from any local scorecard.
+The first time you advance from **Score**, PinHunter saves clear fairway and GIR estimates for unanswered fields. Just browsing holes leaves your answers alone. On return, **Review accuracy** shows what still needs a check. Confirm, correct or clear each result, or keep playing and review it from the saved scorecard later. Stats includes pending GPS results and shows how many are estimates. Automatic demo results stay out of personal percentages. Training uses confirmed misses.
+
+1. In **Score**, tap the bullseye for a hit. Tap an arrow for left, right, short (down) or long (up). Tap a saved estimate to confirm it. Tap a confirmed choice again to clear it. **Miss only** records a miss without a direction. On a par 3, only the green applies. Corrections are available from any local scorecard.
 2. In **Stats → Miss patterns**, switch between fairways and greens. Each cell shows a count and a share of all misses. The center shows hits. The filters above apply to the chart.
 3. In a new round, tap the golf bag icon to review your fairway or green estimate. Five personal answers for that outcome unlock a local estimate. The app favors matching hole and tee history when available. The solid blue path previews your aim. A dashed gold path illustrates a common miss when there’s enough evidence. In **3D**, rotate the camera to see both paths from another angle.
 
