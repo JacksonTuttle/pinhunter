@@ -93,9 +93,7 @@ test('Tara Hills stays independent through storage, alternate 11 and same-hole f
 test('search and optional device sorting keep playable courses and preview-only sites distinct', () => {
   assert.equal(catalog.length, new Set(catalog.map((s) => s.id)).size);
   assert.deepEqual(
-    findCourses('')
-      .filter((r) => r.site.card)
-      .map((r) => r.site.card),
+    findCourses('').map((r) => r.site.card),
     [
       ashlandCard,
       bayCard,

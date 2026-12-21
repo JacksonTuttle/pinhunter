@@ -27,20 +27,18 @@ export function CoursePicker({
   select,
   close,
   scoutOnly,
-  initialPreview,
 }: {
   card: Card;
   select: (card: Card) => void;
   close: () => void;
   scoutOnly: boolean;
-  initialPreview?: Site;
 }) {
   const [query, search] = useState('');
   const [origin, setOrigin] = useState<Coordinates>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [limit, setLimit] = useState(18);
-  const [preview, show] = useState<Site | undefined>(initialPreview);
+  const [preview, show] = useState<Site>();
   const list = useRef<ScrollViewInstance>(null);
   function firstResult() {
     list.current?.scrollTo({ y: 0, animated: false });
@@ -65,6 +63,7 @@ export function CoursePicker({
     }
   }
   const results = findCourses(query, origin);
+  const resultType = query.trim() ? 'result' : 'playable course';
   return (
     <Sheet
       title={preview ? 'Course preview' : scoutOnly ? 'Scout courses' : 'Choose course'}
@@ -145,14 +144,20 @@ export function CoursePicker({
               {message}
             </Txt>
           )}
-          <Txt variant="caption" color={c.secondary}>
-            Nebraska · {results.length} {results.length === 1 ? 'course' : 'courses'}
-            {origin ? ' · Approx. distance' : ''}
+          <Txt variant="caption" color={c.secondary} accessibilityLiveRegion="polite">
+            {results.length === 0
+              ? 'No matches. Try a different course or city.'
+              : results.length + ' ' + resultType + (results.length === 1 ? '' : 's')}
+            {origin && results.length > 0 ? ' · Approx. distance' : ''}
           </Txt>
           <View>
             {results.slice(0, limit).map(({ site, miles }) => {
               const chosen = site.card?.version === card.version;
               const Icon = site.card ? Flag : MapPin;
+              const availability = site.card
+                ? (scoutOnly ? 'Scout · ' : 'Play · ') + venueLabel(site.card)
+                : 'Coming soon · Map preview';
+              const subtitle = (site.city ? site.city + ' · ' : '') + availability;
               return (
                 <Tap
                   key={site.id}
@@ -161,12 +166,7 @@ export function CoursePicker({
                   accessibilityState={{ selected: chosen }}
                   accessibilityValue={{
                     text:
-                      (site.card
-                        ? venueLabel(site.card)
-                        : site.holes
-                          ? site.holes.length + ' holes, 2D and 3D preview'
-                          : '2D and 3D course overview') +
-                      (miles !== undefined ? ', ' + miles.toFixed(1) + ' miles' : ''),
+                      subtitle + (miles !== undefined ? ', ' + miles.toFixed(1) + ' miles' : ''),
                   }}
                   onPress={() => {
                     Keyboard.dismiss();
@@ -180,12 +180,7 @@ export function CoursePicker({
                       {site.name}
                     </Txt>
                     <Txt variant="caption" color={c.secondary}>
-                      {site.city ? site.city + ' · ' : ''}
-                      {site.card
-                        ? (scoutOnly ? 'Scout · ' : 'Play · ') + venueLabel(site.card)
-                        : site.holes
-                          ? '2D / 3D · ' + site.holes.length + ' holes'
-                          : '2D / 3D overview'}
+                      {subtitle}
                     </Txt>
                   </View>
                   {miles !== undefined && <Txt variant="caption">{miles.toFixed(1)} mi</Txt>}
@@ -198,7 +193,6 @@ export function CoursePicker({
               );
             })}
           </View>
-          {!results.length && <Txt>No match in Nebraska.</Txt>}
           {limit < results.length && (
             <Button label="Show more" secondary onPress={() => setLimit((n) => n + 30)} />
           )}

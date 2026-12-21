@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { catalog, nearestCourse, findCourses } from '../src/features/courses/catalog.ts';
+import {
+  catalog,
+  findCourses,
+  milesBetween,
+  nearestCourse,
+} from '../src/features/courses/catalog.ts';
 import { previewLand, type PreviewPack } from '../src/features/courses/previewLand.ts';
 import { holePreview, photoTransform } from '../src/features/courses/holePreview.ts';
 import { mappedGreen } from '../src/features/play/greenDistance.ts';
@@ -14,18 +19,40 @@ const previews = catalog.filter((s) => !s.card);
 const pack = (id: number): PreviewPack =>
   JSON.parse(readFileSync(new URL('../assets/previews/' + id + '.json', import.meta.url), 'utf8'));
 
-test('Home includes every catalog center, even when the closest course only has a preview', () => {
+test('Home finds the closest playable course even at a preview-only site', () => {
+  const playable = catalog.filter((site) => site.card);
   for (const site of catalog) {
-    assert.deepEqual(nearestCourse(site), { site, miles: 0 });
+    const choice = nearestCourse(site);
+    assert.ok(choice?.site.card);
+    assert.equal(choice.miles, Math.min(...playable.map((other) => milesBetween(site, other))));
+    if (site.card) assert.deepEqual(choice, { site, miles: 0 });
   }
   const elmwood = findCourses('Elmwood Park')[0]!.site;
-  const choice = nearestCourse({
-    latitude: elmwood.latitude + 0.001,
-    longitude: elmwood.longitude,
-  });
-  assert.equal(choice?.site.id, elmwood.id);
-  assert.ok(choice && choice.miles > 0 && choice.miles < 0.1 && !choice.site.card);
+  const choice = nearestCourse(elmwood)!;
+  assert.equal(choice.site.name, 'Benson Park Golf Course');
+  assert.ok(choice.miles > 3.5 && choice.miles < 3.6);
   assert.equal(nearestCourse({ latitude: NaN, longitude: 0 }), null);
+});
+
+test('previews appear only in searches and follow playable matches even when closer', () => {
+  for (const site of previews) {
+    assert.ok(findCourses(site.name).some((result) => result.site === site && !result.site.card));
+  }
+  const academy = findCourses('  academy  PAPILLION ')[0]!.site;
+  assert.equal(academy.name, 'Eagle Hills Academy Golf Course');
+  const matches = findCourses('eAgLe', academy);
+  assert.deepEqual(
+    matches.map(({ site }) => site.name),
+    [
+      'Eagle Hills Golf Course',
+      'Eagle Run Golf Course',
+      'Eagle Hills Academy Golf Course',
+      'Iron Eagle Golf Course',
+    ],
+  );
+  assert.equal(matches[2]?.miles, 0);
+  assert.deepEqual(findCourses('  \t ', academy), findCourses('', academy));
+  assert.ok(findCourses('', academy).every(({ site }) => site.card));
 });
 
 test('every preview has its own aerial, elevation, and finite terrain mesh', () => {

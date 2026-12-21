@@ -54,11 +54,11 @@ If the phone cannot connect, check LAN access for Expo Go and Node on your priva
 
 [Home near Willow Lakes](docs/previews/nearby-home.png) · [Willow Lakes 6 in 3D](docs/previews/willow-lakes-6.png) · [GrayBull overview](docs/previews/graybull.png). Browser previews use a simulated location.
 
-**Play → Courses** searches 142 Nebraska listings by name or available city. The search field stays at the top as results change. On iPhone, press **Search** or drag the list to dismiss the keyboard. Tap a result directly to select or preview it.
+**Play → Courses** shows the 11 playable courses. Search by name or available city to check all 142 Nebraska listings. Playable matches appear first. **Coming soon** opens a map preview for a known course where GPS and scoring are still unavailable. The search field stays at the top as results change. On iPhone, press **Search** or drag the list to dismiss the keyboard. Tap a result directly to select or preview it.
 
-On **Home**, tap **Find nearest course** to allow location. Once authorized, Home checks the closest listing when you return. Tap the distance to refresh. Distances are approximate straight lines to course centers. A round in progress always takes priority. Without location, your saved course or Eagle Hills is available. Choosing a nearby course leaves your profile unchanged.
+On **Home**, tap **Find nearest playable course** to allow location. Once authorized, Home checks the closest playable course when you return. Tap the distance to refresh. Distances are approximate straight lines to course centers. A round in progress always takes priority. Without location, your saved course or Eagle Hills is available. Choosing a nearby course leaves your profile unchanged.
 
-The picker’s **Near me** sorts the same directory on request. Search works without permission. Locations stay in memory and never enter the scorecard. During a round the picker offers scouting while preserving your card.
+The picker’s **Near me** sorts playable courses by distance. During a search, it sorts **Coming soon** matches separately below them. Search works without permission. Locations stay in memory and never enter the scorecard. During a round the picker offers scouting while preserving your card.
 
 - Play either nine or all 18 holes at Eagle Hills, Tara Hills, Johnny Goodman, Willow Lakes, Benson Park, Bay Hills, Ashland, River Wilds or Quarry Oaks. All eleven venues support scoring, 2D and 3D scouting and foreground GPS for estimated front, center and back distances.
 - At **Stone Creek**, choose 9 or 18 holes and start with Sandstone, Greystone or Blackstone. Play shows the second nine before you start. At **Eagle Run**, choose The Links (par 32) or The Meadows (par 27). Change the nine in **Scout** from the hole picker. [Course notes and sources](docs/COURSE_DATA.md#omaha-first-release-courses).

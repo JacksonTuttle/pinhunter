@@ -37,24 +37,27 @@ export function milesBetween(a: Coordinates, b: Coordinates) {
   return 3958.8 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 export function findCourses(query: string, origin?: Coordinates) {
-  const words = query.trim().toLowerCase().split(/\s+/);
+  const search = query.trim().toLowerCase();
+  const words = search.split(/\s+/);
   return catalog
     .filter((site) => {
+      // Only an explicit search can surface a course without a playable card.
+      if (!search) return !!site.card;
       const text = (site.name + ' ' + (site.city ?? '')).toLowerCase();
       return words.every((word) => text.includes(word));
     })
     .map((site) => ({ site, miles: origin ? milesBetween(origin, site) : undefined }))
     .sort(
       (a, b) =>
-        (a.miles ?? 0) - (b.miles ?? 0) ||
         Number(!!b.site.card) - Number(!!a.site.card) ||
+        (a.miles ?? 0) - (b.miles ?? 0) ||
         a.site.name.localeCompare(b.site.name),
     );
 }
-// Include preview-only courses. Never substitute a different playable course for the closest one.
+// Home follows the same playable-only list as Near me with no search text.
 export function nearestCourse(origin: Coordinates) {
   const first = findCourses('', origin)[0];
-  if (!first || first.miles === undefined || !Number.isFinite(first.miles)) return null;
+  if (!first?.site.card || first.miles === undefined || !Number.isFinite(first.miles)) return null;
   return { site: first.site, miles: first.miles };
 }
 // Requests use the public course center only, never the golfer's coordinates.

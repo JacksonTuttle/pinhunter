@@ -172,9 +172,12 @@ export function Preview({
     <>
       <Tap style={styles.row} onPress={back}>
         <ArrowLeft size={20} color={c.gold} />
-        <Txt color={c.lightGold}>All courses</Txt>
+        <Txt color={c.lightGold}>Search results</Txt>
       </Tap>
       <Txt variant="heading">{site.name}</Txt>
+      <Txt variant="caption" color={c.secondary}>
+        GPS and scoring are coming soon. You can explore the map now.
+      </Txt>
       <Button icon={Orbit} label="Explore in 3D" onPress={() => scout(index)} />
       <Aerial
         key={uri}

@@ -87,7 +87,9 @@ Keep **Plays like** below the original yardage. Pair the approximate carry with 
 
 For course search, use the sheet’s fixed header for the field and **Near me**. Keep the sheet at its expanded height through typing, clearing and empty results. Scroll only the results beneath the header. Use the native keyboard insets and allow one-tap selection with the keyboard open.
 
-On Home, keep active play above location suggestions. Use the actual course aerial for the nearest result. Leave **Find nearest course** available without permission, and use the same line to refresh the estimated distance. Match the action to the listing. Preview-only courses lead to the map with a separate text action to choose a playable course. Keep scouting estimates and the absence of a scorecard visible.
+Show playable courses by default. In search results, group playable courses first. Use **Coming soon · Map preview** in the secondary line for known previews and include it in the spoken description. Preserve the query on return. An empty search result should suggest trying another course or city.
+
+On Home, keep active play above location suggestions. Use the actual course aerial for the nearest playable course. Leave **Find nearest playable course** available without permission, and use the same line to refresh the estimated distance. Offer **Change course** below **Start round** when a nearby course is available.
 
 Update the club selector and carry alongside both yardages as the target moves. Use familiar wedge abbreviations in the compact selector and full names for speech and inspection. An off-green target opens **Landing zone** with the closest carry, its source, the difference from the target and both shot legs. Distinguish a manual selection and offer to use the suggested club in place. Emphasize the shot to the target and show the remaining approach alongside it. Reserve front, center and back for the flag, the panel’s **Left to pin** control and targets on the green.
 
