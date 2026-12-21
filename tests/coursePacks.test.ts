@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { catalog, findCourses, milesBetween, previewUrl } from '../src/features/courses/catalog.ts';
 import { holePreview } from '../src/features/courses/holePreview.ts';
-import { mapHoles, separation, earthUrl } from '../src/features/terrain/land.ts';
+import { mapHoles, siteHoles, separation, earthUrl } from '../src/features/terrain/land.ts';
 import { cameraFrame, degrees, preset } from '../src/features/terrain/camera.ts';
 import { aimingMap } from '../src/features/terrain/overhead.ts';
 import {
@@ -15,6 +15,9 @@ import {
 import { forecast } from '../src/features/play/forecast.ts';
 import {
   defaultCard,
+  indianCard,
+  tiburonCard,
+  nines,
   stoneCard,
   runCard,
   routeCard,
@@ -105,6 +108,8 @@ test('search and optional device sorting keep playable courses and preview-only 
       riverCard,
       stoneCard,
       taraCard,
+      indianCard,
+      tiburonCard,
       willowCard,
     ],
   );
@@ -144,14 +149,16 @@ test('every online hole preview fits the rotated image with a visible tee and gr
       assert.equal(new URL(earth).host, 'earth.google.com');
     }
   }
-  assert.equal(ids.size, 774);
+  assert.equal(ids.size, 828);
 });
 test('all maps fit doglegs and undo aim on all playable holes across phone sizes', () => {
   for (const card of [
     ...cards,
-    routeCard(stoneCard, 'Greystone'),
-    routeCard(stoneCard, 'Blackstone'),
-    routeCard(runCard, 'The Meadows'),
+    ...cards.flatMap((card) =>
+      nines(card)
+        .slice(1)
+        .map((nine) => routeCard(card, nine)),
+    ),
   ]) {
     const holes = mapHoles(card);
     const expected = card.version === runCard.version ? 9 : 18;
@@ -185,7 +192,7 @@ test('all maps fit doglegs and undo aim on all playable holes across phone sizes
 test('green anchors survive 360° orbits and pitch changes, including Eagle Hills 7', () => {
   assert.equal(mapHoles(defaultCard)[6]!.green, 1227473406);
   for (const card of cards)
-    for (const h of mapHoles(card)) {
+    for (const h of siteHoles(card)) {
       const pose = preset(h, 'Green');
       for (let n = 0; n < 12; n++)
         for (const tilt of [18, 24, 55, 86]) {

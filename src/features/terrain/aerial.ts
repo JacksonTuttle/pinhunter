@@ -8,12 +8,16 @@ import {
   ashland,
   river,
   quarry,
+  indian,
+  tiburon,
   stone,
   run,
   type Land,
 } from './land';
 
 const photos = new Map<Land, number>([
+  [indian, require('../../../assets/course/indian-creek.jpg')],
+  [tiburon, require('../../../assets/course/tiburon.jpg')],
   [stone, require('../../../assets/course/stone-creek.jpg')],
   [run, require('../../../assets/course/eagle-run.jpg')],
   [river, require('../../../assets/course/river-wilds.jpg')],

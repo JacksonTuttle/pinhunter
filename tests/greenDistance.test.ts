@@ -10,10 +10,24 @@ import {
   targetOnGreen,
   type Fix,
 } from '../src/features/play/greenDistance.ts';
-import { cards, goodmanCard, layout, teesFor, holesFor } from '../src/features/play/yardages.ts';
+import {
+  cards,
+  goodmanCard,
+  layout,
+  teesFor,
+  holesFor,
+  nines,
+  routeCard,
+} from '../src/features/play/yardages.ts';
 import { defaultTarget, shotDistances, tee as demoTee } from '../src/features/play/geometry.ts';
-import { mapHoles, type Ground, type MappedHole } from '../src/features/terrain/land.ts';
+import { mapHoles, siteHoles, type Ground, type MappedHole } from '../src/features/terrain/land.ts';
 
+const rotations = cards.flatMap((card) => [
+  card,
+  ...nines(card)
+    .slice(1)
+    .map((nine) => routeCard(card, nine)),
+]);
 const now = 1_800_000_000_000;
 const tee: Fix = { latitude: 41.197057, longitude: -96.067788, accuracy: 4, timestamp: now };
 const first = mapHoles(goodmanCard)[0]!;
@@ -65,7 +79,7 @@ test('landing inspection follows the mapped target, including lateral misses and
   assert.equal(targetOnGreen(eagle, { x: 45, y: 382 }, 384), false);
   assert.equal(targetOnGreen(undefined, { x: 0, y: 380 }, 381), false);
   assert.equal(targetOnGreen(undefined, { x: 0, y: 381 }, 381), true);
-  for (const card of cards) {
+  for (const card of rotations) {
     const printed = holesFor(card);
     for (const [i, hole] of mapHoles(card).entries()) {
       const { yards } = printed[i]!;
@@ -93,7 +107,7 @@ test('approach taps select center from a layup and stay there without opening a 
 });
 
 test('front, center and back respect every tee, side approaches and shots on the green', () => {
-  for (const card of cards) {
+  for (const card of rotations) {
     for (const tee of teesFor(card)) {
       const printed = holesFor({ ...card, tee });
       for (const [i, hole] of mapHoles(card).entries()) {
@@ -113,7 +127,7 @@ test('front, center and back respect every tee, side approaches and shots on the
 
 test('all playable greens surround their mapped center from every approach', () => {
   for (const card of cards)
-    for (const hole of mapHoles(card)) {
+    for (const hole of siteHoles(card)) {
       const fromTee = greenReading(hole, fixAt(hole, hole.tee), now);
       assert.equal(fromTee.status, 'ready');
       assert.ok(fromTee.front < fromTee.center && fromTee.center < fromTee.back);

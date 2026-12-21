@@ -1,5 +1,5 @@
 import { isPersonal, maxStrokes, type Round, type Score } from '../play/golf.ts';
-import { holesFor, nineAt, stoneCard, type Card } from '../play/yardages.ts';
+import { holesFor, nineAt, nines, routeCard, type Card } from '../play/yardages.ts';
 import { teeRating, type RatingSet } from './teeRatings.ts';
 
 type Rating = NonNullable<ReturnType<typeof teeRating>>;
@@ -85,8 +85,7 @@ export function estimateHandicap(rounds: readonly Round[], set: RatingSet) {
       simulated++;
       continue;
     }
-    let rating = card && teeRating(card, set);
-    if (!card || !rating) {
+    if (!card) {
       unrated++;
       continue;
     }
@@ -95,26 +94,43 @@ export function estimateHandicap(rounds: readonly Round[], set: RatingSet) {
     if (paired) {
       const key = card.version + '/' + card.tee;
       const queue = waiting.get(key) ?? [];
-      const first = queue[0];
-      const stone = card.version === stoneCard.version;
-      if (
-        !first ||
-        (stone ? nineAt(first.card, 0) === nineAt(card, 0) : first.startHole === round.startHole)
-      ) {
+      const names = nines(card);
+      const opening = nineAt(card, 0);
+      const second = nineAt(card, 9);
+      // A nine can be eligible as the second half even if its own opening
+      // combination has no matching rating for this tee.
+      const previous =
+        names.length === 3 && opening
+          ? routeCard(card, names[(names.indexOf(opening) + 2) % 3])
+          : undefined;
+      const leads = teeRating(card, set);
+      const follows = previous && teeRating(previous, set);
+      if (!leads && !follows) {
+        unrated++;
+        continue;
+      }
+      const index = queue.findIndex((saved) =>
+        previous
+          ? (leads && nineAt(saved.card, 0) === second) ||
+            (follows && nineAt(saved.card, 9) === opening)
+          : saved.startHole !== round.startHole,
+      );
+      if (index === -1) {
         queue.push(round);
         waiting.set(key, queue);
         unmatched++;
         continue;
       }
-      queue.shift();
+      const first = queue.splice(index, 1)[0]!;
       unmatched--;
-      // Distinct Stone Creek nines have exactly one published 18-hole order.
-      const firstLeads = stone ? nineAt(first.card, 9) === nineAt(card, 0) : round.startHole === 10;
+      const firstLeads = previous ? nineAt(first.card, 9) === opening : round.startHole === 10;
       scores = firstLeads ? [...first.scores, ...scores] : [...scores, ...first.scores];
-      if (stone && firstLeads && first.card) {
-        card = first.card;
-        rating = teeRating(card, set)!;
-      }
+      if (previous && firstLeads) card = previous;
+    }
+    const rating = teeRating(card, set);
+    if (!rating) {
+      unrated++;
+      continue;
     }
     const adjusted = adjustedScore(scores, card, rating, result.value);
     recent.unshift({

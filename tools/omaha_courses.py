@@ -1,4 +1,4 @@
-"""Build offline packs and ordered OSM routes for the two multi-nine Omaha sites."""
+"""Build offline packs and ordered OSM routes for multi-nine Omaha sites."""
 
 import json
 import math
@@ -14,11 +14,15 @@ import recent_aerials as aerials
 
 STONE = 15670884  # OSM golf_course relation
 RUN = 183655347
+INDIAN = 182967882
+TIBURON = 7802231  # OSM golf_course relation
 WORK = Path(".expo/omaha")
 # Fixed EPSG:3857 half extents include the outlying tees and approach scenery.
 SITES = [
     (STONE, "stone-creek", 41.31382, -96.16672, 1280),
     (RUN, "eagle-run", 41.28855, -96.11486, 690),
+    (INDIAN, "indian-creek", 41.29918, -96.22497, 1220),
+    (TIBURON, "tiburon", 41.15615, -96.18588, 1510),
 ]
 
 
@@ -82,7 +86,7 @@ def routes():
     ways = (osmium.FileProcessor(maps.PBF).with_locations()
             .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY))
             .with_filter(osmium.filter.KeyFilter("golf")))
-    groups = [[] for _ in range(5)]
+    groups = [[] for _ in range(11)]
     for way in ways:
         if way.tags.get("golf") != "hole":
             continue
@@ -93,15 +97,20 @@ def routes():
             group = 3
         elif 910646305 <= way.id <= 910646313:
             group = 4
+        elif -96.234 < n.lon < -96.216 and 41.292 < n.lat < 41.307:
+            group = {"Red Feather": 5, "Black Bird": 6, "Gray Hawk": 7}[way.tags["name"]]
+        elif 1564588987 <= way.id <= 1564589013:
+            group = {"Mako": 8, "GreatWhite": 9, "Hammerhead": 10}[way.tags["golf:course:name"]]
         else:
             continue
         points = [round(v, 7) for p in way.nodes for v in (p.lat, p.lon)]
         groups[group].append((int(way.tags["ref"]), [way.id, *points]))
     for i, group in enumerate(groups):
         group.sort()
-        assert [ref for ref, _ in group] == list(range(10, 19) if i == 0 else range(1, 10))
+        assert [ref for ref, _ in group] == list(range(10, 19) if i in (0, 6) else range(1, 10))
     return {k: [row for group in seq for _, row in group]
-            for k, seq in [(STONE, groups[:3]), (RUN, groups[3:])]}
+            for k, seq in [(STONE, groups[:3]), (RUN, groups[3:5]),
+                           (INDIAN, groups[5:8]), (TIBURON, groups[8:])]}
 
 
 def photograph(name, box):

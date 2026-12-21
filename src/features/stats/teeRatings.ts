@@ -14,43 +14,96 @@ type Edition = {
 const stoneOrder = [
   7, 3, 8, 1, 4, 5, 2, 6, 9, 6, 1, 3, 5, 9, 2, 4, 7, 8, 5, 8, 3, 2, 9, 1, 4, 6, 7,
 ];
-// The club publishes an allocation per nine. Alternate odd and even
-// indexes for the local 18-hole estimate, keeping each nine's ranking.
-function stoneEdition(card: Card): Edition {
-  const first = openingNine(card);
-  const order = routed(card, stoneOrder).map((rank, i) => rank * 2 - (i < 9 ? 1 : 0));
-  if (first === 'Greystone')
-    return {
-      order,
-      tees: {
+// Use the printed allocation for Gray Hawk. The current web guide repeats rank 5.
+const indianOrder = [
+  5, 3, 6, 4, 9, 1, 8, 7, 2, 6, 5, 1, 3, 9, 2, 4, 8, 7, 6, 4, 3, 9, 2, 1, 5, 8, 7,
+];
+const tiburonOrder = [
+  5, 4, 1, 3, 7, 8, 6, 9, 2, 5, 8, 6, 7, 4, 1, 9, 3, 2, 3, 7, 1, 5, 2, 8, 9, 6, 4,
+];
+
+// An opening nine selects one published combination. Keep only ratings
+// that match the hole totals. The men's Green rating including Great White
+// is for a shorter layout.
+const multiNine = {
+  'stone-creek-2026': {
+    order: stoneOrder,
+    tees: {
+      Sandstone: {
+        Black: { Men: [70.3, 124] },
+        Blue: { Men: [68.6, 118] },
+        White: { Men: [65.5, 107] },
+        Red: { Women: [66.8, 110] },
+      },
+      Greystone: {
         Black: { Men: [70.7, 124] },
         Blue: { Men: [69.4, 117] },
         White: { Men: [66, 108] },
         Red: { Women: [66.8, 110] },
       },
-    };
-  if (first === 'Blackstone')
-    return {
-      order,
-      tees: {
+      Blackstone: {
         Black: { Men: [70.6, 125] },
         Blue: { Men: [68.8, 117] },
         White: { Men: [65.7, 106] },
         Red: { Women: [67.5, 108] },
       },
-    };
-  return {
-    order,
-    tees: {
-      Black: { Men: [70.3, 124] },
-      Blue: { Men: [68.6, 118] },
-      White: { Men: [65.5, 107] },
-      Red: { Women: [66.8, 110] },
     },
-  };
-}
+  },
+  'indian-creek-2026': {
+    order: indianOrder,
+    tees: {
+      'Red Feather': {
+        Champ: { Men: [76.3, 142] },
+        Back: { Men: [73.1, 135] },
+        Middle: { Men: [70.4, 128], Women: [75.7, 136] },
+        Forward: { Men: [65.8, 117], Women: [70.5, 120] },
+      },
+      'Black Bird': {
+        Champ: { Men: [76.7, 150] },
+        Back: { Men: [72.9, 140] },
+        Middle: { Men: [70.1, 131], Women: [75.8, 138] },
+        Forward: { Men: [66, 122], Women: [70.9, 118] },
+      },
+      'Gray Hawk': {
+        Champ: { Men: [76, 143] },
+        Back: { Men: [72.6, 134] },
+        Middle: { Men: [69.5, 134], Women: [75.5, 138] },
+        Forward: { Men: [66, 124], Women: [70.6, 118] },
+      },
+    },
+  },
+  'tiburon-2026': {
+    order: tiburonOrder,
+    tees: {
+      Mako: {
+        Gold: { Men: [73.7, 131] },
+        Black: { Men: [71.7, 125], Women: [77, 132] },
+        Silver: { Men: [69.8, 122], Women: [74.8, 127] },
+        Green: { Women: [71.9, 122] },
+        Red: { Men: [65.1, 108], Women: [69.5, 115] },
+      },
+      'Great White': {
+        Gold: { Men: [73.9, 132] },
+        Black: { Men: [71.8, 129], Women: [77.5, 139] },
+        Silver: { Men: [70, 125], Women: [75.3, 135] },
+        Green: { Women: [71.2, 126] },
+        Red: { Men: [64.1, 108], Women: [68.8, 117] },
+      },
+      Hammerhead: {
+        Gold: { Men: [73.4, 132] },
+        Black: { Men: [71.3, 128], Women: [76.7, 134] },
+        Silver: { Men: [69.6, 123], Women: [74.5, 130] },
+        Green: { Men: [67.4, 112], Women: [71.7, 124] },
+        Red: { Men: [65.2, 108], Women: [68.9, 115] },
+      },
+    },
+  },
+} satisfies Record<string, { order: number[]; tees: Record<string, Edition['tees']> }>;
 
-const editions: Record<Exclude<Card['version'], 'stone-creek-2026' | 'eagle-run-2026'>, Edition> = {
+const editions: Record<
+  Exclude<Card['version'], 'eagle-run-2026' | keyof typeof multiNine>,
+  Edition
+> = {
   'eagle-hills-2026': {
     tees: {
       Black: { Men: [71.7, 125] },
@@ -136,10 +189,28 @@ const editions: Record<Exclude<Card['version'], 'stone-creek-2026' | 'eagle-run-
   },
 };
 
+function hasPairings(version: Card['version']): version is keyof typeof multiNine {
+  return Object.hasOwn(multiNine, version);
+}
+
 export function teeRating(card: Card, set: RatingSet) {
   if (card.short11) return;
   if (card.version === 'eagle-run-2026') return;
-  const edition = card.version === 'stone-creek-2026' ? stoneEdition(card) : editions[card.version];
+  let edition: Edition;
+  if (hasPairings(card.version)) {
+    const group = multiNine[card.version];
+    const pairs: Record<string, Edition['tees']> = group.tees;
+    const first = openingNine(card);
+    const tees = first && pairs[first];
+    if (!tees) return;
+    // Alternate odd and even indexes for the local 18-hole estimate.
+    edition = {
+      tees,
+      order: routed(card, group.order).map((rank, i) => rank * 2 - (i < 9 ? 1 : 0)),
+    };
+  } else {
+    edition = editions[card.version];
+  }
   const pair = edition.tees[card.tee]?.[set];
   if (!pair) return;
   const [course, slope] = pair;

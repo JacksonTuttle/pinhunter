@@ -122,4 +122,4 @@ Keep a single foreground watch, measured target and shot start in the round whil
 
 ## December 21, 2026 · Multi-nine venues
 
-Keep one searchable property and a shared offline map for multiple named nines. Save the opening nine with the edition and tee so ordering survives recovery. Use the published 18-hole combinations at Stone Creek. Treat Eagle Run’s two short courses as independent rounds. See [course evidence and rating limits](COURSE_DATA.md#omaha-first-release-courses).
+Keep one searchable property and a shared offline map for multiple named nines. Save the opening nine with the edition and tee so ordering survives recovery. Use the published 18-hole combinations at Stone Creek, Indian Creek and Tiburon. Match the tee, yardage and rating set before using a combination for a handicap estimate. Treat Eagle Run’s two short courses as independent rounds. See [course evidence and rating limits](COURSE_DATA.md#omaha-first-release-courses).

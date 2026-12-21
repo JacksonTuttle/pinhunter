@@ -2,12 +2,13 @@ import { goodmanRoutes } from './goodmanRoutes.ts';
 import { goodmanElevation } from './goodmanElevation.ts';
 import { taraRoutes } from './taraRoutes.ts';
 import { taraElevation } from './taraElevation.ts';
+import indianMap from '../../../assets/course/indian-creek.json' with { type: 'json' };
+import tiburonMap from '../../../assets/course/tiburon.json' with { type: 'json' };
 import stoneMap from '../../../assets/course/stone-creek.json' with { type: 'json' };
 import runMap from '../../../assets/course/eagle-run.json' with { type: 'json' };
 import {
   courses,
-  runCard,
-  stoneCard,
+  cards,
   nines,
   routed,
   openingNine,
@@ -199,7 +200,7 @@ function publishedMap(version: Card['version'], pack: CoursePack) {
   });
   const lines = routeLines(outlines[courses[version].id] ?? [], greens);
   if (
-    lines.length !== (version === stoneCard.version ? 27 : 18) ||
+    lines.length !== Math.max(18, nines({ version }).length * 9) ||
     lines.some((line) => !line.green || line.boundary.length < 3)
   )
     throw new Error('Incomplete course map: ' + version);
@@ -214,7 +215,11 @@ export const { land: river, holes: riverHoles } = publishedMap('river-wilds-2026
 export const { land: quarry, holes: quarryHoles } = publishedMap('quarry-oaks-2026', quarryMap);
 export const { land: stone, holes: stoneHoles } = publishedMap('stone-creek-2026', stoneMap);
 export const { land: run, holes: runHoles } = publishedMap('eagle-run-2026', runMap);
+export const { land: indian, holes: indianHoles } = publishedMap('indian-creek-2026', indianMap);
+export const { land: tiburon, holes: tiburonHoles } = publishedMap('tiburon-2026', tiburonMap);
 const layouts = {
+  'indian-creek-2026': indianHoles,
+  'tiburon-2026': tiburonHoles,
   'stone-creek-2026': stoneHoles,
   'eagle-run-2026': runHoles,
   'river-wilds-2026': riverHoles,
@@ -229,7 +234,7 @@ const layouts = {
 } satisfies Record<Card['version'], typeof holes>;
 export const siteHoles = (card: Card) => layouts[card.version];
 const byNine = new Map<Nine, readonly MappedHole[]>();
-for (const card of [stoneCard, runCard])
+for (const card of cards)
   for (const routing of nines(card))
     byNine.set(routing, routed({ ...card, routing }, siteHoles(card)));
 

@@ -29,7 +29,7 @@ The preview profile sets `EXPO_PUBLIC_GPS_TEST=1` for this tool. Leave it unset 
 
 - Maps, personal scoring, round recovery and club settings use local data. Your Expo Go and browser saves stay separate. Removing the app can erase the preview’s local scores and backup.
 - Choose **Play → Start round** on a playable course. In a release preview, verify GPS opens without a test prompt and **Stop GPS** never reveals a Demo shot button. Allow location while using the app and enable precise location. The watch pauses when the app leaves the foreground. Poor fixes hide distance estimates. You can still score.
-- The 142 bundled course aerials include eleven playable layouts. Optional closer imagery and external links require a connection. Test accounts, friend activity and cloud sync are unavailable in this build.
+- The 143 bundled course aerials include thirteen playable layouts. Optional closer imagery and external links require a connection. Test accounts, friend activity and cloud sync are unavailable in this build.
 
 ## Build settings
 

@@ -28,8 +28,8 @@ import packs from '../assets/course/turf.json' with { type: 'json' };
 test('each site has a complete set of local rings and bunker tiles', () => {
   assert.deepEqual(Object.keys(packs).map(Number).sort(), catalog.map((site) => site.id).sort());
   const entries = Object.values(packs);
-  assert.equal(entries.filter((t) => t.cuts.length).length, 77);
-  assert.equal(entries.filter((t) => t.long.length).length, 77);
+  assert.equal(entries.filter((t) => t.cuts.length).length, 78);
+  assert.equal(entries.filter((t) => t.long.length).length, 79);
   for (const [id, pack] of Object.entries(packs)) {
     const { steps, cuts } = pack;
     assert.ok(steps >= 6 && steps <= 16, id);
@@ -72,7 +72,7 @@ test('rough surrounds a cut opening and grass clumps stay out of excluded areas'
 
 test('cart paths are open centerlines on known maps, including all playable courses', () => {
   const sites = new Set(catalog.map((site) => site.id));
-  assert.equal(Object.keys(pathPacks).length, 63);
+  assert.equal(Object.keys(pathPacks).length, 64);
   const area = { width: 2300, depth: 1450 };
   for (const [id, lines] of Object.entries(pathPacks)) {
     assert.ok(sites.has(Number(id)));

@@ -100,7 +100,7 @@ export function HandicapRow() {
               </Txt>
             )}
             <Txt color={c.secondary}>
-              PinHunter pairs a front and back nine from the same course and tees as one score.
+              PinHunter pairs two nines from the same tees when they form a rated 18-hole course.
             </Txt>
             {result && result.unmatched > 0 && (
               <Txt>

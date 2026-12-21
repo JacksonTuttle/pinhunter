@@ -4,6 +4,24 @@ export const tees = ['Black', 'White', 'Gold', 'Red'] as const;
 const blueTees = ['Blue', 'White', 'Gold', 'Red'] as const;
 const willowTees = ['Black', 'Blue', 'White', 'Green'] as const;
 export const courses = {
+  'indian-creek-2026': {
+    id: 182967882,
+    name: 'Indian Creek',
+    fullName: 'The Club at Indian Creek',
+    location: 'Elkhorn, NE',
+    tees: ['Champ', 'Back', 'Middle', 'Forward'],
+    source: 'https://indiancreekexperience.com/golf/',
+    credit: 'The Club at Indian Creek',
+  },
+  'tiburon-2026': {
+    id: 7802231,
+    name: 'Tiburon',
+    fullName: 'Tiburon Golf Club',
+    location: 'Omaha, NE',
+    tees: ['Gold', 'Black', 'Silver', 'Green', 'Red'],
+    source: 'https://tiburongolf.com/scorecard/',
+    credit: 'Tiburon Golf Club',
+  },
   'stone-creek-2026': {
     id: 15670884,
     name: 'Stone Creek',
@@ -107,7 +125,13 @@ export const courses = {
 export type Tee = (typeof courses)[keyof typeof courses]['tees'][number];
 const stoneNines = ['Sandstone', 'Greystone', 'Blackstone'] as const;
 const runNines = ['The Links', 'The Meadows'] as const;
-export type Nine = (typeof stoneNines)[number] | (typeof runNines)[number];
+const indianNines = ['Red Feather', 'Black Bird', 'Gray Hawk'] as const;
+const tiburonNines = ['Mako', 'Great White', 'Hammerhead'] as const;
+export type Nine =
+  | (typeof stoneNines)[number]
+  | (typeof runNines)[number]
+  | (typeof indianNines)[number]
+  | (typeof tiburonNines)[number];
 export interface Card {
   readonly routing?: Nine;
   readonly version: keyof typeof courses;
@@ -133,6 +157,8 @@ export const riverCard = firstTee('river-wilds-2026');
 export const quarryCard = firstTee('quarry-oaks-2026');
 export const stoneCard = firstTee('stone-creek-2026');
 export const runCard = firstTee('eagle-run-2026');
+export const indianCard = firstTee('indian-creek-2026');
+export const tiburonCard = firstTee('tiburon-2026');
 export const cards = [
   defaultCard,
   taraCard,
@@ -145,10 +171,14 @@ export const cards = [
   quarryCard,
   stoneCard,
   runCard,
+  indianCard,
+  tiburonCard,
 ];
 
 // The on-disk scorecard and map packs store each physical nine exactly once.
-export function nines(card: Card): readonly Nine[] {
+export function nines(card: Pick<Card, 'version'>): readonly Nine[] {
+  if (card.version === indianCard.version) return indianNines;
+  if (card.version === tiburonCard.version) return tiburonNines;
   if (card.version === stoneCard.version) return stoneNines;
   if (card.version === runCard.version) return runNines;
   return [];
@@ -164,7 +194,7 @@ export function routeCard(card: Card, name?: string): Card {
 }
 
 export function venueLabel(card: Card) {
-  if (card.version === stoneCard.version) return '27 holes';
+  if (nines(card).length === 3) return '27 holes';
   if (card.version === runCard.version) return 'Two 9-hole courses';
   return '18 holes';
 }
@@ -464,8 +494,76 @@ const runRows = [
   [3, 131, 108, 92],
   [3, 107, 107, 89],
 ] as const;
+// Par, Champ, Back, Middle, Forward.
+const indianRows = [
+  // Red Feather
+  [5, 564, 540, 517, 425],
+  [4, 432, 400, 328, 287],
+  [4, 415, 377, 365, 288],
+  [4, 390, 354, 354, 307],
+  [3, 201, 186, 155, 132],
+  [5, 548, 497, 468, 397],
+  [4, 368, 340, 319, 256],
+  [3, 200, 160, 140, 112],
+  [4, 423, 382, 330, 330],
+  // Black Bird
+  [4, 415, 391, 377, 323],
+  [4, 454, 384, 364, 284],
+  [4, 454, 394, 357, 295],
+  [5, 562, 535, 516, 428],
+  [3, 224, 197, 151, 127],
+  [4, 460, 427, 351, 310],
+  [5, 540, 502, 478, 410],
+  [3, 210, 170, 158, 107],
+  [4, 475, 396, 326, 276],
+  // Gray Hawk
+  [4, 461, 366, 330, 293],
+  [5, 534, 520, 498, 425],
+  [4, 435, 362, 321, 296],
+  [3, 200, 180, 150, 114],
+  [4, 465, 408, 380, 314],
+  [5, 560, 536, 514, 469],
+  [4, 456, 399, 345, 323],
+  [3, 205, 160, 136, 136],
+  [4, 459, 390, 324, 304],
+] as const;
+
+// Par, Gold, Black, Silver, Green, Red. Sum the published hole values.
+const tiburonRows = [
+  // Mako
+  [4, 422, 392, 370, 345, 330],
+  [4, 415, 375, 335, 335, 300],
+  [4, 395, 380, 375, 365, 285],
+  [5, 540, 515, 490, 455, 445],
+  [4, 375, 360, 300, 300, 275],
+  [3, 190, 175, 160, 160, 118],
+  [4, 380, 360, 350, 310, 295],
+  [3, 175, 155, 135, 135, 110],
+  [5, 530, 485, 480, 455, 445],
+  // Great White
+  [4, 415, 390, 367, 367, 310],
+  [4, 380, 345, 320, 285, 270],
+  [3, 195, 165, 150, 150, 135],
+  [5, 560, 530, 495, 416, 405],
+  [4, 415, 390, 385, 305, 295],
+  [4, 465, 445, 410, 325, 300],
+  [3, 175, 155, 135, 135, 105],
+  [5, 530, 515, 490, 450, 435],
+  [4, 420, 395, 380, 325, 310],
+  // Hammerhead
+  [5, 570, 525, 515, 450, 435],
+  [3, 200, 165, 155, 155, 100],
+  [4, 415, 400, 360, 335, 295],
+  [4, 380, 355, 330, 250, 235],
+  [4, 410, 385, 370, 290, 275],
+  [4, 400, 375, 350, 340, 277],
+  [3, 165, 145, 135, 135, 130],
+  [4, 395, 365, 335, 290, 275],
+  [5, 545, 515, 490, 440, 425],
+] as const;
+
 const alternate11 = [499, 460, 420, 392] as const;
-type Row = readonly [number, number, number, number, number?];
+type Row = readonly [number, number, number, number, number?, number?];
 function build(source: readonly Row[], base: Card, alternate = false) {
   const table = new Map<Tee, readonly Hole[]>();
   teesFor(base).forEach((tee, i) =>
@@ -480,6 +578,8 @@ function build(source: readonly Row[], base: Card, alternate = false) {
   return table;
 }
 const published = {
+  'indian-creek-2026': build(indianRows, indianCard),
+  'tiburon-2026': build(tiburonRows, tiburonCard),
   'stone-creek-2026': build(stoneRows, stoneCard),
   'eagle-run-2026': build(runRows, runCard),
   'eagle-hills-2026': build(rows, defaultCard),
@@ -519,7 +619,7 @@ const practice: readonly Hole[] = (
 ).map(([par, yards]): Hole => ({ par, yards }));
 
 const byNine = new Map<Nine, Map<Tee, readonly Hole[]>>();
-for (const card of [stoneCard, runCard]) {
+for (const card of cards) {
   for (const routing of nines(card)) {
     const ordered = new Map<Tee, readonly Hole[]>();
     for (const [tee, rows] of published[card.version])

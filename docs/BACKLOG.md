@@ -9,9 +9,9 @@
 - [x] Offer a 14-club starter set, replacement picker and optional personal carries. Show direct front, center and back estimates before shot details.
 - [x] Add searchable Nebraska listings with optional foreground distance sorting and online previews.
 - [x] Limit browsing to playable courses. Keep known map previews available through search with **Coming soon** labels.
-- [x] Show the nearest playable course on Home with permission, preserving resume and profile defaults. Add offline terrain and aerial scouting for all 142 listings, including two-point measurements on course overviews.
+- [x] Show the nearest playable course on Home with permission, preserving resume and profile defaults. Add offline terrain and aerial scouting for all 143 listings, including two-point measurements on course overviews.
 - [ ] Complete missing hole routes and green outlines. Cross-check published tees and pars, then promote reviewed courses from preview to full scoring and GPS. Start with mapped Omaha-area courses. Confirm on-site alignment and audit the directory for missing and closed sites.
-- [x] Add 3D scouting and a separate in-round terrain view with 207 approximate playable routes. Keep demo shot coordinates out of GPS history.
+- [x] Add 3D scouting and a separate in-round terrain view with 261 approximate playable routes. Keep demo shot coordinates out of GPS history.
 - [x] Default to slope and course forecast adjustments in play, GPS and Scout. Remember the mode and show downwind direction and speed on 3D maps. Compare carries with the adjusted first leg and preserve horizontal yardages.
 - [x] Unify pan, tilt, rotation and zoom gestures across 3D play, Scout and the whole-course map.
 - [x] Open new and resumed rounds in 3D, preserve the chosen perspective across holes and defer terrain loading during direct score entry.
@@ -25,7 +25,7 @@
 - [x] Show fairway cuts, rough, tall grass and sculpted bunkers using mapped features and aerial estimates. Align terrain taps with the modeled surface.
 - [x] Add [Player view](previews/player-view.png) to mapped holes, finer 3DEP terrain around playable holes and close-range turf and sand textures.
 - [x] Clear the golfer’s sightline in elevated Tee and Ball views. Add branching trees, tapered grass, shoreline reflections and [bunker lip detail](previews/bunker-lip.png) where mapped.
-- [x] Show [mapped cart paths](COURSE_DATA.md#cart-paths) offline in 2D and 3D on 63 courses. Keep unmapped stretches clear.
+- [x] Show [mapped cart paths](COURSE_DATA.md#cart-paths) offline in 2D and 3D on 64 courses. Keep unmapped stretches clear.
 - [ ] Check the estimated grass patches and bunker edges on the course. Compare on-site bunker carries and layup targets with field measurements. Check which tee each mapped starting point represents.
 - [ ] Check 3D alignment with verified tees and pins. Profile GPU memory and frame time through repeated flyovers, app backgrounding and low-memory events.
 - [ ] Add calibration and baselines before offering dispersion heatmaps, handicap progression or strokes gained. Provide licensed video and swing review in Phase 8.
@@ -52,7 +52,7 @@
 - [x] Add visible selection marks, adaptable score rows, map adjustments, delayed loading states and selective feedback. Track the remaining device checks in the [interaction follow-up](UI_UX_AUDIT.md#interaction-follow-up).
 - [x] Show confirmed progress on Home, distinguish single results from trends, and carry Stats filters into History. Pilot [compact headers](UI_UX_AUDIT.md#personal-screens) on Home, Stats, History and Profile.
 - [x] Follow reliable GPS positions in 3D, keep measurements and tracking across 2D switches, suggest a club and support a continuous shot sequence with skipped strokes.
-- [x] Measure both legs by tapping on a numbered Scout hole or setting the endpoints in an overview. Add offline woodland estimates to the eight imagery-based playable courses.
+- [x] Measure both legs by tapping on a numbered Scout hole or setting the endpoints in an overview. Add offline woodland estimates to the ten imagery-based playable courses.
 - [x] Test real GPS anywhere from Profile in development and internal previews. Check a temporary pin, distance, direction and shot result without writing a round.
 - [x] Start and resume published rounds in GPS, isolate test mode in development and support start and finish marks, GPS shot summaries, confirmed results, separate club totals and a no-location rehearsal.
 - [x] Restore a validated local backup on request, archive the damaged original and guard edits to profile, bag and events.
@@ -70,8 +70,9 @@
 - [x] Add Johnny Goodman, course-specific tee options and an opt-in green view that discards device positions.
 - [x] Add Willow Lakes, Benson Park, Bay Hills and Ashland with versioned scorecards, 2025 aerials, mapped greens, optional GPS and a course overview in Scout.
 - [ ] Reconcile hole order and missing green outlines at the remaining Omaha-area previews before enabling scoring. Confirm Bay Hills hole 4 from Red on site.
-- [ ] Compare GPS yardages on a physical iPhone against independently measured markers on all eleven courses. Include reduced precision, denial, interrupted play, battery drain and route overlap.
+- [ ] Compare GPS yardages on a physical iPhone against independently measured markers on all thirteen courses. Include reduced precision, denial, interrupted play, battery drain and route overlap.
 - [ ] Compare native Google Maps 3D coverage, license, attribution, latency and cost with a lightweight map fallback. Obtain authorization before provisioning.
+- [x] Add Indian Creek and Tiburon with all six named nines, 9- and 18-hole scoring, mapped greens, offline Scout, GPS support and matched ratings.
 - [x] Include Stone Creek’s three nines and published pairings, both Eagle Run nines and Benson Park in first-release play, offline Scout and recovery.
 - [ ] Walk each new nine with a rangefinder and check tees, mapped green edges, doglegs and the turn before field sign-off.
 - [x] Add River Wilds and Quarry Oaks. Verify all eight tee columns and 36 mapped greens. Keep River Wilds 10 fairway manual.

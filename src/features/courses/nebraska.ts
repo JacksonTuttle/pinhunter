@@ -1,4 +1,4 @@
-// © OpenStreetMap contributors, ODbL 1.0. Course ways and Stone Creek relation via Geofabrik.
+// © OpenStreetMap contributors, ODbL 1.0. Course ways and Stone Creek and Tiburon relations via Geofabrik.
 // Way, name, approximate center latitude and longitude, optional city.
 export const nebraska: readonly [number, string, number, number, string?][] = [
   [445234120, 'Ainsworth Municipal Golf Course', 42.563, -99.99195, 'Ainsworth'],
@@ -56,7 +56,7 @@ export const nebraska: readonly [number, string, number, number, string?][] = [
   [447069796, 'Friend Country Club', 40.64625, -97.27946, 'Friend'],
   [447014619, 'Galaway Creek Golf Course', 40.77375, -97.8093],
   [1356125382, 'Gibbon Valley View Golf Club', 40.81327, -98.83353, 'Gibbon'],
-  [182967882, 'Golf at Indian Creek', 41.29685, -96.22927],
+  [182967882, 'The Club at Indian Creek', 41.29918, -96.22497, 'Elkhorn'],
   [445180832, 'Gordon Country Club GC and Park', 42.80368, -102.22562],
   [292671184, "Grandpa's Woods Golf Course", 40.87687, -96.27242],
   [1576864104, 'GrayBull Club', 41.23115, -100.49953, 'Maxwell'],
@@ -131,6 +131,7 @@ export const nebraska: readonly [number, string, number, number, string?][] = [
   [183667270, 'The Knolls Golf Course', 41.2959, -96.0888],
   [182647694, 'The Pines Country Club', 41.32938, -96.36314],
   [447120805, 'Thornridge Golf Course', 40.76679, -97.05963, 'Milford'],
+  [7802231, 'Tiburon Golf Club', 41.15615, -96.18588, 'Omaha'],
   [447923151, 'Twin Creeks Golf Course', 42.14694, -96.72402, 'Pender'],
   [143722544, 'Valley View Golf Course', 41.39771, -96.50875, 'Fremont'],
   [487896428, 'Vanberg Golf Course', 41.42055, -97.37538, 'Columbus'],

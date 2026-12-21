@@ -21,6 +21,7 @@ const swatch: Partial<Record<Tee, string>> = {
   Black: '#03090F',
   Blue: '#58A6FF',
   White: '#FFF',
+  Silver: '#BAC4CE',
   Gold: '#E5B858',
   Green: '#54B583',
   Red: '#EE6359',
@@ -200,6 +201,12 @@ export function YardageGuide({
         <Txt variant="caption" color={c.secondary}>
           The Links totals here add up the individual holes. The printed card lists different
           totals.
+        </Txt>
+      )}
+      {(nineAt(card, 0) === 'Great White' ||
+        (count === 18 && nineAt(card, 9) === 'Great White')) && (
+        <Txt variant="caption" color={c.secondary}>
+          Great White’s Silver tees add up to 3,132 yd. The printed total is 3,112 yd.
         </Txt>
       )}
       {select && <TeePicker card={card} select={select} />}

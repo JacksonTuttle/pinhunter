@@ -38,10 +38,11 @@ def catalog():
 
 
 def course_id(area):
-    # Stone Creek's boundary is a six-part relation. Both Eagle Run parcels
-    # belong to the same venue, including the southern holes of The Links.
+    # Combine mapped parcels under the directory ID for both surfaces and paths.
     if not area.from_way():
-        return 15670884 if area.orig_id() == 15670884 else None
+        return area.orig_id() if area.orig_id() in (15670884, 7802231) else None
+    if area.orig_id() in (296142787, 296142788, 403972337):
+        return 182967882
     return 183655347 if area.orig_id() == 183656953 else area.orig_id()
 
 

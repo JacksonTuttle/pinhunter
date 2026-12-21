@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { findCourses, nearestCourse } from '../src/features/courses/catalog.ts';
 import {
+  indianCard,
+  tiburonCard,
   bensonCard,
   runCard,
   stoneCard,
@@ -31,6 +33,12 @@ import { forecast } from '../src/features/play/forecast.ts';
 import { decode, initialProgress } from '../src/services/progress.ts';
 
 const date = '2026-12-21T15:00:00Z';
+const red = routeCard(indianCard, 'Red Feather');
+const bird = routeCard(indianCard, 'Black Bird');
+const hawk = routeCard(indianCard, 'Gray Hawk');
+const mako = routeCard(tiburonCard, 'Mako');
+const white = routeCard(tiburonCard, 'Great White');
+const hammer = routeCard(tiburonCard, 'Hammerhead');
 const sand = routeCard(stoneCard, 'Sandstone');
 const grey = routeCard(stoneCard, 'Greystone');
 const black = routeCard(stoneCard, 'Blackstone');
@@ -43,14 +51,16 @@ function completed(card: Card, count: Length = 9, day = 1) {
   return finish(round);
 }
 
-test('first-release Omaha venues have one nearby listing each and 63 distinct greens', () => {
+test('first-release Omaha venues have one nearby listing each and 117 distinct greens', () => {
   const greenIds = new Set<number>();
   for (const [name, base, count] of [
     ['Stone Creek', stoneCard, 27],
     ['Eagle Run', runCard, 18],
     ['Benson', bensonCard, 18],
+    ['Indian Creek', indianCard, 27],
+    ['Tiburon', tiburonCard, 27],
   ] as const) {
-    const matches = findCourses(name + ' Omaha');
+    const matches = findCourses(name + (base === indianCard ? ' Elkhorn' : ' Omaha'));
     assert.equal(matches.length, 1);
     const site = matches[0]!.site;
     assert.equal(site.card, base);
@@ -67,11 +77,17 @@ test('first-release Omaha venues have one nearby listing each and 63 distinct gr
       }
     }
   }
-  assert.equal(greenIds.size, 63);
+  assert.equal(greenIds.size, 117);
 });
 
 test('each named nine starts at 1 with its own tee columns, par and map', () => {
   for (const [card, par, yards, firstWay] of [
+    [red, 36, [3541, 3236, 2976, 2534], 1017221531],
+    [bird, 36, [3794, 3396, 3078, 2560], 1015988767],
+    [hawk, 36, [3775, 3321, 2998, 2674], 403968135],
+    [mako, 36, [3422, 3197, 2995, 2860, 2603], 1564588987],
+    [white, 36, [3555, 3330, 3132, 2758, 2565], 1564589005],
+    [hammer, 36, [3480, 3230, 3040, 2685, 2447], 1564588996],
     [sand, 36, [3147, 2935, 2588, 2288], 1034171425],
     [grey, 36, [3106, 2965, 2606, 2255], 1034197783],
     [black, 36, [3173, 2985, 2613, 2335], 1033976868],
@@ -96,8 +112,14 @@ test('each named nine starts at 1 with its own tee columns, par and map', () => 
   }
 });
 
-test('Stone Creek rounds follow the published nine pair and preserve the turn across reload', () => {
+test('27-hole venues follow the published nine pair and preserve the turn across reload', () => {
   for (const [first, second, course, slope] of [
+    [red, bird, 76.3, 142],
+    [bird, hawk, 76.7, 150],
+    [hawk, red, 76, 143],
+    [mako, white, 73.7, 131],
+    [white, hammer, 73.9, 132],
+    [hammer, mako, 73.4, 132],
     [sand, grey, 70.3, 124],
     [grey, black, 70.7, 124],
     [black, sand, 70.6, 125],
@@ -127,7 +149,27 @@ test('Stone Creek rounds follow the published nine pair and preserve the turn ac
   assert.equal(estimateHandicap([completed(links), completed(meadows, 9, 2)], 'Men').unrated, 2);
 });
 
+test('Tiburon Green ratings follow the exact nine pair and rating set', () => {
+  const green = (card: Card): Card => ({ ...card, tee: 'Green' });
+  assert.equal(teeRating(green(mako), 'Men'), undefined);
+  assert.equal(teeRating(green(white), 'Men'), undefined);
+  assert.equal(teeRating(green(white), 'Women')?.course, 71.2);
+  const scores = [
+    completed(green(mako), 9, 1),
+    completed(green(white), 9, 2),
+    completed(green(hammer), 9, 3),
+  ];
+  for (const rounds of [scores, scores.toReversed()]) {
+    const est = estimateHandicap(rounds, 'Men');
+    assert.equal(est.recent[0]?.course, 67.4);
+    assert.equal(est.unrated, 1);
+  }
+  assert.equal(estimateHandicap([completed(green(mako), 18)], 'Men').unrated, 1);
+});
+
 test('unavailable routings and round lengths cannot enter saved play', () => {
+  assert.equal(isCard({ ...indianCard, routing: 'Mako' }), false);
+  assert.equal(isCard({ ...tiburonCard, tee: 'Champ' }), false);
   assert.equal(isCard({ ...links, routing: 'Blackstone' }), false);
   assert.equal(isCard({ ...bensonCard, routing: 'The Links' }), false);
   assert.equal(isCard({ ...stoneCard, routing: 'Other' }), false);
