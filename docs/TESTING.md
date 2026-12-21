@@ -106,7 +106,7 @@ The Windows Edge pass covered phone viewports from 320 × 568 to 430 × 932, inc
 ## Changing holes and running score
 
 1. In a full round jump from 1 to 12 in 3D, then use both arrows in 2D and GPS. Check the current view, flag tap, score access and club controls at compact and large widths. Repeat with larger text, VoiceOver and Reduce Motion. With an unfinished GPS shot test staying on the hole, then switching. Check that saved shots survive and no fix enters storage.
-2. Score 4 on Eagle Hills 12 and 3 on 1. Verify 7 strokes, even par and two holes scored. Check both nine subtotals. Correct 12 to 3 without moving the cursor. Expect 6 strokes and one under. Reload, check the picker marks and open a blank row to score it.
+2. Score 4 on Eagle Hills 12 and 3 on 1. Check the top-right button for **E** and **2 holes**. Verify its spoken value omits total strokes. Tap it to see 7 strokes on the scorecard and check both nine subtotals. Correct 12 to 3 without moving the cursor. Expect 6 strokes on the scorecard and **-1** above **2 holes** on the map. Reload, check the picker marks and open a blank row to score it.
 3. Start Back 9 on 18. Advance to 10, leave a draft and revisit it via the score entry title. Confirm the preview counts it once. Finish out of order, close review, reopen from the total and save once. Repeat with Front 9. Check the scores in course order.
 
 ## Published cards and shot patterns

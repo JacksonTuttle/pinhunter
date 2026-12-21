@@ -20,14 +20,14 @@ export function RoundTotal({
   card: () => void;
 }) {
   const { width } = useWindowDimensions();
-  const { strokes, relative, count } = tally;
+  const { relative, count } = tally;
   const holes = count + (count === 1 ? ' hole' : ' holes');
   return (
     <Tap
       accessibilityLabel="Open scorecard"
       accessibilityValue={{
         text: count
-          ? `${strokes} strokes, ${relative === 0 ? 'even par' : Math.abs(relative) + (relative > 0 ? ' over par' : ' under par')}, ${holes} scored`
+          ? `${relative === 0 ? 'even par' : Math.abs(relative) + (relative > 0 ? ' over par' : ' under par')}, ${holes} scored`
           : 'No holes scored',
       }}
       style={[s.center, { width: width < 360 ? 80 : 92 }]}
@@ -38,14 +38,12 @@ export function RoundTotal({
           <Txt
             variant="strong"
             style={s.total}
+            color={c.lightGold}
             numberOfLines={1}
             adjustsFontSizeToFit
             maxFontSizeMultiplier={1.12}
           >
-            {strokes}{' '}
-            <Txt variant="strong" style={s.total} color={c.lightGold}>
-              {relativeLabel(relative)}
-            </Txt>
+            {relativeLabel(relative)}
           </Txt>
           <Txt
             variant="caption"
@@ -55,7 +53,7 @@ export function RoundTotal({
             maxFontSizeMultiplier={1.12}
             color={c.pearl}
           >
-            Total · {holes}
+            {holes}
           </Txt>
         </>
       ) : (
