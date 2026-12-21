@@ -89,6 +89,12 @@ The vertex attributes distinguish ground, water, walls, roofs, crowns, trunks, b
 
 `Explorer` owns the golfer and ruler point in local ground coordinates. `RulerOverlay` projects both with the current camera or overhead transform. Dragging reverses the same projection. `GreenView` keeps its own point fixed while accepted positions update, freezes the frame during a drag and hides the ruler without a valid reading. The shot model, scorecard, forecasts and repository receive no ruler input.
 
+## Optional playing distances
+
+`ConditionsProvider` holds a visit’s mode and forecast across camera, hole and target changes. `courseWeather` only receives the published area and a cancellation signal. It resolves the map center to a National Weather Service grid and caches the grid and current period in memory. Requests time out after ten seconds and stop on blur, background or opt-out. The active forecast refreshes on period expiry or foreground return. Errors retain the local slope calculation and expose a retry.
+
+`playingDistance` uses mapped endpoints for elevation and direction. Its distance input remains the displayed scorecard or map distance. Carry comparisons can use its output. Aiming, layup placement, remaining yards, GPS validation, shots, scores and storage never consume adjusted yardages. The GPS view only supplies a valid position in memory. See [course data](COURSE_DATA.md#playing-distance-estimates).
+
 ## Foreground green distances
 
 - `GreenView` replaces demo aiming while GPS is selected on a published card. The same projected overhead frame draws the aerial, player, polygon and distance line. Key it by hole so that changing holes drops the old fix.

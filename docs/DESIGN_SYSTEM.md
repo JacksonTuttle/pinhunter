@@ -79,6 +79,8 @@ Use [ScoreMark](../src/features/play/ScoreMark.tsx) for [quick picks](previews/s
 
 ## Yardages and direction
 
+Keep **Plays like** below the original yardage. Pair the approximate carry with a signed effect in plain language such as “6 yd longer”. Show the rise or drop and wind along the shot. The detail sheet separates the physical distance, adjusted carry, slope and wind contributions. Label forecast conditions with their source and time. Keep the original score and distance controls usable during loading or failure. Start each visit with adjustments off.
+
 For course search, use the sheet’s fixed header for the field and **Near me**. Keep the sheet at its expanded height through typing, clearing and empty results. Scroll only the results beneath the header. Use the native keyboard insets and allow one-tap selection with the keyboard open.
 
 On Home, keep active play above location suggestions. Use the actual course aerial for the nearest result. Leave **Find nearest course** available without permission, and use the same line to refresh the estimated distance. Match the action to the listing. Preview-only courses lead to the map with a separate text action to choose a playable course. Keep scouting estimates and the absence of a scorecard visible.

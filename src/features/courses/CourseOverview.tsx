@@ -7,6 +7,7 @@ import { colors as c, space } from '@/ui/theme';
 import { Surface } from '../terrain/Surface';
 import { OverheadPhoto } from '../terrain/OverheadPhoto';
 import { cameraHelp, stepGround, zoomLabel } from '../terrain/controls';
+import { usePlayingDistance, PlaysLikeRow } from '../play/PlayingConditions';
 import { useCameraGestures } from '../terrain/useCameraGestures';
 import { MapSteps } from '../terrain/MapSteps';
 import { bounded, cameraFrame, degrees, type Camera } from '../terrain/camera';
@@ -58,6 +59,7 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
     : a
       ? 'Tap the end point'
       : 'Tap two points to measure';
+  const estimate = usePlayingDistance(land, a, b, yards);
   const current = endpoint === 'Start' ? a : (b ?? a);
   function place(point: Ground) {
     mark(a && !b ? [a, point] : [point]);
@@ -185,6 +187,7 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
           ))}
       </View>
       <View style={[s.gutter, styles.group]}>
+        {a && b && <PlaysLikeRow estimate={estimate} />}
         {a && current ? (
           <>
             <Options

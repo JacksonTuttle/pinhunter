@@ -14,6 +14,7 @@ import { overhead } from '../terrain/overhead';
 import { initialMark, onMap } from '../terrain/measure';
 import { MeasureButton, MeasureBar, RulerOverlay } from '../terrain/Ruler';
 import type { MappedHole, Ground } from '../terrain/land';
+import { usePlayingDistance, PlaysLikeRow, AdjustmentSummary } from './PlayingConditions';
 import { useGreenDistance, type GpsState } from './useGreenDistance';
 import { GreenNumbers, GreenSummary } from './GreenNumbers';
 import { maxAgeMs, maxErrorMeters } from './greenDistance';
@@ -272,6 +273,7 @@ export function GreenView({
   const [mark, setMark] = useState<Ground | null>(null);
   const { reading, retry } = useGreenDistance(hole, paused);
   const live = reading.status === 'ready' ? reading : null;
+  const estimate = usePlayingDistance(hole.land, live?.position, hole.pin, live?.center ?? 0);
   const [showGreen, setShowGreen] = useState(false);
   if (!live && showGreen) setShowGreen(false);
   const inspectGreen = () => setShowGreen(true);
@@ -356,6 +358,7 @@ export function GreenView({
             <GreenNumbers yards={null} fixed />
           </>
         )}
+        {live && !mark && <PlaysLikeRow estimate={estimate} center />}
         <View style={mark && live ? { display: 'none' } : undefined}>
           <GpsTracker onTracking={onTracking} round={round} hole={hole} mark={live} />
         </View>
@@ -371,6 +374,7 @@ export function GreenView({
       {live && showGreen && (
         <Sheet title="Green distances" close={() => setShowGreen(false)}>
           <GreenSummary yards={live} source={'GPS ±' + live.errorYards + ' yd'} />
+          <AdjustmentSummary estimate={estimate} />
         </Sheet>
       )}
     </View>

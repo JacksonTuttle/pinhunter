@@ -19,6 +19,7 @@ import { Sheet } from '@/ui/Sheet';
 import { Explorer } from './Explorer';
 import { mapHoles } from './land';
 import { CourseScout } from '../courses/CourseScout';
+import { ConditionsProvider } from '../play/PlayingConditions';
 import { CourseOverview } from '../courses/CourseOverview';
 
 function leave() {
@@ -73,11 +74,13 @@ function PublishedScout({ initialCard, initialHole }: { initialCard: Card; initi
   const feet = h ? Math.round((land.heightAt(h.pin) - land.heightAt(h.tee)) / 0.3048) : 0;
   return (
     <View style={styles.screen}>
-      {h ? (
-        <Explorer hole={h} top={top} index={index} exit={leave} />
-      ) : (
-        <CourseOverview land={land} top={top} />
-      )}
+      <ConditionsProvider area={land.area}>
+        {h ? (
+          <Explorer hole={h} top={top} index={index} exit={leave} />
+        ) : (
+          <CourseOverview land={land} top={top} />
+        )}
+      </ConditionsProvider>
       <View
         style={[styles.row, { position: 'absolute', top: Math.max(8, top), left: 5, right: 18 }]}
       >

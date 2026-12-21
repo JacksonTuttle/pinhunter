@@ -11,6 +11,7 @@
 - [x] Show the nearest listed course on Home with permission, preserving resume and profile defaults. Add offline terrain and aerial scouting for all 141 listings, including two-point measurements on course overviews.
 - [ ] Complete missing hole routes and green outlines. Cross-check published tees and pars, then promote reviewed courses from preview to full scoring and GPS. Start with mapped Omaha-area courses. Confirm on-site alignment and audit the directory for missing and closed sites.
 - [x] Add 3D scouting and a separate in-round terrain view with 162 approximate playable routes. Keep demo shot coordinates out of GPS history.
+- [x] Show optional slope and course forecast adjustments in play, GPS and Scout. Compare carries with the adjusted first leg and preserve horizontal yardages.
 - [x] Unify pan, tilt, rotation and zoom gestures across 3D play, Scout and the whole-course map.
 - [x] Open new and resumed rounds in 3D, preserve the chosen perspective across holes and defer terrain loading during direct score entry.
 - [x] Offer a customizable local golfer, external Earth links and direct score corrections.

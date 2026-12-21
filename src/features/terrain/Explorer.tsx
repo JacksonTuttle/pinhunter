@@ -564,6 +564,7 @@ function MapView({
       {showPin && (
         <Sheet title={'Hole ' + (index + 1) + ' · Green'} close={() => setShowPin(false)}>
           <PinDistances
+            from={walker}
             source="Golfer"
             hole={hole}
             yards={mappedGreen(hole, walker)}

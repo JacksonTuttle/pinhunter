@@ -117,6 +117,13 @@ The Windows Edge pass covered phone viewports from 320 × 568 to 430 × 932, inc
 
 The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pixels, score entry, older drafts, published tee choices, reload, correction, filters, tracer toggles, 3D play and saving. The [miss chart](previews/misses.png) and [caddie](previews/caddie.png) use test answers in a disposable browser session. Physical alignment, iPhone behavior and predictive performance on new rounds remain unverified.
 
+## Plays like
+
+1. On a new Eagle Hills round, confirm **Off** and **Slope** make no forecast request. Check the slope estimate against the mapped elevations. Aim short, inspect the green and toggle cameras. Verify independent first-leg and center estimates, unchanged yardages, saved carries and score.
+2. With **Slope + wind**, inspect the two requests for the public course center and the NWS hourly grid. Check the time, temperature, wind direction and projected headwind or tailwind. Re-aim and change holes without refetching the current period. Turn off to restore the straight-distance club suggestion.
+3. Block a new forecast request, check the labeled slope-only result and retry after reconnecting. Background the app, return after an hourly boundary and verify expired wind is removed. Leave and reopen the round to check that the feature is off.
+4. On a compact phone test a valid GPS center, a layup, a stale fix and a hole change. Verify no player coordinates in traffic or storage. In Scout test both a numbered ruler and an overview with two points. Confirm the original target and remaining yards stay visible. Use [the automated cases](../tests/playsLike.test.ts) for crosswinds, terrain coverage and invalid forecasts.
+
 ## GPS shots and social testing
 
 1. Start in **Play → Try shot tracking without GPS**. Mark Tee, finish at Left rough, mark another club and finish at Green. Check estimated results and verify the local snapshot is untouched on exit. Repeat on a compact viewport.

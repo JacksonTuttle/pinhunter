@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { golfer } from '@/data/mock';
-import { carryDifference } from '../play/bag';
+import { PlaysLikeRow, usePlayingDistance } from '../play/PlayingConditions';
+import { carryDifference, closestCarry } from '../play/bag';
 import { adjustmentDirection, rulerTap, type Point } from '../play/geometry';
 import { useGame } from '@/services/GameProvider';
 import { Tap, Txt, feedback, styles } from '@/ui/components';
@@ -183,8 +184,11 @@ export function MeasureBar({ hole, from, mark, move, close }: Plan & { close: ()
   const { width, fontScale } = useWindowDimensions();
   const compact = width < 365 || fontScale > 1.15;
   const [details, setDetails] = useState(false);
-  const { toTarget, remaining, closest } = measureShot(hole, from, mark, data.bag ?? golfer.clubs);
-  const difference = closest ? carryDifference(closest.yards, toTarget) : '';
+  const bag = data.bag ?? golfer.clubs;
+  const { toTarget, remaining, closest: straight } = measureShot(hole, from, mark, bag);
+  const estimate = usePlayingDistance(hole.land, from, mark, toTarget);
+  const closest = estimate ? closestCarry(bag, estimate.adjusted) : straight;
+  const difference = closest ? carryDifference(closest.yards, estimate?.adjusted ?? toTarget) : '';
   const noMatch = toTarget ? 'No carries' : 'At target';
   const Chevron = details ? ChevronDown : ChevronUp;
   const choices = !details
@@ -254,6 +258,9 @@ export function MeasureBar({ hole, from, mark, move, close }: Plan & { close: ()
         <Tap style={s.close} accessibilityLabel="Stop measuring" onPress={close}>
           <X size={20} color={c.pearl} />
         </Tap>
+      </View>
+      <View style={{ paddingHorizontal: 12 }}>
+        <PlaysLikeRow estimate={estimate} />
       </View>
       {details && (
         <View style={{ paddingHorizontal: 12, paddingBottom: 8, gap: 6 }}>

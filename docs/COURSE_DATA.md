@@ -140,6 +140,16 @@ The [terrain builder](../tools/course_relief.py) requested WGS84 bare-earth rast
 
 Each block starts with a three-digit grid index followed by row-major heights in the same alphabet as the turf data. Offsets relative to the reference triangles are rounded to 2 cm and limited to ±62 cm. Borders rejoin the original surface. The 48,092 refined cells have vertex spacing of roughly 2.5–3.6 metres. These are rendering intervals. Source resolution varies and this detail cannot establish putt breaks, daily pin locations or obstacle clearance. Preview-only listings retain their original terrain. Procedural turf blades, grass cuts and sand grains add close-range detail without changing aerial resolution.
 
+## Playing distance estimates
+
+The [National Weather Service API](https://www.weather.gov/documentation/services-web-api) resolves the center of the public map bounds, rounded to three decimal places, to an hourly forecast. We use only the period containing the current time. The displayed sky, Fahrenheit temperature and wind describe a forecast grid. A tree line, valley or gust can change the wind at the ball.
+
+The [planning calculation](../src/features/play/playsLike.ts) uses these approximate rules.
+
+- Subtract starting terrain height from target height using the original grid. Add about a yard per three feet uphill, subtract downhill. See [elevation adjustments](https://www.caddiehq.com/resources/how-to-calculate-elevation-change-in-golf).
+- Project forecast wind from its compass direction onto the shot bearing. Apply about 1% more carry per mph of headwind or 0.5% less per mph of tailwind to the original horizontal yardage. See [wind adjustments](https://www.galvingreen.com/en-gb/blogs/theseriousgolfer/how-to-play-golf-in-the-wind). Round each contribution to whole yards. A pure crosswind contributes zero.
+- These are planning heuristics. Actual trajectories vary with launch, spin and local conditions, as explained in [wind and ball flight](https://golfwrx.com/318416/how-the-wind-affects-your-golf-ball/). Drift, air density, temperature and roll are excluded.
+
 ## Cart paths
 
 The [packed centerlines](../assets/course/cartPaths.json) are derived from the December 19, 2026 [Geofabrik Nebraska extract](https://download.geofabrik.de/north-america/us/nebraska.html), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Distribute these derived data under the same terms. The [builder](../tools/course_paths.py) clips ways to the course outline and aerial extent. The resulting 267.6 km span 62 of 141 listings, including all nine playable courses. Eagle Hills has about 8 km. River Wilds has about 1.4 km and substantial gaps.

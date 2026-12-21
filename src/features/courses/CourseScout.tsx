@@ -9,6 +9,7 @@ import { Explorer } from '../terrain/Explorer';
 import { catalog } from './catalog';
 import { previewLand } from './previewLand';
 import { previewMaps } from './previewMaps';
+import { ConditionsProvider } from '../play/PlayingConditions';
 import { CourseOverview } from './CourseOverview';
 
 interface Props {
@@ -47,11 +48,13 @@ export function CourseScout({ siteId, initialHole, exit }: Props) {
   const rise = hole ? Math.round((land.heightAt(hole.pin) - land.heightAt(hole.tee)) / 0.3048) : 0;
   return (
     <View style={styles.screen}>
-      {hole ? (
-        <Explorer hole={hole} top={top} index={index} exit={exit} />
-      ) : (
-        <CourseOverview land={land} top={top} />
-      )}
+      <ConditionsProvider area={land.area}>
+        {hole ? (
+          <Explorer hole={hole} top={top} index={index} exit={exit} />
+        ) : (
+          <CourseOverview land={land} top={top} />
+        )}
+      </ConditionsProvider>
       <View style={[styles.row, s.header, { top: Math.max(8, top) }]}>
         <Tap accessibilityLabel="Exit scouting" style={s.center} onPress={exit}>
           <ChevronLeft size={26} color={c.pearl} />

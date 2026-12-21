@@ -14,6 +14,8 @@ import { ChevronDown, ChevronUp, PencilLine, ChevronRight } from '@/ui/icons';
 import { colors as c, space } from '@/ui/theme';
 import { useReducedMotion } from '@/ui/useReducedMotion';
 
+import { PlaysLikeRow } from './PlayingConditions';
+import type { PlayingDistance } from './playsLike';
 import type { GreenYards } from './greenDistance';
 import { type Card } from './yardages';
 import { carryDifference, type Club, type CarryClub } from './bag';
@@ -33,6 +35,7 @@ interface Props {
   club: Club;
   demoBag: boolean;
   match?: CarryClub;
+  estimate: PlayingDistance | null;
   shot: number;
   left: number;
   green: GreenYards;
@@ -48,6 +51,7 @@ export function RoundPanel({
   club,
   demoBag,
   match,
+  estimate,
   shot,
   left,
   green,
@@ -70,7 +74,7 @@ export function RoundPanel({
       : (demoBag ? 'Demo ' : 'Carry ') + club.yards + '\u00a0yd';
   const clubValue = match
     ? (club.name !== match.name ? `Selected ${club.name}. ` : '') +
-      `Closest ${demoBag ? 'demo' : 'saved'} carry, ${match.name}, ${match.yards} yards, ${carryDifference(match.yards, shot)}`
+      `Closest ${demoBag ? 'demo' : 'saved'} carry, ${match.name}, ${match.yards} yards, ${carryDifference(match.yards, estimate?.adjusted ?? shot)}`
     : `${club.name}, ${carry}`;
   const toCenter = !left;
   const summaryYards = toCenter
@@ -322,7 +326,8 @@ export function RoundPanel({
               {card && <TeeDistances card={card} index={index} />}
             </View>
           )}
-          <View style={[styles.row, { marginTop: 13, gap: 12 }]}>
+          {card && <PlaysLikeRow estimate={estimate} center={toCenter} />}
+          <View style={[styles.row, { marginTop: card ? 0 : 13, gap: 12 }]}>
             {track && (
               <View style={{ flex: 1 }}>
                 <Button secondary label="Demo shot" onPress={track} />

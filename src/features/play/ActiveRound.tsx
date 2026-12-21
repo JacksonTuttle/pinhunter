@@ -1,7 +1,8 @@
 import { GreenView, GreenInfo } from './GreenView';
 import { demoGreen, greenTapAction, targetOnGreen } from './greenDistance';
 import { carryDifference, closestCarry, recommendClub, type Club } from './bag';
-import { mapHoles } from '@/features/terrain/land';
+import { ConditionsProvider, usePlayingDistance, AdjustmentSummary } from './PlayingConditions';
+import { mapHoles, toGround } from '@/features/terrain/land';
 import { Explorer } from '@/features/terrain/Explorer';
 import { PinDistances } from '@/features/terrain/PinDistances';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -85,7 +86,11 @@ export default function ActiveRound() {
       </Screen>
     );
   const r = data.active;
-  return <HoleView key={r.id} startInScoring={entry === 'scores'} round={r} />;
+  return (
+    <ConditionsProvider key={r.id} area={mapHoles(r.card)[0]!.land.area}>
+      <HoleView startInScoring={entry === 'scores'} round={r} />
+    </ConditionsProvider>
+  );
 }
 
 function HoleView({ round, startInScoring }: { round: InProgress; startInScoring: boolean }) {
@@ -174,7 +179,10 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
   const previous = scores[slot - 1];
   const { shot, left, direct } = shotDistances(ball, target, pin);
   const green = round.card ? demoGreen(hole, ball, yards) : { center: direct };
-  const match = closestCarry(bag, shot);
+  const origin = round.card ? toGround(hole, ball, yards) : undefined;
+  const estimate = usePlayingDistance(hole.land, origin, toGround(hole, target, yards), shot);
+  const carryTarget = estimate?.adjusted ?? shot;
+  const match = closestCarry(bag, carryTarget);
   const club = selection ?? match ?? suggested;
   function aim(point: Point) {
     setTarget(point);
@@ -503,6 +511,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           club={club}
           demoBag={!data.bag}
           match={match}
+          estimate={estimate}
           shot={shot}
           left={left}
           green={green}
@@ -524,6 +533,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
             <Divider />
             <Metric label="Left to center" value={left + ' yd'} />
           </View>
+          <AdjustmentSummary estimate={estimate} />
           {match ? (
             <>
               <View style={{ gap: 4, alignItems: 'center' }}>
@@ -534,7 +544,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
                   {match.name} · {match.yards} yd
                 </Txt>
                 <Txt variant="strong" color={c.lightGold}>
-                  {carryDifference(match.yards, shot)}
+                  {carryDifference(match.yards, carryTarget)}
                 </Txt>
               </View>
               {club.name !== match.name && (
@@ -568,6 +578,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
       {menu === 'pin' && (
         <Sheet title={'Hole ' + (index + 1) + ' · Green'} close={close}>
           <PinDistances
+            from={origin}
             source={shots.length || !round.card ? 'Ball' : 'Tee'}
             hole={hole}
             yards={green}

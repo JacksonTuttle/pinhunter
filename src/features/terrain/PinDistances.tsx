@@ -6,17 +6,20 @@ import { ChevronDown, ChevronUp } from '@/ui/icons';
 import { colors as c } from '@/ui/theme';
 import { GreenSummary } from '../play/GreenNumbers';
 import type { GreenYards } from '../play/greenDistance';
-import { along, type MappedHole } from './land';
+import { usePlayingDistance, AdjustmentSummary } from '../play/PlayingConditions';
+import { along, type MappedHole, type Ground } from './land';
 
 interface Props {
   hole: MappedHole;
+  from?: Ground;
   source: 'Ball' | 'Tee' | 'Golfer';
   yards: GreenYards;
   legs?: { shot: number; left: number };
   children: ReactNode;
 }
 
-export function PinDistances({ hole, source, yards, legs, children }: Props) {
+export function PinDistances({ hole, from, source, yards, legs, children }: Props) {
+  const estimate = usePlayingDistance(hole.land, from, hole.pin, yards.center);
   const [expanded, setExpanded] = useState(false);
   const Icon = expanded ? ChevronUp : ChevronDown;
   return (
@@ -28,6 +31,7 @@ export function PinDistances({ hole, source, yards, legs, children }: Props) {
           source === 'Ball' ? 'From demo ball' : source === 'Tee' ? 'From tee' : 'From Scout golfer'
         }
       />
+      <AdjustmentSummary estimate={estimate} />
       <View style={styles.line} />
       <Tap
         style={styles.between}
