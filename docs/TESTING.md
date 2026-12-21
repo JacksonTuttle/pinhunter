@@ -149,6 +149,8 @@ The Windows Edge browser runs included phone widths of 320, 375, 393 and 430 pix
 
 ## GPS play, Scout and woodland
 
+Open [Eagle Hills 16](previews/eagle-hills-16.png) in Scout and an active test round. Check from Tee and Green. The path between the ponds and the ground behind the green should stay open, with a single small tree near the back and scattered trees toward the road. Switch to 2D and back, change holes and return. At River Wilds 1 check the small tree beside the cart path fork and an open shoreline at the pond west of the approach.
+
 Compare [River Wilds 1](previews/river-wilds-1.png) from Tee, Green and 2D in Scout and active play. Check for an open approach, distinct trees on the right of the fairway, a visible putting surface and a cluster near the creek. The browser reference shows estimated positions. Verify actual trees on site. Run `node --test tests/trees.test.ts` to check both layers against the physical hole routes, including all named nines.
 
 1. In Scout, open [Quarry Oaks 9](previews/quarry-woods.png). Check the woods left of the path, shaded ground and clear tee, green and landing lanes from Hole and Player views. Tap two different landing spots. The golfer stays put. Check both distances, club, camera gestures and a 2D switch. Use **Move golfer here**, then remeasure. On an overview, set the start and end, add a target, switch views and clear the measurement.

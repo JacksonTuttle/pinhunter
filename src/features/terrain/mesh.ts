@@ -251,11 +251,12 @@ export function terrain(land = eagle) {
       quad(wall, wall + 1, wall + 2, wall + 3);
     }
   }
-  // Canopy locations come from lidar or aerial classification depending on the course.
+  // Both playable layers use the full two-digit base-36 grid. Preview
+  // and original source clusters retain their coarser coordinate system.
   const shade = canopyShade(mask, size, area);
   for (let i = 0; i < trees.length; i += 5) {
-    const x = (parseInt(trees.slice(i, i + 2), 36) * area.width) / 672;
-    const z = (parseInt(trees.slice(i + 2, i + 4), 36) * area.depth) / 611;
+    const x = (parseInt(trees.slice(i, i + 2), 36) * area.width) / (canopy ? 1295 : 672);
+    const z = (parseInt(trees.slice(i + 2, i + 4), 36) * area.depth) / (canopy ? 1295 : 611);
     const h = parseInt(trees[i + 4]!, 36);
     const y = surfaceAt({ x, z });
     const radius = tree(material, tri, x, y, z, h);

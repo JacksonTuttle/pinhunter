@@ -52,7 +52,7 @@
 - [x] Add visible selection marks, adaptable score rows, map adjustments, delayed loading states and selective feedback. Track the remaining device checks in the [interaction follow-up](UI_UX_AUDIT.md#interaction-follow-up).
 - [x] Show confirmed progress on Home, distinguish single results from trends, and carry Stats filters into History. Pilot [compact headers](UI_UX_AUDIT.md#personal-screens) on Home, Stats, History and Profile.
 - [x] Follow reliable GPS positions in 3D, keep measurements and tracking across 2D switches, suggest a club and support a continuous shot sequence with skipped strokes.
-- [x] Measure both legs by tapping on a numbered Scout hole or setting the endpoints in an overview. Add offline woodland estimates to the ten imagery-based playable courses.
+- [x] Measure both legs by tapping on a numbered Scout hole or setting the endpoints in an overview. Bundle offline woodland estimates for playable courses.
 - [x] Test real GPS anywhere from Profile in development and internal previews. Check a temporary pin, distance, direction and shot result without writing a round.
 - [x] Start and resume published rounds in GPS, isolate test mode in development and support start and finish marks, GPS shot summaries, confirmed results, separate club totals and a no-location rehearsal.
 - [x] Restore a validated local backup on request, archive the damaged original and guard edits to profile, bag and events.
@@ -75,7 +75,8 @@
 - [x] Add Indian Creek and Tiburon with all six named nines, 9- and 18-hole scoring, mapped greens, offline Scout, GPS support and matched ratings.
 - [x] Include Stone Creek’s three nines and published pairings, both Eagle Run nines and Benson Park in first-release play, offline Scout and recovery.
 - [ ] Walk each new nine with a rangefinder and check tees, mapped green edges, doglegs and the turn before field sign-off.
-- [x] Check River Wilds tree positions against height data and a sharper aerial. Apply the same shot corridor exclusions to both layers on the ten courses that use the woodland builder.
+- [x] Check height, imagery and route clearance at all thirteen playable sites. Keep the false rows at Eagle Hills 16 and River Wilds 1 out of both tree layers.
+- [ ] Check tree placement on site, especially small plantings and cleared areas since the surveys. Record the course, hole, side and nearby landmark for each correction.
 - [x] Add River Wilds and Quarry Oaks. Verify all eight tee columns and 36 mapped greens. Keep River Wilds 10 fairway manual.
 - [ ] Verify route and fairway at River Wilds 10 and starting tees at Quarry Oaks 9. Upgrade aerials if newer sources align.
 - [x] Test email accounts, friend codes, mutual acceptance, removal and opt-in activity using [local emulators](FRIENDS.md).

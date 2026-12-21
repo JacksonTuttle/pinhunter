@@ -32,7 +32,7 @@ After changing a playable course, rebuild its surfaces first. Then run `uv run -
 
 ## Playable course photographs
 
-The preview pipeline skips playable listings. Quarry Oaks retains its original 1,536-pixel USGS preview photo in `assets/course`. Preserve the [hand-traced roofs and mapping notes](../docs/COURSE_DATA.md#river-wilds-and-quarry-oaks) during any rebuild. For River Wilds, Willow Lakes, Benson Park, Bay Hills and Ashland the original terrain and scenery JSON moved to `assets/course` when the courses gained scorecards. To reproduce their higher resolution photos from the repository root, set `$packages` as above and run the following command.
+The preview pipeline skips playable listings. Preserve the [hand-traced roofs and mapping notes](../docs/COURSE_DATA.md#river-wilds-and-quarry-oaks) during any rebuild. For River Wilds, Quarry Oaks, Willow Lakes, Benson Park, Bay Hills and Ashland the original terrain and scenery JSON moved to `assets/course` when the courses gained scorecards. To reproduce their higher resolution photos from the repository root, set `$packages` as above and run the following command.
 
 ```powershell
 uv run @packages python tools/recent_aerials.py --playable
@@ -40,7 +40,9 @@ uv run @packages python tools/recent_aerials.py --playable
 
 The command takes bounds from each checked-in JSON file and caches the 4,096-pixel USDA NAIP mosaic and optimized JPEG under `.expo/coverage`. Check the resulting `<course-slug>.jpg` against the routes before copying it into `assets/course`. Use a fresh cache if the bounds or source items change.
 
-## River Wilds lidar
+## Original River Wilds source pack
+
+Skip this section when refreshing the trees used in Scout and Play. The original candidates remain in the source JSON for provenance.
 
 To regenerate the raw tree candidates, start with the checked-in 4,096-pixel River Wilds photo or restore its NAIP item as above. Get the four public [USGS lidar tiles](../docs/COURSE_DATA.md#river-wilds-and-quarry-oaks) in the ignored cache. The following uses the same Python package list from the top of this file.
 
@@ -59,6 +61,14 @@ The script changes only the crown candidates in `assets/course/river-wilds.json`
 
 ## Woodland for published courses
 
-From the repository root, run `node tools/woodland.mjs` after changing a published aerial, route or exclusion layer. It filters individual crown candidates, estimates additional forest coverage from the existing JPEGs with the installed `jimp-compact` decoder where applicable and writes both layers to `assets/course/woodland.json`. No download or runtime photo analysis is needed. Review [the coverage limits](../docs/COURSE_DATA.md#estimated-woodland) and run `node --test tests/trees.test.ts`.
+Use the Python packages above with the checked-in 4,096-pixel playable aerials. From the repository root run
+
+```powershell
+uv run @packages --with 'laspy==2.7.0' --with 'lazrs==0.8.2' python tools/course_canopy.py
+node tools/woodland.mjs
+node --test tests/trees.test.ts
+```
+
+The first command reads public [USGS point clouds](https://registry.opendata.aws/usgs-lidar/) and stores tiles and candidates in the ignored `.expo/trees` directory. It checks ground coverage across each frame, including the additional survey tiles needed at Bay Hills and Quarry Oaks. Rerun it after any changes to imagery, course bounds or source data. For changes confined to exclusion geometry or routes, reuse those candidates and repeat the last two commands. The packer checks geometry and spacing at the rendered positions and writes `assets/course/woodland.json`. Review [coverage limits](../docs/COURSE_DATA.md#estimated-woodland) and compare the result with the aerials before publishing. The app requires no survey downloads.
 
 The [Omaha builder](omaha_courses.py) reads the same Nebraska extract, caches its own exports under `.expo/omaha` and uses the shared 4,096-pixel NAIP cache in `.expo/coverage`. It writes the four multi-nine packs and ordered routes. Review the assigned tee, fairway and green polygons when changing extracts. Rebuild turf, paths, relief and woodland afterwards. The relief and tree builders use every physical hole once, independent of starting nine.

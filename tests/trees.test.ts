@@ -5,6 +5,7 @@ import { distanceToHole } from '../src/features/play/greenDistance.ts';
 import { cards } from '../src/features/play/yardages.ts';
 import {
   type Land,
+  eagle,
   siteHoles,
   quarry,
   river,
@@ -79,11 +80,11 @@ test('dense forest crowns share the root and lighting tags with a bounded triang
 
 const packs: Record<number, { crowns: string; forest: string }> = woodland;
 
-function decode(land: Land, code: string, columns: number, rows: number) {
+function decode(land: Land, code: string) {
   assert.match(code, /^(?:[0-9a-z]{5})*$/);
   return (code.match(/.{5}/g) ?? []).map((value) => ({
-    x: (parseInt(value.slice(0, 2), 36) * land.area.width) / columns,
-    z: (parseInt(value.slice(2, 4), 36) * land.area.depth) / rows,
+    x: (parseInt(value.slice(0, 2), 36) * land.area.width) / 1295,
+    z: (parseInt(value.slice(2, 4), 36) * land.area.depth) / 1295,
     height: parseInt(value[4]!, 36),
   }));
 }
@@ -93,20 +94,17 @@ test('both layers keep clear of every physical hole and avoid duplicate crowns',
     const holes = siteHoles(card);
     const { land } = holes[0]!;
     const pack = packs[land.id];
-    if (!land.scenery) {
-      assert.equal(pack, undefined);
-      continue;
-    }
-    assert.ok(pack);
-    const crowns = decode(land, pack.crowns, 672, 611);
-    const forest = decode(land, pack.forest, 1295, 1295);
+    assert.ok(pack, card.version);
+    assert.equal(imageryCredit(land), 'USDA NAIP');
+    const crowns = decode(land, pack.crowns);
+    const forest = decode(land, pack.forest);
     assert.ok(crowns.length > 0 && forest.length <= 10000);
     assert.ok(crowns.length * treeVertices + forest.length * woodlandVertices <= 250000);
-    for (const p of forest) {
-      assert.ok(p.height >= 10 && p.height <= 21);
-      assert.ok(!crowns.some((q) => (q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 36));
-    }
-    for (const p of [...crowns, ...forest]) {
+    const roots = [...crowns, ...forest].sort((a, b) => a.x - b.x);
+    for (const [index, p] of roots.entries()) {
+      for (let i = index - 1; i >= 0 && p.x - roots[i]!.x < 6; i--) {
+        assert.ok(separation(p, roots[i]!) >= 6, card.version);
+      }
       assert.ok(p.height >= 4 && p.height <= 25);
       assert.ok(land.bunkerEdge(p) < -1);
       for (const hole of holes) {
@@ -121,14 +119,36 @@ test('both layers keep clear of every physical hole and avoid duplicate crowns',
   }
 });
 
+test('Eagle Hills 16 has open ground behind the green and scattered trees to the sides', () => {
+  const pack = packs[eagle.id]!;
+  const roots = decode(eagle, pack.crowns + pack.forest);
+  // Two spurious rows used to follow the diagonal crossing and the road.
+  assert.ok(!roots.some(({ x, z }) => x > 1590 && x < 1650 && z > 630 && z < 686));
+  assert.ok(!roots.some(({ x, z }) => x > 1667 && x < 1678 && z > 570 && z < 770));
+  const rear = roots.filter(({ x, z }) => x > 1590 && x < 1645 && z >= 686 && z < 708);
+  assert.equal(rear.length, 1);
+  assert.ok(separation(rear[0]!, { x: 1631, z: 690 }) < 5);
+  for (const p of [
+    { x: 1585, z: 693 },
+    { x: 1658, z: 738 },
+  ]) {
+    assert.ok(roots.some((root) => separation(root, p) < 6));
+  }
+});
+
 test('River Wilds 1 keeps its open fairway, isolated right trees and creek canopy', () => {
   assert.equal(imageryCredit(river), 'USDA NAIP');
   const pack = packs[river.id]!;
   assert.equal(pack.forest, '');
-  const crowns = decode(river, pack.crowns, 672, 611);
-  // Local metres on the September 2025 photo. A dark strip beside the
-  // path runs between the tee and creek. The scattered trees are east of it.
-  assert.ok(!crowns.some(({ x, z }) => x > 445 && x < 508 && z > 450 && z < 550));
+  const crowns = decode(river, pack.crowns);
+  // The dark edge of the pond beside the creek is open in the aerial.
+  assert.ok(!crowns.some(({ x, z }) => x > 385 && x < 445 && z > 351 && z < 405));
+  // The September 2025 photo shows one small tree at the path fork.
+  // The rest of the dark strip between the tee and creek is open.
+  const strip = crowns.filter(({ x, z }) => x > 445 && x < 508 && z > 450 && z < 550);
+  assert.equal(strip.length, 1);
+  assert.ok(separation(strip[0]!, { x: 474, z: 485 }) < 4);
+  assert.equal(strip[0]!.height, 4);
   for (const [x, z] of [
     [561, 477],
     [550, 505],
