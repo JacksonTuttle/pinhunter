@@ -8,7 +8,8 @@ import {
 } from '../terrain/land.ts';
 import { scenery } from '../terrain/mesh.ts';
 import { shotEnd, type DemoShot } from './golf.ts';
-import { edgeMargin, inside, nearestEdge } from './shotAccuracy.ts';
+import { inside, nearestEdge } from '../terrain/polygon.ts';
+import { edgeMargin } from './shotAccuracy.ts';
 import type { ShotCount, ShotCounts } from './shortGame.ts';
 import { holesFor, type Card } from './yardages.ts';
 

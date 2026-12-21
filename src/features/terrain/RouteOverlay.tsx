@@ -19,7 +19,7 @@ interface Props {
   aim?: Ground;
   traces?: Traces;
   club?: string;
-  hideRoute?: boolean;
+  routeOpacity: number;
   player?: boolean;
 }
 
@@ -34,7 +34,7 @@ export function RouteOverlay({
   aim,
   traces,
   club,
-  hideRoute,
+  routeOpacity,
   player,
 }: Props) {
   const { surfaceAt: heightAt } = hole.land;
@@ -67,7 +67,7 @@ export function RouteOverlay({
   }
   let path = '',
     connected = false;
-  for (let j = 0; !hideRoute && j <= 60; j++) {
+  for (let j = 0; routeOpacity > 0 && j <= 60; j++) {
     const p = frame.project(along(hole, j / 60));
     if (!p.visible || Math.abs(p.x) > width * 6 || Math.abs(p.y) > height * 6) {
       connected = false;
@@ -83,12 +83,18 @@ export function RouteOverlay({
       <Svg width={width} height={height} aria-hidden>
         {!!path && (
           <>
-            <Path d={path} fill="none" stroke="#041F1F" strokeOpacity={0.35} strokeWidth={3.6} />
+            <Path
+              d={path}
+              fill="none"
+              stroke="#041F1F"
+              strokeOpacity={0.35 * routeOpacity}
+              strokeWidth={3.6}
+            />
             <Path
               d={path}
               fill="none"
               stroke={aim ? c.lightGold : c.pearl}
-              strokeOpacity={aim ? 0.64 : 0.93}
+              strokeOpacity={(aim ? 0.64 : 0.93) * routeOpacity}
               strokeWidth={2.1}
               strokeDasharray="2 6"
               strokeLinecap="round"

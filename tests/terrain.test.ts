@@ -31,6 +31,7 @@ import {
   flight,
   flyover,
   greenRelief,
+  greenView,
   overview,
   preset,
   transition,
@@ -193,6 +194,28 @@ test('green contours follow the close camera and stay off on coarse terrain', ()
       assert.equal(greenRelief(green, { ...hole, green: undefined }), 0);
       assert.equal(greenRelief(green, { ...hole, land: { ...hole.land, detail: undefined } }), 0);
       for (const p of hole.boundary) assert.ok(separation(p, hole.pin) < 25);
+    }
+  }
+});
+
+test('Green camera fits the putting surface between the map controls in Scout and play', () => {
+  for (const [width, height, top, playing] of [
+    [320, 292, 0, true],
+    [393, 556, 59, true],
+    [430, 654, 59, true],
+    [320, 480, 0, false],
+    [393, 769, 0, false],
+    [430, 850, 59, false],
+  ] as const) {
+    for (const hole of cards.flatMap(mapHoles)) {
+      const camera = greenView(hole, width, height, top, playing);
+      assert.equal(greenRelief(camera, hole), 1);
+      const { project } = cameraFrame(camera, width, height, top);
+      for (const p of hole.boundary) {
+        const { x, y, visible } = project(p);
+        assert.ok(visible && x >= 60 && x <= width - 60);
+        assert.ok(y >= top + 60 && y <= height - (playing ? 30 : 100));
+      }
     }
   }
 });
@@ -387,6 +410,7 @@ test('opening more terrain below the panel keeps the ball, layup and pin in the 
       for (const pose of [
         opening,
         { ...opening, yaw: opening.yaw + 0.27 },
+        greenView(hole, width, fitHeight, top, true),
         preset(hole, 'Tee'),
         preset(hole, 'Player'),
       ]) {

@@ -108,7 +108,7 @@ Save eligible estimates once, when the player first submits the hole score. Keep
 
 ## 023 · Make course relief readable at phone size
 
-Use a 1.5× vertical scale for the 3D terrain. Keep tree, building and bunker dimensions separate and scale the ground beneath them. Project markers and resolve taps on the displayed surface. Leave the source elevations unchanged for all readings. Limit green contours to close views on the nine refined courses. A smooth color change and approximate one-foot intervals convey the broad slope. The source grid cannot support putting advice.
+Use a 1.5× vertical scale for the 3D terrain. Keep tree, building and bunker dimensions separate and scale the ground beneath them. Project markers and resolve taps on the displayed surface. Leave the source elevations unchanged for all readings. Limit green contours to close views on the nine refined courses. Show the broad slope using color, approximate one-foot intervals and static downhill arrows anchored to the turf. Derive all three from the same smoothed terrain so rotation and zoom preserve the direction of fall. The source grid cannot support putting advice.
 
 ## 024 · Estimate a personal handicap on device
 

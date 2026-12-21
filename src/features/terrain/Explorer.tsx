@@ -51,6 +51,7 @@ import {
   bounded,
   cameraFrame,
   greenRelief,
+  greenView,
   overview,
   degrees,
   preset,
@@ -247,7 +248,11 @@ function MapView({
     setStop(place);
     if (!play && !mark && place === 'Tee') setWalker(hole.tee);
     const next =
-      place === 'Hole' ? opening : preset(hole, place, position, aim ?? mark ?? hole.pin);
+      place === 'Hole'
+        ? opening
+        : place === 'Green'
+          ? greenView(hole, width, fitHeight, top, !!play)
+          : preset(hole, place, position, aim ?? mark ?? hole.pin);
     animate(450, (t) => transition(cam, next, t));
   }
   function fly() {
@@ -313,7 +318,7 @@ function MapView({
   const canFly = !reduce && height - top > 365;
   const compact = height - top < 340;
   const player = !flat && cam.player === 1;
-  const zoom = zoomLabel(player ? playerRange : opening.range, cam.range);
+  const zoom = zoomLabel(player ? playerRange : opening.range, cam.range * (cam.lens ?? 1));
   const changeZoom = (closer: boolean) =>
     adjust({ range: closer ? cam.range * 0.72 : cam.range / 0.72 });
   const distances = play && shotDistances(play.ball, play.target, { x: 0, y: play.yards });
@@ -393,7 +398,7 @@ function MapView({
       {flat ? (
         <OverheadPhoto frame={aerial} land={hole.land} />
       ) : (
-        <Surface pin={hole.pin} frame={frame} contours={contours} onFail={unavailable} />
+        <Surface hole={hole} frame={frame} contours={contours} onFail={unavailable} />
       )}
       <RouteOverlay
         flat={flat}
@@ -403,7 +408,7 @@ function MapView({
         fitHeight={fitHeight}
         position={position}
         hole={hole}
-        hideRoute={!!mark || player}
+        routeOpacity={mark || player ? 0 : 1 - contours}
         player={player}
         club={play?.club}
         traces={play?.traces}
@@ -529,9 +534,9 @@ function MapView({
               textShadowOffset: { width: 0, height: 1 },
             }}
             maxFontSizeMultiplier={1.25}
-            accessibilityLabel="Estimated green contours. Lighter areas are higher. Lines are about one foot apart in elevation."
+            accessibilityLabel="Estimated green slope. Arrows point downhill. Longer arrows indicate steeper slopes. Lighter areas are higher. Contours show about one foot of elevation change."
           >
-            Lighter is higher · ≈1 ft contours
+            Arrows point downhill · ≈1 ft contours
           </Txt>
         )}
         <View style={[styles.row, { gap: width < 390 ? 5 : space.sm }]}>
@@ -718,7 +723,7 @@ function MapView({
             3D shows slopes at {terrainScale}×. Elevation readings use the original terrain.
             {hole.land.detail &&
               hole.green &&
-              ' In Green view, lighter areas are higher. Lines show about one foot of elevation change. These estimates are too coarse to read a putt.'}
+              ' In Green view, arrows point downhill. Longer arrows show steeper slopes. Light gold marks higher ground and dark teal marks lower ground. Lines are about one foot apart in elevation. These estimates are too coarse to read a putt.'}
           </Txt>
           <Txt variant="caption" color={c.secondary}>
             The flag marks the mapped center even behind a hill. Bunker depth and grass height are

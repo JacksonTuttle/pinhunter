@@ -10,7 +10,8 @@ import {
   terrainScale,
   type Ground,
 } from '../src/features/terrain/land.ts';
-import { greenSpan, greenTexture } from '../src/features/terrain/greenTexture.ts';
+import { inside, nearestEdge } from '../src/features/terrain/polygon.ts';
+import { arrowSpacing, greenSpan, greenTexture } from '../src/features/terrain/greenTexture.ts';
 import { terrain } from '../src/features/terrain/mesh.ts';
 import {
   cartPaths,
@@ -227,6 +228,73 @@ test('a green uses unscaled feet, preserves the downhill direction and leaves le
     assert.equal(flat[index(i) + 2], 0);
     assert.ok(Math.abs(feet(slope, i) - (i + 0.5 - pin.x) * 0.1) < 0.001);
     assert.ok(Math.abs(slope[index(i) + 2]! / 255 - 0.1) < 0.003);
+  }
+});
+
+test('downhill arrows follow east, south and diagonal slopes and omit near-level ground', () => {
+  const pin = { x: 32, z: 32 };
+  const ring = [
+    { x: 20, z: 20 },
+    { x: 44, z: 20 },
+    { x: 44, z: 44 },
+    { x: 20, z: 44 },
+  ];
+  for (const [east, south] of [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+    [1, -1],
+    [-1, -1],
+    [0, 0],
+    [0.1, 0],
+  ] as const) {
+    const pixels = greenTexture(
+      {
+        heightAt: (p) => 50 - (east * p.x + south * p.z) * 0.02,
+        detail: undefined,
+      },
+      pin,
+      ring,
+    );
+    const bearing = (x: number, z: number) => pixels[4 * (x + greenSpan * z) + 3]!;
+    assert.equal(bearing(32, 32), 0); // flag
+    assert.equal(bearing(20, 32), 0); // inside, next to the fringe
+    assert.equal(bearing(48, 32), 0); // off the green
+    const code = bearing(36, 32);
+    if (Math.hypot(east, south) < 1) {
+      assert.equal(code, 0);
+    } else {
+      assert.ok(code > 0);
+      const angle = ((code - 128) * Math.PI) / 127;
+      assert.ok(
+        (Math.cos(angle) * east + Math.sin(angle) * south) / Math.hypot(east, south) > 0.999,
+      );
+    }
+  }
+});
+
+test('every mapped arrow points down the displayed contours and stays inside its green', () => {
+  for (const { land, pin, boundary } of cards.flatMap(mapHoles)) {
+    const pixels = greenTexture(land, pin, boundary);
+    const level = (k: number) => pixels[4 * k]! * 256 + pixels[4 * k + 1]!;
+    let arrows = 0;
+    for (let k = 0; k < greenSpan * greenSpan; k++) {
+      const code = pixels[4 * k + 3]!;
+      if (!code) continue;
+      const x = k % greenSpan,
+        z = Math.floor(k / greenSpan);
+      assert.equal(x % arrowSpacing, 0);
+      assert.equal(z % arrowSpacing, 0);
+      const p = { x: pin.x + x + 0.5 - greenSpan / 2, z: pin.z + z + 0.5 - greenSpan / 2 };
+      assert.ok(inside(p, boundary) && nearestEdge(p, [boundary]).distance >= 1.6);
+      const angle = ((code - 128) * Math.PI) / 127;
+      const east = level(k + 1) - level(k - 1);
+      const south = level(k + greenSpan) - level(k - greenSpan);
+      assert.ok(Math.cos(angle) * east + Math.sin(angle) * south < 0);
+      arrows++;
+    }
+    assert.ok(arrows > 0);
   }
 });
 

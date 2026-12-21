@@ -160,6 +160,43 @@ export function overview(h: MappedHole, width: number, height: number, top: numb
   return camera;
 }
 
+// Size the Green preset once against the stable map viewport. Sliding the
+// score panel later must not change the camera or shift a landing target.
+export function greenView(
+  hole: MappedHole,
+  width: number,
+  height: number,
+  top: number,
+  playing: boolean,
+) {
+  const green = preset(hole, 'Green');
+  if (!hole.green || !hole.land.detail) return green;
+  const camera = {
+    ...green,
+    range: clamp(height / 13, 36, green.range),
+    headerLift: playing ? 1 : 0,
+    lens: 1,
+  };
+  const side = Math.min(67, width * 0.19);
+  const above = Math.min(top + (playing ? 100 : 64), height * 0.33);
+  const below = height - (playing ? 30 : 100);
+  // Widen the lens only on unusually large greens. Moving farther than
+  // the full-strength contour range would also fade the slope markings.
+  for (let step = 0; step < 20; step++) {
+    const { project } = cameraFrame(camera, width, height, top);
+    if (
+      hole.boundary.every((p) => {
+        const { x, y } = project(p);
+        return x >= side && x <= width - side && y >= above && y <= below;
+      })
+    )
+      break;
+    if (camera.range < green.range) camera.range = Math.min(green.range, camera.range * 1.08);
+    else camera.lens *= 1.08;
+  }
+  return camera;
+}
+
 // Reveal the mapped green only when it occupies a useful part of the view.
 // Preview grids are too coarse for green contours.
 export function greenRelief(camera: Camera, hole: MappedHole) {
@@ -226,7 +263,7 @@ export function flyover(hole: MappedHole, from: Camera, opening: Camera) {
   };
 }
 export function pan(c: Camera, dx: number, dy: number, height: number): Camera {
-  const m = c.range / height;
+  const m = (c.range * (c.lens ?? 1)) / height;
   const side = -dx * m,
     forward = (dy * m) / Math.max(0.25, Math.sin(c.pitch));
   const co = Math.cos(c.yaw),
@@ -365,6 +402,7 @@ export function cameraFrame(
   return {
     width,
     height: canvasHeight,
+    pixelScale: lens / height,
     land: c.land,
     matrix,
     eye,

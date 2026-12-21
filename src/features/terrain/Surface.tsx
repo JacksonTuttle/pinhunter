@@ -1,4 +1,4 @@
-import type { Ground } from './land';
+import type { MappedHole } from './land';
 import {
   Component,
   useLayoutEffect,
@@ -32,11 +32,11 @@ class GraphicsBoundary extends Component<
 
 export function Surface({
   frame,
-  pin,
+  hole,
   contours = 0,
   onFail,
 }: {
-  pin?: Ground;
+  hole?: MappedHole;
   contours?: number;
   frame: Frame;
   onFail: () => void;
@@ -69,14 +69,14 @@ export function Surface({
   }, [ready, onFail]);
   const draw = useEffectEvent(() => {
     try {
-      renderer.current?.draw(frame, pin, contours);
+      renderer.current?.draw(frame, hole, contours);
     } catch {
       onFail();
     }
   });
   useLayoutEffect(() => {
     if (ready) draw();
-  }, [frame, ready, pin, contours]);
+  }, [frame, ready, hole, contours]);
   // On iOS the GL drawable can finish resizing after the React layout pass.
   // Redraw with the latest camera after a window size change.
   useEffect(() => {
