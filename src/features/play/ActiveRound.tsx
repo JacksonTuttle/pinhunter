@@ -231,6 +231,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
           exit={() => setView('2D')}
           play={{
             traces,
+            club: club.name,
             ball,
             target,
             yards,
@@ -244,6 +245,7 @@ function HoleView({ round, startInScoring }: { round: InProgress; startInScoring
         />
       ) : (
         <CourseView
+          club={club.name}
           traces={traces}
           onExplore={() => setView('3D')}
           top={top}

@@ -19,7 +19,7 @@ The check script runs TypeScript, ESLint with warnings treated as errors, Pretti
 - `tests/progress.test.ts` covers snapshot validation, toggles, restart data and write ordering after slow or failed saves.
 - Use `npm.cmd run web` or the running server’s W shortcut to exercise layout and flows. Browser storage is separate from Expo Go. A browser pass does not verify iOS native modules or VoiceOver.
 
-- `tests/terrain.test.ts` checks bounds and destinations for all 18 mapped routes, forward and reverse aiming, camera fit, ground picking, pan, pinch, flight, geometry indices, avatar validation and correction of prior scores.
+- `tests/terrain.test.ts` checks bounds and destinations for all 18 mapped routes, forward and reverse aiming, camera fit, ground picking, pan, pinch, flight, geometry indices, avatar placement, clubhead selection, saved appearance and correction of prior scores.
 - `tests/phase2.test.ts` covers view projections and bounds, simulated club distances, legacy records, optional field validation, accuracy denominators, weekly drill credit and local event dates.
 
 - `tests/yardages.test.ts` compares all 72 tee values, par, nine-hole sums, the short option, versioned saves and old shot bounds. `tests/accuracy.test.ts` checks directional answers, corrections, invalid data, sample exclusion, missing results, estimate thresholds, tie handling and projected paths.
@@ -203,6 +203,12 @@ On Windows the initial implementation was checked with Node 24, the automated su
 1. In active play at Eagle Hills 1 on Black, tap or drag to 185 yards with the demo bag. Check 7-iron and 199 yards left. Move to 142 and check PW. In 3D, try a new target, then lock aim and tap elsewhere. Club, target and both distances should stay fixed until you unlock and move the target. Check collapsed controls and the accessible club value.
 2. Save a bag with a 181-yard 7-iron and an empty putter carry. Aim 185 yards. Expect the 7-iron and **4 yd short** in Landing zone. Choose the putter, then move the ring. Confirm manual selection remains. Use the suggested club in the sheet and check the ring stays put. Save a demo shot and check the next comparison starts at the new ball. Undo and inspect the original score.
 3. With all personal carries blank, inspect a landing spot and use **Edit bag** to add a distance. Check the target stays fixed and the comparison uses only your saved data. Compare Scout and GPS measurements with the same bag. [Club tests](../tests/clubAim.test.ts) cover midpoint ties, both legs and missing estimates.
+
+## Golfer illustration
+
+1. Change **My golfer** in Profile and Scout. Check all five polos and six skin tones, selected state, VoiceOver and 44-point targets. Reload and compare the swatches with the golfer on the map. Check that appearance changes leave an active draft intact.
+2. On [Eagle Hills 16](previews/eagle-pond.png), switch to 2D. Place the golfer near the left edge and near the flag. Confirm the clubhead stays beside the ball and the flag remains tappable. Switch to 3D, orbit and zoom. Player view should show just the ball at the starting point.
+3. In [active play](previews/play3d.png), select Driver, 7-iron and Putter in turn. Check for the different clubheads in both views. Verify the same shot distance and remaining yardage before and after changing the golfer’s appearance.
 
 ## Player view and fine terrain
 

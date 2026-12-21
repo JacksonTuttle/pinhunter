@@ -1,5 +1,4 @@
 import type { Traces } from '../play/flightPath';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -73,6 +72,7 @@ interface Props {
   top: number;
   exit: () => void;
   play?: {
+    club: string;
     traces: Traces;
     ball: Point;
     target: Point;
@@ -417,14 +417,9 @@ function MapView({
         hole={hole}
         hideRoute={!!mark || player}
         player={player}
+        club={play?.club}
         traces={play?.traces}
         aim={aim}
-      />
-      <LinearGradient
-        pointerEvents="none"
-        colors={['#03111BF5', '#03111B44', '#03111B00', '#02141700', '#04111AEC']}
-        locations={[0, 0.15, 0.28, 0.67, 1]}
-        style={StyleSheet.absoluteFill}
       />
       <View
         style={[StyleSheet.absoluteFill, { touchAction: 'none' }]}

@@ -1,11 +1,12 @@
 import { flightPath, type Traces } from '../play/flightPath';
 import { Tracer } from '../play/Tracer';
+import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 import { colors as c } from '@/ui/theme';
 import { along, separation, type Ground, type MappedHole } from './land';
 import type { Frame } from './camera';
-import { Golfer } from './Golfer';
+import { CourseGolfer } from './Golfer';
 
 interface Props {
   flat: boolean;
@@ -16,6 +17,7 @@ interface Props {
   position: Ground;
   aim?: Ground;
   traces?: Traces;
+  club?: string;
   hideRoute?: boolean;
   player?: boolean;
 }
@@ -29,6 +31,7 @@ export function RouteOverlay({
   position,
   aim,
   traces,
+  club,
   hideRoute,
   player,
 }: Props) {
@@ -172,12 +175,21 @@ export function RouteOverlay({
           </>
         )}
       </Svg>
+      <LinearGradient
+        pointerEvents="none"
+        colors={['#03111BF5', '#03111B44', '#03111B00', '#02141700', '#04111AEC']}
+        locations={[0, 0.15, 0.28, 0.67, 1]}
+        style={StyleSheet.absoluteFill}
+      />
       {start.visible && !player && (
-        <View
-          style={{ position: 'absolute', left: start.x - size * 0.88, top: start.y - size * 0.93 }}
-        >
-          <Golfer size={size} />
-        </View>
+        <CourseGolfer
+          ball={start}
+          size={size}
+          width={width}
+          club={club}
+          pin={end.visible ? end : undefined}
+          target={goal?.visible ? goal : undefined}
+        />
       )}
     </View>
   );

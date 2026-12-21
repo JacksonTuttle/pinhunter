@@ -1,6 +1,6 @@
 import { flightPath, type Traces } from './flightPath';
 import { Tracer } from './Tracer';
-import { Golfer } from '@/features/terrain/Golfer';
+import { CourseGolfer } from '@/features/terrain/Golfer';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -24,6 +24,7 @@ import {
 } from './geometry';
 
 export interface CourseViewProps {
+  club: string;
   traces: Traces;
   yards: number;
   beyond: number;
@@ -57,6 +58,7 @@ export function CourseView(props: CourseViewProps) {
 }
 
 function HoleMap({
+  club,
   traces,
   width,
   height,
@@ -159,9 +161,7 @@ function HoleMap({
           <Ellipse cx={start.x + 4} cy={start.y + 5} rx={8} ry={3} fill="#07151099" />
           <Circle cx={start.x} cy={start.y} r={5.5} fill="url(#ball)" />
         </Svg>
-        <View style={{ position: 'absolute', left: Math.max(0, start.x - 53), top: start.y - 56 }}>
-          <Golfer size={59} />
-        </View>
+        <CourseGolfer ball={start} size={59} width={width} pin={end} target={aim} club={club} />
       </View>
       <Pressable
         accessible={false}

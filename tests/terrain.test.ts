@@ -9,6 +9,7 @@ import {
   stepAim,
   tee,
 } from '../src/features/play/geometry.ts';
+import { clubShape, golferPlacement } from '../src/features/terrain/appearance.ts';
 import { terrain } from '../src/features/terrain/mesh.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -285,6 +286,39 @@ test('a flyover visits the green and returns to the tee even when started at the
     assert.ok(separation(returning.focus, hole.pin) > 0);
     assert.deepEqual(sample(1), preset(hole, 'Tee'));
   }
+});
+
+test('the golfer keeps the clubhead beside the projected ball at either edge', () => {
+  for (const width of [320, 393, 430]) {
+    for (const size of [55, 59, 86]) {
+      for (const x of [0, 44, width / 2, width - 44, width]) {
+        const ball = { x, y: 255 };
+        const { left, top, flip } = golferPlacement({ ball, size, width });
+        const right = left + size * 0.8;
+        assert.ok(left >= 0 && right <= width);
+        assert.ok(Math.abs((flip ? left - x : x - right) - 6) < 0.01);
+        assert.ok(Math.abs(top + size * 0.92 - ball.y) < 0.01);
+      }
+    }
+  }
+});
+
+test('a nearby flag or landing marker moves the golfer illustration when there is room', () => {
+  const anchor = { ball: { x: 150, y: 220 }, size: 86, width: 320 };
+  const nearby = { x: 108, y: 177 };
+  assert.equal(golferPlacement({ ...anchor, pin: nearby }).flip, true);
+  assert.equal(golferPlacement({ ...anchor, target: nearby }).flip, true);
+  assert.equal(golferPlacement({ ...anchor, pin: { x: 103, y: 65 } }).flip, false);
+  assert.equal(golferPlacement({ ...anchor, pin: { x: 178, y: 171 } }).flip, false);
+  assert.equal(golferPlacement({ ...anchor, width: 200, pin: nearby }).flip, false);
+  assert.deepEqual(anchor.ball, { x: 150, y: 220 });
+});
+
+test('club artwork follows the bag and falls back to an iron for Scout and custom names', () => {
+  for (const club of ['Driver', '3-wood', '4-hybrid']) assert.equal(clubShape(club), 'wood');
+  for (const club of ['7-iron', 'Sand wedge', 'Custom', undefined])
+    assert.equal(clubShape(club), 'iron');
+  assert.equal(clubShape('Putter'), 'putter');
 });
 
 test('golfer appearance is optional, validated and saved independently of rounds', () => {
