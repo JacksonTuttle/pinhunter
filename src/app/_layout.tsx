@@ -14,6 +14,8 @@ import { FriendsProvider } from '@/features/friends/FriendsProvider';
 import { colors } from '@/ui/theme';
 import { useReducedMotion } from '@/ui/useReducedMotion';
 
+export { GameError as ErrorBoundary } from '@/features/profile/GameError';
+
 export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {

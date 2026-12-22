@@ -12,6 +12,8 @@ import { validLook, type Appearance } from '../features/terrain/appearance.ts';
 import { validEvent, type Competition } from '../features/events/scheduleModel.ts';
 import {
   courseIndex,
+  personalCard,
+  isDemo,
   finish,
   type InProgress,
   type Round,
@@ -20,6 +22,7 @@ import {
 } from '../features/play/golf.ts';
 
 export interface Progress {
+  removedRoundIds?: string[];
   courseNotes?: CourseNote[];
   profile?: GolferProfile;
   bag?: Club[];
@@ -101,6 +104,7 @@ function validRound(round: Round, length: number) {
     (round.startHole === undefined || (round.startHole === 10 && length === 9 && !!round.card)) &&
     !(round.card?.short11 && length === 9 && !round.startHole) &&
     typeof round.id === 'string' &&
+    (round.excluded === undefined || (round.excluded === true && personalCard(round))) &&
     (round.practice === undefined || typeof round.practice === 'boolean') &&
     Array.isArray(round.scores) &&
     (round.tournament === undefined ||
@@ -127,6 +131,7 @@ function validRound(round: Round, length: number) {
 function validActive(round: InProgress) {
   return (
     validRound(round, round?.length) &&
+    !round.excluded &&
     validFlags(round.flags, round.card, courseIndex(round, 0), round.length) &&
     Number.isInteger(round.index) &&
     round.index >= 0 &&
@@ -142,6 +147,44 @@ function validActive(round: InProgress) {
 
 function strings(value: unknown) {
   return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+function uniqueRounds({ rounds, active, removedRoundIds = [] }: Progress, legacy = false) {
+  const ids = [...removedRoundIds, ...rounds.map((round) => round.id)];
+  // Early saves used only the date for IDs. A nine and an eighteen with
+  // the same date are distinct. The local repository rekeys the draft on open.
+  if (
+    active &&
+    !(legacy && rounds.some((r) => r.id === active.id && r.scores.length !== active.length))
+  )
+    ids.push(active.id);
+  return ids.length === new Set(ids).size;
+}
+
+export function changeRound(
+  data: Progress,
+  selected: Round,
+  action: 'delete' | 'include' | 'exclude',
+  synced: boolean,
+): Progress {
+  if (isDemo(selected) || !data.rounds.includes(selected)) throw Error('Scorecard changed');
+  if (action === 'delete') {
+    const track =
+      synced &&
+      personalCard(selected) &&
+      selected.card &&
+      !selected.scores.some((s) => s.shots?.length);
+    return {
+      ...data,
+      rounds: data.rounds.filter((r) => r !== selected),
+      ...(track ? { removedRoundIds: [...(data.removedRoundIds ?? []), selected.id] } : {}),
+    };
+  }
+  if (!personalCard(selected)) throw Error('Cannot include this scorecard');
+  const next = { ...selected };
+  if (action === 'exclude') next.excluded = true;
+  else delete next.excluded;
+  return { ...data, rounds: data.rounds.map((r) => (r === selected ? next : r)) };
 }
 
 export function decode(raw: string | null): Progress {
@@ -179,7 +222,11 @@ export function decode(raw: string | null): Progress {
     typeof data.seenEvents !== 'boolean' ||
     !Array.isArray(data.rounds) ||
     !data.rounds.every((r) => validRound(r, r?.scores?.length) && !('scored' in r)) ||
-    (data.active !== null && !validActive(data.active))
+    (data.active !== null && !validActive(data.active)) ||
+    (data.removedRoundIds !== undefined &&
+      (!strings(data.removedRoundIds) ||
+        data.removedRoundIds.some((id) => !id.trim() || id.startsWith('sample-')))) ||
+    !uniqueRounds(data, true)
   ) {
     throw new Error('Invalid local progress');
   }
@@ -197,7 +244,7 @@ export async function saveCompletedRound(
   data: Progress,
   id: string,
 ) {
-  if (data.active?.id !== id) throw new Error('Round is no longer active');
+  if (data.active?.id !== id || !uniqueRounds(data)) throw new Error('Round is no longer active');
   const next = { ...data, active: null, rounds: [finish(data.active), ...data.rounds] };
   await repository.write(next);
   return next;

@@ -1,6 +1,8 @@
 import { deleteApp, initializeApp } from 'firebase/app';
 import {
   scoreKey,
+  username,
+  type LiveScore,
   validSharedScore,
   type SharedScore,
   type SharedResults,
@@ -24,6 +26,7 @@ import {
   query,
   runTransaction,
   serverTimestamp,
+  writeBatch,
   where,
   setDoc,
   updateDoc,
@@ -35,6 +38,8 @@ export type Link = {
   kind: 'incoming' | 'outgoing' | 'friend';
   name: string;
   playing: boolean;
+  live?: LiveScore;
+  estimate?: number;
 };
 export interface Member {
   uid: string;
@@ -100,6 +105,39 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
       throw error;
     }
   }
+  async function claim(input: string) {
+    const handle = username(input),
+      uid = me();
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'handles', handle), { uid });
+    batch.set(doc(db, 'handleOwners', uid), { handle });
+    try {
+      await online(batch.commit());
+    } catch (error) {
+      if (error instanceof Error && 'code' in error && error.code === 'permission-denied')
+        throw Error('taken');
+      throw error;
+    }
+    return handle;
+  }
+  async function find(input: string) {
+    const match = await online(getDoc(doc(db, 'handles', username(input))));
+    const uid = match.data()?.uid;
+    if (!uid || uid === me()) throw Error('no-match');
+    const profile = await online(getDoc(doc(db, 'golfers', uid)));
+    if (!profile.exists()) throw Error('no-match');
+    return { uid: String(uid), name: String(profile.data()?.name) };
+  }
+  async function ownDetails() {
+    const uid = me();
+    const [claim, estimate] = await online(
+      Promise.all([getDoc(doc(db, 'handleOwners', uid)), getDoc(doc(db, 'sharedEstimates', uid))]),
+    );
+    return {
+      handle: claim.data()?.handle as string | undefined,
+      estimate: estimate.data()?.tenths / 10,
+    };
+  }
   async function invite(code: string) {
     const sender = me(),
       recipient = code.trim();
@@ -144,12 +182,29 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
             names.set(peer, name);
           }
           let playing = false;
+          let live: LiveScore | undefined, estimate: number | undefined;
           if (kind === 'friend') {
-            const status = await getDoc(doc(db, 'playing', peer));
-            const at = status.data()?.at?.toMillis();
+            const [status, handicap] = await Promise.all([
+              getDoc(doc(db, 'playing', peer)).catch((error) => {
+                if (error.code !== 'permission-denied') throw error;
+                return undefined;
+              }),
+              getDoc(doc(db, 'sharedEstimates', peer)),
+            ]);
+            if (handicap.exists()) estimate = handicap.data().tenths / 10;
+            const at = status?.data()?.at?.toMillis();
             playing = typeof at === 'number' && Date.now() - at < 180000;
+            const data = playing
+              ? (
+                  await getDoc(doc(db, 'liveScores', peer)).catch((error) => {
+                    if (error.code !== 'permission-denied') throw error;
+                  })
+                )?.data()
+              : undefined;
+            if (data?.through && data.at?.toMillis() === at)
+              live = { holes: data.holes, through: data.through, relative: data.relative };
           }
-          return { id: row.id, peer, name, kind, playing };
+          return { id: row.id, peer, name, kind, playing, live, estimate };
         }),
     );
   }
@@ -182,7 +237,7 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
     refresh?.();
   }
   const scores = (uid: string) => collection(db, 'sharedScores', uid, 'results');
-  async function readScores(links: Link[]): Promise<SharedResults> {
+  async function readScores(links: Link[], withPublicationTimes = false): Promise<SharedResults> {
     const players = [
       me(),
       ...links.filter((link) => link.kind === 'friend').map((link) => link.peer),
@@ -191,7 +246,15 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
       Promise.all(
         players.map(async (uid) => {
           const page = await getDocs(scores(uid));
-          const values = page.docs.map((row) => row.data()).filter(validSharedScore);
+          const values = page.docs.flatMap((row) => {
+            const { sharedAt, ...score } = row.data();
+            if (!validSharedScore(score)) return [];
+            return [
+              withPublicationTimes && sharedAt
+                ? { ...score, published: sharedAt.toMillis() }
+                : score,
+            ];
+          });
           return [uid, values] as const;
         }),
       ),
@@ -200,8 +263,20 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
     );
     return new Map(results);
   }
+  let statusWrite = Promise.resolve();
   return {
     login,
+    claim,
+    find,
+    ownDetails,
+    publishEstimate: (estimate?: number) => {
+      const ref = doc(db, 'sharedEstimates', me());
+      return online(
+        estimate === undefined
+          ? deleteDoc(ref)
+          : setDoc(ref, { tenths: Math.round(estimate * 10) }),
+      );
+    },
     invite: (code: string) => change(invite(code)),
     subscribe,
     readScores,
@@ -210,14 +285,26 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
         setDoc(doc(scores(me()), scoreKey(score)), {
           holes: score.holes,
           relative: score.relative,
+          sharedAt: serverTimestamp(),
         }),
       ),
     removeScore: (score: SharedScore) => online(deleteDoc(doc(scores(me()), scoreKey(score)))),
     accept: (id: string) => change(updateDoc(doc(db, 'links', id), { state: 'accepted' })),
     remove: (id: string) => change(deleteDoc(doc(db, 'links', id))),
-    presence: async (playing: boolean) => {
-      const ref = doc(db, 'playing', me());
-      await online(playing ? setDoc(ref, { at: serverTimestamp() }) : deleteDoc(ref));
+    presence: async (playing: boolean, live?: LiveScore) => {
+      const uid = me();
+      const write = statusWrite.then(() => {
+        const batch = writeBatch(db);
+        const ref = doc(db, 'playing', uid),
+          score = doc(db, 'liveScores', uid);
+        if (playing) batch.set(ref, { at: serverTimestamp() });
+        else batch.delete(ref);
+        if (playing && live) batch.set(score, { ...live, at: serverTimestamp() });
+        else batch.delete(score);
+        return online(batch.commit());
+      });
+      statusWrite = write.catch(() => {});
+      await write;
     },
     logout: () => signOut(auth),
     dispose: () => deleteApp(app),

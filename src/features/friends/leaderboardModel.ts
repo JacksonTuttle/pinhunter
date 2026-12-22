@@ -1,4 +1,5 @@
-import { isPersonal, totals, type Length, type Round } from '../play/golf.ts';
+import { cardSummary } from '../play/scoring.ts';
+import { type InProgress, isPersonal, totals, type Length, type Round } from '../play/golf.ts';
 import type { Link, Member } from '../../services/friends.ts';
 
 // A result is a distinct score to par, deliberately independent of the local
@@ -45,7 +46,40 @@ export function shareableRounds(rounds: Round[], holes: Length) {
   });
 }
 
-export type SharedResults = Map<string, SharedScore[]>;
+export type PublishedScore = SharedScore & { published?: number };
+export type SharedResults = Map<string, PublishedScore[]>;
+
+export type LiveScore = SharedScore & { through: number };
+export function liveScore(round: InProgress | null): LiveScore | undefined {
+  if (!round?.card || !isPersonal(round) || round.scores.some((s) => s.shots?.length)) return;
+  const { count, relative } = cardSummary(round, true);
+  if (count) return { holes: round.length, through: count, relative };
+}
+export function username(input: string) {
+  const handle = input.trim().replace(/^@/, '').toLowerCase();
+  if (!/^[a-z][a-z0-9_]{2,19}$/.test(handle)) throw Error('invalid-handle');
+  return handle;
+}
+export function recentPosts(links: Link[], results: SharedResults, holes: Length) {
+  return links
+    .filter((l) => l.kind === 'friend')
+    .flatMap((link) =>
+      (results.get(link.peer) ?? []).flatMap((score) =>
+        score.holes === holes && score.published
+          ? [
+              {
+                peer: link.peer,
+                name: link.name,
+                relative: score.relative,
+                published: score.published,
+              },
+            ]
+          : [],
+      ),
+    )
+    .sort((a, b) => b.published - a.published)
+    .slice(0, 6);
+}
 
 export function standings(me: Member, links: Link[], results: SharedResults, holes: Length) {
   const players = [

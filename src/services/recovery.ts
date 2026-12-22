@@ -7,6 +7,7 @@ interface Store {
 const primary = 'pinhunter:progress:v1';
 const backup = primary + ':backup';
 const checkpoint = primary + ':checkpoint';
+const draft = primary + ':draft';
 
 export function localRepository(store: Store) {
   async function savedCopy() {
@@ -25,10 +26,13 @@ export function localRepository(store: Store) {
       throw Error('Unreadable checkpoint');
     return { date: record.date, snapshot: decode(JSON.stringify(record.snapshot)) };
   }
+  // Only replay a staged edit over the exact active card it came from.
+  // Never infer that an interrupted finish, new round or deletion succeeded.
+  let lastActive: Progress['active'] = null;
   let damaged: string | null | undefined;
   const repository = createRepository({
     async getItem(key) {
-      const value = await store.getItem(key);
+      let value = await store.getItem(key);
       damaged = undefined;
       if (
         value === null &&
@@ -38,16 +42,50 @@ export function localRepository(store: Store) {
         throw new Error('Main save missing');
       }
       try {
-        decode(value);
+        const game = decode(value);
+        const active = game.active;
+        if (active && game.rounds.some((r) => r.id === active.id)) {
+          const ids = new Set([...game.rounds.map((r) => r.id), ...(game.removedRoundIds ?? [])]);
+          let n = 1;
+          while (ids.has(active.id + '-' + n)) n++;
+          active.id += '-' + n;
+          value = JSON.stringify(game);
+        }
+        lastActive = active;
       } catch (error) {
         damaged = value;
         throw error;
       }
+      if (lastActive) {
+        try {
+          const raw = await store.getItem(draft);
+          if (raw) {
+            const { before, after } = JSON.parse(raw);
+            if (
+              JSON.stringify(lastActive) === JSON.stringify(before) &&
+              after?.id === lastActive.id
+            ) {
+              const replay = JSON.stringify({ ...decode(value), active: after });
+              decode(replay);
+              return replay;
+            }
+          }
+        } catch {
+          /* An incomplete journal cannot displace a valid save. */
+        }
+      }
       return value;
     },
     async setItem(key, value) {
+      const after = decode(value).active;
+      if (lastActive && after?.id === lastActive.id) {
+        await store.setItem(draft, JSON.stringify({ before: lastActive, after })).catch(() => {});
+      }
       // Never report a failed finish if only the secondary copy ran out of space.
       await store.setItem(key, value);
+      const clearDraft = !!lastActive;
+      lastActive = after;
+      if (clearDraft) await store.setItem(draft, '').catch(() => {});
       await store.setItem(backup, value).catch(() => {});
     },
   });

@@ -1,4 +1,4 @@
-import { usePathname } from 'expo-router';
+import { useGlobalSearchParams, usePathname } from 'expo-router';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -47,7 +47,11 @@ export function useSync() {
 export function SyncProvider({ children }: { children: ReactNode }) {
   const { member } = useAccount();
   const path = usePathname();
-  const editing = ['/edit-profile', '/bag', '/round-backups'].includes(path);
+  const { summary } = useGlobalSearchParams<{ summary?: string }>();
+  // A finish opens the summary immediately. Back it up while the golfer reads it.
+  const editing =
+    ['/edit-profile', '/bag', '/round-backups'].includes(path) ||
+    (path === '/scorecard' && summary !== '1');
   const { data, commit, saved, saveError } = useGame();
   const [status, set] = useState<Status>('waiting');
   const [synced, setSynced] = useState<typeof data>();
@@ -94,14 +98,16 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       if (error instanceof SyncConflict && error.revision !== undefined) {
         conflict(error.revision);
         set('conflict');
-      } else
-        set(
-          error instanceof ArchiveFull
-            ? 'full'
-            : error instanceof Error && 'code' in error
-              ? 'offline'
-              : 'error',
-        );
+      } else {
+        const offline =
+          error instanceof Error &&
+          'code' in error &&
+          ['unavailable', 'deadline-exceeded', 'auth/network-request-failed'].includes(
+            String(error.code),
+          );
+        set(error instanceof ArchiveFull ? 'full' : offline ? 'offline' : 'error');
+        return offline;
+      }
     } finally {
       running.current = false;
       if (!current()) request((n) => n + 1);
@@ -110,7 +116,14 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!prefix || !verified || !saved || !foreground || editing || data.active) return;
     let live = true;
-    const timer = setTimeout(() => void execute(prefix, () => live), 600);
+    const delays = [5000, 20000, 60000];
+    let timer: ReturnType<typeof setTimeout>;
+    async function trySync() {
+      const offline = await execute(prefix!, () => live);
+      const delay = delays.shift();
+      if (live && offline && delay) timer = setTimeout(trySync, delay);
+    }
+    timer = setTimeout(trySync, 600);
     return () => {
       live = false;
       clearTimeout(timer);

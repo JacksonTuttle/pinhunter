@@ -104,6 +104,10 @@
 
 - [x] Gate sample content in release builds. Include optional onboarding, starter clubs without assumed carries, tournament rounds, 2D battery saver and personal summaries.
 - [x] Exercise verified email accounts, reset, private archive authorization, merge conflicts and deletion with the local emulators.
+- [x] Add interruption recovery, reversible scorecard exclusion, deletion conflict tests and separate account beta settings.
+- [x] Provision an email-only beta with private Firestore rules. Exercise exact usernames, separate sharing and comparison in local Friends emulators.
+- [x] Prepare offline help, privacy and support drafts, store listing, screenshot drafts and distribution profiles.
+- [ ] Verify real verification and password reset delivery, cross-phone recovery, airplane mode, duplicate actions and interrupted deletion on signed beta devices. Review [release gates](RELEASE.md).
 - [ ] Complete [live service prerequisites](ACCOUNTS.md), including revocation and deletion recovery on a signed iPhone. Obtain authorization before activation.
 - [ ] Test one full outdoor round in each starting view on the same phone. Record battery drop, heat, GPS quality, recovery, readability and score entry.
 - [ ] Check tournament behavior with event organizers. Review the Expo toolchain’s transitive [plist advisory](https://github.com/advisories/GHSA-rwwr-mcmf-whxp) with the next compatible SDK update.

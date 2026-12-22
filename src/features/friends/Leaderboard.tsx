@@ -9,6 +9,7 @@ import { colors as c, space } from '@/ui/theme';
 import { courseFor, dateLabel, relativeLabel, roundLabel, type Length } from '../play/golf';
 import { canTestAccounts, useFriends } from './FriendsProvider';
 import {
+  recentPosts,
   shareableRounds,
   standings,
   type SharedResults,
@@ -81,7 +82,7 @@ function Board({ account, openFriends, holes, choose }: BoardProps & { account: 
   // Only the visible board reads scores. Never attach them to playing status.
   useEffect(() => {
     let current = true;
-    api.readScores(links).then(
+    api.readScores(links, true).then(
       (next) => {
         if (current) {
           show(next);
@@ -114,9 +115,11 @@ function Board({ account, openFriends, holes, choose }: BoardProps & { account: 
         Loading shared scores…
       </Txt>
     );
+  const posts = recentPosts(links, results, holes);
   const rows = standings(member, links, results, holes);
   const mine = (results.get(member.uid) ?? [])
     .filter((score) => score.holes === holes)
+    .map(({ holes, relative }) => ({ holes, relative }))
     .sort((a, b) => a.relative - b.relative);
   const available = shareableRounds(data.rounds, holes).filter(
     ({ score }) => !mine.some((shared) => shared.relative === score.relative),
@@ -189,6 +192,31 @@ function Board({ account, openFriends, holes, choose }: BoardProps & { account: 
           <Txt>No {holes}-hole scores shared yet.</Txt>
         )}
       </View>
+      {posts.length > 0 && (
+        <View style={styles.group}>
+          <Txt accessibilityRole="header" variant="subheading">
+            Recently shared · {holes} holes
+          </Txt>
+          {posts.map((post) => {
+            const delta = mine[0] && post.relative - mine[0].relative;
+            return (
+              <View key={post.peer + '-' + post.relative} style={styles.between}>
+                <View style={{ flex: 1 }}>
+                  <Txt variant="strong">{post.name}</Txt>
+                  <Txt variant="caption" color={c.secondary}>
+                    {delta === undefined
+                      ? 'Shared score'
+                      : delta === 0
+                        ? 'Matches your shared best'
+                        : Math.abs(delta) + (delta > 0 ? ' over' : ' under') + ' your shared best'}
+                  </Txt>
+                </View>
+                <Txt variant="strong">{relativeLabel(post.relative)}</Txt>
+              </View>
+            );
+          })}
+        </View>
+      )}
       {!connected && <Button secondary label="Add a friend" onPress={openFriends} />}
       <View style={styles.line} />
       <View style={styles.group}>
@@ -291,7 +319,7 @@ function ManageScores({
                 ? 'Removing this result leaves your saved rounds intact.'
                 : 'Share as ' +
                   account.member.name +
-                  '. Current and future accepted friends can see the hole count and score to par until you remove it.'}
+                  '. Current and future accepted friends can see the hole count, score to par and when you shared it until you remove it.'}
             </Txt>
             {error && (
               <Txt accessibilityRole="alert" color={c.danger}>

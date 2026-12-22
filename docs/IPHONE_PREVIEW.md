@@ -40,3 +40,7 @@ An installed preview keeps its bundled code until updated. In a build with **Pro
 The [preview profile](../eas.json) targets physical iPhones using internal distribution, remote build numbers and a release bundle. The [app configuration](../app.json) uses `com.jacksontuttle.pinhunter`. Keep this identifier stable across upgrades. The first signing flow recorded [ITSAppUsesNonExemptEncryption](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption) as false. Revisit this declaration if the app’s use of encryption changes. Do not commit signing files.
 
 The [upload rules](../.easignore) include only `src`, `assets` and the required root configuration and package files. Recheck the archive whenever a new build input is added. Use `npx.cmd --yes eas-cli@28.5.0 build:inspect -p ios -e preview -s archive -o .expo/preview-inspection` with a fresh output directory. This inspects the upload locally without starting a cloud build.
+
+## Email beta
+
+The regular preview keeps guest play. The separate `beta` profile uses the EAS preview environment and real private email accounts. See [release profiles](RELEASE.md). Building a new IPA and distributing it require owner approval. Updating repository code does not replace an already installed copy.

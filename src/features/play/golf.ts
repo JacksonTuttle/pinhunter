@@ -44,6 +44,8 @@ export type Length = 9 | 18;
 export interface Round {
   /** Only a back nine starts at 10. Older cards start at 1. */
   startHole?: 10;
+  /** Reversible only on completed, personal cards. */
+  excluded?: true;
   /** Legacy exclusion retained on older scorecards. */
   practice?: boolean;
   /** Test mode stays separate from personal and shared results. */
@@ -59,8 +61,12 @@ export function isDemo(round: Round) {
   return round.id.startsWith('sample-');
 }
 
-export function isPersonal(round: Round) {
+export function personalCard(round: Round) {
   return !isDemo(round) && !round.practice && !round.testMode;
+}
+
+export function isPersonal(round: Round) {
+  return personalCard(round) && !round.excluded;
 }
 
 export interface InProgress extends Round {

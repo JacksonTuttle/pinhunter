@@ -30,6 +30,26 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 32;
     }
+    // Emulator-only exact lookup. A single atomic claim binds both directions.
+    match /handles/{handle} {
+      allow get: if signed();
+      allow create: if signed() && handle.matches('^[a-z][a-z0-9_]{2,19}$')
+        && request.resource.data.keys().hasOnly(['uid']) && mine(request.resource.data.uid)
+        && exists(/databases/$(database)/documents/golfers/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/handleOwners/$(request.auth.uid)).data.handle == handle;
+    }
+    match /handleOwners/{uid} {
+      allow get: if mine(uid);
+      allow create: if mine(uid) && request.resource.data.keys().hasOnly(['handle'])
+        && request.resource.data.handle.matches('^[a-z][a-z0-9_]{2,19}$')
+        && getAfter(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == uid;
+    }
+    match /sharedEstimates/{uid} {
+      allow get: if signed() && (mine(uid) || accepted(request.auth.uid,uid) || accepted(uid,request.auth.uid));
+      allow create, update: if mine(uid) && request.resource.data.keys().hasOnly(['tenths'])
+        && request.resource.data.tenths is int && request.resource.data.tenths >= -540 && request.resource.data.tenths <= 540;
+      allow delete: if mine(uid);
+    }
     match /links/{key} {
       function participant() {
         return signed() && (resource.data.sender == request.auth.uid || resource.data.recipient == request.auth.uid);
@@ -54,16 +74,33 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state']);
     }
     match /playing/{uid} {
-      allow get: if signed() && (mine(uid) || accepted(request.auth.uid,uid) || accepted(uid,request.auth.uid));
-      allow create, update: if mine(uid)
-        && request.resource.data.keys().hasOnly(['at'])
+      allow get: if mine(uid) || (signed() && (accepted(request.auth.uid,uid) || accepted(uid,request.auth.uid))
+        && (!exists(/databases/$(database)/documents/playing/$(uid)) || request.time < resource.data.at + duration.value(180,'s')));
+      allow create, update: if mine(uid) && request.resource.data.keys().hasOnly(['at'])
         && request.resource.data.at == request.time;
+      allow delete: if mine(uid);
+    }
+    match /liveScores/{uid} {
+      function validScore() {
+        let d = request.resource.data;
+        return d.at == request.time && d.keys().hasOnly(['at','holes','through','relative'])
+          && d.holes is int && d.holes in [9,18]
+          && d.through is int && d.through >= 1 && d.through <= d.holes
+          && d.relative is int && d.relative >= -4 * d.through && d.relative <= 17 * d.through
+          && getAfter(/databases/$(database)/documents/playing/$(uid)).data.at == request.time;
+      }
+      allow get: if mine(uid) || (signed() && (accepted(request.auth.uid,uid) || accepted(uid,request.auth.uid))
+        && (!exists(/databases/$(database)/documents/liveScores/$(uid)) ||
+          (request.time < resource.data.at + duration.value(180,'s')
+            && get(/databases/$(database)/documents/playing/$(uid)).data.at == resource.data.at)));
+      allow create, update: if mine(uid) && validScore();
       allow delete: if mine(uid);
     }
     match /sharedScores/{uid}/results/{key} {
       function score() {
         let data = request.resource.data;
-        return data.keys().hasOnly(['holes', 'relative'])
+        return data.keys().hasOnly(['holes', 'relative','sharedAt'])
+          && (!('sharedAt' in data) || data.sharedAt == request.time)
           && data.holes is int && data.holes in [9,18]
           && data.relative is int
           && data.relative >= -4 * data.holes && data.relative <= 17 * data.holes

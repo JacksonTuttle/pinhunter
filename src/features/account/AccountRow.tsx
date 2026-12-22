@@ -11,7 +11,12 @@ export function AccountRow() {
   const { label } = useSync();
   if (!accountsEnabled) return null;
   return (
-    <Tap style={styles.between} onPress={() => router.push('/account')}>
+    <Tap
+      accessibilityLabel={member ? 'My account' : 'Sign in or create account'}
+      accessibilityHint={member ? label : 'Guest. Saved on this device.'}
+      style={styles.between}
+      onPress={() => router.push('/account')}
+    >
       <View style={{ flex: 1 }}>
         <Txt variant="strong">{member ? 'My account' : 'Sign in or create account'}</Txt>
         <Txt variant="caption" color={c.secondary}>

@@ -12,7 +12,7 @@ import { accuracyEstimates, canAutoSave } from '../play/scoreReview.ts';
 import { courseIndex, isDemo, type Length, type Round, totals } from '../play/golf.ts';
 
 export function stats(rounds: Round[], length: Length, limit?: number) {
-  const group = rounds.filter((r) => r.scores.length === length).slice(0, limit);
+  const group = rounds.filter((r) => !r.excluded && r.scores.length === length).slice(0, limit);
   if (!group.length) return null;
   const entries = group.map((r) => totals(r));
   const scores = entries.map((e) => e.strokes);
@@ -73,7 +73,7 @@ export function breakdown(rounds: Round[]) {
   const gpsClubs = new Map<string, { total: number; count: number }>();
   for (const r of rounds)
     r.scores.forEach((score, i) => {
-      if (r.practice) return;
+      if (r.practice || r.excluded) return;
       const par = holesFor(r.card)[courseIndex(r, i)]!.par;
       trackedAnswers(r, i, par, demo, gps);
       for (const shot of score.shots ?? [])

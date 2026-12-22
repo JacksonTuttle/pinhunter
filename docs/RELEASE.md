@@ -1,0 +1,48 @@
+# PinHunter release preparation
+
+## Build profiles
+
+| EAS profile | Distribution                              | Private game                           | GPS Test |
+| ----------- | ----------------------------------------- | -------------------------------------- | -------- |
+| preview     | Registered iPhone                         | Guest                                  | On       |
+| beta        | Registered iPhone                         | Guest or verified email beta           | On       |
+| testflight  | Store signing with preview environment    | Guest or verified email beta           | Off      |
+| production  | Store signing with production environment | Guest only pending production approval | Off      |
+
+All four profiles use release JavaScript. Simulated shots, local Friends, sample results and developer routes stay unavailable. The separate Apple provider remains off in these profiles. No profile automatically submits a build. An existing installation does not receive these changes without a new signed build.
+
+## App Store listing draft
+
+**Name**
+
+PinHunter
+
+**Subtitle**
+
+Golf GPS & 3D course maps
+
+**Description**
+
+Scout your next tee shot at 13 courses in the Omaha area. Explore a hole in 3D, tap a landing spot and see the distance left to the green. Switch to the overhead view whenever you need it.
+
+Play nine or eighteen. Get GPS yardages to the front, center and back of the mapped green. Record a shot, keep score and return to a previous hole without losing your place. Maps and scoring work offline.
+
+Review your scorecards, see where you tend to miss and track your estimated handicap as you build a scoring history. Course details and green slopes are approximate. The handicap estimate is unofficial.
+
+**Keywords**
+
+golf,scorecard,yardage,rangefinder,handicap,greens,putts,omaha,nebraska
+
+**Draft captures**
+
+[Scout](previews/store/scout.png) · [Green](previews/store/green.png) · [Round setup](previews/store/play.png) · [Home](previews/store/home.png) · [Guest entry](previews/store/welcome.png)
+
+These are 1320 × 2868 browser captures from the guest release export. They show bundled Eagle Hills imagery and estimated geometry. Preserve attribution and approximation labels. Check [Apple’s screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) and replace with reviewed native captures from the selected submission build. Do not use private golfer data.
+
+## Reviewer path and outstanding work
+
+1. Continue as guest. In Play, choose Eagle Hills, open Scout and tap the map. Return to Play and start a nine. Decline location permission to verify scoring without GPS. Enable precise location outdoors on a supported course to verify measured distances. Check recovery in airplane mode and after force-quit. Check 3D performance, battery drain and readability in sunlight. Verify VoiceOver, larger Dynamic Type, reduced motion, contrast and keyboard handling on compact and large iPhones.
+2. Verify [email beta](ACCOUNTS.md) on two signed phones. Verify email delivery, reset, Keychain persistence, sign-out, guest separation, restored cards, offline edits and [account deletion](https://developer.apple.com/support/offering-account-deletion-in-your-app/). Resolve interrupted deletion, revocation and stale device behavior before opening enrollment. No Apple provider is configured for the beta.
+3. Review the [support](../site/index.html) and [privacy](../site/privacy.html) drafts, retention policy, provider disclosures, age rating and [App Privacy](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/) responses against the exact binary and SDK behavior. Rebuild the pages with `node tools/support.mjs` after editing the shared source. Obtain publication approval and verify public HTTPS URLs before submission. No site is published.
+4. Run the checks in [Testing](TESTING.md), iOS export and Expo Doctor. Resolve the toolchain advisory tracked in [Backlog](BACKLOG.md). Review native privacy manifests, signing, app record and export compliance. Get explicit approval before building, uploading, inviting testers or submitting for review.
+5. Use [TestFlight feedback and crash reports](https://developer.apple.com/testflight/) once authorized. Confirm symbolication with a controlled internal test. The in-app retry screen handles render failures and user-initiated email. It cannot capture a native crash. No external crash SDK or automatic uploads were added.

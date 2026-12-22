@@ -4,6 +4,22 @@
     "appVersionSource": "remote"
   },
   "build": {
+    "beta": {
+      "extends": "preview",
+      "env": { "EXPO_PUBLIC_GOLF_ACCOUNTS": "beta" }
+    },
+    "testflight": {
+      "extends": "beta",
+      "distribution": "store",
+      "env": { "EXPO_PUBLIC_GPS_TEST": "0" }
+    },
+    "production": {
+      "distribution": "store",
+      "environment": "production",
+      "node": "24.24.0",
+      "autoIncrement": true,
+      "env": { "EXPO_PUBLIC_GPS_TEST": "0", "EXPO_PUBLIC_GOLF_ACCOUNTS": "off" }
+    },
     "preview": {
       "distribution": "internal",
       "developmentClient": false,

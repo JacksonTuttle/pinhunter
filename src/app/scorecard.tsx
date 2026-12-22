@@ -3,6 +3,7 @@ import { eligibleRecap } from '@/features/play/recap';
 import { useState } from 'react';
 import { Correction } from '@/features/play/ScoreEntry';
 import { router, useLocalSearchParams } from 'expo-router';
+import { RoundActions } from '@/features/play/RoundActions';
 import { Scorecard } from '@/features/play/Scorecard';
 import {
   courseFor,
@@ -19,12 +20,13 @@ import { Button, Screen, Txt } from '@/ui/components';
 
 export default function RoundDetail() {
   const { id, summary } = useLocalSearchParams<{ id: string; summary?: string }>();
-  const [review, setReview] = useState(summary === '1');
   const { data, update } = useGame();
   const [editing, setEditing] = useState<number | null>(null);
   const saved = findScorecard(data.rounds, id);
   const round = saved && (__DEV__ || !isDemo(saved)) ? saved : undefined;
   const showRecap = round && eligibleRecap(round);
+  const review = summary === '1';
+  const setReview = (open: boolean) => router.setParams({ summary: open ? '1' : '0' });
   const local = round && !isDemo(round);
   const close = () => setEditing(null);
   return (
@@ -53,6 +55,7 @@ export default function RoundDetail() {
                 <Button label="Round summary" secondary onPress={() => setReview(true)} />
               )}
               <Scorecard round={round} onEdit={local ? setEditing : undefined} />
+              {local && <RoundActions key={round.id} round={round} />}
             </>
           )}
           {local && editing !== null && (

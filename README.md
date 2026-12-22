@@ -20,7 +20,9 @@ See [Resume on Home](docs/previews/quality/home-resume.png), [a single scorecard
 
 ## First launch and round settings
 
-New installations open **Welcome**. Continue as a guest, set up a name and optional handicap or review the starter bag. Returning golfers keep their existing save. See [private accounts](docs/ACCOUNTS.md) for local testing of optional sign-in, verification, password recovery, account deletion and private sync. Live services are off by default.
+New installations open **Welcome**. Continue as a guest, set up a name and optional handicap or review the starter bag. Returning golfers keep their existing save. See [private accounts](docs/ACCOUNTS.md) for local testing of optional sign-in, verification, password recovery, account deletion and private sync. Guest builds stay local. The separate [email beta](docs/ACCOUNTS.md#private-email-beta) uses a dedicated Firebase project. See the [release checklist](docs/RELEASE.md) for account testing, store materials and distribution status.
+
+In **Round history**, open a scorecard to **Exclude from stats**, include it again or confirm deletion. Exclusion keeps the card readable and removes it from personal results and handicap calculations. If saving fails, keep the app open, free space and use **Retry save**. A matching staged hole edit can survive interruption. Open **Profile → Help and privacy** for instructions and support.
 
 In **Play**, turn on **Tournament mode** before starting to lock the round to horizontal 2D yardages, GPS tracking and scoring. Scout, caddie advice and adjusted distances stay off until the round ends. Check local rules before using a distance measuring device. For casual play, **Battery saver** starts the map in 2D without changing GPS accuracy. You can still switch to 3D.
 
@@ -28,11 +30,11 @@ Finish a personal round to see **Round summary**. Open it again from a saved sco
 
 ## Friends and sign-in
 
-Personal golf works offline without a login. **Events → Friends** and **Profile → Friends** open the same [local test service](docs/FRIENDS.md). Use disposable credentials, exchange friend codes and accept a request. With **Share when I play** enabled, accepted friends can see [Playing now on Home](docs/previews/quality/friend-activity.png) during a foreground round. The activity signal includes no course, score or location.
+Personal golf works offline without a login. **Events → Friends** and **Profile → Friends** open the same [local test service](docs/FRIENDS.md). Use disposable credentials, claim an exact @username or exchange friend codes and accept a request. With **Share when I play** enabled, accepted friends can see [Playing now on Home](docs/previews/quality/friend-activity.png) during a foreground round. Playing status contains no course, score or location. A separate switch shares confirmed progress and score to par. You can post or remove a handicap estimate separately.
 
-**Events → Leaderboard** shows each golfer’s best shared gross score relative to par. Choose 9 or 18 holes, then **Share a score**. Pick a completed personal round and confirm. Only the hole count and score to par go to the test service. **Manage shared scores** lets you withdraw a result without affecting your scorecard. [Preview with test golfers](docs/previews/quality/friend-leaderboard.png).
+**Events → Leaderboard** shows each golfer’s best shared gross score relative to par. Choose 9 or 18 holes, then **Share a score**. Pick a completed personal round and confirm. Each post has a hole count, score to par and server publication time. Recently shared results compare with your best shared score for that length. **Manage shared scores** lets you withdraw a result without affecting your scorecard. [Preview with test golfers](docs/previews/quality/friend-leaderboard.png).
 
-Both social features require the local emulators and a supported development client. Default iPhone builds keep them unavailable. There are no production accounts, cloud saves or push alerts.
+Both social features require the local emulators and a supported development client. Default iPhone builds keep them unavailable. Production accounts, public social features and push alerts remain disabled.
 
 ## Run on an iPhone
 

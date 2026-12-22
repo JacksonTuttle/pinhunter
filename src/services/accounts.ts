@@ -2,9 +2,12 @@ export const sandbox = __DEV__ && process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'emu
 export const projectId = sandbox ? 'demo-pinhunter' : process.env.EXPO_PUBLIC_GOLF_PROJECT;
 export const apiKey = sandbox ? 'emulator-only' : process.env.EXPO_PUBLIC_GOLF_API_KEY;
 export const appId = sandbox ? 'demo-pinhunter' : process.env.EXPO_PUBLIC_GOLF_APP_ID;
+export const appleEnabled = process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'live';
+const beta =
+  process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'beta' && projectId === 'pinhunter-beta-omaha';
 export const accountsEnabled = !!(
   sandbox ||
-  (process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'live' && projectId && apiKey && appId)
+  ((beta || appleEnabled) && projectId && apiKey && appId)
 );
 export type GolferAccount = { email: string; verified: boolean; apple: boolean; prefix: string };
 

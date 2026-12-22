@@ -24,6 +24,7 @@ import {
   initializeFirestore,
   connectFirestoreEmulator,
 } from 'firebase/firestore/lite';
+import { defaultCard, holesFor } from '../src/features/play/yardages.ts';
 import { syncArchive } from '../src/services/privateGames.ts';
 import { SyncConflict } from '../src/services/accountData.ts';
 
@@ -97,6 +98,32 @@ test(
     await verify(outsider.user);
     await assert.rejects(getDoc(ref(other.db)), denied);
     await assert.rejects(deleteDoc(ref(other.db)), denied);
+    // A private device that was offline at deletion must not restore the result.
+    const current = await syncArchive(a.db, user.uid, empty, empty);
+    const card = {
+      id: 'local-round',
+      date: '2026-12-22',
+      card: defaultCard,
+      scores: holesFor(defaultCard).map(({ par }) => ({ strokes: par, putts: 2 })),
+    };
+    const played = await syncArchive(a.db, user.uid, current, { ...current, rounds: [card] });
+    const phone = await syncArchive(b.db, user.uid, empty, empty);
+    assert.deepEqual(phone.rounds, played.rounds);
+    const hidden = await syncArchive(b.db, user.uid, phone, {
+      ...phone,
+      rounds: [{ ...card, excluded: true }],
+    });
+    const synced = await syncArchive(a.db, user.uid, played, played);
+    assert.equal(synced.rounds[0].excluded, true);
+    await syncArchive(a.db, user.uid, synced, {
+      ...synced,
+      rounds: [],
+      removedRoundIds: [card.id],
+    });
+    const after = await syncArchive(b.db, user.uid, hidden, hidden);
+    assert.equal(after.rounds.length, 0);
+    assert.deepEqual(after.removedRoundIds, [card.id]);
+    await assert.rejects(syncArchive(b.db, user.uid, hidden, phone), SyncConflict);
     await signOut(b.auth);
     await signOut(a.auth);
     await sendPasswordResetEmail(a.auth, email);

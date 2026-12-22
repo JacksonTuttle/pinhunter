@@ -6,7 +6,7 @@ import { Redirect, router } from 'expo-router';
 import { Button, Screen, Tap, Txt, styles, feedback } from '@/ui/components';
 import { Sheet } from '@/ui/Sheet';
 import { colors as c, radius, space } from '@/ui/theme';
-import { accounts, accountsEnabled, sandbox } from '@/services/accounts';
+import { accounts, accountsEnabled, appleEnabled, sandbox } from '@/services/accounts';
 import { archive } from '@/services/accountData';
 import { restoreMissing } from '@/services/roundBackup';
 import { guestGame, useGame } from '@/services/GameProvider';
@@ -74,7 +74,7 @@ export default function AccountScreen() {
   const [confirm, show] = useState<'erase' | 'logout' | 'import'>();
   const [apple, allowApple] = useState(false);
   useEffect(() => {
-    if (Platform.OS === 'ios' && accountsEnabled && !sandbox)
+    if (Platform.OS === 'ios' && accountsEnabled && appleEnabled)
       void Apple.isAvailableAsync()
         .then(allowApple)
         .catch(() => {});
@@ -329,6 +329,7 @@ export default function AccountScreen() {
           />
         </>
       )}
+      <Link title="Privacy policy" disabled={busy} press={() => router.push('/help?policy=1')} />
       {!!notice && <Txt accessibilityLiveRegion="polite">{notice}</Txt>}
       {!confirm && warning}
       {confirm && member && (

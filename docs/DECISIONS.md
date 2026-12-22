@@ -129,3 +129,9 @@ Keep one searchable property and a shared offline map for multiple named nines. 
 Preserve the original guest repository and require an explicit copy to a verified account. Keep active play local. Start with a bounded private archive and transactional three-way merges under [emulator testing](ACCOUNTS.md). Production activation, deletion guarantees across devices and cloud scaling require separate work and authorization.
 
 Use Expo Apple Authentication for the native consent sheet, Expo Crypto for a fresh nonce and Expo SecureStore for native session persistence. Keep live provisioning conditional. Lock tournament mode to the saved round and keep battery saver a reversible preference. Preserve the golfer’s casual adjustment settings. Derive summaries only after a durable finish.
+
+## December 22, 2026 · Separate beta, guest and social environments
+
+Use the existing Firebase JS adapter with a dedicated, billing-disabled email beta and [private-only rules](../firestore.private.rules). Keep social experimentation in the loopback emulators. Keep Apple capabilities off in the beta while Apple provider and revocation setup are pending. Preview credentials stay outside version control. Signed distribution, production data and publishing the site have independent approval gates.
+
+Keep exclusion distinct from deletion. The former remains a personal scorecard for sync and access in History. The latter persists a minimal ID on signed-in archives so an older device cannot silently undo it. A changed card on the other device requires conflict resolution. The draft journal never marks an unfinished round complete.

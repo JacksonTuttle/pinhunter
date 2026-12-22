@@ -20,7 +20,7 @@ function checkFields(round: Round, active: boolean) {
     'practice',
     'testMode',
     'tournament',
-    ...(active ? ['index', 'length', 'scored', 'flags'] : []),
+    ...(active ? ['index', 'length', 'scored', 'flags'] : ['excluded']),
   ]);
   if (
     isDemo(round) ||
@@ -92,6 +92,7 @@ export function exportBackup({ active, rounds }: Backup) {
 // later edits on this device always win, including on a retried import.
 export function restoreMissing(current: Progress, copy: Backup) {
   const ids = new Set(current.rounds.map((r) => r.id));
+  for (const id of current.removedRoundIds ?? []) ids.add(id);
   if (current.active) ids.add(current.active.id);
   const missing = copy.rounds.filter((r) => !ids.has(r.id));
   const draft = copy.active && !current.active && !ids.has(copy.active.id) ? copy.active : null;

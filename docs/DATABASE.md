@@ -75,21 +75,27 @@ The `pinhunter-rounds-v1` JSON envelope includes only `format`, `active` and `ro
 - Builds with earlier GPS allowlists reject shots containing unfamiliar fields, including `stroke`. Keep the updated reader when working with these saves.
 - Profile’s GPS Test keeps the start, pin and shot estimate in memory only. It never writes a shot, a draft or a preference.
 - A saved GPS shot stores combined uncertainty. No device fix, per-fix accuracy, location timestamp or permission state enters the snapshot. Restarting a round from storage requires a fresh GPS opt-in.
-- The snapshot has no remote backup, transaction log or multi-device merge. Do not store credentials, location history or other sensitive records here.
+- Guest saves stay local. Verified email beta accounts have a bounded private archive as described below. Do not store credentials, location history or other sensitive records here.
 - Before a schema change, test a versioned decoder against older fixtures, migrate a copy, validate and read back the new snapshot before retiring the old key. Freeze the v1 hole definitions or migrate past scores first.
 
 ## Friends leaderboard test data
 
-The emulator-only path `sharedScores/{uid}/results/{holes}_{relative}` stores two integers. `holes` is 9 or 18. `relative` is the signed gross score minus par. Bounds of −4 through +17 per hole cover the 1–20 stroke range on par 3–5 holes. The canonical key makes repeat writes idempotent. The [rules](../firestore.rules) reject unexpected fields and mismatched keys. Only the signed-in owner can write or delete. Reads require ownership or accepted friendship in either direction.
+The emulator-only path `sharedScores/{uid}/results/{holes}_{relative}` stores two integers plus an optional server publication time `sharedAt`. `holes` is 9 or 18. `relative` is the signed gross score minus par. Bounds of −4 through +17 per hole cover the 1–20 stroke range on par 3–5 holes. The canonical key makes repeat writes idempotent. The [rules](../firestore.rules) reject unexpected fields and mismatched keys. Only the signed-in owner can write or delete. Reads require ownership or accepted friendship in either direction.
 
-No course, date, round ID, hole scores, shot data, handicap or position is sent. The separate playing signal stays unchanged. Shared snapshots do not follow edits to local history. This test client cannot verify ownership of device-local scores. There is no leaderboard cache or local schema change.
+Completed posts omit the round date, course, round ID, hole scores, shots and position. A separate opt-in publishes an estimate in tenths at `sharedEstimates/{uid}`. `playing/{uid}` contains only a server timestamp. Separate `liveScores/{uid}` documents contain holes planned, holes scored, score to par and the same server timestamp. Rules require an accepted friendship, matching playing status and a timestamp less than three minutes old for peer access. An atomic claim binds `handles/{handle}` to `handleOwners/{uid}` for exact username lookup without directory listing. Shared snapshots do not follow edits to local history. This test client cannot verify ownership of device-local scores. There is no leaderboard cache or local schema change.
 
 ## Candidate cloud model
 
-No cloud resources are provisioned. Proposed document groups are `users/{uid}`, `users/{uid}/clubs`, `courses/{courseId}/tees`, `rounds/{roundId}/holes`, per-hole shots, `events/{eventId}/teams` and user practice sessions. Plan membership checks, owner-scoped writes, server-side validation, retention and deletion tests before sync. Keep aggregate leaderboards and analytics reproducible from authoritative records.
+Beyond the private beta archive, this is a proposal. Proposed document groups are `users/{uid}`, `users/{uid}/clubs`, `courses/{courseId}/tees`, `rounds/{roundId}/holes`, per-hole shots, `events/{eventId}/teams` and user practice sessions. Plan membership checks, owner-scoped writes, server-side validation, retention and deletion tests before sync. Keep aggregate leaderboards and analytics reproducible from authoritative records.
 
 ## Private game archives
 
 The guest repository keeps its original keys. Signed-in saves, backups, checkpoints, damaged copies and the last successful sync baseline use the prefix `pinhunter:account:{project}:{uid}:`. Optional local booleans `welcomed` and `batterySaver` preserve existing saves. Active and finished cards optionally store `tournament: true` on a published card without practice, test mode or simulated shots. Portable backups retain this flag. Recaps are derived, never stored.
 
 [Account sync](ACCOUNTS.md) uses one `privateGames/{uid}` document with version 1, an increasing integer revision and a validated JSON snapshot. A verified owner can get the exact document and write a valid envelope. Listing is denied. A recent sign-in is required to delete. Native sign-in uses Firebase persistence backed by Keychain via Expo SecureStore. Large values are split across small entries and replaced by generation. Browser persistence uses the Firebase web adapter. Never put tokens, passwords or raw fixes in a progress snapshot.
+
+### Interruption and completed rounds
+
+The optional `pinhunter:progress:v1:draft` journal stages the previous active card and its replacement before a save. On cold start, a valid primary snapshot must have the exact previous active card and matching ID. Malformed and stale journals are ignored. Only a successfully written primary finishes a round. Keep manual recovery for unreadable saves. A date-based legacy ID shared by two different round lengths receives a deterministic suffix on the draft when opening the local repository.
+
+Completed personal scorecards may carry `excluded: true`. Exclusion survives export and sync. Account saves may contain `removedRoundIds` for deleted syncable cards only. IDs are unique and disjoint from active and saved cards. These identifiers remain in the bounded archive until account deletion or explicit conflict resolution. They stay out of portable exports. Earlier backup readers may reject an excluded card. Deletion leaves earlier exports and independent recovery checkpoints untouched.

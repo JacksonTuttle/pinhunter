@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
+import { liveScore } from './leaderboardModel';
 import { isPersonal } from '@/features/play/golf';
 import { useGame } from '@/services/GameProvider';
 import type { Friends, Link, Member } from '@/services/friends';
@@ -29,12 +30,26 @@ function useNetwork() {
   const { data } = useGame();
   const [account, setAccount] = useState<Account | null>(null);
   const [links, setLinks] = useState<Link[]>([]);
-  const [share, setShare] = useState(false);
+  const [share, changeShare] = useState(false);
+  const [live, setLive] = useState(false);
+  function setShare(enabled: boolean) {
+    changeShare(enabled);
+    if (!enabled) setLive(false);
+  }
   const [offline, fail] = useState(false);
   const [attempt, retry] = useState(0);
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const playing =
-    !!account && share && foreground && !!data.active?.card && isPersonal(data.active);
+    !!account &&
+    share &&
+    foreground &&
+    !!data.active?.card &&
+    isPersonal(data.active) &&
+    !data.active.scores.some((s) => s.shots?.length);
+  const score = playing && live ? liveScore(data.active) : undefined;
+  const holes = score?.holes,
+    through = score?.through,
+    relative = score?.relative;
   useEffect(() => {
     if (!account) return;
     const listener = AppState.addEventListener('change', (state) =>
@@ -57,14 +72,25 @@ function useNetwork() {
   }, [account, attempt, foreground]);
   useEffect(() => {
     if (!account || !playing) return;
-    const beat = () => void account.api.presence(true).catch(() => fail(true));
+    const beat = () =>
+      void account.api
+        .presence(
+          true,
+          holes && through && relative !== undefined ? { holes, through, relative } : undefined,
+        )
+        .catch(() => fail(true));
     beat();
     const timer = setInterval(beat, 60000);
     return () => {
       clearInterval(timer);
+    };
+  }, [account, playing, attempt, holes, through, relative]);
+  useEffect(() => {
+    if (!account || !playing) return;
+    return () => {
       void account.api.presence(false).catch(() => {});
     };
-  }, [account, playing, attempt]);
+  }, [account, playing]);
   async function login(email: string, password: string, name?: string) {
     const api = await client();
     try {
@@ -98,6 +124,8 @@ function useNetwork() {
     links,
     share,
     setShare,
+    live,
+    setLive,
     offline,
     retry: () => retry((n) => n + 1),
   };

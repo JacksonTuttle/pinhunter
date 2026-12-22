@@ -4,6 +4,13 @@ import { withEntitlementsPlist } from 'expo/config-plugins';
 // Offline and emulator builds do not request any new Apple provisioning capability.
 export default ({ config }: ConfigContext): ExpoConfig => {
   const enabled = process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'live';
+  if (
+    process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'beta' &&
+    (process.env.EXPO_PUBLIC_GOLF_PROJECT !== 'pinhunter-beta-omaha' ||
+      !process.env.EXPO_PUBLIC_GOLF_APP_ID ||
+      !process.env.EXPO_PUBLIC_GOLF_API_KEY)
+  )
+    throw Error('Missing or incorrect PinHunter beta configuration');
   if (!enabled) {
     // Prebuild also runs the installed Apple auth plugin implicitly. Register
     // this mod before those defaults so it checks the final entitlements.

@@ -81,6 +81,16 @@ export default function Profile() {
           <ChevronRight size={18} color={c.lightGold} />
         </Tap>
       )}
+      <Tap
+        accessibilityLabel="Help and privacy"
+        style={styles.between}
+        onPress={() => router.push('/help')}
+      >
+        <Txt variant="strong" style={{ flex: 1 }}>
+          Help and privacy
+        </Txt>
+        <ChevronRight size={18} color={c.secondary} />
+      </Tap>
       <HandicapRow />
       <View style={styles.line} />
       {__DEV__ && (

@@ -1,6 +1,6 @@
 import { decode, initialProgress, type Progress } from './progress.ts';
 import { parseBackup, exportBackup } from './roundBackup.ts';
-import { isPersonal, type Round } from '../features/play/golf.ts';
+import { personalCard, type Round } from '../features/play/golf.ts';
 
 // A private archive never contains a live hole, a test result, a course note,
 // social state, training activity, login information or a device fix.
@@ -12,7 +12,7 @@ const fields = [
   'adjustmentMode',
   'batterySaver',
 ] as const;
-export type Archive = Pick<Progress, (typeof fields)[number] | 'rounds'>;
+export type Archive = Pick<Progress, (typeof fields)[number] | 'rounds' | 'removedRoundIds'>;
 export type Resolution = 'device' | 'cloud';
 export class SyncConflict extends Error {
   revision?: number;
@@ -24,7 +24,7 @@ function only(obj: object, keys: readonly string[]) {
   if (Object.keys(obj).some((k) => !keys.includes(k))) throw Error('Unexpected account field');
 }
 function personal(round: Round) {
-  return isPersonal(round) && !!round.card && !round.scores.some((s) => s.shots?.length);
+  return personalCard(round) && !!round.card && !round.scores.some((s) => s.shots?.length);
 }
 
 export function archive(data: Progress): Archive {
@@ -37,12 +37,13 @@ export function archive(data: Progress): Archive {
     adjustmentMode,
     batterySaver,
     rounds: data.rounds.filter(personal),
+    ...(data.removedRoundIds?.length ? { removedRoundIds: data.removedRoundIds } : {}),
   };
 }
 
 export function readArchive(text: string): Archive {
   const input: Archive = JSON.parse(text);
-  only(input, [...fields, 'rounds']);
+  only(input, [...fields, 'rounds', 'removedRoundIds']);
   if (!Array.isArray(input.rounds)) throw Error('Missing rounds');
   const data = decode(JSON.stringify({ ...initialProgress, ...input }));
   if (data.profile) {
@@ -81,21 +82,29 @@ export function reconcile(
     if (resolution) return resolution === 'device' ? device : cloud;
     throw new SyncConflict();
   }
-  const index = (rows: Round[]) => new Map(rows.map((r) => [r.id, r]));
-  const previous = index(base.rounds),
-    device = index(local.rounds),
-    cloud = index(remote.rounds);
+  // A missing row can be an incomplete sync. Only a recorded deletion removes
+  // a result. Editing that same card on another device still needs a choice.
+  function index(value: Archive) {
+    const map = new Map<string, Round | null>(value.rounds.map((r) => [r.id, r]));
+    for (const id of value.removedRoundIds ?? []) map.set(id, null);
+    return map;
+  }
+  const previous = index(base),
+    device = index(local),
+    cloud = index(remote);
   const rounds: Round[] = [];
+  const removedRoundIds: string[] = [];
   for (const id of new Set([...device.keys(), ...cloud.keys()])) {
     const a = device.get(id),
       b = cloud.get(id);
-    // Archives are additive. A missing local row is never a request to delete.
-    const row = a && b ? pick(previous.get(id), a, b) : (a ?? b);
+    const row = a === undefined ? b : b === undefined ? a : pick(previous.get(id), a, b);
     if (row) rounds.push(row);
+    else if (row === null) removedRoundIds.push(id);
   }
   rounds.sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || a.id.localeCompare(b.id));
   return {
     rounds,
+    ...(removedRoundIds.length ? { removedRoundIds: removedRoundIds.sort() } : {}),
     profile: pick(base.profile, local.profile, remote.profile),
     bag: pick(base.bag, local.bag, remote.bag),
     ratingSet: pick(base.ratingSet, local.ratingSet, remote.ratingSet),
@@ -107,11 +116,16 @@ export function reconcile(
 export function applyArchive(current: Progress, saved: Archive): Progress {
   const other = current.rounds.filter((r) => !personal(r));
   const ids = new Set(other.map((r) => r.id));
-  if (saved.rounds.some((r) => ids.has(r.id) || r.id === current.active?.id))
+  if (
+    [...saved.rounds.map((r) => r.id), ...(saved.removedRoundIds ?? [])].some(
+      (id) => ids.has(id) || id === current.active?.id,
+    )
+  )
     throw new SyncConflict();
   return {
     ...current,
     ...saved,
+    removedRoundIds: saved.removedRoundIds,
     rounds: [...saved.rounds, ...other].sort((a, b) => Date.parse(b.date) - Date.parse(a.date)),
   };
 }

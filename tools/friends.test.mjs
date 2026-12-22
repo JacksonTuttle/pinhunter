@@ -131,3 +131,74 @@ test(
     await assert.rejects(getDocs(scores(a)), denied);
   },
 );
+
+test(
+  'exact usernames, opt-in estimates and live scores stay within accepted links',
+  { timeout: 30000 },
+  async (t) => {
+    const run = Date.now(),
+      a = connectFriends('handle-a' + run),
+      b = connectFriends('handle-b' + run);
+    t.after(() => Promise.all([a.dispose(), b.dispose()]));
+    const [player, other] = await Promise.all(
+      [a, b].map((client, i) =>
+        client.login('exact' + i + run + '@example.test', 'disposable-' + run, 'Player ' + i),
+      ),
+    );
+    const denied = { code: 'permission-denied' },
+      h = 'par' + run;
+    assert.equal(await a.claim('@' + h.toUpperCase()), h);
+    assert.equal((await a.ownDetails()).handle, h);
+    await assert.rejects(b.claim(h), /taken/);
+    await assert.rejects(a.claim('ace' + run), /taken/);
+    await assert.rejects(a.find(h), /no-match/);
+    await assert.rejects(b.find('p!'), /invalid-handle/);
+    assert.deepEqual(await b.find(h), player);
+    await assert.rejects(getDocs(collection(getFirestore(b.app), 'handles')), denied);
+    await assert.rejects(getDoc(doc(getFirestore(b.app), 'handleOwners', player.uid)), denied);
+    const link = other.uid + ':' + player.uid;
+    await b.invite(player.uid);
+    const ref = (client, name) => doc(getFirestore(client.app), name, player.uid);
+    const read = () => getDoc(ref(b, 'sharedEstimates'));
+    const score = { through: 2, holes: 9, relative: -1 };
+    await a.publishEstimate(7.3);
+    await a.presence(true, score);
+    await assert.rejects(read(), denied);
+    await assert.rejects(getDoc(ref(b, 'playing')), denied);
+    await assert.rejects(getDoc(ref(b, 'liveScores')), denied);
+    await a.accept(link);
+    assert.equal((await read()).data().tenths, 73);
+    await assert.rejects(setDoc(ref(b, 'sharedEstimates'), { tenths: 42 }), denied);
+    const seen = await new Promise((resolve, reject) => {
+      const off = b.subscribe((rows) => {
+        off();
+        resolve(rows[0]);
+      }, reject);
+    });
+    assert.equal(seen.estimate, 7.3);
+    assert.deepEqual(seen.live, score);
+    assert.deepEqual(Object.keys((await getDoc(ref(b, 'playing'))).data()), ['at']);
+    await assert.rejects(setDoc(ref(a, 'playing'), { at: serverTimestamp(), ...score }), denied);
+    await assert.rejects(getDocs(collection(getFirestore(b.app), 'liveScores')), denied);
+    for (const fields of [
+      { through: 0 },
+      { through: 10 },
+      { holes: 12 },
+      { relative: 1.1 },
+      { location: 1 },
+    ])
+      await assert.rejects(a.presence(true, { ...score, ...fields }), denied);
+    await a.presence(true);
+    assert.deepEqual(Object.keys((await getDoc(ref(b, 'playing'))).data()), ['at']);
+    assert.equal((await getDoc(ref(b, 'liveScores'))).exists(), false);
+    await a.shareScore({ holes: 9, relative: 2 });
+    assert.ok((await b.readScores([seen], true)).get(player.uid)[0].published > 0);
+    await a.publishEstimate();
+    assert.equal((await read()).exists(), false);
+    await a.publishEstimate(5.2);
+    await a.remove(link);
+    await assert.rejects(read(), denied);
+    await assert.rejects(getDoc(ref(b, 'playing')), denied);
+    await assert.rejects(getDoc(ref(b, 'liveScores')), denied);
+  },
+);

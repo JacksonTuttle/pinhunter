@@ -1,11 +1,22 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TextInput, View, StyleSheet, Switch } from 'react-native';
 import { Button, Screen, Txt, Tap, styles, Options } from '@/ui/components';
 import { colors as c, space } from '@/ui/theme';
 import { canTestAccounts, useFriends } from './FriendsProvider';
 import { useGame } from '@/services/GameProvider';
 
+import { useHandicap } from '../stats/HandicapRow';
+import { handicapLabel } from '../profile/profile';
+import { relativeLabel } from '../play/golf';
+import type { Member } from '@/services/friends';
+
 function message(error: unknown) {
+  if (error instanceof Error) {
+    if (error.message === 'invalid-handle')
+      return 'Start with a letter. Use 3–20 letters, numbers or underscores.';
+    if (error.message === 'taken') return 'That username is taken. Try another.';
+    if (error.message === 'no-match') return 'No other golfer found. Check their exact @username.';
+  }
   const code = typeof error === 'object' && error && 'code' in error ? error.code : null;
   if (code === 'auth/email-already-in-use') return 'That address is registered. Try signing in.';
   if (code === 'auth/invalid-email') return 'Check the email address.';
@@ -30,14 +41,38 @@ export default function FriendsScreen() {
 }
 
 export function FriendsContent() {
-  const { account, login, logout, links, offline, retry, share, setShare } = useFriends();
+  const { account, login, logout, links, offline, retry, share, setShare, live, setLive } =
+    useFriends();
   const { data } = useGame();
   const [mode, select] = useState<'Sign in' | 'Create account'>('Sign in');
   const [name, setName] = useState(data.profile?.name ?? '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [code, setCode] = useState('');
   const [error, setError] = useState('');
+  const [handle, setHandle] = useState('');
+  const [mine, setMine] = useState<string>();
+  const [posted, setPosted] = useState<number>();
+  const [found, show] = useState<Member>();
+  const estimate = useHandicap()?.value;
+  useEffect(() => {
+    if (!account) return;
+    let current = true;
+    account.api.ownDetails().then(
+      ({ handle, estimate }) => {
+        if (current) {
+          setMine(handle ?? '');
+          setPosted(Number.isFinite(estimate) ? estimate : undefined);
+        }
+      },
+      () => {
+        if (current) setError('Couldn’t load sharing settings. Check the local connection.');
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [account]);
+  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const create = mode === 'Create account';
@@ -132,14 +167,43 @@ export function FriendsContent() {
                 onPress={enter}
               />
               <Txt color={c.secondary}>
-                Connect by friend code. Only accepted friends can see when you play, and only if you
-                turn sharing on. Signing in lasts until the app closes.
+                Connect by @username or friend code. Only accepted friends can see when you play,
+                and only if you turn sharing on. Signing in lasts until the app closes.
               </Txt>
             </View>
           ) : (
             <>
               <View style={styles.group}>
                 <Txt variant="heading">{account.member.name}</Txt>
+                {mine ? (
+                  <Txt selectable color={c.lightGold}>
+                    @{mine}
+                  </Txt>
+                ) : (
+                  mine !== undefined && (
+                    <>
+                      <TextInput
+                        accessibilityLabel="Your username"
+                        placeholder="Choose a username"
+                        placeholderTextColor={c.secondary}
+                        style={s.field}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        value={handle}
+                        onChangeText={setHandle}
+                      />
+                      <Txt variant="caption" color={c.secondary}>
+                        Your username is permanent. Test golfers can find you by exact name.
+                      </Txt>
+                      <Button
+                        secondary
+                        label="Save username"
+                        disabled={busy || !handle.trim()}
+                        onPress={() => submit(async () => setMine(await account.api.claim(handle)))}
+                      />
+                    </>
+                  )
+                )}
                 <Txt variant="caption" color={c.secondary}>
                   Your friend code · Select to copy
                 </Txt>
@@ -159,29 +223,108 @@ export function FriendsContent() {
                 </View>
                 <Txt variant="caption" color={c.secondary}>
                   Friends can see “Playing now” during a round. Status expires within a few minutes
-                  of inactivity. This shares no scores, course or location.
+                  of inactivity. Your course and location stay private.
                 </Txt>
+                {share && (
+                  <>
+                    <View style={styles.between}>
+                      <Txt variant="strong" style={{ flex: 1 }}>
+                        Share live score
+                      </Txt>
+                      <Switch
+                        accessibilityLabel="Share live score"
+                        value={live}
+                        onValueChange={setLive}
+                        trackColor={{ true: c.forest }}
+                      />
+                    </View>
+                    <Txt variant="caption" color={c.secondary}>
+                      Only confirmed holes and score to par while playing. Both switches reset on
+                      sign-out.
+                    </Txt>
+                  </>
+                )}
+                {mine !== undefined && (estimate !== undefined || posted !== undefined) && (
+                  <>
+                    <Txt variant="caption" color={c.secondary}>
+                      {posted !== undefined
+                        ? 'Friends can see your estimate of ' +
+                          handicapLabel(posted) +
+                          ' until you remove it.'
+                        : 'Share just your current handicap estimate with accepted friends until you remove it.'}
+                    </Txt>
+                    {estimate !== undefined && estimate !== posted && (
+                      <Button
+                        secondary
+                        label={
+                          (posted !== undefined
+                            ? 'Update shared estimate to '
+                            : 'Share estimate of ') + handicapLabel(estimate)
+                        }
+                        disabled={busy}
+                        onPress={() =>
+                          submit(async () => {
+                            await account.api.publishEstimate(estimate);
+                            setPosted(estimate);
+                          })
+                        }
+                      />
+                    )}
+                    {posted !== undefined && (
+                      <Button
+                        secondary
+                        label="Remove shared estimate"
+                        disabled={busy}
+                        onPress={() =>
+                          submit(async () => {
+                            await account.api.publishEstimate();
+                            setPosted(undefined);
+                          })
+                        }
+                      />
+                    )}
+                  </>
+                )}
               </View>
               {offline && <Button secondary label="Reconnect friends" onPress={retry} />}
               <View style={styles.line} />
               <View style={styles.group}>
                 <Txt variant="heading">Add a friend</Txt>
                 <TextInput
-                  accessibilityLabel="Friend code"
+                  accessibilityLabel="Friend code or @username"
                   autoCapitalize="none"
                   autoCorrect={false}
                   value={code}
-                  onChangeText={setCode}
+                  onChangeText={(s) => {
+                    show(undefined);
+                    setCode(s);
+                  }}
                   style={s.field}
-                  placeholder="Paste their friend code"
+                  placeholder="@username or friend code"
                   placeholderTextColor={c.secondary}
                 />
+                {found && (
+                  <Txt accessibilityLiveRegion="polite">
+                    {found.name} · {code.trim()}
+                  </Txt>
+                )}
                 <Button
                   disabled={busy || !code.trim()}
-                  label={busy ? 'Working…' : 'Send request'}
+                  label={
+                    busy
+                      ? 'Working…'
+                      : !found && code.trim().startsWith('@')
+                        ? 'Find golfer'
+                        : 'Send request'
+                  }
                   onPress={() =>
                     submit(async () => {
-                      await account.api.invite(code);
+                      if (code.trim().startsWith('@') && !found) {
+                        show(await account.api.find(code));
+                        return;
+                      }
+                      await account.api.invite(found?.uid ?? code);
+                      show(undefined);
                       setCode('');
                     })
                   }
@@ -204,6 +347,18 @@ export function FriendsContent() {
                           ? 'Playing now'
                           : 'Friends'}
                   </Txt>
+                  {link.kind === 'friend' && link.live && (
+                    <Txt variant="strong">
+                      {relativeLabel(link.live.relative)} · {link.live.through} of {link.live.holes}{' '}
+                      holes scored
+                    </Txt>
+                  )}
+                  {link.kind === 'friend' && link.estimate !== undefined && (
+                    <Txt variant="caption" color={c.secondary}>
+                      Handicap estimate {handicapLabel(link.estimate)}
+                      {estimate !== undefined ? ' · Yours ' + handicapLabel(estimate) : ''}
+                    </Txt>
+                  )}
                   <View style={[styles.row, { flexWrap: 'wrap' }]}>
                     {link.kind === 'incoming' && (
                       <Tap
@@ -232,7 +387,21 @@ export function FriendsContent() {
                   </View>
                 </View>
               ))}
-              <Button secondary disabled={busy} label="Sign out" onPress={() => submit(logout)} />
+              <Button
+                secondary
+                disabled={busy}
+                label="Sign out"
+                onPress={() =>
+                  submit(async () => {
+                    await logout();
+                    setMine(undefined);
+                    setPosted(undefined);
+                    setHandle('');
+                    show(undefined);
+                    setCode('');
+                  })
+                }
+              />
             </>
           )}
         </>

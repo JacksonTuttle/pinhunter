@@ -336,3 +336,11 @@ On Windows the initial implementation was checked with Node 24, the automated su
 Browser previews show [Welcome with local accounts enabled](previews/quality/release-welcome.png), [a simulated tournament measurement](previews/quality/release-tournament.png) and [a synthetic personal recap](previews/quality/release-summary.png). The tournament measurement used a simulated browser position. A restored tournament back nine reached Finish & save, the summary and the editable card in a release web export.
 
 The December 21 browser checks used reduced motion and simulated positions at 375 × 667 and 430 × 932. They covered guest entry, release route guards, local email account flows, tournament measurement, GPS shot tracking, mode switching and recap preview. Verify VoiceOver, large text, actual location, Keychain, native sharing, thermal load and energy use separately on iPhone.
+
+## Email beta and recovery regression
+
+- Run `npm.cmd run check` and both [emulator suites](ACCOUNTS.md#local-verification). The checked private rule block must match the beta file exactly. Verify that only the owner can access an archive, a pending friend cannot see a score, handles cannot be claimed twice and removing a friend revokes reads. Use disposable identities only.
+- Interrupt a hole edit between the draft and primary writes. Compare a matching draft with an unrelated round, damaged journal, full storage, failed finish and confirmed finish. Reopen in airplane mode and resume manually. Check that restoring alone does not start GPS.
+- Finish a back nine and exclude it. Reopen, include it, cancel deletion, then confirm deletion on a disposable fixture. Check the estimate and score history after each step. Verify a second client cannot re-upload a deleted round silently. Edit while offline on the other client to check both conflict choices.
+- Test **Profile → Help and privacy** at compact and large sizes with large text, reduced motion and screen reader navigation. Go offline before opening Privacy policy. Check that reporting opens an editable email without copying exception messages, tokens, coordinates or golf data. Test both static pages in light and dark mode.
+- Use [release gates](RELEASE.md) for signed testing. Browser viewport checks, a simulated write failure and an iOS bundle export cover different risks from an actual iPhone field test.

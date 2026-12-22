@@ -20,12 +20,21 @@ import {
   deleteDoc,
   doc,
   initializeFirestore,
+  setLogLevel,
 } from 'firebase/firestore/lite';
 import { accountPersistence } from './persistence';
 import { syncArchive } from './privateGames';
 import { accountPrefix, type Archive, type Resolution } from './accountData';
 
-import { sandbox, accountsEnabled, projectId, apiKey, appId, type GolferAccount } from './accounts';
+import {
+  sandbox,
+  accountsEnabled,
+  appleEnabled,
+  projectId,
+  apiKey,
+  appId,
+  type GolferAccount,
+} from './accounts';
 function describe(user: User): GolferAccount {
   return {
     email: user.email ?? 'Apple Account',
@@ -43,8 +52,11 @@ export function connect() {
   );
   const auth = initializeAuth(app, { persistence: accountPersistence() });
   if (sandbox) connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  // Firestore Lite can include request bodies in failed-write diagnostics.
+  if (!sandbox) setLogLevel('silent');
   const db = initializeFirestore(app, {});
   if (sandbox) connectFirestoreEmulator(db, '127.0.0.1', 8088);
+  let deleting = false;
   function current(prefix: string) {
     const user = auth.currentUser;
     if (!user || describe(user).prefix !== prefix) throw Error('Account changed');
@@ -66,7 +78,7 @@ export function connect() {
     },
     reset: (email: string) => sendPasswordResetEmail(auth, email),
     async apple() {
-      if (sandbox) throw Error('Apple disabled');
+      if (!appleEnabled) throw Error('Apple disabled');
       const { appleCredential } = await import('./appleAccount');
       const { credential } = await appleCredential();
       await signInWithCredential(auth, credential);
@@ -90,8 +102,13 @@ export function connect() {
           EmailAuthProvider.credential(user.email!, password),
         );
       }
-      await deleteDoc(doc(db, 'privateGames', current(prefix).uid));
-      await deleteUser(current(prefix));
+      deleting = true;
+      try {
+        await deleteDoc(doc(db, 'privateGames', current(prefix).uid));
+        await deleteUser(current(prefix));
+      } finally {
+        deleting = false;
+      }
     },
     sync(
       prefix: string,
@@ -99,6 +116,7 @@ export function connect() {
       local: Archive,
       choice?: { resolution: Resolution; revision: number },
     ) {
+      if (deleting) throw Error('Account deletion in progress');
       return syncArchive(db, current(prefix).uid, base, local, choice);
     },
   };

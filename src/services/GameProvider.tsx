@@ -11,7 +11,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from 'react';
-import { ScrollView, View } from 'react-native';
+import { AppState, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Loading, Txt, styles } from '@/ui/components';
 import { SheetNotice } from '@/ui/Sheet';
@@ -166,6 +166,14 @@ function Session({
     };
   }, [data, repository]);
 
+  useEffect(() => {
+    if (!saveError) return;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && !finishing.current) update((d) => ({ ...d }));
+    });
+    return () => sub.remove();
+  }, [saveError]);
+
   async function commit(change: (current: Progress) => Progress) {
     if (finishing.current) return false;
     finishing.current = true;
@@ -175,7 +183,15 @@ function Session({
       persisted.current = next;
       record(next);
       setSaveError(false);
-      update((current) => (current === data ? next : change(current)));
+      update((current) => {
+        if (current === data) return next;
+        // A concurrent local edit may have replaced the selected card.
+        try {
+          return change(current);
+        } catch {
+          return current;
+        }
+      });
       return true;
     } catch {
       return false;
