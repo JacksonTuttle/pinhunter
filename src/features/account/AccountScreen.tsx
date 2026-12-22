@@ -10,6 +10,7 @@ import { accounts, accountsEnabled, appleEnabled, sandbox } from '@/services/acc
 import { archive } from '@/services/accountData';
 import { restoreMissing } from '@/services/roundBackup';
 import { guestGame, useGame } from '@/services/GameProvider';
+import { EmailVerification } from './EmailVerification';
 import { useAccount } from './AccountProvider';
 import { useSync } from './SyncProvider';
 
@@ -61,7 +62,10 @@ function Link({
 }
 
 export default function AccountScreen() {
-  const { member, refresh, failed } = useAccount();
+  const { member, send, failed, dismissPrompt } = useAccount();
+  useEffect(() => {
+    dismissPrompt();
+  }, [dismissPrompt]);
   const { data, saved, commit } = useGame();
   const sync = useSync();
   const [form, choose] = useState<Form>('Sign in');
@@ -123,7 +127,10 @@ export default function AccountScreen() {
       if (reset) {
         await accounts().reset(cleaned);
         say('If this address has an account, check your email for a reset link.');
-      } else await accounts().signIn(cleaned, password, create);
+      } else {
+        const created = await accounts().signIn(cleaned, password, create);
+        if (created) await send(created);
+      }
     });
   }
   async function confirmAction() {
@@ -172,7 +179,12 @@ export default function AccountScreen() {
     </Txt>
   ) : null;
   return (
-    <Screen title={member ? 'My account' : form} back compactTitle="Account" demo={false}>
+    <Screen
+      title={member ? (member.verified ? 'My account' : 'Check your email') : form}
+      back
+      compactTitle="Account"
+      demo={false}
+    >
       {sandbox && (
         <Txt color={c.lightGold}>
           Local test only. Use a made-up @example.test address and a disposable password.
@@ -184,37 +196,21 @@ export default function AccountScreen() {
       {member ? (
         <>
           <View style={styles.group}>
-            <Txt variant="strong" selectable>
-              {member.email}
-            </Txt>
-            <Txt color={c.secondary} accessibilityLiveRegion="polite">
-              {sync.label}
-            </Txt>
             {!member.verified ? (
-              <>
-                <Button
-                  disabled={blocked}
-                  label="I verified my email"
-                  onPress={() =>
-                    run(async () => {
-                      if (!(await refresh()))
-                        say('Open the verification link first. You can request a new one below.');
-                    })
-                  }
-                />
-                <Link
-                  title="Send verification email"
-                  disabled={blocked}
-                  press={() =>
-                    run(async () => {
-                      await accounts().resend(member.prefix);
-                      say('Check your email for a verification link.');
-                    })
-                  }
-                />
-              </>
+              <EmailVerification member={member} disabled={blocked} />
             ) : (
               <>
+                <Txt variant="strong" selectable>
+                  {member.email}
+                </Txt>
+                {!member.apple && (
+                  <Txt color={c.mint} accessibilityLiveRegion="polite">
+                    Email verified
+                  </Txt>
+                )}
+                <Txt color={c.secondary} accessibilityLiveRegion="polite">
+                  {sync.label}
+                </Txt>
                 <Txt color={c.secondary}>
                   Your profile, bag, display and gameplay settings, and completed personal rounds
                   sync privately. A round in progress stays on this device.
@@ -252,7 +248,11 @@ export default function AccountScreen() {
                 )}
               </>
             )}
-            <Button label="Go to Home" disabled={busy} onPress={() => router.replace('/')} />
+            {member.verified ? (
+              <Button label="Go to Home" disabled={busy} onPress={() => router.replace('/')} />
+            ) : (
+              <Link title="Go to Home" disabled={busy} press={() => router.replace('/')} />
+            )}
           </View>
           <View style={styles.line} />
           <Link title="Sign out" disabled={blocked || sync.busy} press={() => show('logout')} />
@@ -273,7 +273,9 @@ export default function AccountScreen() {
           <Txt color={c.secondary}>
             {reset
               ? 'We’ll email you a link to choose a new password.'
-              : 'Sync your profile, bag, settings and finished rounds privately. Guest rounds stay separate unless you choose to copy them.'}
+              : create
+                ? 'We’ll send a link to verify your email before your game syncs. Guest rounds stay separate until you copy them.'
+                : 'Sync your profile, bag, settings and finished rounds privately. Guest rounds stay separate unless you choose to copy them.'}
           </Txt>
           {apple && !reset && !busy && (
             <Apple.AppleAuthenticationButton

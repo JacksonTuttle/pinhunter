@@ -1,4 +1,14 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  type ReactNode,
+} from 'react';
+import { AppState } from 'react-native';
+import { onVerificationReturn, verificationSender, type Delivery } from './verification';
 import {
   prepareAccounts,
   accounts,
@@ -7,7 +17,15 @@ import {
 } from '@/services/accounts';
 import { Loading } from '@/ui/components';
 
-type Identity = { member: GolferAccount | null; refresh: () => Promise<boolean>; failed: boolean };
+type Identity = {
+  member: GolferAccount | null;
+  failed: boolean;
+  verificationPrompt: boolean;
+  dismissPrompt: () => void;
+  delivery?: Delivery;
+  send: (prefix: string) => Promise<void>;
+  refresh: (afterConfirmation?: boolean) => Promise<boolean>;
+};
 const AccountContext = createContext<Identity | null>(null);
 export function useAccount() {
   const value = useContext(AccountContext);
@@ -19,13 +37,60 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     accountsEnabled ? undefined : null,
   );
   const [failed, fail] = useState(false);
+  const [verificationPrompt, prompt] = useState(false);
+  const dismissPrompt = useCallback(() => prompt(false), []);
+  const [delivery, notify] = useState<Delivery>();
+  const [send] = useState(() => verificationSender((prefix) => accounts().resend(prefix), notify));
+  const pending = member && !member.verified ? member.prefix : undefined;
+  const checking = useRef<{ prefix: string; task: Promise<boolean> } | undefined>(undefined);
+  const refresh = useCallback(
+    async (afterConfirmation = false) => {
+      if (!pending) return false;
+      if (checking.current?.prefix === pending) {
+        if (!afterConfirmation) return checking.current.task;
+        // A foreground check could have started before Firebase applied the code.
+        if (await checking.current.task.catch(() => false)) return true;
+      }
+      const task = accounts()
+        .refresh(pending)
+        .then((next) => {
+          if (next.verified) set((current) => (current?.prefix === next.prefix ? next : current));
+          return next.verified;
+        });
+      checking.current = { prefix: pending, task };
+      try {
+        return await task;
+      } finally {
+        if (checking.current?.task === task) checking.current = undefined;
+      }
+    },
+    [pending],
+  );
+
+  useEffect(() => {
+    if (!pending) return;
+    const subscription = AppState.addEventListener(
+      'change',
+      onVerificationReturn(AppState.currentState ?? null, refresh),
+    );
+    return () => subscription.remove();
+  }, [pending, refresh]);
   useEffect(() => {
     if (!accountsEnabled) return;
     let off: (() => void) | undefined;
     let active = true;
+    let guest = false;
     prepareAccounts()
       .then((client) => {
-        if (active) off = client.observe(set);
+        if (active)
+          off = client.observe((who) => {
+            if (!active) return;
+            // Switching saves remounts the navigator. Only a new sign-in from
+            // guest play should take the golfer straight to verification.
+            prompt(guest && !!who && !who.verified);
+            guest = who === null;
+            set(who);
+          });
       })
       .catch(() => {
         if (active) {
@@ -39,14 +104,19 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     };
   }, []);
   if (member === undefined) return <Loading label="Opening your game" />;
-  async function refresh() {
-    if (!member) return false;
-    const next = await accounts().refresh(member.prefix);
-    set((current) => (current?.prefix === next.prefix ? next : current));
-    return next.verified;
-  }
   return (
-    <AccountContext.Provider key={member?.prefix ?? 'guest'} value={{ member, refresh, failed }}>
+    <AccountContext.Provider
+      key={member?.prefix ?? 'guest'}
+      value={{
+        member,
+        refresh,
+        failed,
+        verificationPrompt,
+        dismissPrompt,
+        delivery: delivery?.prefix === pending ? delivery : undefined,
+        send,
+      }}
+    >
       {children}
     </AccountContext.Provider>
   );

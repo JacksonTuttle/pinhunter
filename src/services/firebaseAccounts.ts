@@ -22,6 +22,7 @@ import {
   initializeFirestore,
   setLogLevel,
 } from 'firebase/firestore/lite';
+import { verifyEmailLink } from './verifyEmail';
 import { accountPersistence } from './persistence';
 import { syncArchive } from './privateGames';
 import { accountPrefix, type Archive, type Resolution } from './accountData';
@@ -73,8 +74,7 @@ export function connect() {
         return;
       }
       const { user } = await createUserWithEmailAndPassword(auth, email, password);
-      // A failed mail request must leave the new account reachable for a resend.
-      await sendEmailVerification(user).catch(() => {});
+      return describe(user).prefix;
     },
     reset: (email: string) => sendPasswordResetEmail(auth, email),
     async apple() {
@@ -84,10 +84,15 @@ export function connect() {
       await signInWithCredential(auth, credential);
     },
     resend: (prefix: string) => sendEmailVerification(current(prefix)),
+    async confirmLink(prefix: string, text: string) {
+      current(prefix);
+      await verifyEmailLink(auth, text);
+      current(prefix);
+    },
     async refresh(prefix: string) {
       const user = current(prefix);
       await reload(user);
-      await user.getIdToken(true);
+      if (user.emailVerified) await user.getIdToken(true);
       return describe(current(prefix));
     },
     logout: () => signOut(auth),

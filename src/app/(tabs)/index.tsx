@@ -5,7 +5,9 @@ import { useAccount } from '@/features/account/AccountProvider';
 import { initialProgress } from '@/services/progress';
 export default function HomeRoute() {
   const { data } = useGame();
-  const { member } = useAccount();
+  const { member, verificationPrompt } = useAccount();
+  if (verificationPrompt && member && !member.verified && !data.active)
+    return <Redirect href="/account" />;
   // Only a genuinely new guest installation enters onboarding. Old saves,
   // restored accounts and direct links to play always keep their own flow.
   if (!member && data === initialProgress) return <Redirect href="/welcome" />;

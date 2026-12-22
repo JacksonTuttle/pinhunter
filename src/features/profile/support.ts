@@ -17,6 +17,10 @@ export const support = [
     'In Round history, open the scorecard and choose a hole to edit. Exclude from stats keeps the card in History. Include in stats adds it back. Delete round requires confirmation.',
   ],
   [
+    'What if the verification email is missing?',
+    'Look for PinHunter in Spam or Junk. If you requested the message and recognize it, move it to your inbox. Open the newest link, then return to PinHunter. If the link won’t open, choose Verify email in Profile and use a copied link. Never share the link with anyone.',
+  ],
+  [
     'What if I forget my password?',
     'Choose Forgot password? on the sign-in screen. Check your inbox and junk folder. Never send passwords, sign-in links or verification codes to support.',
   ],

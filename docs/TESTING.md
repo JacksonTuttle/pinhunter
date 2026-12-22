@@ -337,6 +337,12 @@ Browser previews show [Welcome with local accounts enabled](previews/quality/rel
 
 The December 21 browser checks used reduced motion and simulated positions at 375 × 667 and 430 × 932. They covered guest entry, release route guards, local email account flows, tournament measurement, GPS shot tracking, mode switching and recap preview. Verify VoiceOver, large text, actual location, Keychain, native sharing, thermal load and energy use separately on iPhone.
 
+## Email verification
+
+Use [loopback test accounts](ACCOUNTS.md#local-verification) only. Check new signup and restored sessions separately. A new unverified sign-in should open the verification screen once. Returning home must stay possible. A restored draft must not trigger a redirect. Disconnect while sending, retry, check the resend delay, then verify the email in another window. Return and expect **Email verified** and **Synced** when online and idle. Repeat with a copied verification link. Check that a wrong account, reset, duplicate, expired, rewritten or used link cannot verify the current account. Avoid logging or taking screenshots of real links.
+
+Check foreground return, password manager behavior, the keyboard, large text and the spam-folder path on a signed iPhone with a fresh disposable beta account. Verify sender name and inbox placement independently. The [email preview](previews/verification-email.png) uses a placeholder and is not sent by Firebase.
+
 ## Email beta and recovery regression
 
 - Run `npm.cmd run check` and both [emulator suites](ACCOUNTS.md#local-verification). The checked private rule block must match the beta file exactly. Verify that only the owner can access an archive, a pending friend cannot see a score, handles cannot be claimed twice and removing a friend revokes reads. Use disposable identities only.

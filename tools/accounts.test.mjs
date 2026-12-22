@@ -25,6 +25,7 @@ import {
   connectFirestoreEmulator,
 } from 'firebase/firestore/lite';
 import { defaultCard, holesFor } from '../src/features/play/yardages.ts';
+import { verifyEmailLink } from '../src/services/verifyEmail.ts';
 import { syncArchive } from '../src/services/privateGames.ts';
 import { SyncConflict } from '../src/services/accountData.ts';
 
@@ -136,3 +137,50 @@ test(
     await assert.rejects(signInWithEmailAndPassword(a.auth, email, reset));
   },
 );
+
+test('copied verification links only confirm the signed-in emulator account', async (t) => {
+  const projectId = 'demo-pinhunter',
+    host = 'http://127.0.0.1:9099';
+  const run = Date.now();
+  const clients = await Promise.all(
+    ['parent', 'other'].map(async (label) => {
+      const app = initializeApp(
+        { projectId, apiKey: 'emulator-only', appId: projectId },
+        'email-' + label + run,
+      );
+      t.after(() => deleteApp(app));
+      const auth = initializeAuth(app, { persistence: inMemoryPersistence });
+      connectAuthEmulator(auth, host, { disableWarnings: true });
+      const { user } = await createUserWithEmailAndPassword(
+        auth,
+        'verify-' + label + run + '@example.test',
+        'disposable-' + run,
+      );
+      await sendEmailVerification(user);
+      return { auth, user };
+    }),
+  );
+  const { oobCodes } = await (
+    await fetch(host + '/emulator/v1/projects/' + projectId + '/oobCodes')
+  ).json();
+  const [one, two] = clients;
+  const first = oobCodes.find(
+    (m) => m.email === one.user.email && m.requestType === 'VERIFY_EMAIL',
+  ).oobLink;
+  const second = oobCodes.find(
+    (m) => m.email === two.user.email && m.requestType === 'VERIFY_EMAIL',
+  ).oobLink;
+  await assert.rejects(verifyEmailLink(one.auth, second), { code: 'verification/mismatch' });
+  await assert.rejects(verifyEmailLink(one.auth, first.replace('verifyEmail', 'resetPassword')), {
+    code: 'verification/mismatch',
+  });
+  await two.user.reload();
+  assert.equal(two.user.emailVerified, false);
+  await verifyEmailLink(one.auth, first);
+  await one.user.reload();
+  assert.equal(one.user.emailVerified, true);
+  await assert.rejects(verifyEmailLink(one.auth, first), { code: 'auth/invalid-action-code' });
+  await verifyEmailLink(two.auth, second);
+  await two.user.reload();
+  assert.equal(two.user.emailVerified, true);
+});

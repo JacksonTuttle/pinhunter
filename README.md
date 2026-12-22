@@ -22,6 +22,8 @@ See [Resume on Home](docs/previews/quality/home-resume.png), [a single scorecard
 
 New installations open **Welcome**. Continue as a guest, set up a name and optional handicap or review the starter bag. Returning golfers keep their existing save. See [private accounts](docs/ACCOUNTS.md) for local testing of optional sign-in, verification, password recovery, account deletion and private sync. Guest builds stay local. The separate [email beta](docs/ACCOUNTS.md#private-email-beta) uses a dedicated Firebase project. See the [release checklist](docs/RELEASE.md) for account testing, store materials and distribution status.
 
+In the email beta, open the verification link from **PinHunter** and return to the app. It checks automatically. If the message landed in Junk, check that you requested it before moving it to your inbox. **Profile → Verify email** also lets you check manually, use a copied verification link or request another email.
+
 In **Round history**, open a scorecard to **Exclude from stats**, include it again or confirm deletion. Exclusion keeps the card readable and removes it from personal results and handicap calculations. If saving fails, keep the app open, free space and use **Retry save**. A matching staged hole edit can survive interruption. Open **Profile → Help and privacy** for instructions and support.
 
 In **Play**, turn on **Tournament mode** before starting to lock the round to horizontal 2D yardages, GPS tracking and scoring. Scout, caddie advice and adjusted distances stay off until the round ends. Check local rules before using a distance measuring device. For casual play, **Battery saver** starts the map in 2D without changing GPS accuracy. You can still switch to 3D.

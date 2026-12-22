@@ -1,0 +1,11 @@
+Verify your PinHunter email
+
+Confirm your email to back up your rounds, clubs and preferences with PinHunter.
+
+{{verificationUrl}}
+
+Return to PinHunter after verifying. Your game will sync automatically.
+
+If the link won’t open, copy the full link above. In PinHunter, choose Use a copied link.
+
+Only use this link if you created a PinHunter account. Keep it private. If you didn’t sign up, ignore this email.
