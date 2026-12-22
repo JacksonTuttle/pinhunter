@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { GpsTracker } from './GpsTracker';
 import { courseIndex, type InProgress } from './golf';
 import { useGame } from '@/services/GameProvider';
-import { golfer } from '@/data/mock';
+
 import { closestCarry } from './bag';
 import { Explorer } from '../terrain/Explorer';
 import { Pressable, View, StyleSheet } from 'react-native';
@@ -20,7 +20,7 @@ import { OverheadPhoto } from '../terrain/OverheadPhoto';
 import { overhead } from '../terrain/overhead';
 import { initialMark, mapYards, onMap } from '../terrain/measure';
 import { MeasureButton, MeasureBar, RulerOverlay } from '../terrain/Ruler';
-import { imageryCredit, type MappedHole, type Ground } from '../terrain/land';
+import { interpolate, imageryCredit, type MappedHole, type Ground } from '../terrain/land';
 import { usePlayingDistance, PlaysLikeRow, AdjustmentSummary } from './PlayingConditions';
 import { useGreenDistance, type GpsState } from './useGreenDistance';
 import { GreenNumbers, GreenSummary } from './GreenNumbers';
@@ -46,6 +46,7 @@ export function GreenInfo({
   close: () => void;
   start: () => void;
 }) {
+  const { data } = useGame();
   return (
     <Sheet
       title="Green distances"
@@ -65,8 +66,10 @@ export function GreenInfo({
       </Txt>
       <Txt color={c.secondary}>
         Tap a layup spot or drag the target to see the distance there and the shot left to your flag
-        or green center. Switch between 3D and 2D without ending your shot. In 3D, Ball and Player
-        follow your walk. Drag the camera to look around.
+        or green center.{' '}
+        {data.active?.tournament
+          ? 'Tournament mode shows horizontal distances only.'
+          : 'Switch between 3D and 2D without ending your shot. In 3D, Ball and Player follow your walk. Drag the camera to look around.'}
       </Txt>
       <Txt color={c.secondary}>
         Your position stays on this screen. GPS pauses when you leave it. No location history is
@@ -101,6 +104,9 @@ function GreenMap({
   height: number;
   top: number;
 }) {
+  const {
+    data: { active },
+  } = useGame();
   const live = reading.status === 'ready' ? reading : undefined;
   const [dragFrame, freeze] = useState<ReturnType<typeof overhead> | null>(null);
   const frame =
@@ -256,7 +262,15 @@ function GreenMap({
       <View style={s.credits} pointerEvents="box-none">
         {live && !mark && (
           <View style={{ alignSelf: 'flex-end', marginBottom: 9 }}>
-            <MeasureButton open={() => move(initialMark(hole, live.position))} />
+            <MeasureButton
+              open={() =>
+                move(
+                  active?.tournament
+                    ? interpolate(live.position, hole.pin, 0.5)
+                    : initialMark(hole, live.position),
+                )
+              }
+            />
           </View>
         )}
         <Txt
@@ -317,7 +331,7 @@ export function GreenView({
     live?.flag ?? live?.center ?? 0,
   );
   const { data } = useGame();
-  const bag = data.bag ?? golfer.clubs;
+  const bag = round.tournament ? [] : (data.bag ?? []);
   const leg = mark && live ? Math.round(mapYards(live.position, mark, hole)) : 0;
   const targetEstimate = usePlayingDistance(hole.land, live?.position, mark ?? undefined, leg);
   const approachClub = live?.edges.onGreen
@@ -371,9 +385,17 @@ export function GreenView({
               reading={reading}
             />
           )}
-          <Tap accessibilityLabel="Switch to 3D" onPress={switchView} style={s.mode}>
-            <Txt variant="strong">3D</Txt>
-          </Tap>
+          {round.tournament ? (
+            <View style={[s.mode, { paddingHorizontal: 10, minHeight: 32 }]}>
+              <Txt variant="caption" color={c.gold}>
+                Tournament
+              </Txt>
+            </View>
+          ) : (
+            <Tap accessibilityLabel="Switch to 3D" onPress={switchView} style={s.mode}>
+              <Txt variant="strong">3D</Txt>
+            </Tap>
+          )}
         </View>
       )}
       {live && mark && (

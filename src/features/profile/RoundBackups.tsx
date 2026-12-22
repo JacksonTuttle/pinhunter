@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Share, TextInput, View } from 'react-native';
-import { roundCopies, useGame } from '@/services/GameProvider';
+import { useGame } from '@/services/GameProvider';
 import { exportBackup, parseBackup, restoreMissing, type Backup } from '@/services/roundBackup';
 import { Button, Screen, Txt, styles, feedback } from '@/ui/components';
 import { colors as c, space, radius } from '@/ui/theme';
@@ -15,7 +15,7 @@ function summary(copy: Backup) {
 }
 
 export default function RoundBackups() {
-  const { data, commit, saveError } = useGame();
+  const { data, commit, saveError, roundCopies } = useGame();
   const [copy, setCopy] = useState<Awaited<ReturnType<typeof roundCopies.read>>>();
   const [review, setReview] = useState<Backup | null>(null);
   const [mode, change] = useState<'replace' | 'import' | 'export' | null>(null);
@@ -42,7 +42,7 @@ export default function RoundBackups() {
     return () => {
       current = false;
     };
-  }, []);
+  }, [roundCopies]);
   function reset() {
     setReview(null);
     type('');

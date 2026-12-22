@@ -123,3 +123,9 @@ Keep a single foreground watch, measured target and shot start in the round whil
 ## December 21, 2026 · Multi-nine venues
 
 Keep one searchable property and a shared offline map for multiple named nines. Save both chosen nines with the edition and tee at Stone Creek, Indian Creek and Tiburon. Keep older rounds in their original order. A golfer can play one nine twice with separate scoring. Only distinct nines qualify as a pair for the local handicap estimate. Match the tee, yardage and rating set before using a combination for a handicap estimate. Treat Eagle Run’s two short courses as independent rounds. See [course evidence and rating limits](COURSE_DATA.md#omaha-first-release-courses).
+
+## December 21, 2026 · Guest-first release and private account testing
+
+Preserve the original guest repository and require an explicit copy to a verified account. Keep active play local. Start with a bounded private archive and transactional three-way merges under [emulator testing](ACCOUNTS.md). Production activation, deletion guarantees across devices and cloud scaling require separate work and authorization.
+
+Use Expo Apple Authentication for the native consent sheet, Expo Crypto for a fresh nonce and Expo SecureStore for native session persistence. Keep live provisioning conditional. Lock tournament mode to the saved round and keep battery saver a reversible preference. Preserve the golfer’s casual adjustment settings. Derive summaries only after a durable finish.

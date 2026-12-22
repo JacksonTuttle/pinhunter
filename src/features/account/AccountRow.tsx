@@ -1,0 +1,24 @@
+import { router } from 'expo-router';
+import { View } from 'react-native';
+import { accountsEnabled } from '@/services/accounts';
+import { Tap, Txt, styles } from '@/ui/components';
+import { colors as c } from '@/ui/theme';
+import { ChevronRight } from '@/ui/icons';
+import { useAccount } from './AccountProvider';
+import { useSync } from './SyncProvider';
+export function AccountRow() {
+  const { member } = useAccount();
+  const { label } = useSync();
+  if (!accountsEnabled) return null;
+  return (
+    <Tap style={styles.between} onPress={() => router.push('/account')}>
+      <View style={{ flex: 1 }}>
+        <Txt variant="strong">{member ? 'My account' : 'Sign in or create account'}</Txt>
+        <Txt variant="caption" color={c.secondary}>
+          {member ? label : 'Guest · Saved on this device'}
+        </Txt>
+      </View>
+      <ChevronRight size={18} color={c.gold} />
+    </Tap>
+  );
+}

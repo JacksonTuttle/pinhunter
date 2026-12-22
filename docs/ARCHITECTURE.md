@@ -127,9 +127,15 @@ The vertex attributes distinguish ground, water, walls, roofs, crowns, trunks, b
 ## Extension points
 
 - Use a versioned course record before adding alternate tees or courses. Store a stable course and tee snapshot with results so historical scores keep their original par.
-- Introduce a durable per-round repository and sync queue before enabling cloud writes. Keep Firebase Auth, Firestore and Cloud Functions within adapters. Identify conflicts using revisions and idempotent operations.
+- Introduce a durable per-round repository and sync queue before enabling production cloud writes. Keep Firebase Auth, Firestore and Cloud Functions within adapters. Identify conflicts using revisions and idempotent operations.
 - Separate location sampling, map rendering and shot calculations. Require explicit consent and distinguish estimated GPS summaries from map shots. Do not persist position timestamps. Preserve scorekeeping when maps or GPS are unavailable.
 - Only a backend may call OpenAI. A future recommendation service should accept validated shot and context data, return typed results and abstain when evidence is insufficient.
 - Introduce a native iOS development build before integrating Google Maps 3D. Keep Expo Go usable during investigation. See [compatibility decisions](DECISIONS.md).
 
 Metro serves development JavaScript over the LAN. Once the app loads, scoring needs no remote data. Cold launches without Metro, background execution and guaranteed offline durability require separate release testing.
+
+## Private game sessions
+
+[AccountProvider](../src/features/account/AccountProvider.tsx) selects the storage owner before mounting GameProvider. Guest builds skip Firebase initialization. The [account adapter](../src/services/firebaseAccounts.ts) is loaded only in configured builds. A change of owner remounts the game, backups, Friends session and navigator together. The original guest keys remain the default. [SyncProvider](../src/features/account/SyncProvider.tsx) observes successful device saves, pauses for active rounds and editors, and uses the same ordered commit path for accepted changes. Transactions run through [privateGames](../src/services/privateGames.ts). The [merge model](../src/services/accountData.ts) contains no UI or SDK code.
+
+The active round owns tournament mode. The GPS screen uses the overhead view, the measurement bar shows distances only, conditions receive no area and the Scout route checks the active round. Battery saver initializes the casual view. The GL surface skips background and unfocused draws and the camera limits automated flyover updates. The [summary](../src/features/play/recap.ts) is derived from saved scores each time it opens.

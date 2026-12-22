@@ -2,17 +2,16 @@ import { router } from 'expo-router';
 import { useDraft, KeyboardDone } from '@/ui/useDraft';
 import { useRef, useState } from 'react';
 import { Keyboard, StyleSheet, TextInput, View } from 'react-native';
-import { golfer } from '@/data/mock';
+
 import { useGame } from '@/services/GameProvider';
 import { Button, Screen, Tap, Txt, styles } from '@/ui/components';
 import { ChevronDown, Plus, RotateCcw } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { colors as c, radius, space, type } from '@/ui/theme';
-import { availableClubs, maxClubs, validBag, type Club } from './bag';
+import { starterBag, availableClubs, maxClubs, validBag, type Club } from './bag';
 
 function draft(saved?: Club[]) {
-  // Only borrow the club names. The demo golfer's distances aren't personal estimates.
-  return (saved ?? golfer.clubs).map(({ name, yards }, id) => ({
+  return (saved ?? starterBag).map(({ name, yards }, id) => ({
     name,
     yards: saved && yards !== null ? String(yards) : '',
     id,
@@ -54,7 +53,7 @@ export default function BagEditor() {
       <KeyboardDone id="bag-done" />
       <Txt color={c.secondary}>
         {reset
-          ? 'Save to restore the demo bag. Editing a club starts your own set.'
+          ? 'Save to restore the original 14 clubs and clear your carry distances.'
           : 'Tap a club to swap it. Add carry distances for suggestions or leave them blank to aim manually.'}
       </Txt>
       <View>
@@ -130,7 +129,7 @@ export default function BagEditor() {
         )}
         <Tap
           style={styles.row}
-          accessibilityLabel="Restore demo bag"
+          accessibilityLabel="Restore starter bag"
           onPress={() => {
             setReset(true);
             setRows(draft());
@@ -138,7 +137,7 @@ export default function BagEditor() {
         >
           <RotateCcw size={16} color={c.secondary} />
           <Txt variant="caption" color={c.secondary}>
-            Reset to demo bag
+            Reset to starter bag
           </Txt>
         </Tap>
       </View>

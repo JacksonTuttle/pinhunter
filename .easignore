@@ -1,6 +1,7 @@
 # This replaces .gitignore for Expo Build. Upload only the managed app and its inputs.
 /*
 !/app.json
+!/app.config.ts
 !/eas.json
 !/package.json
 !/package-lock.json

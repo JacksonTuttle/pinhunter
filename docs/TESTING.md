@@ -324,3 +324,15 @@ On Windows the initial implementation was checked with Node 24, the automated su
 4. Check The Links and The Meadows separately. Both use 1–9. Check par 32 and par 27, the Links yardage note and that neither is included in handicap estimates. Try old Eagle Run and Indian Creek preview links.
 5. Check the Great White Silver total of 3,132 yd and the printed total notice. Confirm Gray Hawk 9 is par 4. For men on Tiburon Green tees, only Hammerhead / Mako qualifies for the local handicap estimate. Verify that pairing works in either play order.
 6. On device, compare GPS with measured distances and check turn alignment and visibility in bright sun. Test physical recovery and airplane mode separately from browser reloads.
+
+## Release paths and accounts
+
+1. On clean storage check Welcome, optional profile and bag setup and guest entry. Reopen a saved installation and confirm no interruption to recovery. In a release export open demo statistics, sample event, notifications, Friends and rehearsal links directly. Confirm no sample content or authentication prompts appear in guest play. In development recheck isolated test rounds.
+2. Run [account verification](ACCOUNTS.md) with disposable credentials. Check failed login, recovery, resend, persistence, denied cross-account reads, guest import, conflicts, deletion and sign-out. Verify signed Apple sign-in and revocation separately before activation. Keep action links and device identifiers private.
+3. Turn on tournament mode. Check that no Scout, forecast, suggestions, wind, contour view or 3D control is accessible during the round, including after reopening it or following a Scout link. Confirm GPS, Measure, manual club selection, Score and Stop GPS still work. Confirm casual settings return afterward.
+4. Check battery saver persists on relaunch, opens in 2D and permits 3D. On a real phone compare repeated flyovers, backgrounding, interruptions and full-round battery use. Verify both views keep an unfinished GPS shot and require fresh readings on return.
+5. Save personal nine- and eighteen-hole rounds, including a back nine and repeated routing. Check relative comparison, score buckets, corrections, par-three and skipped-shot exclusions, recorded statistics, sharing preview and cancel. Test cards must not produce a personal recap.
+
+Browser previews show [Welcome with local accounts enabled](previews/quality/release-welcome.png), [a simulated tournament measurement](previews/quality/release-tournament.png) and [a synthetic personal recap](previews/quality/release-summary.png). The tournament measurement used a simulated browser position. A restored tournament back nine reached Finish & save, the summary and the editable card in a release web export.
+
+The December 21 browser checks used reduced motion and simulated positions at 375 × 667 and 430 × 932. They covered guest entry, release route guards, local email account flows, tournament measurement, GPS shot tracking, mode switching and recap preview. Verify VoiceOver, large text, actual location, Keychain, native sharing, thermal load and energy use separately on iPhone.

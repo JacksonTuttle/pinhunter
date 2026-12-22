@@ -3,7 +3,7 @@ import { AppState, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { courseWeather, type CourseBounds, type CourseForecast } from '@/services/courseWeather';
 import { ClubInsight } from './ClubInsight';
-import { golfer } from '@/data/mock';
+
 import { useGame } from '@/services/GameProvider';
 import { Button, Options, Tap, Txt, styles } from '@/ui/components';
 import { ChevronRight } from '@/ui/icons';
@@ -45,7 +45,7 @@ export function ConditionsProvider({
 }) {
   const focused = useIsFocused();
   const { data } = useGame();
-  const mode = data.adjustmentMode ?? defaultAdjustment;
+  const mode = data.active?.tournament ? 'Off' : (data.adjustmentMode ?? defaultAdjustment);
   const [attempt, refresh] = useState(0);
   const [forecast, setForecast] = useState<CourseForecast | 'failed'>();
   useEffect(() => {
@@ -95,7 +95,7 @@ export function ConditionsProvider({
   return (
     <ConditionsContext.Provider
       value={
-        area
+        area && !data.active?.tournament
           ? {
               mode,
               weather: mode === 'Slope + wind' && forecast !== 'failed' ? forecast : undefined,
@@ -229,9 +229,9 @@ export function ConditionsSheet({
 }) {
   const settings = useContext(ConditionsContext);
   const { data, update } = useGame();
-  const mode = data.adjustmentMode ?? defaultAdjustment;
+  const mode = data.active?.tournament ? 'Off' : (data.adjustmentMode ?? defaultAdjustment);
   const weather = settings?.weather;
-  const club = estimate && closestCarry(data.bag ?? golfer.clubs, estimate.adjusted);
+  const club = estimate && closestCarry(data.bag ?? [], estimate.adjusted);
   const fromMap = !!settings && estimate === undefined;
   return (
     <Sheet
@@ -240,7 +240,7 @@ export function ConditionsSheet({
       footer={<Button label="Done" onPress={close} />}
     >
       <Txt variant="caption" color={c.lightGold}>
-        For practice and casual play. Choose Off when playing under the Rules of Golf.
+        For casual play. Tournament mode turns off adjustments and club suggestions.
       </Txt>
       <Options
         options={adjustmentModes}
@@ -258,7 +258,7 @@ export function ConditionsSheet({
             </Txt>
             {club && (
               <Txt variant="strong">
-                Closest {data.bag ? 'carry' : 'demo carry'} · {club.name} · {club.yards} yd
+                Closest carry · {club.name} · {club.yards} yd
               </Txt>
             )}
           </View>

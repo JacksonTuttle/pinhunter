@@ -1,7 +1,9 @@
+import { useIsFocused } from 'expo-router';
 import type { Traces } from '../play/flightPath';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
+  AppState,
   Linking,
   ScrollView,
   StyleSheet,
@@ -275,6 +277,18 @@ function MapView({
     stopAnimation();
   }, [reduce, stopAnimation]);
 
+  const focused = useIsFocused();
+  useEffect(() => {
+    if (!focused) return;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') stopAnimation();
+    });
+    return () => {
+      sub.remove();
+      stopAnimation();
+    };
+  }, [focused, stopAnimation]);
+
   function animate(duration: number, sample: (t: number) => Camera, finish?: () => void) {
     stopAnimation();
     if (reduce) {
@@ -284,7 +298,14 @@ function MapView({
     }
     if (!finish) destination.current = sample(1);
     let start: number | undefined;
+    let last = -Infinity;
     function step(time: number) {
+      // Cap automated flyovers on high refresh rate phones. Leave gestures at native speed.
+      if (finish && time - last < 1000 / 30 - 1) {
+        raf.current = requestAnimationFrame(step);
+        return;
+      }
+      last = time;
       start ??= time;
       const t = Math.min(1, (time - start) / duration);
       setCam(sample(0.5 - 0.5 * Math.cos(Math.PI * t)));

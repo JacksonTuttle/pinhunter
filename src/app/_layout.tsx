@@ -7,6 +7,8 @@ import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Loading } from '@/ui/components';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { SyncProvider } from '@/features/account/SyncProvider';
+import { AccountProvider } from '@/features/account/AccountProvider';
 import { GameProvider } from '@/services/GameProvider';
 import { FriendsProvider } from '@/features/friends/FriendsProvider';
 import { colors } from '@/ui/theme';
@@ -25,21 +27,26 @@ export default function RootLayout() {
   });
   if (!ready && !error) return <Loading />;
   return (
-    <GameProvider>
-      <FriendsProvider>
-        <StatusBar style="light" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            animation: reduceMotion ? 'none' : 'default',
-            contentStyle: { backgroundColor: colors.navy },
-          }}
-        >
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="scout" options={{ gestureEnabled: false }} />
-          <Stack.Screen name="active-round" options={{ gestureEnabled: false }} />
-        </Stack>
-      </FriendsProvider>
-    </GameProvider>
+    <AccountProvider>
+      <GameProvider>
+        <SyncProvider>
+          <FriendsProvider>
+            <StatusBar style="light" />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                animation: reduceMotion ? 'none' : 'default',
+                contentStyle: { backgroundColor: colors.navy },
+              }}
+            >
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="welcome" options={{ gestureEnabled: false }} />
+              <Stack.Screen name="scout" options={{ gestureEnabled: false }} />
+              <Stack.Screen name="active-round" options={{ gestureEnabled: false }} />
+            </Stack>
+          </FriendsProvider>
+        </SyncProvider>
+      </GameProvider>
+    </AccountProvider>
   );
 }

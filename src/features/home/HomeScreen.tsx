@@ -15,10 +15,14 @@ import { RoundFigures } from '../stats/RoundFigures';
 import { CourseHero, HomeBar } from './CourseHero';
 import { EventRow, useSchedule } from '../events/Schedule';
 import { isLocalEvent } from '../events/scheduleModel';
+import { useAccount } from '../account/AccountProvider';
+import { useSync } from '../account/SyncProvider';
 import { useFriends } from '../friends/FriendsProvider';
 
 export default function HomeScreen() {
   const { data } = useGame();
+  const { member } = useAccount();
+  const { status, label } = useSync();
   const { links } = useFriends();
   const playing = links.filter((link) => link.playing);
   const incoming = links.filter((link) => link.kind === 'incoming').length;
@@ -40,6 +44,16 @@ export default function HomeScreen() {
       >
         <CourseHero />
         <View style={[styles.content, { gap: space.lg, paddingTop: space.md }]}>
+          {member &&
+            !data.active &&
+            ['verify', 'conflict', 'offline', 'error', 'full'].includes(status) && (
+              <Tap style={styles.between} onPress={() => router.push('/account')}>
+                <Txt style={{ flex: 1 }} color={c.lightGold}>
+                  {label}
+                </Txt>
+                <ChevronRight size={18} color={c.gold} />
+              </Tap>
+            )}
           {(summary || handicap !== undefined) && (
             <View style={{ gap: space.sm }}>
               <Tap

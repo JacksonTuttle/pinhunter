@@ -24,6 +24,7 @@ import {
 } from './yardages';
 import { NinePicker, TeePicker, YardageGuide } from './YardageGuide';
 import { courseFor, courseIndex, relativeLabel, roundLabel, startRound } from './golf';
+import { RoundOptions } from './RoundOptions';
 import { PlaysLikePreference } from './PlayingConditions';
 import { cardSummary } from './scoring';
 import { useRoundLaunch } from './useRoundLaunch';
@@ -59,6 +60,7 @@ function RoundSetup({ home }: { home: Card }) {
     data: { active },
   } = useGame();
   const { launch, mode } = useRoundLaunch();
+  const [tournament, choose] = useState(!!active?.tournament);
   const [prompt, showPrompt] = useState(false);
   const [format, setFormat] = useState<'Front 9' | 'Back 9' | 'Full 18'>('Full 18');
   const [picker, showPicker] = useState(false);
@@ -105,12 +107,13 @@ function RoundSetup({ home }: { home: Card }) {
   function start(testMode: boolean) {
     showPrompt(false);
     const round = startRound(count, new Date().toISOString(), card, startHole);
-    if (__DEV__ && testMode) round.testMode = true;
+    if (tournament) round.tournament = true;
+    else if (__DEV__ && testMode) round.testMode = true;
     launch(round);
   }
   function play() {
     if (active) launch();
-    else if (__DEV__) showPrompt(true);
+    else if (__DEV__ && !tournament) showPrompt(true);
     else start(false);
   }
   return (
@@ -130,16 +133,18 @@ function RoundSetup({ home }: { home: Card }) {
               <Txt accessibilityRole="header" variant="heading">
                 {active ? 'Resume play' : 'Play'}
               </Txt>
-              <Tap
-                accessibilityLabel="Browse courses"
-                style={styles.row}
-                onPress={() => showPicker(true)}
-              >
-                <MapPin color={c.lightGold} size={17} />
-                <Txt variant="strong" color={c.lightGold}>
-                  Courses
-                </Txt>
-              </Tap>
+              {!active?.tournament && (
+                <Tap
+                  accessibilityLabel="Browse courses"
+                  style={styles.row}
+                  onPress={() => showPicker(true)}
+                >
+                  <MapPin color={c.lightGold} size={17} />
+                  <Txt variant="strong" color={c.lightGold}>
+                    Courses
+                  </Txt>
+                </Tap>
+              )}
             </View>
             <View style={{ height: compact ? 12 : Math.min(112, height * 0.11) }} />
             <Txt variant="hero" style={{ fontSize: width < 360 ? 32 : 40 }}>
@@ -214,21 +219,26 @@ function RoundSetup({ home }: { home: Card }) {
               Original demo layout
             </Txt>
           ) : (
-            <View style={{ gap: space.xs }}>
-              <Tap
-                style={styles.between}
-                onPress={() => scout(card)}
-                accessibilityHint="Preview the course without changing your round"
-              >
-                <View style={[styles.row, { flex: 1 }]}>
-                  <Globe size={18} color={c.gold} />
-                  <Txt variant="strong" style={{ flexShrink: 1 }}>
-                    Scout
-                  </Txt>
-                </View>
-                <ChevronRight size={16} color={c.gold} />
-              </Tap>
-              <PlaysLikePreference />
+            <View style={{ gap: space.md }}>
+              <RoundOptions tournament={tournament} choose={choose} />
+              {!tournament && (
+                <>
+                  <Tap
+                    style={styles.between}
+                    onPress={() => scout(card)}
+                    accessibilityHint="Preview the course without changing your round"
+                  >
+                    <View style={[styles.row, { flex: 1 }]}>
+                      <Globe size={18} color={c.gold} />
+                      <Txt variant="strong" style={{ flexShrink: 1 }}>
+                        Scout
+                      </Txt>
+                    </View>
+                    <ChevronRight size={16} color={c.gold} />
+                  </Tap>
+                  <PlaysLikePreference />
+                </>
+              )}
             </View>
           )}
           <Txt variant="caption" color={c.secondary}>
@@ -246,7 +256,7 @@ function RoundSetup({ home }: { home: Card }) {
           },
         ]}
       >
-        {(mode === 'gps' || (!__DEV__ && !active)) && (
+        {(mode === 'gps' || tournament || (!__DEV__ && !active)) && (
           <Txt variant="caption" color={c.secondary}>
             Uses your location during play for distances and shot tracking.
           </Txt>

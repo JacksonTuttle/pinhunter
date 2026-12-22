@@ -7,6 +7,8 @@ import { View } from 'react-native';
 import { handicapLabel } from '@/features/profile/profile';
 import { HandicapRow } from '@/features/stats/HandicapRow';
 import { ClubDistances } from '@/features/stats/ClubRow';
+import { AccountRow } from '@/features/account/AccountRow';
+import { useAccount } from '@/features/account/AccountProvider';
 import { canTestAccounts, useFriends } from '@/features/friends/FriendsProvider';
 import { Button, Section, Screen, Txt, styles, Tap } from '@/ui/components';
 import { colors as c } from '@/ui/theme';
@@ -14,6 +16,7 @@ import { colors as c } from '@/ui/theme';
 export default function Profile() {
   const { data } = useGame();
   const { profile } = data;
+  const { member } = useAccount();
   const { account } = useFriends();
   const signIn = canTestAccounts() && !account;
   return (
@@ -21,9 +24,10 @@ export default function Profile() {
       back
       title={profile?.name ?? 'My profile'}
       compactTitle="My profile"
-      subtitle="Saved on this device"
+      subtitle={member ? 'My game' : 'Saved on this device'}
       demo={false}
     >
+      <AccountRow />
       {profile ? (
         <View style={styles.group}>
           <Section
@@ -79,19 +83,21 @@ export default function Profile() {
       )}
       <HandicapRow />
       <View style={styles.line} />
-      <Tap style={styles.between} onPress={() => router.push('/friends')}>
-        <View style={{ flex: 1 }}>
-          <Txt variant="strong">{signIn ? 'Friends · Sign in' : 'Friends'}</Txt>
-          <Txt variant="caption" color={c.secondary}>
-            {account
-              ? 'Signed in for testing'
-              : signIn
-                ? 'Email and password · Test accounts only'
-                : 'Account sign-in is in testing'}
-          </Txt>
-        </View>
-        <ChevronRight size={18} color={c.lightGold} />
-      </Tap>
+      {__DEV__ && (
+        <Tap style={styles.between} onPress={() => router.push('/friends')}>
+          <View style={{ flex: 1 }}>
+            <Txt variant="strong">{signIn ? 'Friends · Sign in' : 'Friends'}</Txt>
+            <Txt variant="caption" color={c.secondary}>
+              {account
+                ? 'Signed in for testing'
+                : signIn
+                  ? 'Email and password · Test accounts only'
+                  : 'Account sign-in is in testing'}
+            </Txt>
+          </View>
+          <ChevronRight size={18} color={c.lightGold} />
+        </Tap>
+      )}
       <GolferStyle />
       <View style={styles.line} />
       <View style={styles.group}>
@@ -103,23 +109,27 @@ export default function Profile() {
         </Txt>
         {data.bag && <ClubDistances clubs={data.bag} />}
       </View>
-      <View style={styles.line} />
-      <Tap
-        accessibilityLabel="Event notifications"
-        style={styles.row}
-        onPress={() => router.push('/notifications')}
-      >
-        <Bell size={20} color={c.gold} />
-        <Txt variant="strong" style={{ flex: 1 }}>
-          Demo notifications
-        </Txt>
-        {!data.seenEvents && (
-          <Txt variant="caption" color={c.gold}>
-            New
-          </Txt>
-        )}
-        <ChevronRight size={18} color={c.secondary} />
-      </Tap>
+      {__DEV__ && (
+        <>
+          <View style={styles.line} />
+          <Tap
+            accessibilityLabel="Event notifications"
+            style={styles.row}
+            onPress={() => router.push('/notifications')}
+          >
+            <Bell size={20} color={c.gold} />
+            <Txt variant="strong" style={{ flex: 1 }}>
+              Demo notifications
+            </Txt>
+            {!data.seenEvents && (
+              <Txt variant="caption" color={c.gold}>
+                New
+              </Txt>
+            )}
+            <ChevronRight size={18} color={c.secondary} />
+          </Tap>
+        </>
+      )}
     </Screen>
   );
 }

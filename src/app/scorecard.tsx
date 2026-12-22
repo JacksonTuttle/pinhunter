@@ -1,3 +1,5 @@
+import { RoundRecap } from '@/features/play/RoundRecap';
+import { eligibleRecap } from '@/features/play/recap';
 import { useState } from 'react';
 import { Correction } from '@/features/play/ScoreEntry';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -16,22 +18,26 @@ import { useGame } from '@/services/GameProvider';
 import { Button, Screen, Txt } from '@/ui/components';
 
 export default function RoundDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, summary } = useLocalSearchParams<{ id: string; summary?: string }>();
+  const [review, setReview] = useState(summary === '1');
   const { data, update } = useGame();
   const [editing, setEditing] = useState<number | null>(null);
-  const round = findScorecard(data.rounds, id);
+  const saved = findScorecard(data.rounds, id);
+  const round = saved && (__DEV__ || !isDemo(saved)) ? saved : undefined;
+  const showRecap = round && eligibleRecap(round);
   const local = round && !isDemo(round);
   const close = () => setEditing(null);
   return (
     <Screen
       title={round ? courseFor(round.card).name : 'Scorecard unavailable'}
-      subtitle={round ? 'Scorecard' : undefined}
+      subtitle={round ? (review && showRecap ? 'Round summary' : 'Scorecard') : undefined}
       back
       demo={!!round && !local}
     >
       {round ? (
         <>
           <Txt variant="strong">
+            {round.tournament ? 'Tournament · ' : ''}
             {dateLabel(round.date)} · {roundLabel(round)} ·{' '}
             {!local
               ? 'Demo round'
@@ -39,7 +45,16 @@ export default function RoundDetail() {
                 ? (data.profile?.name ?? 'Your round')
                 : cardSource(round)}
           </Txt>
-          <Scorecard round={round} onEdit={local ? setEditing : undefined} />
+          {review && showRecap ? (
+            <RoundRecap round={round} card={() => setReview(false)} />
+          ) : (
+            <>
+              {showRecap && (
+                <Button label="Round summary" secondary onPress={() => setReview(true)} />
+              )}
+              <Scorecard round={round} onEdit={local ? setEditing : undefined} />
+            </>
+          )}
           {local && editing !== null && (
             <Correction
               selected={round.card}

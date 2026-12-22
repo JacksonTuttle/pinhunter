@@ -2,6 +2,8 @@
 
 Play, scoring and saved rounds work without a login. When configured for local testing, **Events → Friends** or **Profile → Friends** offers email and password sign-in or test account creation. The display name is local profile information. No login is required to save it. An Expo login only connects the Expo tools. The local golfer, bag, history and active round belong to this installation and remain visible on it after social sign-out. Never use a shared device to test with real golf records.
 
+The [optional private golf account](ACCOUNTS.md) uses a separate session and private storage. A Friends sign-in alone never starts game sync. Use separate disposable identities in the emulator. Release builds hide both Friends entry points and the sample events.
+
 ## Try two golfers on one computer
 
 1. Use Node 24 and Java 25 on the terminal path. Start `npm.cmd run friends:dev` from the project directory. This starts the [Auth](https://firebase.google.com/docs/emulator-suite/connect_auth) and [Firestore](https://firebase.google.com/docs/emulator-suite/connect_firestore) emulators for `demo-pinhunter`. The CLI may download emulator binaries on first use. No cloud project or Firebase login is needed.

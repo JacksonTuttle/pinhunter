@@ -1,3 +1,4 @@
+import { useAccount } from '@/features/account/AccountProvider';
 import { courseIndex } from '@/features/play/golf';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -18,10 +19,19 @@ import { colors, space } from '@/ui/theme';
 import { saveCompletedRound, type Progress } from './progress';
 import { localRepository } from './recovery';
 
-const repository = localRepository(AsyncStorage);
-export const roundCopies = { read: repository.savedCopy, save: repository.checkpoint };
+function openGame(prefix: string) {
+  const repository = localRepository({
+    getItem: (key) => AsyncStorage.getItem(prefix + key),
+    setItem: (key, value) => AsyncStorage.setItem(prefix + key, value),
+  });
+  return { ...repository, copies: { read: repository.savedCopy, save: repository.checkpoint } };
+}
+type Repository = ReturnType<typeof openGame>;
+export const guestGame = openGame('');
 const GameContext = createContext<{
   data: Progress;
+  saved: boolean;
+  roundCopies: Repository['copies'];
   update: Dispatch<SetStateAction<Progress>>;
   finishRound: (id: string) => Promise<boolean>;
   commit: (change: (data: Progress) => Progress) => Promise<boolean>;
@@ -31,6 +41,8 @@ const GameContext = createContext<{
 } | null>(null);
 
 export function GameProvider({ children }: { children: ReactNode }) {
+  const { member } = useAccount();
+  const [repository] = useState(() => (member ? openGame(member.prefix) : guestGame));
   const [data, setData] = useState<Progress | null>(null);
   const [failed, setFailed] = useState(false);
   const [backup, setBackup] = useState<Progress | null>(null);
@@ -54,7 +66,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return () => {
       current = false;
     };
-  }, [attempt]);
+  }, [attempt, repository]);
   if (!data) {
     if (!failed) return <Loading label="Opening saved rounds" />;
     return (
@@ -111,15 +123,28 @@ export function GameProvider({ children }: { children: ReactNode }) {
       </SafeAreaView>
     );
   }
-  return <Session initial={data}>{children}</Session>;
+  return (
+    <Session repository={repository} initial={data}>
+      {children}
+    </Session>
+  );
 }
 
-function Session({ initial, children }: { initial: Progress; children: ReactNode }) {
+function Session({
+  initial,
+  children,
+  repository,
+}: {
+  repository: Repository;
+  initial: Progress;
+  children: ReactNode;
+}) {
   const [data, update] = useState(initial);
   const [gpsRound, setGpsRound] = useState<string | null>(null);
   const [saveError, setSaveError] = useState(false);
   const [noticeInSheet, setNoticeInSheet] = useState(false);
   const persisted = useRef(initial);
+  const [savedData, record] = useState(initial);
   const finishing = useRef(false);
   useEffect(() => {
     if (data === persisted.current) return;
@@ -129,6 +154,7 @@ function Session({ initial, children }: { initial: Progress; children: ReactNode
       .then(() => {
         if (current) {
           persisted.current = data;
+          record(data);
           setSaveError(false);
         }
       })
@@ -138,7 +164,7 @@ function Session({ initial, children }: { initial: Progress; children: ReactNode
     return () => {
       current = false;
     };
-  }, [data]);
+  }, [data, repository]);
 
   async function commit(change: (current: Progress) => Progress) {
     if (finishing.current) return false;
@@ -147,6 +173,7 @@ function Session({ initial, children }: { initial: Progress; children: ReactNode
       const next = change(data);
       await repository.write(next);
       persisted.current = next;
+      record(next);
       setSaveError(false);
       update((current) => (current === data ? next : change(current)));
       return true;
@@ -162,6 +189,7 @@ function Session({ initial, children }: { initial: Progress; children: ReactNode
     try {
       const next = await saveCompletedRound(repository, data, id);
       persisted.current = next;
+      record(next);
       setSaveError(false);
       update(next);
       return true;
@@ -184,7 +212,17 @@ function Session({ initial, children }: { initial: Progress; children: ReactNode
   );
   return (
     <GameContext.Provider
-      value={{ data, update, commit, finishRound, saveError, gpsRound, setGpsRound }}
+      value={{
+        data,
+        saved: savedData === data,
+        roundCopies: repository.copies,
+        update,
+        commit,
+        finishRound,
+        saveError,
+        gpsRound,
+        setGpsRound,
+      }}
     >
       <SheetNotice.Provider value={saveError ? { notice, setVisible: setNoticeInSheet } : null}>
         {children}

@@ -87,3 +87,9 @@ No course, date, round ID, hole scores, shot data, handicap or position is sent.
 ## Candidate cloud model
 
 No cloud resources are provisioned. Proposed document groups are `users/{uid}`, `users/{uid}/clubs`, `courses/{courseId}/tees`, `rounds/{roundId}/holes`, per-hole shots, `events/{eventId}/teams` and user practice sessions. Plan membership checks, owner-scoped writes, server-side validation, retention and deletion tests before sync. Keep aggregate leaderboards and analytics reproducible from authoritative records.
+
+## Private game archives
+
+The guest repository keeps its original keys. Signed-in saves, backups, checkpoints, damaged copies and the last successful sync baseline use the prefix `pinhunter:account:{project}:{uid}:`. Optional local booleans `welcomed` and `batterySaver` preserve existing saves. Active and finished cards optionally store `tournament: true` on a published card without practice, test mode or simulated shots. Portable backups retain this flag. Recaps are derived, never stored.
+
+[Account sync](ACCOUNTS.md) uses one `privateGames/{uid}` document with version 1, an increasing integer revision and a validated JSON snapshot. A verified owner can get the exact document and write a valid envelope. Listing is denied. A recent sign-in is required to delete. Native sign-in uses Firebase persistence backed by Keychain via Expo SecureStore. Large values are split across small entries and replaced by generation. Browser persistence uses the Firebase web adapter. Never put tokens, passwords or raw fixes in a progress snapshot.

@@ -27,7 +27,8 @@
           "motionUsagePermission": false,
           "locationFullAccuracyPermission": false
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true

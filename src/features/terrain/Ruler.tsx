@@ -5,7 +5,7 @@ import { hazards } from '../play/hazards';
 import { useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { golfer } from '@/data/mock';
+
 import { PlaysLikeRow, usePlayingDistance } from '../play/PlayingConditions';
 import { carryDifference, closestCarry } from '../play/bag';
 import { adjustmentDirection, rulerTap, type Point } from '../play/geometry';
@@ -219,10 +219,28 @@ export function MeasureBar({
       ? 'Target in water'
       : 'Target in sand'
     : undefined;
-  const bag = data.bag ?? golfer.clubs;
+  const bag = data.active?.tournament ? [] : (data.bag ?? []);
   const { toTarget, remaining, closest: straight } = measureShot(hole, from, mark, bag);
   const estimate = usePlayingDistance(hole.land, from, mark, toTarget);
   const closest = estimate ? closestCarry(bag, estimate.adjusted) : straight;
+  if (data.active?.tournament)
+    return (
+      <View style={[s.bar, styles.between, { paddingHorizontal: 12 }]}>
+        <View style={{ flex: 1 }}>
+          <Txt variant="caption">Target · yd</Txt>
+          <Txt variant="number">{toTarget}</Txt>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Txt variant="caption">Left to {hole.mappedCenter ? 'flag' : 'center'}</Txt>
+          <Txt color={c.lightGold} variant="number">
+            {remaining}
+          </Txt>
+        </View>
+        <Tap style={s.close} accessibilityLabel="Stop measuring" onPress={close}>
+          <X size={19} color={c.pearl} />
+        </Tap>
+      </View>
+    );
   const difference = closest ? carryDifference(closest.yards, estimate?.adjusted ?? toTarget) : '';
   const noMatch = toTarget ? 'No carries' : 'At target';
   const Chevron = details ? ChevronDown : ChevronUp;
@@ -239,9 +257,7 @@ export function MeasureBar({
           accessibilityValue={{
             text:
               `About ${toTarget} yards to target, ${remaining} left to ${hole.mappedCenter ? 'flag' : 'center'}. ` +
-              (closest
-                ? `Nearest ${data.bag ? 'saved' : 'demo'} carry, ${closest.name}, ${difference}`
-                : noMatch),
+              (closest ? `Nearest saved carry, ${closest.name}, ${difference}` : noMatch),
           }}
           onPress={() => setDetails(!details)}
         >
@@ -290,7 +306,7 @@ export function MeasureBar({
               style={{ fontSize: 11 }}
               color={c.secondary}
             >
-              {!closest ? noMatch : data.bag ? difference : 'Demo bag'}
+              {!closest ? noMatch : difference}
             </Txt>
           </View>
           <Chevron size={17} color={c.lightGold} />

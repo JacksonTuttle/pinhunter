@@ -10,13 +10,21 @@ This version runs locally with Expo SDK 58, React Native 0.88, Expo Router and s
 
 See [Resume on Home](docs/previews/quality/home-resume.png), [a single scorecard in Stats](docs/previews/quality/one-scorecard.png) and [Profile](docs/previews/quality/golfer-profile.png) with local test entries. The earlier Home and Stats previews above show the previous demo layout.
 
-1. Choose **Set up profile** to save a display name and optional handicap on this device. Play without signing in. Select course and tees in **Play**. After setup, **Edit profile → Round defaults** lets you save or clear a preference without changing any round. The [Friends test login](docs/FRIENDS.md) uses a separate email and password only with local emulators. There is no production login or cloud backup yet.
+1. Choose **Set up profile** to save a display name and optional handicap on this device. Play without signing in. Select course and tees in **Play**. After setup, **Edit profile → Round defaults** lets you save or clear a preference without changing any round. The [Friends test login](docs/FRIENDS.md) uses a separate email and password only with local emulators. Private account testing is separate.
 2. **Home** and **Stats** start with your completed rounds. They show the length you most recently saved, with nine and eighteen holes counted separately. One result shows score, strokes to par and putts. Stats shows trends across two or more dates. Open **History** from Stats to see the selected length and range. During play, Home counts only confirmed holes.
 
    In **Stats → Estimated handicap**, choose the men’s or women’s tee ratings once. After three eligible 18-hole scores, your estimate updates on Home, Stats and Profile. Tap it in Stats to see the scores used. A front and back nine from the same course and tees can count together. Test, demo, simulated and unrated rounds stay out. This [local estimate](docs/COURSE_DATA.md#handicap-inputs) is separate from your optional self-reported handicap. There’s no official Handicap Index or GHIN posting.
 
 3. Finish and save directly from review. **History → My rounds** includes your saved scorecards. Test mode scores and older cards labeled **Excluded from stats** remain editable without affecting your personal stats, handicap or shared results.
-4. **Stats → View demo stats** and **Round history → Demo** show the sample golfer and read-only example rounds separately. Simulated shot planning during play never changes your stroke count.
+4. In development builds, **Stats → View demo stats** and **Round history → Demo** show the sample golfer and read-only example rounds separately. Simulated shot planning during play never changes your stroke count.
+
+## First launch and round settings
+
+New installations open **Welcome**. Continue as a guest, set up a name and optional handicap or review the starter bag. Returning golfers keep their existing save. See [private accounts](docs/ACCOUNTS.md) for local testing of optional sign-in, verification, password recovery, account deletion and private sync. Live services are off by default.
+
+In **Play**, turn on **Tournament mode** before starting to lock the round to horizontal 2D yardages, GPS tracking and scoring. Scout, caddie advice and adjusted distances stay off until the round ends. Check local rules before using a distance measuring device. For casual play, **Battery saver** starts the map in 2D without changing GPS accuracy. You can still switch to 3D.
+
+Finish a personal round to see **Round summary**. Open it again from a saved scorecard. Review the result, best hole, recorded accuracy and longest qualifying GPS drive. **Share result** previews a short text result. No score is posted automatically.
 
 ## Friends and sign-in
 
@@ -46,7 +54,7 @@ npm.cmd start
 2. [Sign into the same Expo account](https://expo.dev/changelog/expo-go-57-login) in the CLI and Expo Go. If you signed in after starting Metro, restart it with Ctrl+C and `npm.cmd start`.
 3. Connect the PC and iPhone to the same trusted Wi-Fi network. Scan the terminal QR with the iPhone Camera, open Expo Go and allow local network access. Keep the terminal running.
 4. In **Play → Courses**, select a course marked **Play**. Tap **Scout**. In Scout and active play, a completed flyover shows the green and returns to the tee view. Pause anywhere to keep that view. Drag with one finger to pan. Slide two fingers up or down to tilt, twist to rotate or pinch to zoom. The same gestures work on the 3D course overview. Tap a landing spot on a numbered hole for both yardages. To reposition your golfer, tap the yardage strip and choose **Move golfer here**. Select a hole at the bottom or use **2D** for overhead photography. The info button opens five-yard adjustments, golfer customization and Google Earth. In **Course overview**, tap two points or choose **Start at map center** below the map and move either endpoint using compass directions.
-5. In **Play**, select **Front 9** (1–9), **Back 9** (10–18) or **Full 18**, choose your tee and tap **Start round**. Published rounds start in GPS. In Expo Go development, answer **Test mode?** once per new round. Choose **No, use GPS** on the course or **Yes, test mode** to open 3D and place demo shots without location. Test mode resumes with the saved round. Release builds skip the question and disable demo shots. In test mode or after **Stop GPS**, tap the ground to aim or **2D** for the overhead photo and draggable white ring. Tap **3D** to return. Tap the club to change it or **To target** to compare tees. Use **Score** to enter a hole. The back arrow leaves play with progress saved. Resume from Home or Play. Your golfer follows saved demo shots. Tap the hole number to switch holes or your running total to correct a score. Review and save once every hole has a score.
+5. In **Play**, select **Front 9** (1–9), **Back 9** (10–18) or **Full 18**, choose your tee and tap **Start round**. Published rounds start in GPS. For casual rounds in Expo Go development, answer **Test mode?** once per new round. Choose **No, use GPS** on the course or **Yes, test mode** to open 3D and place demo shots without location. Test mode resumes with the saved round. Release builds skip the question and disable demo shots. In test mode or after **Stop GPS**, tap the ground to aim or **2D** for the overhead photo and draggable white ring. Tap **3D** to return. Tap the club to change it or **To target** to compare tees. Use **Score** to enter a hole. The back arrow leaves play with progress saved. Resume from Home or Play. Your golfer follows saved demo shots. Tap the hole number to switch holes or your running total to correct a score. Review and save once every hole has a score.
 
 If the phone cannot connect, check LAN access for Expo Go and Node on your private network. Guest networks and VPNs can isolate devices. Check `npx.cmd expo whoami` for login problems. If a future iOS client drops SDK 58, follow [Expo’s SDK upgrade guide](https://docs.expo.dev/workflow/upgrading-expo-sdk-walkthrough/). Use `npm.cmd start -- --clear` when restarting with a clean Metro cache.
 
@@ -71,7 +79,7 @@ The picker’s **Near me** sorts playable courses by distance. During a search, 
 
 Open **Profile → Edit bag**, **Stats → Edit bag**, or your club during play → **Edit bag**. New bags start with 14 clubs, including a putter. Tap a club name to [choose an available replacement](docs/previews/club-picker.png), enter a custom name or remove it. **Add club** appears when you have room. Existing bags keep their saved clubs.
 
-Enter your estimated carries in yards or leave them blank for manual aim. A swap clears that slot’s carry. **Save bag** uses only the distances you entered. Earlier shots keep their original club names. **Reset to demo bag** takes effect when you save. If you leave with unsaved changes, choose whether to keep editing or discard them.
+Enter your estimated carries in yards or leave them blank for manual aim. A swap clears that slot’s carry. **Save bag** uses only the distances you entered. Earlier shots keep their original club names. **Reset to starter bag** takes effect when you save. If you leave with unsaved changes, choose whether to keep editing or discard them.
 
 ## Yardages and shot planning
 
@@ -103,7 +111,7 @@ Enter your estimated carries in yards or leave them blank for manual aim. A swap
 2. In Scout, tap a spot or drag the landing ring. Drag elsewhere to pan in 3D. Pinch, turn or tilt with two fingers, even when starting on the ring. The blue arc illustrates the planned shot. In GPS play, drag the crosshair. **Target** is the estimated distance to that point. **Left** measures the next straight-line distance to green center. With a custom flag, **To flag** measures to that spot. Toggle 2D and 3D in Scout to see the same point.
 3. Tap the distance bar for your nearest club carry and how far short or long it falls. Choose **75**, **100**, **125** or **150** to leave that many yards to your flag or green center along the mapped route when possible. Tap **×** to stop measuring.
 
-The ruler uses horizontal map distances. Scout uses a single approximate tee per hole, regardless of the selected scorecard color. Tap the distance bar and choose **Move golfer here** to try another starting position. Club comparisons use your saved estimates, or the labeled demo bag. Check hazards, wind, elevation and actual conditions before choosing a shot. Measuring never records a shot or changes the score.
+The ruler uses horizontal map distances. Scout uses a single approximate tee per hole, regardless of the selected scorecard color. Tap the distance bar and choose **Move golfer here** to try another starting position. Club comparisons use your saved estimates. Check hazards, wind, elevation and actual conditions before choosing a shot. Measuring never records a shot or changes the score.
 
 ## Check hazards and move the flag
 
@@ -189,7 +197,7 @@ The caddie is an early statistical model based on self-reported results. It has 
 | Events   | Create events, try local codes, save formats and RSVP. Test Friends and the opt-in leaderboard separately from labeled demo events.          |
 | Training | Follow a suggested drill, track completed steps and earn planned minutes toward a weekly goal. Video and swing analysis are future features. |
 
-The demo estimate is fixed at 8.0. The demo bag includes a 290-yard driver and 185-yard 7-iron. Planning uses these labeled estimates until you save a personal bag. Local progress remains on this installation. Events, codes and RSVPs do not contact anyone. If the primary save is unreadable, retry or restore a validated local backup when offered. Restoration archives damaged data first. Clearing app storage can erase both copies.
+The demo estimate is fixed at 8.0. The demo bag includes a 290-yard driver and 185-yard 7-iron. Only development test shots use these as a fallback. Personal play and Scout start without carry estimates. Guest progress stays on this installation. Events, codes and RSVPs do not contact anyone. If the primary save is unreadable, retry or restore a validated local backup when offered. Restoration archives damaged data first. Clearing app storage can erase both copies.
 
 If saving fails, keep PinHunter open and use **Retry save** in the current sheet. A failed final save keeps the review open until you retry or return to play. If 3D fails, choose **View in 2D**. Score remains available.
 

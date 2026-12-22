@@ -9,7 +9,14 @@ import { isLocalEvent, schedule, teams, type Competition } from './scheduleModel
 
 export function useSchedule() {
   const { data } = useGame();
-  return schedule(data.localEvents ?? []);
+  const result = schedule(data.localEvents ?? []);
+  if (__DEV__) return result;
+  return {
+    upcoming: result.upcoming.filter(isLocalEvent),
+    completed: result.completed.filter(isLocalEvent),
+    all: result.all.filter(isLocalEvent),
+    active: [],
+  };
 }
 
 export function TeamAvatar({ team }: { team: (typeof teams)[number] }) {

@@ -31,6 +31,14 @@ The primary user wants to log a round one-handed and understand progress afterwa
 
 Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. New rounds use the [published layout](COURSE_DATA.md). Preserve the original practice layout on unversioned rounds. Promotional illustrations, shot positions and sample rounds remain demos. The mock golfer has an estimated handicap of 8.0, a 290-yard driver and a 185-yard 7-iron. No handicap certification or live GPS accuracy is implied.
 
+## Release experience
+
+- New golfers can enter as guests. Keep setup optional and preserve existing installations. In release builds, hide sample statistics, example events, mock notices and social test tools, including deep links. Keep saved older cards readable and preserve their source labels. Start with fourteen real club choices and no fictional personal carries.
+- Follow [private account boundaries](ACCOUNTS.md). Separate account saves, guest data and Friends sessions. Require explicit guest import, verified owner-only sync and reauthentication for deletion. Never delay score entry or recovery on a remote write.
+- Choose tournament mode before starting. Persist it for the whole round, including recovery. Keep 2D horizontal measurement, manual logging and scoring available. Suppress scouting, terrain analysis, automated club advice and wind corrections. Local rules can restrict devices. Do not guarantee event eligibility.
+- Offer persistent battery saver as a 2D starting preference. Keep 3D as the casual default. Preserve GPS quality rules across views.
+- After a successful personal finish show the outcome, same-length comparison, scoring breakdown, optional accuracy and GPS highlights, current handicap estimate when configured, scorecard access and a preview before sharing. Leave missing results out.
+
 ## Personal profile and history
 
 - Play without signing in or completing setup. Ask only for a display name and optional self-reported handicap. Pick course and tees in Play. Allow optional defaults after setup. Keep local profiles separate from email and password sign-in for Friends tests. Keep previous rounds and active play intact. Offer Eagle Hills by default.

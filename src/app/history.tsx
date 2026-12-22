@@ -27,7 +27,7 @@ export default function History() {
     length?: string;
     period?: string;
   }>();
-  const [source, setSource] = useState<Source>(demo === '1' ? 'Demo' : 'My rounds');
+  const [source, setSource] = useState<Source>(__DEV__ && demo === '1' ? 'Demo' : 'My rounds');
   const [filter, setFilter] = useState<(typeof filters)[number]>(
     length === '9' ? '9 holes' : length === '18' ? '18 holes' : 'All',
   );
@@ -46,16 +46,18 @@ export default function History() {
   }
   return (
     <Screen title="Round history" compactTitle="History" demo={source === 'Demo'} back>
-      <Options
-        options={sources}
-        selected={source}
-        onSelect={(next) => {
-          if (next !== source) {
-            setSource(next);
-            setPeriod('All');
-          }
-        }}
-      />
+      {__DEV__ && (
+        <Options
+          options={sources}
+          selected={source}
+          onSelect={(next) => {
+            if (next !== source) {
+              setSource(next);
+              setPeriod('All');
+            }
+          }}
+        />
+      )}
       <Options options={filters} selected={filter} onSelect={setFilter} />
       {period !== 'All' && (
         <View style={[styles.between, { flexWrap: 'wrap' }]}>

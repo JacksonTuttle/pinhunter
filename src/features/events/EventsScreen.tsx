@@ -28,7 +28,7 @@ export default function EventsScreen() {
   const [section, select] = useState<(typeof sections)[number]>('Schedule');
   return (
     <Screen title="Events" compactTitle={section === 'Schedule' ? 'Events' : section} demo={false}>
-      <Options options={sections} selected={section} onSelect={select} />
+      {__DEV__ && <Options options={sections} selected={section} onSelect={select} />}
       {section === 'Schedule' ? (
         <EventSchedule />
       ) : section === 'Friends' ? (
@@ -125,48 +125,54 @@ function EventSchedule() {
           <Txt color={c.secondary}>No upcoming rounds. Create an event to plan your next game.</Txt>
         )}
       </View>
-      <Section title="Explore demo events" />
-      <Tap style={{ overflow: 'hidden', borderRadius: 10 }} onPress={() => open(exhibition)}>
-        <Image
-          accessible={false}
-          source={photos.tee}
-          style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
-        />
-        <LinearGradient
-          colors={['#06182075', '#06182055', '#03101AF5']}
-          style={{ padding: 17, gap: 8 }}
-        >
-          <View style={styles.between}>
-            <Txt variant="label" color={c.lightGold}>
-              SAMPLE MATCH
-            </Txt>
-            <Txt style={s.badge} variant="caption">
-              2v2v2v2
-            </Txt>
-          </View>
-          <Txt variant="heading" style={{ marginTop: 26 }}>
-            {exhibition.name}
-          </Txt>
-          <View style={styles.between}>
-            <Teams />
-            <View style={styles.row}>
-              <Txt variant="caption">Leaderboard</Txt>
-              <ArrowRight size={17} color={c.pearl} />
-            </View>
-          </View>
-        </LinearGradient>
-      </Tap>
-      {upcoming
-        .filter((e) => !isLocalEvent(e))
-        .map((event) => (
-          <EventRow key={event.id} event={event} />
-        ))}
-      <View>
-        <Section title="Completed" />
-        {completed.map((event) => (
-          <EventRow key={event.id} event={event} />
-        ))}
-      </View>
+      {__DEV__ && (
+        <>
+          <Section title="Explore demo events" />
+          <Tap style={{ overflow: 'hidden', borderRadius: 10 }} onPress={() => open(exhibition)}>
+            <Image
+              accessible={false}
+              source={photos.tee}
+              style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
+            />
+            <LinearGradient
+              colors={['#06182075', '#06182055', '#03101AF5']}
+              style={{ padding: 17, gap: 8 }}
+            >
+              <View style={styles.between}>
+                <Txt variant="label" color={c.lightGold}>
+                  SAMPLE MATCH
+                </Txt>
+                <Txt style={s.badge} variant="caption">
+                  2v2v2v2
+                </Txt>
+              </View>
+              <Txt variant="heading" style={{ marginTop: 26 }}>
+                {exhibition.name}
+              </Txt>
+              <View style={styles.between}>
+                <Teams />
+                <View style={styles.row}>
+                  <Txt variant="caption">Leaderboard</Txt>
+                  <ArrowRight size={17} color={c.pearl} />
+                </View>
+              </View>
+            </LinearGradient>
+          </Tap>
+          {upcoming
+            .filter((e) => !isLocalEvent(e))
+            .map((event) => (
+              <EventRow key={event.id} event={event} />
+            ))}
+        </>
+      )}
+      {completed.length > 0 && (
+        <View>
+          <Section title="Completed" />
+          {completed.map((event) => (
+            <EventRow key={event.id} event={event} />
+          ))}
+        </View>
+      )}
       <View>
         <Section title="Saved templates" />
         {saved.length ? (

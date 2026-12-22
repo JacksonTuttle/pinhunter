@@ -5,7 +5,7 @@ import { HazardDistances } from './HazardDistances';
 import { nextGpsStroke } from './gpsShots';
 import { GreenView, GreenInfo } from './GreenView';
 import { demoGreen, greenTapAction, targetOnGreen } from './greenDistance';
-import { carryDifference, closestCarry, recommendClub, type Club } from './bag';
+import { starterBag, carryDifference, closestCarry, recommendClub, type Club } from './bag';
 import { ConditionsProvider, usePlayingDistance, AdjustmentSummary } from './PlayingConditions';
 import { mapHoles, toGround } from '@/features/terrain/land';
 import { Explorer } from '@/features/terrain/Explorer';
@@ -88,7 +88,9 @@ export default function ActiveRound() {
   const { data } = useGame();
   const { entry } = useLocalSearchParams<{ entry?: string }>();
   // Direct score entry needs neither the terrain renderer nor the course forecast.
-  const [view, setView] = useState<RoundView>(entry === 'scores' ? 'scores' : '3D');
+  const [view, setView] = useState<RoundView>(
+    entry === 'scores' ? 'scores' : data.batterySaver || data.active?.tournament ? '2D' : '3D',
+  );
   if (!data.active)
     return (
       <Screen title="Play" demo={false}>
@@ -99,7 +101,9 @@ export default function ActiveRound() {
   return (
     <ConditionsProvider
       key={r.id}
-      area={r.card && view !== 'scores' ? mapHoles(r.card)[0]!.land.area : undefined}
+      area={
+        !r.tournament && r.card && view !== 'scores' ? mapHoles(r.card)[0]!.land.area : undefined
+      }
     >
       <HoleView view={view} setView={setView} round={r} />
     </ConditionsProvider>
@@ -129,7 +133,7 @@ function HoleView({
     setCompletion('saving');
     if (await finishRound(round.id)) {
       feedback('success');
-      router.replace({ pathname: '/scorecard', params: { id: round.id } });
+      router.replace({ pathname: '/scorecard', params: { id: round.id, summary: '1' } });
     } else {
       setCompletion('failed');
     }
@@ -184,7 +188,7 @@ function HoleView({
   const [continuous, setContinuous] = useState(startInScoring);
   const [showStats, setShowStats] = useState(true);
   const [editing, setEditing] = useState<number | null>(null);
-  const bag = data.bag ?? golfer.clubs;
+  const bag = data.bag ?? (testing ? golfer.clubs : starterBag);
   const suggested = recommendClub(bag, distance(ball, pin));
   const initialTarget = () => defaultTarget(ball, pin, suggested.yards, par, completedShots);
   const [selection, setSelection] = useState<Club | null>(null);
@@ -193,8 +197,11 @@ function HoleView({
   const [showTraces, toggleTraces] = useState(true);
   const [focus, setFocus] = useState<Target | null>(null);
   const kind = focus ?? (par === 3 || completedShots ? 'gir' : 'fairway');
-  const model = useMemo(() => forecast(data.rounds, round, kind), [data.rounds, round, kind]);
-  const traces = { enabled: showTraces && !!round.card, miss: model.miss?.direction };
+  const model = useMemo(
+    () => (gps || round.tournament ? null : forecast(data.rounds, round, kind)),
+    [gps, data.rounds, round, kind],
+  );
+  const traces = { enabled: showTraces && !!round.card, miss: model?.miss?.direction };
   const [lastCursor, setLastCursor] = useState(cursor);
   const [lastBag, setLastBag] = useState(bag);
   if (lastCursor !== cursor) {
@@ -263,7 +270,7 @@ function HoleView({
   const inspectTarget = () =>
     setMenu(targetOnGreen(round.card ? hole : undefined, target, yards) ? 'pin' : 'landing');
   const close = () => {
-    if (view === 'scores') setView('3D');
+    if (view === 'scores') setView(round.tournament || data.batterySaver ? '2D' : '3D');
     setMenu(null);
   };
   function navigate(move: Move) {
@@ -321,12 +328,19 @@ function HoleView({
           round={round}
           hole={hole}
           paused={menu !== null || editing !== null}
-          flat={view === '2D'}
+          flat={!!round.tournament || view === '2D'}
           switchView={() => setView(view === '2D' ? '3D' : '2D')}
           onTracking={setTracking}
           stop={() => setGps(false)}
           score={() => setMenu('score')}
         />
+      ) : round.tournament ? (
+        <View style={[styles.content, { flex: 1, justifyContent: 'center', gap: 16 }]}>
+          <Txt variant="heading">Tournament mode</Txt>
+          <Txt color={c.secondary}>GPS is off. Check local rules before measuring distances.</Txt>
+          <Button label="Start GPS" secondary onPress={() => setMenu('gps')} />
+          <Button label="Score" onPress={() => setMenu('score')} />
+        </View>
       ) : view === '3D' ? (
         <Explorer
           hole={hole}
@@ -440,7 +454,7 @@ function HoleView({
             <LocateFixed size={21} color={c.lightGold} />
           </Tap>
         )}
-        {!gps && !testing && round.card && (
+        {!round.tournament && !gps && !testing && round.card && (
           <Tap
             accessibilityLabel="About map yardages"
             onPress={() => setMenu('info')}
@@ -480,7 +494,7 @@ function HoleView({
           />
         </Sheet>
       )}
-      {!gps && !testing && round.card && (
+      {!round.tournament && !gps && !testing && round.card && (
         <Tap
           accessibilityLabel="GPS distances"
           style={[styles.row, s.gps, { top: Math.max(10, top) + 46 }]}
@@ -502,7 +516,7 @@ function HoleView({
           }}
         />
       )}
-      {!gps && round.card && (
+      {model && round.card && (
         <Tap
           accessibilityLabel="Caddie and tracers"
           accessibilityValue={{
@@ -542,7 +556,7 @@ function HoleView({
           )}
         </Tap>
       )}
-      {menu === 'caddie' && (
+      {model && menu === 'caddie' && (
         <Caddie
           model={model}
           par={par}
@@ -553,7 +567,7 @@ function HoleView({
           toggle={() => toggleTraces((v) => !v)}
         />
       )}
-      {!gps && (
+      {!round.tournament && !gps && (
         <RoundPanel
           recap={
             previous && isScored(round, slot - 1)
@@ -565,7 +579,7 @@ function HoleView({
               : undefined
           }
           club={club}
-          demoBag={!data.bag}
+          demoBag={testing && !data.bag}
           match={match}
           estimate={estimate}
           shot={shot}
@@ -671,7 +685,7 @@ function HoleView({
         <Sheet title="Select club" close={close}>
           <View style={styles.between}>
             <Txt variant="caption" color={c.secondary}>
-              {data.bag ? 'My carry' : 'Demo carry'} · yd
+              {!testing || data.bag ? 'My carry' : 'Demo carry'} · yd
             </Txt>
             <Tap style={{ justifyContent: 'center' }} onPress={editBag}>
               <Txt variant="strong" color={c.lightGold}>

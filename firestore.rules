@@ -9,6 +9,20 @@ service cloud.firestore {
       return exists(path) && get(path).data.state == 'accepted';
     }
 
+    // Private account archives have no relationship to Friends permissions.
+    match /privateGames/{uid} {
+      function verifiedOwner() { return mine(uid) && request.auth.token.email_verified == true; }
+      function validArchive() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['version','revision','snapshot'])
+          && d.version == 1 && d.revision is int && d.revision > 0
+          && d.snapshot is string && d.snapshot.size() > 0 && d.snapshot.size() <= 750000;
+      }
+      allow get: if verifiedOwner();
+      allow create: if verifiedOwner() && validArchive() && request.resource.data.revision == 1;
+      allow update: if verifiedOwner() && validArchive() && request.resource.data.revision == resource.data.revision + 1;
+      allow delete: if mine(uid) && request.time.toMillis() - request.auth.token.auth_time * 1000 < 300000;
+    }
     match /golfers/{uid} {
       allow get: if signed();
       allow create, update: if mine(uid)

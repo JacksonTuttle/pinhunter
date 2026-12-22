@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useDraft, KeyboardDone } from '@/ui/useDraft';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
+import { useAccount } from '../account/AccountProvider';
 import { useGame } from '@/services/GameProvider';
 import { Button, Screen, Tap, Txt, styles } from '@/ui/components';
 import { Circle, CircleCheck } from '@/ui/icons';
@@ -18,6 +19,7 @@ export default function ProfileEditor() {
     data: { profile },
     commit,
   } = useGame();
+  const { member } = useAccount();
   const [name, setName] = useState(profile?.name ?? '');
   const [home, setHome] = useState(profile?.home);
   const [preferences, showPreferences] = useState(false);
@@ -46,7 +48,7 @@ export default function ProfileEditor() {
       back
       title={profile ? 'Edit profile' : 'Set up profile'}
       compactTitle="Profile"
-      subtitle="Saved on this device · No sign-in needed"
+      subtitle={member ? 'My game' : 'Saved on this device · No sign-in needed'}
       demo={false}
     >
       <KeyboardDone id="profile-done" />

@@ -46,7 +46,7 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
   const { data } = useGame();
   const { launch, resumeLabel } = useRoundLaunch();
   const tests = useMemo(
-    () => (demo ? [] : data.rounds.filter((r) => r.testMode && !r.practice)),
+    () => (!__DEV__ || demo ? [] : data.rounds.filter((r) => r.testMode && !r.practice)),
     [data.rounds, demo],
   );
   const [length, setLength] = useState<Length>(latestLength(rounds.length ? rounds : tests));
@@ -272,7 +272,7 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
       <View>
         <Section title="Scorecards" action="History" onPress={history} />
         {group.length > 1 && <RoundList rounds={group.slice(0, 3)} />}
-        {!demo && (
+        {__DEV__ && !demo && (
           <Tap style={styles.between} onPress={() => router.push('/demo-stats')}>
             <Txt variant="strong" color={c.gold} style={{ flex: 1 }}>
               View demo stats
@@ -297,7 +297,7 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
         </Txt>
         {bag && <ClubDistances clubs={bag} />}
         {!demo && gpsClubs.size > 0 && <ClubHistoryRows samples={samples} clubs={gpsClubs} />}
-        {clubCounts.size > 0 && (
+        {__DEV__ && clubCounts.size > 0 && (
           <Tap style={styles.row} onPress={() => setShowShots(true)}>
             <Txt variant="caption" color={c.gold}>
               View simulated shots by club

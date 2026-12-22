@@ -1,3 +1,4 @@
+import { useIsFocused } from 'expo-router';
 import type { MappedHole } from './land';
 import {
   Component,
@@ -67,7 +68,9 @@ export function Surface({
     const timer = setTimeout(onFail, 18000);
     return () => clearTimeout(timer);
   }, [ready, onFail]);
+  const focused = useIsFocused();
   const draw = useEffectEvent(() => {
+    if (!focused || AppState.currentState !== 'active') return;
     try {
       renderer.current?.draw(frame, hole, contours);
     } catch {
@@ -76,7 +79,7 @@ export function Surface({
   });
   useLayoutEffect(() => {
     if (ready) draw();
-  }, [frame, ready, hole, contours]);
+  }, [frame, ready, hole, contours, focused]);
   // On iOS the GL drawable can finish resizing after the React layout pass.
   // Redraw with the latest camera after a window size change.
   useEffect(() => {

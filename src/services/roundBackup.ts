@@ -19,6 +19,7 @@ function checkFields(round: Round, active: boolean) {
     'scores',
     'practice',
     'testMode',
+    'tournament',
     ...(active ? ['index', 'length', 'scored', 'flags'] : []),
   ]);
   if (

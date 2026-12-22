@@ -1,0 +1,383 @@
+import { useEffect, useRef, useState } from 'react';
+import { Platform, TextInput, StyleSheet, View, Keyboard } from 'react-native';
+import * as Apple from 'expo-apple-authentication';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Redirect, router } from 'expo-router';
+import { Button, Screen, Tap, Txt, styles, feedback } from '@/ui/components';
+import { Sheet } from '@/ui/Sheet';
+import { colors as c, radius, space } from '@/ui/theme';
+import { accounts, accountsEnabled, sandbox } from '@/services/accounts';
+import { archive } from '@/services/accountData';
+import { restoreMissing } from '@/services/roundBackup';
+import { guestGame, useGame } from '@/services/GameProvider';
+import { useAccount } from './AccountProvider';
+import { useSync } from './SyncProvider';
+
+type Form = 'Sign in' | 'Create account' | 'Reset password';
+function explain(error: unknown) {
+  const code = error && typeof error === 'object' && 'code' in error ? error.code : null;
+  switch (code) {
+    case 'ERR_REQUEST_CANCELED':
+      return '';
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Check your email and password or reset your password.';
+    case 'auth/invalid-email':
+      return 'Enter a valid email address.';
+    case 'auth/weak-password':
+    case 'auth/password-does-not-meet-requirements':
+      return 'Try a longer password with a mix of letters, digits and symbols.';
+    case 'auth/email-already-in-use':
+      return 'Try signing in or resetting your password.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Wait a few minutes and try again.';
+    case 'auth/requires-recent-login':
+      return 'Please sign in again before deleting your account.';
+    case 'auth/network-request-failed':
+      return 'Check your connection and try again. You can still play offline.';
+    default:
+      return 'Couldn’t complete this request. Check your connection and try again.';
+  }
+}
+function Link({
+  title,
+  press,
+  disabled,
+  danger = false,
+}: {
+  title: string;
+  press: () => void;
+  disabled: boolean;
+  danger?: boolean;
+}) {
+  return (
+    <Tap style={{ justifyContent: 'center' }} onPress={press} disabled={disabled}>
+      <Txt variant="strong" color={danger ? c.danger : c.lightGold}>
+        {title}
+      </Txt>
+    </Tap>
+  );
+}
+
+export default function AccountScreen() {
+  const { member, refresh, failed } = useAccount();
+  const { data, saved, commit } = useGame();
+  const sync = useSync();
+  const [form, choose] = useState<Form>('Sign in');
+  const [email, address] = useState(''),
+    [password, secret] = useState('');
+  const [error, fail] = useState(''),
+    [notice, say] = useState('');
+  const [busy, setBusy] = useState(false);
+  const locked = useRef(false);
+  const [confirm, show] = useState<'erase' | 'logout' | 'import'>();
+  const [apple, allowApple] = useState(false);
+  useEffect(() => {
+    if (Platform.OS === 'ios' && accountsEnabled && !sandbox)
+      void Apple.isAvailableAsync()
+        .then(allowApple)
+        .catch(() => {});
+  }, []);
+  if (!accountsEnabled) return <Redirect href="/profile" />;
+  const create = form === 'Create account',
+    reset = form === 'Reset password';
+  const blocked = busy || !saved || failed;
+  function switchTo(next: Form) {
+    choose(next);
+    fail('');
+    say('');
+    secret('');
+  }
+  function close() {
+    show(undefined);
+    secret('');
+    fail('');
+  }
+  async function run(action: () => Promise<void>) {
+    if (locked.current || blocked) return;
+    locked.current = true;
+    Keyboard.dismiss();
+    setBusy(true);
+    fail('');
+    say('');
+    try {
+      await action();
+      feedback('success');
+    } catch (e) {
+      fail(explain(e));
+    } finally {
+      secret('');
+      setBusy(false);
+      locked.current = false;
+    }
+  }
+  function submit() {
+    const cleaned = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) return fail('Enter a valid email address.');
+    if (sandbox && !cleaned.toLowerCase().endsWith('@example.test'))
+      return fail('Use a disposable address ending in @example.test.');
+    if (!reset && !password) return fail('Enter your password.');
+    if (create && password.length < 8) return fail('Use at least 8 characters.');
+    void run(async () => {
+      if (reset) {
+        await accounts().reset(cleaned);
+        say('If this address has an account, check your email for a reset link.');
+      } else await accounts().signIn(cleaned, password, create);
+    });
+  }
+  async function confirmAction() {
+    if (!member || sync.busy) return;
+    const { prefix } = member;
+    if (confirm === 'logout') {
+      await accounts().logout();
+      return;
+    }
+    if (confirm === 'erase') {
+      await accounts().erase(prefix, password);
+      const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(prefix));
+      if (keys.length) await AsyncStorage.multiRemove(keys);
+      return;
+    }
+    const guest = archive(await guestGame.read());
+    const ok = await commit((current) => {
+      const { next } = restoreMissing(current, { active: null, rounds: guest.rounds });
+      return { ...next, profile: current.profile ?? guest.profile, bag: current.bag ?? guest.bag };
+    });
+    if (!ok) throw Error('Could not import');
+    close();
+    say('Guest results checked. Any missing personal rounds were copied.');
+  }
+  const passwordField = (
+    <TextInput
+      style={s.input}
+      accessibilityLabel="Password"
+      placeholder={create ? 'Password · 8+ characters' : 'Password'}
+      placeholderTextColor={c.secondary}
+      textContentType={create ? 'newPassword' : 'password'}
+      autoComplete={create ? 'new-password' : 'current-password'}
+      secureTextEntry
+      autoCapitalize="none"
+      autoCorrect={false}
+      value={password}
+      onChangeText={secret}
+      editable={!busy}
+      onSubmitEditing={confirm ? undefined : submit}
+      returnKeyType="done"
+    />
+  );
+  const warning = error ? (
+    <Txt accessibilityRole="alert" color={c.danger}>
+      {error}
+    </Txt>
+  ) : null;
+  return (
+    <Screen title={member ? 'My account' : form} back compactTitle="Account" demo={false}>
+      {sandbox && (
+        <Txt color={c.lightGold}>
+          Local test only. Use a made-up @example.test address and a disposable password.
+        </Txt>
+      )}
+      {failed && (
+        <Txt accessibilityRole="alert">Sign-in is unavailable. Your guest game is still here.</Txt>
+      )}
+      {member ? (
+        <>
+          <View style={styles.group}>
+            <Txt variant="strong" selectable>
+              {member.email}
+            </Txt>
+            <Txt color={c.secondary} accessibilityLiveRegion="polite">
+              {sync.label}
+            </Txt>
+            {!member.verified ? (
+              <>
+                <Button
+                  disabled={blocked}
+                  label="I verified my email"
+                  onPress={() =>
+                    run(async () => {
+                      if (!(await refresh()))
+                        say('Open the verification link first. You can request a new one below.');
+                    })
+                  }
+                />
+                <Link
+                  title="Send verification email"
+                  disabled={blocked}
+                  press={() =>
+                    run(async () => {
+                      await accounts().resend(member.prefix);
+                      say('Check your email for a verification link.');
+                    })
+                  }
+                />
+              </>
+            ) : (
+              <>
+                <Txt color={c.secondary}>
+                  Your profile, bag, display and gameplay settings, and completed personal rounds
+                  sync privately. A round in progress stays on this device.
+                </Txt>
+                {sync.status === 'conflict' ? (
+                  <>
+                    <Button
+                      disabled={blocked}
+                      label="Keep this device’s edits"
+                      onPress={() => sync.retry('device')}
+                    />
+                    <Button
+                      disabled={blocked}
+                      secondary
+                      label="Keep cloud edits"
+                      onPress={() => sync.retry('cloud')}
+                    />
+                  </>
+                ) : (
+                  !data.active && (
+                    <Button
+                      disabled={blocked || sync.busy}
+                      secondary
+                      label="Sync now"
+                      onPress={() => sync.retry()}
+                    />
+                  )
+                )}
+                {sync.status === 'done' && (
+                  <Link
+                    title="Copy guest rounds and setup"
+                    disabled={blocked}
+                    press={() => show('import')}
+                  />
+                )}
+              </>
+            )}
+            <Button label="Go to Home" disabled={busy} onPress={() => router.replace('/')} />
+          </View>
+          <View style={styles.line} />
+          <Link title="Sign out" disabled={blocked || sync.busy} press={() => show('logout')} />
+          <Link
+            title="Delete account"
+            danger
+            disabled={blocked || sync.busy}
+            press={() => show('erase')}
+          />
+        </>
+      ) : data.active ? (
+        <>
+          <Txt>Finish your guest round before switching accounts. Your scores stay here.</Txt>
+          <Button label="Go to Play" onPress={() => router.replace('/play')} />
+        </>
+      ) : (
+        <>
+          <Txt color={c.secondary}>
+            {reset
+              ? 'We’ll email you a link to choose a new password.'
+              : 'Sync your profile, bag, settings and finished rounds privately. Guest rounds stay separate unless you choose to copy them.'}
+          </Txt>
+          {apple && !reset && !busy && (
+            <Apple.AppleAuthenticationButton
+              buttonType={Apple.AppleAuthenticationButtonType.CONTINUE}
+              buttonStyle={Apple.AppleAuthenticationButtonStyle.WHITE}
+              cornerRadius={radius.medium}
+              style={{ height: 52 }}
+              onPress={() => run(() => accounts().apple())}
+            />
+          )}
+          <View style={styles.group}>
+            <TextInput
+              style={s.input}
+              accessibilityLabel="Email"
+              placeholder="Email"
+              placeholderTextColor={c.secondary}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              textContentType="emailAddress"
+              autoComplete="email"
+              autoCorrect={false}
+              value={email}
+              onChangeText={address}
+              editable={!busy}
+              onSubmitEditing={reset ? submit : undefined}
+            />
+            {!reset && passwordField}
+            <Button
+              label={busy ? 'Please wait…' : reset ? 'Send reset link' : form}
+              disabled={blocked}
+              onPress={submit}
+            />
+          </View>
+          <View style={[styles.between, { flexWrap: 'wrap' }]}>
+            <Link
+              title={create || reset ? 'Sign in' : 'Create account'}
+              disabled={busy}
+              press={() => switchTo(create || reset ? 'Sign in' : 'Create account')}
+            />
+            {!create && !reset && (
+              <Link
+                title="Forgot password?"
+                disabled={busy}
+                press={() => switchTo('Reset password')}
+              />
+            )}
+          </View>
+          <Button
+            secondary
+            label="Continue as guest"
+            disabled={busy}
+            onPress={() => router.replace('/')}
+          />
+        </>
+      )}
+      {!!notice && <Txt accessibilityLiveRegion="polite">{notice}</Txt>}
+      {!confirm && warning}
+      {confirm && member && (
+        <Sheet
+          title={
+            confirm === 'erase'
+              ? 'Delete account?'
+              : confirm === 'logout'
+                ? 'Sign out?'
+                : 'Copy guest data?'
+          }
+          busy={busy}
+          close={close}
+        >
+          <Txt>
+            {confirm === 'erase'
+              ? 'Permanently remove your login, cloud scores and this account’s local saves, including any unfinished round. Guest data stays here.'
+              : confirm === 'logout'
+                ? 'Your local account saves stay on this device for your next sign-in. Guest play opens separately.'
+                : 'Copy missing personal scorecards into this account and sync them. Use the guest profile and bag only where yours are empty. Your guest game stays intact.'}
+          </Txt>
+          {confirm === 'erase' && !member.apple && passwordField}
+          {warning}
+          <Button
+            disabled={blocked || sync.busy || (confirm === 'erase' && !member.apple && !password)}
+            label={
+              confirm === 'erase'
+                ? 'Permanently delete'
+                : confirm === 'logout'
+                  ? 'Sign out'
+                  : 'Copy to my account'
+            }
+            onPress={() => run(confirmAction)}
+          />
+          <Button secondary disabled={busy} label="Cancel" onPress={close} />
+        </Sheet>
+      )}
+    </Screen>
+  );
+}
+const s = StyleSheet.create({
+  input: {
+    fontFamily: 'Body',
+    fontSize: 17,
+    color: c.pearl,
+    backgroundColor: c.elevated,
+    borderRadius: radius.medium,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
+    minHeight: 52,
+  },
+});

@@ -86,8 +86,7 @@ export function HandicapRow() {
             )}
             {!label && (
               <Txt>
-                Your first estimate needs three rated 18-hole scores. Test and demo scores don’t
-                count.
+                Your first estimate needs three rated 18-hole scores. Only personal rounds count.
               </Txt>
             )}
             {result && result.adjustment !== 0 && (

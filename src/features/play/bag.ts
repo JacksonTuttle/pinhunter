@@ -4,6 +4,22 @@ export interface Club {
 }
 export type CarryClub = Club & { yards: number };
 export const maxClubs = 14;
+export const starterBag: Club[] = [
+  'Driver',
+  '3-wood',
+  '5-wood',
+  '4-hybrid',
+  '5-iron',
+  '6-iron',
+  '7-iron',
+  '8-iron',
+  '9-iron',
+  'Pitching wedge',
+  'Gap wedge',
+  'Sand wedge',
+  'Lob wedge',
+  'Putter',
+].map((name) => ({ name, yards: null }));
 const numbered = (kind: string, numbers: number[]) => numbers.map((n) => n + '-' + kind);
 const catalog = [
   { group: 'Woods', names: ['Driver', ...numbered('wood', [2, 3, 4, 5, 7, 9, 11])] },

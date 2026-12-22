@@ -48,6 +48,7 @@ export interface Round {
   practice?: boolean;
   /** Test mode stays separate from personal and shared results. */
   testMode?: true;
+  tournament?: true;
   card?: Card;
   id: string;
   date: string;
@@ -318,6 +319,7 @@ export function finish(round: InProgress): Round {
     ...(round.startHole ? { startHole: round.startHole } : {}),
     ...(round.card ? { card: round.card } : {}),
     ...(round.practice ? { practice: true } : {}),
+    ...(round.tournament ? { tournament: true } : {}),
     ...(round.testMode ? { testMode: true } : {}),
   };
 }

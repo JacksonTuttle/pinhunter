@@ -5,7 +5,7 @@ import { Button, Options, Tap, Txt, feedback, styles } from '@/ui/components';
 import { ArrowDown, ArrowUp, Minus, Plus, RotateCcw, RotateCw } from '@/ui/icons';
 import { colors as c, space } from '@/ui/theme';
 import { useGame } from '@/services/GameProvider';
-import { golfer } from '@/data/mock';
+
 import { closestCarry } from '../play/bag';
 import { WindIndicator } from '../terrain/WindIndicator';
 import { Surface } from '../terrain/Surface';
@@ -72,7 +72,7 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
   const left = b && landing ? Math.round(mapYards(landing, b, { land })) : 0;
   const rise = a && to ? Math.round((land.heightAt(to) - land.heightAt(a)) / 0.3048) : 0;
   const estimate = usePlayingDistance(land, a, to, yards);
-  const club = closestCarry(data.bag ?? golfer.clubs, estimate?.adjusted ?? yards);
+  const club = closestCarry(data.bag ?? [], estimate?.adjusted ?? yards);
   const result = landing
     ? '≈' + yards + ' yd to target · ' + left + ' yd left'
     : b
@@ -143,7 +143,7 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
             <Txt variant="caption" color={c.secondary}>
               {landing
                 ? club
-                  ? (data.bag ? 'Nearest carry · ' : 'Demo bag · ') + club.name
+                  ? 'Nearest carry · ' + club.name
                   : 'No matching carry'
                 : 'Tap a landing spot to see both distances.'}
             </Txt>

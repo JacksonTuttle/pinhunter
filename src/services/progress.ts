@@ -25,6 +25,8 @@ export interface Progress {
   bag?: Club[];
   appearance?: Appearance;
   adjustmentMode?: AdjustmentMode;
+  batterySaver?: boolean;
+  welcomed?: boolean;
   ratingSet?: RatingSet;
   localEvents?: Competition[];
   templates?: string[];
@@ -100,10 +102,16 @@ function validRound(round: Round, length: number) {
     !(round.card?.short11 && length === 9 && !round.startHole) &&
     typeof round.id === 'string' &&
     (round.practice === undefined || typeof round.practice === 'boolean') &&
+    Array.isArray(round.scores) &&
+    (round.tournament === undefined ||
+      (round.tournament === true &&
+        !!round.card &&
+        !round.testMode &&
+        !round.practice &&
+        !round.scores?.some((s) => s.shots?.length))) &&
     (round.testMode === undefined || round.testMode === true) &&
     typeof round.date === 'string' &&
     Number.isFinite(Date.parse(round.date)) &&
-    Array.isArray(round.scores) &&
     round.scores.length <= length &&
     (round.card === undefined ||
       (isCard(round.card) &&
@@ -149,6 +157,8 @@ export function decode(raw: string | null): Progress {
     (data.ratingSet !== undefined && !ratingSets.includes(data.ratingSet)) ||
     (data.bag !== undefined && !validBag(data.bag)) ||
     (data.appearance !== undefined && !validLook(data.appearance)) ||
+    (data.welcomed !== undefined && typeof data.welcomed !== 'boolean') ||
+    (data.batterySaver !== undefined && typeof data.batterySaver !== 'boolean') ||
     (data.adjustmentMode !== undefined && !adjustmentModes.includes(data.adjustmentMode)) ||
     (data.localEvents !== undefined &&
       (!Array.isArray(data.localEvents) || !data.localEvents.every(validEvent))) ||

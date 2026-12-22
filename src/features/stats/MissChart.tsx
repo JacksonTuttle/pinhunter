@@ -26,7 +26,7 @@ export function MissChart({
 }) {
   const [preview, setPreview] = useState(false);
   const logged = patterns.fairway.count + patterns.gir.count;
-  const estimates = simulated.fairway.count + simulated.gir.count;
+  const estimates = __DEV__ ? simulated.fairway.count + simulated.gir.count : 0;
   return (
     <View style={styles.group}>
       <Txt accessibilityRole="header" variant="heading">

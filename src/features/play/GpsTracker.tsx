@@ -5,7 +5,7 @@ import { ChevronDown, Minus, Plus } from '@/ui/icons';
 import { Button, Tap, Txt, styles, Options, Screen, feedback } from '@/ui/components';
 import { Sheet } from '@/ui/Sheet';
 import { colors as c, space } from '@/ui/theme';
-import { golfer } from '@/data/mock';
+import { starterBag } from './bag';
 import { useGame } from '@/services/GameProvider';
 import { mapHoles, toGround, type MappedHole } from '../terrain/land';
 import { freshMark, measureShot, nextGpsStroke, type GpsShot, type ShotMark } from './gpsShots';
@@ -41,7 +41,7 @@ function Tracker({
   resetTarget,
 }: Props) {
   const { data } = useGame();
-  const bag = data.bag ?? golfer.clubs;
+  const bag = data.bag ?? starterBag;
   const [open, show] = useState(false);
   const [selection, select] = useState<string>();
   const club = selection ?? suggested ?? bag[0]!.name;
@@ -115,11 +115,11 @@ function Tracker({
             {start
               ? club + (result ? ' · ≈' + result.yards + ' yd' : ' · At ball?')
               : !rehearsal && suggested && mark
-                ? (data.bag ? '' : 'Demo · ') + suggested
+                ? suggested
                 : shots.length
                   ? 'Last · ' + shots.at(-1)!.club + ' · ≈' + shots.at(-1)!.yards + ' yd'
                   : suggested
-                    ? (data.bag ? '' : 'Demo · ') + suggested
+                    ? suggested
                     : 'Mark your start'}
           </Txt>
         </Tap>
@@ -221,8 +221,7 @@ function Tracker({
                       {stroke < maxStrokes && (
                         <Txt variant="caption" color={c.secondary}>
                           Save & start next marks this spot for your next shot with{' '}
-                          {approach ?? club}
-                          {!data.bag && ' (demo bag)'}. You can change clubs before saving.
+                          {approach ?? club}. You can change clubs before saving.
                         </Txt>
                       )}
                     </>
@@ -271,9 +270,7 @@ function Tracker({
           )}
           {(!start || changingClub) && (
             <>
-              <Txt variant="strong">
-                {data.bag ? 'My bag' : 'Demo bag'} · {club}
-              </Txt>
+              <Txt variant="strong">My bag · {club}</Txt>
               <View style={[styles.row, { flexWrap: 'wrap', gap: space.sm }]}>
                 {bag.map(({ name }) => (
                   <Tap
@@ -299,7 +296,7 @@ function Tracker({
               </View>
             </>
           )}
-          {!rehearsal && <ClubInsight club={club} />}
+          {!rehearsal && !data.active?.tournament && <ClubInsight club={club} />}
           {next > maxStrokes && <Txt>Shot limit reached for this hole.</Txt>}
           {!mark && (
             <Txt accessibilityRole="alert">Waiting for an accurate position on this hole.</Txt>

@@ -99,3 +99,11 @@
 - [x] Complete Apple enrollment and device registration, sign and install the first internal preview.
 - [ ] Finish the [standalone iPhone checks](TESTING.md#standalone-iphone-preview).
 - [ ] Review privacy disclosures, accessibility and TestFlight feedback with the owner before public release.
+
+## Release preparation
+
+- [x] Gate sample content in release builds. Include optional onboarding, starter clubs without assumed carries, tournament rounds, 2D battery saver and personal summaries.
+- [x] Exercise verified email accounts, reset, private archive authorization, merge conflicts and deletion with the local emulators.
+- [ ] Complete [live service prerequisites](ACCOUNTS.md), including revocation and deletion recovery on a signed iPhone. Obtain authorization before activation.
+- [ ] Test one full outdoor round in each starting view on the same phone. Record battery drop, heat, GPS quality, recovery, readability and score entry.
+- [ ] Check tournament behavior with event organizers. Review the Expo toolchain’s transitive [plist advisory](https://github.com/advisories/GHSA-rwwr-mcmf-whxp) with the next compatible SDK update.
