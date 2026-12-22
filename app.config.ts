@@ -1,9 +1,17 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
+import { withEntitlementsPlist } from 'expo/config-plugins';
 
 // Offline and emulator builds do not request any new Apple provisioning capability.
 export default ({ config }: ConfigContext): ExpoConfig => {
   const enabled = process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'live';
-  if (!enabled) return config;
+  if (!enabled) {
+    // Prebuild also runs the installed Apple auth plugin implicitly. Register
+    // this mod before those defaults so it checks the final entitlements.
+    return withEntitlementsPlist(config, (ios) => {
+      delete ios.modResults['com.apple.developer.applesignin'];
+      return ios;
+    });
+  }
   if (
     !process.env.EXPO_PUBLIC_GOLF_PROJECT ||
     !process.env.EXPO_PUBLIC_GOLF_API_KEY ||

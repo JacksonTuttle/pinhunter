@@ -1,7 +1,32 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { catalog } from '../src/features/courses/catalog.ts';
+
+// Metro can export a working bundle even when Xcode would reject the signing
+// capabilities. Inspect the final native mods, including implicit SDK plugins.
+const config = JSON.parse(
+  execFileSync(
+    process.execPath,
+    [resolve('node_modules/expo/bin/cli'), 'config', '--type', 'introspect', '--json'],
+    {
+      encoding: 'utf8',
+      maxBuffer: 8 * 1024 * 1024,
+    },
+  ),
+);
+const entitlements = config._internal?.modResults?.ios?.entitlements;
+assert.ok(entitlements, 'Could not inspect iOS signing capabilities');
+const appleSignIn = entitlements['com.apple.developer.applesignin'];
+if (config.ios?.usesAppleSignIn) {
+  assert.deepEqual(appleSignIn, ['Default'], 'Missing Apple sign-in capability');
+} else {
+  assert.equal(appleSignIn, undefined, 'Unexpected Apple sign-in capability in offline build');
+}
+console.log(
+  'Verified Apple sign-in is ' + (appleSignIn ? 'enabled' : 'off') + ' in native entitlements.',
+);
 
 // Check the iOS export itself. A local file can exist without being bundled by Metro.
 const output = resolve('.expo/iphone-preview');
