@@ -135,3 +135,7 @@ Use Expo Apple Authentication for the native consent sheet, Expo Crypto for a fr
 Use the existing Firebase JS adapter with a dedicated, billing-disabled email beta and [private-only rules](../firestore.private.rules). Keep social experimentation in the loopback emulators. Keep Apple capabilities off in the beta while Apple provider and revocation setup are pending. Preview credentials stay outside version control. Signed distribution, production data and publishing the site have independent approval gates.
 
 Keep exclusion distinct from deletion. The former remains a personal scorecard for sync and access in History. The latter persists a minimal ID on signed-in archives so an older device cannot silently undo it. A changed card on the other device requires conflict resolution. The draft journal never marks an unfinished round complete.
+
+## December 23, 2026 · Google sign-in for the internal iPhone beta
+
+Use the native Google account picker with the existing Firebase JS client. Keep the same UID and session repository across linked providers. Configure only the Google callback and public client IDs in the signed beta. Keep TestFlight email-only pending [store login review](RELEASE.md). No provider changes to the independent Friends emulator.

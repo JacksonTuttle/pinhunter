@@ -35,6 +35,7 @@ Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. 
 ## Release experience
 
 - New golfers can enter as guests. Keep setup optional and preserve existing installations. In release builds, hide sample statistics, example events, mock notices and social test tools, including deep links. Keep saved older cards readable and preserve their source labels. Start with fourteen real club choices and no fictional personal carries.
+- In the private iPhone beta, allow optional Google sign-up and return. Offer verified password accounts an explicit way to connect the same Google email while retaining the original game. Require a matching, fresh identity for deletion. Keep guest and email paths available.
 - After email registration, show the intended address and how to verify. Check on foreground return, support manual retry and an optional copied link, and never persist a verification link or assume the email arrived. Keep guest play and local recovery available.
 - Follow [private account boundaries](ACCOUNTS.md). Separate account saves, guest data and Friends sessions. Require explicit guest import, verified owner-only sync and reauthentication for deletion. Never delay score entry or recovery on a remote write.
 - Choose tournament mode before starting. Persist it for the whole round, including recovery. Keep 2D horizontal measurement, manual logging and scoring available. Suppress scouting, terrain analysis, automated club advice and wind corrections. Local rules can restrict devices. Do not guarantee event eligibility.

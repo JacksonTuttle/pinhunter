@@ -1,3 +1,6 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { Platform } from 'react-native';
+
 export const sandbox = __DEV__ && process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'emulator';
 export const projectId = sandbox ? 'demo-pinhunter' : process.env.EXPO_PUBLIC_GOLF_PROJECT;
 export const apiKey = sandbox ? 'emulator-only' : process.env.EXPO_PUBLIC_GOLF_API_KEY;
@@ -9,7 +12,25 @@ export const accountsEnabled = !!(
   sandbox ||
   ((beta || appleEnabled) && projectId && apiKey && appId)
 );
-export type GolferAccount = { email: string; verified: boolean; apple: boolean; prefix: string };
+// Only an explicitly configured iPhone beta has the native SDK and callback.
+const google = Constants.expoConfig?.extra?.googleSignIn;
+export const googleOptions =
+  beta &&
+  accountsEnabled &&
+  Platform.OS === 'ios' &&
+  Constants.executionEnvironment !== ExecutionEnvironment.StoreClient &&
+  typeof google?.iosClientId === 'string' &&
+  typeof google?.webClientId === 'string'
+    ? { iosClientId: google.iosClientId as string, webClientId: google.webClientId as string }
+    : undefined;
+export type GolferAccount = {
+  email: string;
+  verified: boolean;
+  apple: boolean;
+  google: boolean;
+  password: boolean;
+  prefix: string;
+};
 
 type Connection = ReturnType<typeof import('./firebaseAccounts').connect>;
 let connection: Connection | undefined;

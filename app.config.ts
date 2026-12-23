@@ -11,6 +11,35 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       !process.env.EXPO_PUBLIC_GOLF_API_KEY)
   )
     throw Error('Missing or incorrect PinHunter beta configuration');
+  if (process.env.GOLF_GOOGLE_SIGN_IN === '1') {
+    const iosClientId = process.env.GOLF_GOOGLE_IOS_CLIENT_ID;
+    const webClientId = process.env.GOLF_GOOGLE_WEB_CLIENT_ID;
+    const projectNumber = process.env.EXPO_PUBLIC_GOLF_APP_ID?.split(':')[1];
+    const validClient = (value: string) =>
+      /^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(value) &&
+      value.startsWith(projectNumber + '-');
+    if (
+      process.env.EXPO_PUBLIC_GOLF_ACCOUNTS !== 'beta' ||
+      config.ios?.bundleIdentifier !== 'com.jacksontuttle.pinhunter' ||
+      !iosClientId ||
+      !webClientId ||
+      !validClient(iosClientId) ||
+      !validClient(webClientId) ||
+      webClientId === iosClientId
+    )
+      throw Error('Missing or incorrect PinHunter Google beta clients');
+    config = {
+      ...config,
+      extra: { ...config.extra, googleSignIn: { iosClientId, webClientId } },
+      plugins: [
+        ...(config.plugins ?? []),
+        [
+          '@react-native-google-signin/google-signin',
+          { iosUrlScheme: iosClientId.split('.').reverse().join('.') },
+        ],
+      ],
+    };
+  }
   if (!enabled) {
     // Prebuild also runs the installed Apple auth plugin implicitly. Register
     // this mod before those defaults so it checks the final entitlements.

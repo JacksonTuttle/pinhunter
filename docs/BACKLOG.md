@@ -108,6 +108,8 @@
 - [x] Provision an email-only beta with private Firestore rules. Exercise exact usernames, separate sharing and comparison in local Friends emulators.
 - [x] Prepare offline help, privacy and support drafts, store listing, screenshot drafts and distribution profiles.
 - [x] Confirm first owner email verification on Build 10. Update beta sender settings, add automatic checks and support pasted verification links. Initial delivery went to spam.
+- [x] Enable Google for the free Firebase beta and support native iPhone sign-up, login, verified password linking and fresh Google confirmation for deletion.
+- [ ] Verify Google consent, callback, cancellation, Keychain restore, provider linking, revocation and game recovery on signed iPhones. Review the store login requirement before expanding distribution.
 - [ ] Check the new sender and foreground verification on a signed iPhone. Evaluate a verified domain and [branded verification draft](ACCOUNTS.md#verification-email-and-return) before release.
 - [ ] Verify real verification and password reset delivery, cross-phone recovery, airplane mode, duplicate actions and interrupted deletion on signed beta devices. Review [release gates](RELEASE.md).
 - [ ] Complete [live service prerequisites](ACCOUNTS.md), including revocation and deletion recovery on a signed iPhone. Obtain authorization before activation.

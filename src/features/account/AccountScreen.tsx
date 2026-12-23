@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Platform, TextInput, StyleSheet, View, Keyboard } from 'react-native';
 import * as Apple from 'expo-apple-authentication';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -6,7 +6,13 @@ import { Redirect, router } from 'expo-router';
 import { Button, Screen, Tap, Txt, styles, feedback } from '@/ui/components';
 import { Sheet } from '@/ui/Sheet';
 import { colors as c, radius, space } from '@/ui/theme';
-import { accounts, accountsEnabled, appleEnabled, sandbox } from '@/services/accounts';
+import {
+  accounts,
+  accountsEnabled,
+  appleEnabled,
+  googleOptions,
+  sandbox,
+} from '@/services/accounts';
 import { archive } from '@/services/accountData';
 import { restoreMissing } from '@/services/roundBackup';
 import { guestGame, useGame } from '@/services/GameProvider';
@@ -14,12 +20,28 @@ import { EmailVerification } from './EmailVerification';
 import { useAccount } from './AccountProvider';
 import { useSync } from './SyncProvider';
 
+// The button imports native code which isn't present in Expo Go.
+const GoogleButton = lazy(() => import('./GoogleButton'));
 type Form = 'Sign in' | 'Create account' | 'Reset password';
 function explain(error: unknown) {
   const code = error && typeof error === 'object' && 'code' in error ? error.code : null;
   switch (code) {
     case 'ERR_REQUEST_CANCELED':
       return '';
+    case 'auth/account-exists-with-different-credential':
+      return 'Sign in with your original login. You can connect Google from My account.';
+    case 'auth/credential-already-in-use':
+      return 'That Google account already has a PinHunter login. Your accounts are still separate.';
+    case 'auth/provider-already-linked':
+      return 'Google is already connected. Sign out and sign in again to refresh your account.';
+    case 'auth/user-mismatch':
+    case 'google/mismatch':
+      return 'Choose the Google account that matches your PinHunter email.';
+    case 'google/changed':
+      return 'Your sign-in changed. Open My account and try again.';
+    case 'auth/operation-not-allowed':
+    case 'google/incomplete':
+      return 'This sign-in option is unavailable. Try again later or continue as a guest.';
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
@@ -62,7 +84,7 @@ function Link({
 }
 
 export default function AccountScreen() {
-  const { member, send, failed, dismissPrompt } = useAccount();
+  const { member, send, failed, dismissPrompt, linkGoogle } = useAccount();
   useEffect(() => {
     dismissPrompt();
   }, [dismissPrompt]);
@@ -75,7 +97,7 @@ export default function AccountScreen() {
     [notice, say] = useState('');
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
-  const [confirm, show] = useState<'erase' | 'logout' | 'import'>();
+  const [confirm, show] = useState<'erase' | 'logout' | 'import' | 'connect'>();
   const [apple, allowApple] = useState(false);
   useEffect(() => {
     if (Platform.OS === 'ios' && accountsEnabled && appleEnabled)
@@ -87,6 +109,10 @@ export default function AccountScreen() {
   const create = form === 'Create account',
     reset = form === 'Reset password';
   const blocked = busy || !saved || failed;
+  const googleErase = member?.google && !!googleOptions;
+  const needsPassword =
+    confirm === 'connect' || (confirm === 'erase' && !member?.apple && !googleErase);
+  const unavailable = confirm === 'erase' && needsPassword && !member?.password;
   function switchTo(next: Form) {
     choose(next);
     fail('');
@@ -133,9 +159,20 @@ export default function AccountScreen() {
       }
     });
   }
+  function signInWithGoogle() {
+    void run(async () => {
+      const pending = await accounts().google();
+      if (pending) await send(pending);
+    });
+  }
   async function confirmAction() {
     if (!member || sync.busy) return;
     const { prefix } = member;
+    if (confirm === 'connect') {
+      await linkGoogle(prefix, password);
+      close();
+      return;
+    }
     if (confirm === 'logout') {
       await accounts().logout();
       return;
@@ -203,10 +240,16 @@ export default function AccountScreen() {
                 <Txt variant="strong" selectable>
                   {member.email}
                 </Txt>
-                {!member.apple && (
+                {member.google ? (
                   <Txt color={c.mint} accessibilityLiveRegion="polite">
-                    Email verified
+                    Google connected
                   </Txt>
+                ) : (
+                  !member.apple && (
+                    <Txt color={c.mint} accessibilityLiveRegion="polite">
+                      Email verified
+                    </Txt>
+                  )
                 )}
                 <Txt color={c.secondary} accessibilityLiveRegion="polite">
                   {sync.label}
@@ -255,6 +298,13 @@ export default function AccountScreen() {
             )}
           </View>
           <View style={styles.line} />
+          {googleOptions && member.verified && member.password && !member.google && (
+            <Link
+              title="Connect Google"
+              disabled={blocked || sync.busy}
+              press={() => show('connect')}
+            />
+          )}
           <Link title="Sign out" disabled={blocked || sync.busy} press={() => show('logout')} />
           <Link
             title="Delete account"
@@ -273,10 +323,17 @@ export default function AccountScreen() {
           <Txt color={c.secondary}>
             {reset
               ? 'We’ll email you a link to choose a new password.'
-              : create
-                ? 'We’ll send a link to verify your email before your game syncs. Guest rounds stay separate until you copy them.'
-                : 'Sync your profile, bag, settings and finished rounds privately. Guest rounds stay separate unless you choose to copy them.'}
+              : googleOptions
+                ? 'Use Google or your email to sync your game. Guest rounds stay separate until you copy them.'
+                : create
+                  ? 'We’ll send a link to verify your email before your game syncs. Guest rounds stay separate until you copy them.'
+                  : 'Sync your profile, bag, settings and finished rounds privately. Guest rounds stay separate unless you choose to copy them.'}
           </Txt>
+          {googleOptions && !reset && (
+            <Suspense fallback={<View style={{ height: 52 }} />}>
+              <GoogleButton disabled={blocked} press={signInWithGoogle} />
+            </Suspense>
+          )}
           {apple && !reset && !busy && (
             <Apple.AppleAuthenticationButton
               buttonType={Apple.AppleAuthenticationButtonType.CONTINUE}
@@ -287,6 +344,11 @@ export default function AccountScreen() {
             />
           )}
           <View style={styles.group}>
+            {googleOptions && !reset && (
+              <Txt variant="strong">
+                {create ? 'Create an account with email' : 'Sign in with email'}
+              </Txt>
+            )}
             <TextInput
               style={s.input}
               accessibilityLabel="Email"
@@ -303,6 +365,12 @@ export default function AccountScreen() {
               onSubmitEditing={reset ? submit : undefined}
             />
             {!reset && passwordField}
+            {create && googleOptions && (
+              <Txt variant="caption" color={c.secondary}>
+                We’ll email a verification link before your game syncs.
+              </Txt>
+            )}
+            {warning}
             <Button
               label={busy ? 'Please wait…' : reset ? 'Send reset link' : form}
               disabled={blocked}
@@ -333,7 +401,7 @@ export default function AccountScreen() {
       )}
       <Link title="Privacy policy" disabled={busy} press={() => router.push('/help?policy=1')} />
       {!!notice && <Txt accessibilityLiveRegion="polite">{notice}</Txt>}
-      {!confirm && warning}
+      {member && !confirm && warning}
       {confirm && member && (
         <Sheet
           title={
@@ -341,7 +409,9 @@ export default function AccountScreen() {
               ? 'Delete account?'
               : confirm === 'logout'
                 ? 'Sign out?'
-                : 'Copy guest data?'
+                : confirm === 'connect'
+                  ? 'Connect Google?'
+                  : 'Copy guest data?'
           }
           busy={busy}
           close={close}
@@ -351,18 +421,33 @@ export default function AccountScreen() {
               ? 'Permanently remove your login, cloud scores and this account’s local saves, including any unfinished round. Guest data stays here.'
               : confirm === 'logout'
                 ? 'Your local account saves stay on this device for your next sign-in. Guest play opens separately.'
-                : 'Copy missing personal scorecards into this account and sync them. Use the guest profile and bag only where yours are empty. Your guest game stays intact.'}
+                : confirm === 'connect'
+                  ? 'Enter your PinHunter password, then choose the Google account for ' +
+                    member.email +
+                    '. You can use either login to access the same rounds.'
+                  : 'Copy missing personal scorecards into this account and sync them. Use the guest profile and bag only where yours are empty. Your guest game stays intact.'}
           </Txt>
-          {confirm === 'erase' && !member.apple && passwordField}
+          {confirm === 'erase' && googleErase && (
+            <Txt>
+              Confirm with Google to disconnect PinHunter. Your Google account stays active.
+            </Txt>
+          )}
+          {unavailable ? (
+            <Txt>Use an iPhone build with Google sign-in to confirm deletion.</Txt>
+          ) : (
+            needsPassword && passwordField
+          )}
           {warning}
           <Button
-            disabled={blocked || sync.busy || (confirm === 'erase' && !member.apple && !password)}
+            disabled={blocked || sync.busy || unavailable || (needsPassword && !password)}
             label={
               confirm === 'erase'
                 ? 'Permanently delete'
                 : confirm === 'logout'
                   ? 'Sign out'
-                  : 'Copy to my account'
+                  : confirm === 'connect'
+                    ? 'Connect Google'
+                    : 'Copy to my account'
             }
             onPress={() => run(confirmAction)}
           />

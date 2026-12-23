@@ -17,6 +17,10 @@ export const support = [
     'In Round history, open the scorecard and choose a hole to edit. Exclude from stats keeps the card in History. Include in stats adds it back. Delete round requires confirmation.',
   ],
   [
+    'Can I use Google with my existing rounds?',
+    'If your build offers Google, sign in to your verified email account first. In Profile → My account, choose Connect Google. Confirm your PinHunter password and choose the matching Google email. Both logins open the same game.',
+  ],
+  [
     'What if the verification email is missing?',
     'Look for PinHunter in Spam or Junk. If you requested the message and recognize it, move it to your inbox. Open the newest link, then return to PinHunter. If the link won’t open, choose Verify email in Profile and use a copied link. Never share the link with anyone.',
   ],
@@ -40,7 +44,7 @@ export const privacy = [
   ],
   [
     'Optional accounts',
-    'In the account beta, Google Firebase handles your email, password authentication, user ID and session. A verified account syncs its profile, bag, preferences, completed personal cards, marked shot summaries and deleted card identifiers to private storage in the United States. A round in progress stays on this device. Guest data stays separate unless you copy it.',
+    'In the account beta, Firebase handles email and password or Google sign-in, your user ID and session. If you choose Google, Google shares your email and basic profile with Firebase to identify you. PinHunter does not request access to your inbox or contacts. A verified account syncs its profile, bag, preferences, completed personal cards, marked shot summaries and deleted card identifiers to private storage in the United States. A round in progress stays on this device. Guest data stays separate unless you copy it.',
   ],
   [
     'Network requests',

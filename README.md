@@ -20,9 +20,11 @@ See [Resume on Home](docs/previews/quality/home-resume.png), [a single scorecard
 
 ## First launch and round settings
 
-New installations open **Welcome**. Continue as a guest, set up a name and optional handicap or review the starter bag. Returning golfers keep their existing save. See [private accounts](docs/ACCOUNTS.md) for local testing of optional sign-in, verification, password recovery, account deletion and private sync. Guest builds stay local. The separate [email beta](docs/ACCOUNTS.md#private-email-beta) uses a dedicated Firebase project. See the [release checklist](docs/RELEASE.md) for account testing, store materials and distribution status.
+New installations open **Welcome**. Continue as a guest, set up a name and optional handicap or review the starter bag. Returning golfers keep their existing save. See [private accounts](docs/ACCOUNTS.md) for local testing of optional sign-in, verification, password recovery, account deletion and private sync. Guest builds stay local. The separate [account beta](docs/ACCOUNTS.md#private-email-beta) uses a dedicated Firebase project. See the [release checklist](docs/RELEASE.md) for account testing, store materials and distribution status.
 
-In the email beta, open the verification link from **PinHunter** and return to the app. It checks automatically. If the message landed in Junk, check that you requested it before moving it to your inbox. **Profile → Verify email** also lets you check manually, use a copied verification link or request another email.
+On an internal iPhone beta built with [Google sign-in](docs/ACCOUNTS.md#google-on-iphone), use **Sign in with Google** to create an account or return. Already signed in with email? Go to **Profile → My account → Connect Google**. Confirm your PinHunter password and choose the matching Google account to keep the same rounds. Guest play remains available.
+
+For email sign-up, open the verification link from **PinHunter** and return to the app. It checks automatically. If the message landed in Junk, check that you requested it before moving it to your inbox. **Profile → Verify email** also lets you check manually, use a copied verification link or request another email.
 
 In **Round history**, open a scorecard to **Exclude from stats**, include it again or confirm deletion. Exclusion keeps the card readable and removes it from personal results and handicap calculations. If saving fails, keep the app open, free space and use **Retry save**. A matching staged hole edit can survive interruption. Open **Profile → Help and privacy** for instructions and support.
 

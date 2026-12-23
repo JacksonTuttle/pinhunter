@@ -75,7 +75,7 @@ The `pinhunter-rounds-v1` JSON envelope includes only `format`, `active` and `ro
 - Builds with earlier GPS allowlists reject shots containing unfamiliar fields, including `stroke`. Keep the updated reader when working with these saves.
 - Profile’s GPS Test keeps the start, pin and shot estimate in memory only. It never writes a shot, a draft or a preference.
 - A saved GPS shot stores combined uncertainty. No device fix, per-fix accuracy, location timestamp or permission state enters the snapshot. Restarting a round from storage requires a fresh GPS opt-in.
-- Guest saves stay local. Verified email beta accounts have a bounded private archive as described below. Do not store credentials, location history or other sensitive records here.
+- Guest saves stay local. Verified beta accounts have a bounded private archive as described below. Do not store credentials, location history or other sensitive records here.
 - Before a schema change, test a versioned decoder against older fixtures, migrate a copy, validate and read back the new snapshot before retiring the old key. Freeze the v1 hole definitions or migrate past scores first.
 
 ## Friends leaderboard test data
@@ -92,7 +92,7 @@ Beyond the private beta archive, this is a proposal. Proposed document groups ar
 
 The guest repository keeps its original keys. Signed-in saves, backups, checkpoints, damaged copies and the last successful sync baseline use the prefix `pinhunter:account:{project}:{uid}:`. Optional local booleans `welcomed` and `batterySaver` preserve existing saves. Active and finished cards optionally store `tournament: true` on a published card without practice, test mode or simulated shots. Portable backups retain this flag. Recaps are derived, never stored.
 
-[Account sync](ACCOUNTS.md) uses one `privateGames/{uid}` document with version 1, an increasing integer revision and a validated JSON snapshot. A verified owner can get the exact document and write a valid envelope. Listing is denied. A recent sign-in is required to delete. Native sign-in uses Firebase persistence backed by Keychain via Expo SecureStore. Large values are split across small entries and replaced by generation. Browser persistence uses the Firebase web adapter. Never put tokens, passwords or raw fixes in a progress snapshot.
+[Account sync](ACCOUNTS.md) uses one `privateGames/{uid}` document with version 1, an increasing integer revision and a validated JSON snapshot. A verified owner can get the exact document and write a valid envelope. Listing is denied. A recent sign-in is required to delete. Google and password logins linked to the same UID use the same archive and local keys. Native sign-in uses Firebase persistence backed by Keychain via Expo SecureStore. Large values are split across small entries and replaced by generation. Browser persistence uses the Firebase web adapter. Never put tokens, passwords or raw fixes in a progress snapshot.
 
 ### Interruption and completed rounds
 

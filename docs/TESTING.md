@@ -337,6 +337,12 @@ Browser previews show [Welcome with local accounts enabled](previews/quality/rel
 
 The December 21 browser checks used reduced motion and simulated positions at 375 × 667 and 430 × 932. They covered guest entry, release route guards, local email account flows, tournament measurement, GPS shot tracking, mode switching and recap preview. Verify VoiceOver, large text, actual location, Keychain, native sharing, thermal load and energy use separately on iPhone.
 
+## Google sign-in
+
+- Use `npm.cmd run accounts:test` with the loopback emulators. The simulated picker uses disposable test identities. Check new sign-up, cancelled selection, password reauthentication, same-email linking, rejected mismatches, stable UID and private archive, password return, cross-account denial and revocation before deletion.
+- Run `npm.cmd run ios:verify` for guest and [configured beta](ACCOUNTS.md#google-on-iphone). Check the callback only in beta. Check email entry, signup validation, recovery and guest access at compact and large widths. Web and Expo Go should never offer the native button.
+- On a signed beta iPhone verify the native Google sheet, cancel, offline retry, quick double taps and return to PinHunter without an extra navigation screen. Use disposable beta accounts. Check verified Google signup without email entry, login after termination, connection to a password account without losing its scorecard, wrong Google selection, both return methods, deletion and revocation. Confirm no switch during a guest round. Never put tokens or callback links in evidence. Verify VoiceOver, Dynamic Type, keyboard and Reduce Motion separately.
+
 ## Email verification
 
 Use [loopback test accounts](ACCOUNTS.md#local-verification) only. Check new signup and restored sessions separately. A new unverified sign-in should open the verification screen once. Returning home must stay possible. A restored draft must not trigger a redirect. Disconnect while sending, retry, check the resend delay, then verify the email in another window. Return and expect **Email verified** and **Synced** when online and idle. Repeat with a copied verification link. Check that a wrong account, reset, duplicate, expired, rewritten or used link cannot verify the current account. Avoid logging or taking screenshots of real links.

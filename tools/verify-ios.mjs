@@ -28,6 +28,22 @@ console.log(
   'Verified Apple sign-in is ' + (appleSignIn ? 'enabled' : 'off') + ' in native entitlements.',
 );
 
+const google = config.extra?.googleSignIn;
+const schemes = config._internal.modResults.ios.infoPlist.CFBundleURLTypes.flatMap(
+  (t) => t.CFBundleURLSchemes,
+);
+assert.ok(schemes.includes('pinhunter'), 'Missing PinHunter links');
+const callbacks = schemes.filter((s) => s.startsWith('com.googleusercontent.apps.'));
+if (process.env.GOLF_GOOGLE_SIGN_IN === '1') {
+  assert.equal(google?.iosClientId, process.env.GOLF_GOOGLE_IOS_CLIENT_ID);
+  assert.equal(google?.webClientId, process.env.GOLF_GOOGLE_WEB_CLIENT_ID);
+  assert.deepEqual(callbacks, [google.iosClientId.split('.').reverse().join('.')]);
+} else {
+  assert.equal(google, undefined);
+  assert.deepEqual(callbacks, []);
+}
+console.log('Verified Google sign-in callback is ' + (google ? 'enabled' : 'off') + '.');
+
 // Check the iOS export itself. A local file can exist without being bundled by Metro.
 const output = resolve('.expo/iphone-preview');
 const json = (file) => JSON.parse(readFileSync(join(output, file), 'utf8'));

@@ -4,7 +4,12 @@
   },
   "auth": {
     "providers": {
-      "emailPassword": true
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "PinHunter",
+        "supportEmail": "jacksontuttlemail@gmail.com",
+        "authorizedRedirectUris": ["https://pinhunter-beta-omaha.firebaseapp.com/__/auth/handler"]
+      }
     }
   }
 }

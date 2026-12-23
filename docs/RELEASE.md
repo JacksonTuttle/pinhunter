@@ -5,11 +5,13 @@
 | EAS profile | Distribution                              | Private game                           | GPS Test |
 | ----------- | ----------------------------------------- | -------------------------------------- | -------- |
 | preview     | Registered iPhone                         | Guest                                  | On       |
-| beta        | Registered iPhone                         | Guest or verified email beta           | On       |
+| beta        | Registered iPhone                         | Guest, verified email or Google        | On       |
 | testflight  | Store signing with preview environment    | Guest or verified email beta           | Off      |
 | production  | Store signing with production environment | Guest only pending production approval | Off      |
 
 All four profiles use release JavaScript. Simulated shots, local Friends, sample results and developer routes stay unavailable. The separate Apple provider remains off in these profiles. No profile automatically submits a build. An existing installation does not receive these changes without a new signed build.
+
+The registered iPhone beta enables [Google](ACCOUNTS.md#google-on-iphone) separately. TestFlight explicitly disables this inherited option. Before enabling Google for the App Store, provide an equivalent privacy-preserving login under [Apple guideline 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services). Plan to configure and verify Sign in with Apple alongside Google, including revocation and deletion. Test upgrades for Google-only accounts before changing profiles.
 
 ## App Store listing draft
 
@@ -42,7 +44,7 @@ These are 1320 × 2868 browser captures from the guest release export. They show
 ## Reviewer path and outstanding work
 
 1. Continue as guest. In Play, choose Eagle Hills, open Scout and tap the map. Return to Play and start a nine. Decline location permission to verify scoring without GPS. Enable precise location outdoors on a supported course to verify measured distances. Check recovery in airplane mode and after force-quit. Check 3D performance, battery drain and readability in sunlight. Verify VoiceOver, larger Dynamic Type, reduced motion, contrast and keyboard handling on compact and large iPhones.
-2. Verify [email beta](ACCOUNTS.md) on two signed phones. Verify email delivery, reset, Keychain persistence, sign-out, guest separation, restored cards, offline edits and [account deletion](https://developer.apple.com/support/offering-account-deletion-in-your-app/). Resolve interrupted deletion, revocation and stale device behavior before opening enrollment. No Apple provider is configured for the beta.
+2. Verify [the account beta](ACCOUNTS.md) on two signed phones. Verify email delivery, reset, Keychain persistence, sign-out, guest separation, restored cards, offline edits and [account deletion](https://developer.apple.com/support/offering-account-deletion-in-your-app/). Resolve interrupted deletion, revocation and stale device behavior before opening enrollment. No Apple provider is configured for the beta.
 3. Review the [support](../site/index.html) and [privacy](../site/privacy.html) drafts, retention policy, provider disclosures, age rating and [App Privacy](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/) responses against the exact binary and SDK behavior. Rebuild the pages with `node tools/support.mjs` after editing the shared source. Obtain publication approval and verify public HTTPS URLs before submission. No site is published.
 4. Run the checks in [Testing](TESTING.md), iOS export and Expo Doctor. Resolve the toolchain advisory tracked in [Backlog](BACKLOG.md). Review native privacy manifests, signing, app record and export compliance. Get explicit approval before building, uploading, inviting testers or submitting for review.
 5. Use [TestFlight feedback and crash reports](https://developer.apple.com/testflight/) once authorized. Confirm symbolication with a controlled internal test. The in-app retry screen handles render failures and user-initiated email. It cannot capture a native crash. No external crash SDK or automatic uploads were added.

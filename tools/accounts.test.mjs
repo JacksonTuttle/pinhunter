@@ -25,6 +25,7 @@ import {
   connectFirestoreEmulator,
 } from 'firebase/firestore/lite';
 import { defaultCard, holesFor } from '../src/features/play/yardages.ts';
+import { authenticateGoogle } from '../src/services/googleAccount.ts';
 import { verifyEmailLink } from '../src/services/verifyEmail.ts';
 import { syncArchive } from '../src/services/privateGames.ts';
 import { SyncConflict } from '../src/services/accountData.ts';
@@ -183,4 +184,98 @@ test('copied verification links only confirm the signed-in emulator account', as
   await verifyEmailLink(two.auth, second);
   await two.user.reload();
   assert.equal(two.user.emailVerified, true);
+});
+
+test('Google signup, linking and reauthentication keep private games with their owner', async (t) => {
+  const run = Date.now();
+  const app = initializeApp(
+    { projectId: 'demo-pinhunter', apiKey: 'emulator-only', appId: 'demo-pinhunter' },
+    'google-' + run,
+  );
+  t.after(() => deleteApp(app));
+  const auth = initializeAuth(app, { persistence: inMemoryPersistence });
+  const db = initializeFirestore(app, {});
+  const host = 'http://127.0.0.1:9099';
+  connectAuthEmulator(auth, host, { disableWarnings: true });
+  connectFirestoreEmulator(db, '127.0.0.1', 8088);
+  const email = 'player-' + run + '@example.test',
+    password = 'disposable-' + run;
+  let revocations = 0,
+    cleared = 0;
+  // Firebase Auth emulator's local Google provider accepts a JSON test identity.
+  function picker(address) {
+    return {
+      async signIn() {
+        if (!address) return { type: 'cancelled', data: null };
+        const sub = 'fixture-' + address;
+        return {
+          type: 'success',
+          data: {
+            user: { email: address, id: sub },
+            idToken: JSON.stringify({ sub, email: address, email_verified: true }),
+          },
+        };
+      },
+      async revokeAccess() {
+        revocations++;
+        return null;
+      },
+      async signOut() {
+        cleared++;
+        return null;
+      },
+    };
+  }
+  const cancel = picker(),
+    original = picker(email),
+    other = picker('new-' + run + '@example.test');
+  const login = { kind: 'login' };
+  await assert.rejects(authenticateGoogle(auth, cancel, login), { code: 'ERR_REQUEST_CANCELED' });
+  assert.equal(auth.currentUser, null);
+  assert.equal(cleared, 1);
+  const { user } = await createUserWithEmailAndPassword(auth, email, password);
+  const link = { kind: 'link', user, password };
+  await assert.rejects(authenticateGoogle(auth, original, link), { code: 'google/changed' });
+  await sendEmailVerification(user);
+  const { oobCodes } = await (
+    await fetch(host + '/emulator/v1/projects/demo-pinhunter/oobCodes')
+  ).json();
+  await applyActionCode(
+    auth,
+    oobCodes.find((m) => m.email === email && m.requestType === 'VERIFY_EMAIL').oobCode,
+  );
+  await user.reload();
+  await user.getIdToken(true);
+  const empty = { rounds: [] };
+  const save = await syncArchive(db, user.uid, empty, { ...empty, profile: { name: 'Player' } });
+  await assert.rejects(authenticateGoogle(auth, other, link), { code: 'google/mismatch' });
+  await assert.rejects(authenticateGoogle(auth, original, { ...link, password: 'incorrect' }));
+  assert.deepEqual(
+    user.providerData.map((p) => p.providerId),
+    ['password'],
+  );
+  const linked = await authenticateGoogle(auth, original, link);
+  assert.equal(linked.uid, user.uid);
+  assert.deepEqual(linked.providerData.map((p) => p.providerId).sort(), ['google.com', 'password']);
+  await signOut(auth);
+  const fresh = await authenticateGoogle(auth, other, login);
+  assert.notEqual(fresh.uid, user.uid);
+  assert.equal(fresh.emailVerified, true);
+  await assert.rejects(getDoc(doc(db, 'privateGames', user.uid)), { code: 'permission-denied' });
+  await signOut(auth);
+  const returned = await authenticateGoogle(auth, original, login);
+  assert.equal(returned.uid, user.uid);
+  assert.deepEqual((await syncArchive(db, returned.uid, empty, empty)).profile, save.profile);
+  const erase = { kind: 'erase', user: returned };
+  await assert.rejects(authenticateGoogle(auth, other, erase), { code: 'google/mismatch' });
+  await assert.rejects(authenticateGoogle(auth, cancel, erase), { code: 'ERR_REQUEST_CANCELED' });
+  assert.equal(revocations, 0);
+  await signOut(auth);
+  await assert.rejects(authenticateGoogle(auth, original, erase), { code: 'google/changed' });
+  const again = await signInWithEmailAndPassword(auth, email, password);
+  assert.equal(again.user.uid, returned.uid);
+  await authenticateGoogle(auth, original, { ...erase, user: again.user });
+  assert.equal(revocations, 1);
+  await deleteDoc(doc(db, 'privateGames', user.uid));
+  await deleteUser(again.user);
 });

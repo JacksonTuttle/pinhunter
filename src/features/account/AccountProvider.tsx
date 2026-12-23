@@ -22,6 +22,7 @@ type Identity = {
   failed: boolean;
   verificationPrompt: boolean;
   dismissPrompt: () => void;
+  linkGoogle: (prefix: string, password: string) => Promise<void>;
   delivery?: Delivery;
   send: (prefix: string) => Promise<void>;
   refresh: (afterConfirmation?: boolean) => Promise<boolean>;
@@ -113,6 +114,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         failed,
         verificationPrompt,
         dismissPrompt,
+        async linkGoogle(prefix, password) {
+          const linked = await accounts().linkGoogle(prefix, password);
+          set((current) => (current?.prefix === linked.prefix ? linked : current));
+        },
         delivery: delivery?.prefix === pending ? delivery : undefined,
         send,
       }}

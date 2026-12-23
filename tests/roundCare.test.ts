@@ -170,7 +170,16 @@ test('beta deploy scope contains exactly the tested private archive rules', () =
     '  }\n}\n';
   assert.equal(read('firestore.private.rules'), expected);
   assert.deepEqual(JSON.parse(read('firebase.beta.json')), {
-    auth: { providers: { emailPassword: true } },
+    auth: {
+      providers: {
+        emailPassword: true,
+        googleSignIn: {
+          oAuthBrandDisplayName: 'PinHunter',
+          supportEmail: 'jacksontuttlemail@gmail.com',
+          authorizedRedirectUris: ['https://pinhunter-beta-omaha.firebaseapp.com/__/auth/handler'],
+        },
+      },
+    },
     firestore: { rules: 'firestore.private.rules' },
   });
 });

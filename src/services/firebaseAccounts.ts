@@ -22,6 +22,7 @@ import {
   initializeFirestore,
   setLogLevel,
 } from 'firebase/firestore/lite';
+import { authenticateGoogle, type GoogleAction } from './googleAccount';
 import { verifyEmailLink } from './verifyEmail';
 import { accountPersistence } from './persistence';
 import { syncArchive } from './privateGames';
@@ -31,6 +32,7 @@ import {
   sandbox,
   accountsEnabled,
   appleEnabled,
+  googleOptions,
   projectId,
   apiKey,
   appId,
@@ -40,6 +42,8 @@ function describe(user: User): GolferAccount {
   return {
     email: user.email ?? 'Apple Account',
     verified: user.emailVerified,
+    google: user.providerData.some((p) => p.providerId === 'google.com'),
+    password: user.providerData.some((p) => p.providerId === 'password'),
     apple: user.providerData.some((p) => p.providerId === 'apple.com'),
     prefix: accountPrefix(projectId!, user.uid),
   };
@@ -63,6 +67,18 @@ export function connect() {
     if (!user || describe(user).prefix !== prefix) throw Error('Account changed');
     return user;
   }
+  let choosingGoogle = false;
+  async function google(action: GoogleAction) {
+    if (!googleOptions || choosingGoogle) throw Error('Google unavailable');
+    choosingGoogle = true;
+    try {
+      const { GoogleSignin } = await import('@react-native-google-signin/google-signin');
+      GoogleSignin.configure(googleOptions);
+      return await authenticateGoogle(auth, GoogleSignin, action);
+    } finally {
+      choosingGoogle = false;
+    }
+  }
   return {
     observe: (change: (who: GolferAccount | null) => void) =>
       onAuthStateChanged(auth, (user) => change(user ? describe(user) : null)),
@@ -77,6 +93,14 @@ export function connect() {
       return describe(user).prefix;
     },
     reset: (email: string) => sendPasswordResetEmail(auth, email),
+    async google() {
+      const user = await google({ kind: 'login' });
+      return user.emailVerified ? undefined : describe(user).prefix;
+    },
+    async linkGoogle(prefix: string, password: string) {
+      await google({ kind: 'link', user: current(prefix), password });
+      return describe(current(prefix));
+    },
     async apple() {
       if (!appleEnabled) throw Error('Apple disabled');
       const { appleCredential } = await import('./appleAccount');
@@ -101,6 +125,8 @@ export function connect() {
       if (describe(user).apple) {
         const { reauthorizeApple } = await import('./appleAccount');
         await reauthorizeApple(user, apiKey!, projectId!);
+      } else if (describe(user).google && googleOptions) {
+        await google({ kind: 'erase', user });
       } else {
         await reauthenticateWithCredential(
           user,
