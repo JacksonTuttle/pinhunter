@@ -90,6 +90,7 @@
 - [ ] Verify route and fairway at River Wilds 10 and starting tees at Quarry Oaks 9. Upgrade aerials if newer sources align.
 - [x] Test email accounts, friend codes, mutual acceptance, removal and opt-in activity using [local emulators](FRIENDS.md).
 - [x] Add Friends and Leaderboard inside Events with separate opt-in sharing, withdrawal, tied ranks and 9/18 filters in the [emulators](FRIENDS.md).
+- [x] Let internal testers replay Welcome, inspect login options and try profile and bag setup without affecting saved games.
 - [x] Connect optional Friends to verified beta accounts with blocking, reporting by email, time filters, private local thumbnails and shared initials.
 - [ ] Check cross-device invitations, visibility, estimates, live score, withdrawals and interrupted deletion with signed iPhones. Address orphaned data from older clients and server cleanup.
 - [ ] Before production social access, address recovery, abuse controls, account deletion, round ownership, privacy review, on-device authentication, stale presence cleanup and notification consent.

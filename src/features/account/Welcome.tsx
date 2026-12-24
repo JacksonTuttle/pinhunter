@@ -13,16 +13,15 @@ import { mapHoles, imageryCredit } from '../terrain/land';
 import { CoursePortrait } from '../terrain/OverheadPhoto';
 import { useAccount } from './AccountProvider';
 
+export type WelcomePath = '/' | '/account' | '/edit-profile' | '/bag';
+
 export default function Welcome() {
-  const { height } = useWindowDimensions();
-  const { top, bottom } = useSafeAreaInsets();
   const { commit } = useGame();
   const { member } = useAccount();
   const saving = useRef(false);
   const [busy, setBusy] = useState(false),
     [error, fail] = useState(false);
-  const hole = mapHoles(defaultCard)[0]!;
-  async function open(path: '/' | '/account' | '/edit-profile' | '/bag') {
+  async function open(path: WelcomePath) {
     if (saving.current) return;
     saving.current = true;
     setBusy(true);
@@ -34,6 +33,25 @@ export default function Welcome() {
       fail(true);
     }
   }
+  return <WelcomeView member={!!member} busy={busy} error={error} open={open} />;
+}
+
+export function WelcomeView({
+  member = false,
+  busy = false,
+  error = false,
+  open,
+  exitPreview,
+}: {
+  member?: boolean;
+  busy?: boolean;
+  error?: boolean;
+  open: (path: WelcomePath) => void;
+  exitPreview?: () => void;
+}) {
+  const { height } = useWindowDimensions();
+  const { top, bottom } = useSafeAreaInsets();
+  const hole = mapHoles(defaultCard)[0]!;
   return (
     <ScrollView
       style={styles.screen}
@@ -63,7 +81,18 @@ export default function Welcome() {
             },
           ]}
         >
-          <Brand />
+          {exitPreview ? (
+            <View style={[styles.between, { width: '100%', flexWrap: 'wrap' }]}>
+              <Brand />
+              <Tap onPress={exitPreview} style={{ justifyContent: 'center' }}>
+                <Txt variant="strong" color={c.lightGold}>
+                  Exit preview
+                </Txt>
+              </Tap>
+            </View>
+          ) : (
+            <Brand />
+          )}
           <Txt variant="caption" color={c.secondary}>
             Eagle Hills · {imageryCredit(hole.land)}
           </Txt>

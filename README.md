@@ -20,6 +20,8 @@ See [Resume on Home](docs/previews/quality/home-resume.png), [a single scorecard
 
 ## First launch and round settings
 
+In development and internal iPhone builds, open **Profile → Preview onboarding** above GPS Test to replay Welcome. Sign-in is view-only. Try a name, handicap or club change, then choose **Start over** or **Exit preview**. Preview drafts stay separate from the real game. TestFlight and production hide this option.
+
 New installations open **Welcome**. Continue as a guest, set up a name and optional handicap or review the starter bag. Returning golfers keep their existing save. See [private accounts](docs/ACCOUNTS.md) for local testing of optional sign-in, verification, password recovery, account deletion and private sync. Guest builds stay local. The separate [account beta](docs/ACCOUNTS.md#private-email-beta) uses a dedicated Firebase project. See the [release checklist](docs/RELEASE.md) for account testing, store materials and distribution status.
 
 On an internal iPhone beta built with [Google sign-in](docs/ACCOUNTS.md#google-on-iphone), use **Sign in with Google** to create an account or return. Already signed in with email? Go to **Profile → My account → Connect Google**. Confirm your PinHunter password and choose the matching Google account to keep the same rounds. Guest play remains available.

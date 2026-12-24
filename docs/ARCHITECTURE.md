@@ -127,6 +127,8 @@ The vertex attributes distinguish ground, water, walls, roofs, crowns, trunks, b
 - [Profile photos](../src/services/profilePhoto.ts) use a separate local repository scoped by the current save prefix. A system picker and on-device crop produce a thumbnail. Friend rows always derive initials from the chosen Friends name.
 - [Support labels](../src/services/diagnostics.ts) are fixed categories. Reports open a reviewable mail draft. No crash SDK, device ID, raw error or automatic upload is involved.
 
+- [Onboarding preview](../src/features/account/OnboardingPreview.tsx) is one internal route. It maps Welcome choices to local screens. The real profile and bag editors inject repository commits into shared forms. The preview supplies temporary React state instead. The sign-in form receives no login actions. Only the real Welcome marks an installation as welcomed. Restart or unmount drops preview edits.
+
 ## Extension points
 
 - Use a versioned course record before adding alternate tees or courses. Store a stable course and tee snapshot with results so historical scores keep their original par.

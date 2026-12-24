@@ -262,11 +262,11 @@ export function Divider() {
   return <View style={styles.divider} />;
 }
 
-function Back() {
+function Back({ action }: { action?: () => void }) {
   return (
     <Tap
       accessibilityLabel="Back"
-      onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      onPress={action ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))}
       style={[styles.row, { alignSelf: 'flex-start', marginLeft: -6, gap: 1 }]}
     >
       <ChevronLeft size={22} color={c.gold} />
@@ -289,19 +289,20 @@ export function Screen({
   compactTitle?: string;
   subtitle?: string;
   children: ReactNode;
-  back?: boolean;
+  back?: boolean | (() => void);
   demo: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const header = useCompactHeader();
-  const pinned = !!compactTitle && back;
+  const pinned = !!compactTitle && !!back;
+  const backButton = back && <Back action={typeof back === 'function' ? back : undefined} />;
   const compact = !!compactTitle && header.compact;
   const bar = (
     <View
       style={[styles.header, { paddingTop: insets.top + space.xs }, compact && styles.scrolled]}
     >
       <View style={[styles.content, styles.row, { minHeight: 44 }]}>
-        {back && <Back />}
+        {backButton}
         {compact && (
           <Txt
             accessibilityRole="header"
@@ -335,7 +336,7 @@ export function Screen({
         showsVerticalScrollIndicator={false}
       >
         <View style={{ gap: 6 }}>
-          {back && !pinned && <Back />}
+          {!pinned && backButton}
           <View
             style={styles.between}
             aria-hidden={compact}

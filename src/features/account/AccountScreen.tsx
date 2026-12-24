@@ -334,85 +334,22 @@ export default function AccountScreen() {
           <Button label="Go to Play" onPress={() => router.replace('/play')} />
         </>
       ) : (
-        <>
-          <Txt color={c.secondary}>
-            {reset
-              ? 'We’ll email you a link to choose a new password.'
-              : googleOptions
-                ? 'Use Google or your email to sync your game. Guest rounds stay separate until you copy them.'
-                : create
-                  ? 'We’ll send a link to verify your email before your game syncs. Guest rounds stay separate until you copy them.'
-                  : 'Sync your profile, bag, settings and finished rounds privately. Guest rounds stay separate unless you choose to copy them.'}
-          </Txt>
-          {googleOptions && !reset && (
-            <Suspense fallback={<View style={{ height: 52 }} />}>
-              <GoogleButton disabled={blocked} press={signInWithGoogle} />
-            </Suspense>
-          )}
-          {apple && !reset && !busy && (
-            <Apple.AppleAuthenticationButton
-              buttonType={Apple.AppleAuthenticationButtonType.CONTINUE}
-              buttonStyle={Apple.AppleAuthenticationButtonStyle.WHITE}
-              cornerRadius={radius.medium}
-              style={{ height: 52 }}
-              onPress={() => run(() => accounts().apple())}
-            />
-          )}
-          <View style={styles.group}>
-            {googleOptions && !reset && (
-              <Txt variant="strong">
-                {create ? 'Create an account with email' : 'Sign in with email'}
-              </Txt>
-            )}
-            <TextInput
-              style={s.input}
-              accessibilityLabel="Email"
-              placeholder="Email"
-              placeholderTextColor={c.secondary}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              autoComplete="email"
-              autoCorrect={false}
-              value={email}
-              onChangeText={address}
-              editable={!busy}
-              onSubmitEditing={reset ? submit : undefined}
-            />
-            {!reset && passwordField}
-            {create && googleOptions && (
-              <Txt variant="caption" color={c.secondary}>
-                We’ll email a verification link before your game syncs.
-              </Txt>
-            )}
-            {warning}
-            <Button
-              label={busy ? 'Please wait…' : reset ? 'Send reset link' : form}
-              disabled={blocked}
-              onPress={submit}
-            />
-          </View>
-          <View style={[styles.between, { flexWrap: 'wrap' }]}>
-            <Link
-              title={create || reset ? 'Sign in' : 'Create account'}
-              disabled={busy}
-              press={() => switchTo(create || reset ? 'Sign in' : 'Create account')}
-            />
-            {!create && !reset && (
-              <Link
-                title="Forgot password?"
-                disabled={busy}
-                press={() => switchTo('Reset password')}
-              />
-            )}
-          </View>
-          <Button
-            secondary
-            label="Continue as guest"
-            disabled={busy}
-            onPress={() => router.replace('/')}
-          />
-        </>
+        <SignInForm
+          form={form}
+          switchTo={switchTo}
+          guest={() => router.replace('/')}
+          login={{
+            email,
+            address,
+            busy,
+            blocked,
+            submit,
+            passwordField,
+            warning,
+            google: signInWithGoogle,
+            apple: apple ? () => run(() => accounts().apple()) : undefined,
+          }}
+        />
       )}
       <Link title="Privacy policy" disabled={busy} press={() => router.push('/help?policy=1')} />
       {!!notice && <Txt accessibilityLiveRegion="polite">{notice}</Txt>}
@@ -469,6 +406,135 @@ export default function AccountScreen() {
           <Button secondary disabled={busy} label="Cancel" onPress={close} />
         </Sheet>
       )}
+    </Screen>
+  );
+}
+const noop = () => {};
+type LoginActions = {
+  email: string;
+  address: (value: string) => void;
+  busy: boolean;
+  blocked: boolean;
+  submit: () => void;
+  google: () => void;
+  apple?: () => void;
+  passwordField: React.ReactNode;
+  warning: React.ReactNode;
+};
+
+// Without login actions this is a read-only view. It has no access to the
+// session, autofill, OAuth picker, verification email or password reset.
+function SignInForm({
+  form,
+  switchTo,
+  guest,
+  login,
+}: {
+  form: Form;
+  switchTo: (form: Form) => void;
+  guest: () => void;
+  login?: LoginActions;
+}) {
+  const create = form === 'Create account',
+    reset = form === 'Reset password';
+  const busy = login?.busy ?? false;
+  const blocked = !login || login.blocked;
+  return (
+    <>
+      <Txt color={c.secondary}>
+        {reset
+          ? 'We’ll email you a link to choose a new password.'
+          : googleOptions
+            ? 'Use Google or your email to sync your game. Guest rounds stay separate until you copy them.'
+            : create
+              ? 'We’ll send a link to verify your email before your game syncs. Guest rounds stay separate until you copy them.'
+              : 'Sync your profile, bag, settings and finished rounds privately. Guest rounds stay separate unless you choose to copy them.'}
+      </Txt>
+      {googleOptions && !reset && (
+        <Suspense fallback={<View style={{ height: 52 }} />}>
+          <GoogleButton disabled={blocked} press={login?.google ?? noop} />
+        </Suspense>
+      )}
+      {login?.apple && !reset && !busy && (
+        <Apple.AppleAuthenticationButton
+          buttonType={Apple.AppleAuthenticationButtonType.CONTINUE}
+          buttonStyle={Apple.AppleAuthenticationButtonStyle.WHITE}
+          cornerRadius={radius.medium}
+          style={{ height: 52 }}
+          onPress={login.apple}
+        />
+      )}
+      <View style={styles.group}>
+        {googleOptions && !reset && (
+          <Txt variant="strong">
+            {create ? 'Create an account with email' : 'Sign in with email'}
+          </Txt>
+        )}
+        <TextInput
+          style={s.input}
+          accessibilityLabel="Email"
+          placeholder="Email"
+          placeholderTextColor={c.secondary}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          textContentType={login ? 'emailAddress' : 'none'}
+          autoComplete={login ? 'email' : 'off'}
+          autoCorrect={false}
+          value={login?.email ?? ''}
+          onChangeText={login?.address}
+          editable={!!login && !busy}
+          onSubmitEditing={reset ? login?.submit : undefined}
+        />
+        {!reset &&
+          (login?.passwordField ?? (
+            <TextInput
+              style={s.input}
+              accessibilityLabel="Password"
+              placeholder={create ? 'Password · 8+ characters' : 'Password'}
+              placeholderTextColor={c.secondary}
+              editable={false}
+              autoComplete="off"
+              textContentType="none"
+            />
+          ))}
+        {create && googleOptions && (
+          <Txt variant="caption" color={c.secondary}>
+            We’ll email a verification link before your game syncs.
+          </Txt>
+        )}
+        {login?.warning}
+        <Button
+          label={busy ? 'Please wait…' : reset ? 'Send reset link' : form}
+          disabled={blocked}
+          onPress={login?.submit ?? noop}
+        />
+      </View>
+      <View style={[styles.between, { flexWrap: 'wrap' }]}>
+        <Link
+          title={create || reset ? 'Sign in' : 'Create account'}
+          disabled={busy}
+          press={() => switchTo(create || reset ? 'Sign in' : 'Create account')}
+        />
+        {!create && !reset && (
+          <Link title="Forgot password?" disabled={busy} press={() => switchTo('Reset password')} />
+        )}
+      </View>
+      <Button secondary label="Continue as guest" disabled={busy} onPress={guest} />
+    </>
+  );
+}
+
+export function AccountPreview({ back, guest }: { back: () => void; guest: () => void }) {
+  const [form, choose] = useState<Form>('Sign in');
+  return (
+    <Screen
+      back={back}
+      title={form}
+      compactTitle="Account preview"
+      demo={false}
+      subtitle="Preview only · Sign-in and email delivery are off."
+    >
+      <SignInForm form={form} switchTo={choose} guest={guest} />
     </Screen>
   );
 }

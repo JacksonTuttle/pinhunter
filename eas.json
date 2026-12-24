@@ -17,6 +17,7 @@
       "distribution": "store",
       "env": {
         "EXPO_PUBLIC_GPS_TEST": "0",
+        "EXPO_PUBLIC_ONBOARDING_PREVIEW": "0",
         "GOLF_GOOGLE_SIGN_IN": "0",
         "EXPO_PUBLIC_GOLF_FRIENDS": "0"
       }
@@ -26,13 +27,17 @@
       "environment": "production",
       "node": "24.24.0",
       "autoIncrement": true,
-      "env": { "EXPO_PUBLIC_GPS_TEST": "0", "EXPO_PUBLIC_GOLF_ACCOUNTS": "off" }
+      "env": {
+        "EXPO_PUBLIC_GPS_TEST": "0",
+        "EXPO_PUBLIC_ONBOARDING_PREVIEW": "0",
+        "EXPO_PUBLIC_GOLF_ACCOUNTS": "off"
+      }
     },
     "preview": {
       "distribution": "internal",
       "developmentClient": false,
       "environment": "preview",
-      "env": { "EXPO_PUBLIC_GPS_TEST": "1" },
+      "env": { "EXPO_PUBLIC_GPS_TEST": "1", "EXPO_PUBLIC_ONBOARDING_PREVIEW": "1" },
       "node": "24.24.0",
       "autoIncrement": true,
       "ios": {

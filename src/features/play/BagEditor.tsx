@@ -21,13 +21,25 @@ type ClubDraft = ReturnType<typeof draft>[number];
 
 export default function BagEditor() {
   const { data, commit } = useGame();
-  const [rows, setRows] = useState(() => draft(data.bag));
+  return <BagForm saved={data.bag} saveBag={(bag) => commit((d) => ({ ...d, bag }))} />;
+}
+
+export function BagForm({
+  saved,
+  saveBag,
+  preview,
+}: {
+  saved?: Club[];
+  saveBag: (value: Club[] | undefined) => Promise<boolean>;
+  preview?: { back: () => void; done: () => void };
+}) {
+  const [rows, setRows] = useState(() => draft(saved));
   const [reset, setReset] = useState(false);
   const [picker, setPicker] = useState<ClubDraft | 'new' | null>(null);
   const nextId = useRef(maxClubs);
   const clubs = rows.map(({ name, yards }) => ({ name, yards: yards ? Number(yards) : null }));
   const valid = validBag(clubs);
-  const editor = useDraft(reset || JSON.stringify(rows) !== JSON.stringify(draft(data.bag)));
+  const editor = useDraft(reset || JSON.stringify(rows) !== JSON.stringify(draft(saved)));
   function edit(next: ClubDraft[]) {
     setReset(false);
     setRows(next);
@@ -44,12 +56,18 @@ export default function BagEditor() {
     if (!valid) return;
     const bag = reset ? undefined : clubs.sort((a, b) => (b.yards ?? 0) - (a.yards ?? 0));
     void editor.submit(
-      () => commit((d) => ({ ...d, bag })),
-      () => (router.canGoBack() ? router.back() : router.replace('/profile')),
+      () => saveBag(bag),
+      preview?.done ?? (() => (router.canGoBack() ? router.back() : router.replace('/profile'))),
     );
   }
   return (
-    <Screen back title="Edit bag" compactTitle="Edit bag" demo={false}>
+    <Screen
+      back={preview?.back ?? true}
+      subtitle={preview ? 'Preview only · Changes disappear when you exit.' : undefined}
+      title="Edit bag"
+      compactTitle="Edit bag"
+      demo={false}
+    >
       <KeyboardDone id="bag-done" />
       <Txt color={c.secondary}>
         {reset

@@ -9,6 +9,7 @@ import { handicapLabel } from '@/features/profile/profile';
 import { HandicapRow } from '@/features/stats/HandicapRow';
 import { ClubDistances } from '@/features/stats/ClubRow';
 import { sharedLogin } from '@/services/accounts';
+import { onboardingPreviewEnabled } from '@/features/account/onboardingPreviewEnabled';
 import { AccountRow } from '@/features/account/AccountRow';
 import { useAccount } from '@/features/account/AccountProvider';
 import { canTestAccounts, useFriends } from '@/features/friends/FriendsProvider';
@@ -67,6 +68,22 @@ export default function Profile() {
           <ChevronRight size={18} color={c.secondary} />
         </Tap>
       </View>
+      {onboardingPreviewEnabled && (
+        <Tap
+          accessibilityLabel="Preview onboarding"
+          accessibilityHint="Try the first launch without changing your game."
+          style={styles.between}
+          onPress={() => router.navigate('/onboarding-preview')}
+        >
+          <View style={{ flex: 1 }}>
+            <Txt variant="strong">Preview onboarding</Txt>
+            <Txt variant="caption" color={c.secondary}>
+              See the first launch without changing your game.
+            </Txt>
+          </View>
+          <ChevronRight size={18} color={c.lightGold} />
+        </Tap>
+      )}
       {gpsTestEnabled && (
         <Tap
           accessibilityLabel="GPS Test"

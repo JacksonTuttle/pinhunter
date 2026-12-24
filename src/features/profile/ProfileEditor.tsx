@@ -12,7 +12,7 @@ import { cards, selectCard } from '../play/yardages';
 import { TeePicker } from '../play/YardageGuide';
 import { mapHoles } from '../terrain/land';
 import { CoursePortrait } from '../terrain/OverheadPhoto';
-import { handicapLabel, nameLimit, readHandicap, validName } from './profile';
+import { type GolferProfile, handicapLabel, nameLimit, readHandicap, validName } from './profile';
 
 export default function ProfileEditor() {
   const {
@@ -20,6 +20,27 @@ export default function ProfileEditor() {
     commit,
   } = useGame();
   const { member } = useAccount();
+  return (
+    <ProfileForm
+      profile={profile}
+      signedIn={!!member}
+      saveProfile={(value) => commit((d) => ({ ...d, profile: value }))}
+    />
+  );
+}
+
+// The preview supplies its own draft and never receives the live repository.
+export function ProfileForm({
+  profile,
+  signedIn,
+  saveProfile,
+  preview,
+}: {
+  profile?: GolferProfile;
+  signedIn?: boolean;
+  saveProfile: (value: GolferProfile) => Promise<boolean>;
+  preview?: { back: () => void; done: () => void };
+}) {
   const [name, setName] = useState(profile?.name ?? '');
   const [home, setHome] = useState(profile?.home);
   const [preferences, showPreferences] = useState(false);
@@ -38,17 +59,23 @@ export default function ProfileEditor() {
   function save() {
     if (!valid || handicap === null) return;
     void editor.submit(
-      () => commit((d) => ({ ...d, profile: { name: name.trim(), home, handicap } })),
-      () => (router.canGoBack() ? router.back() : router.replace('/profile')),
+      () => saveProfile({ name: name.trim(), home, handicap }),
+      preview?.done ?? (() => (router.canGoBack() ? router.back() : router.replace('/profile'))),
     );
   }
 
   return (
     <Screen
-      back
+      back={preview?.back ?? true}
       title={profile ? 'Edit profile' : 'Set up profile'}
       compactTitle="Profile"
-      subtitle={member ? 'My game' : 'Saved on this device · No sign-in needed'}
+      subtitle={
+        preview
+          ? 'Preview only · Changes disappear when you exit.'
+          : signedIn
+            ? 'My game'
+            : 'Saved on this device · No sign-in needed'
+      }
       demo={false}
     >
       <KeyboardDone id="profile-done" />

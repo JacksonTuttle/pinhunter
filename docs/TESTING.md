@@ -152,6 +152,13 @@ Browser checks covered 375 × 667, 390 × 844 and 430 × 932 layouts, including 
 3. Choose **No, use GPS** for a new development round. On a release build use **Start round** and verify the prompt is absent. Test denied permission and an accepted position. Check **Score** works, **Stop GPS** opens the tee plan and no demo shot can be added. Resume via Play, Home, Stats or History when available. Verify no watch before the explicit resume and one watch afterward. A stored development flag must never enable test shots in release.
 4. With large text, reduced motion and VoiceOver check Scout, the mode choices, dismissal, course selection, Start and Resume. Double-tap Start round. In development verify the prompt stays open with no draft or location request. Double-tap a mode choice and verify just one draft. See [round format tests](../tests/roundFormat.test.ts).
 
+## Replay onboarding
+
+- In development and internal iPhone builds, open **Profile → Preview onboarding** as a guest with a saved round, then as a verified test account. Expect the first-launch guest choices even when signed in. Confirm **Exit preview** returns to Profile with the same identity and round.
+- In a build with accounts, switch between Sign in, Create account and Forgot password. No credential input, autofill, Google picker, reset or verification email should be possible. Test sign-in separately outside the preview.
+- Enter a test display name and handicap. Test invalid input. Check the 14-club starter bag, change a carry and reopen it. Check Back, Continue as guest, Start over, Exit preview, the iOS back gesture and interruption. Reopen and confirm a fresh preview. Check that storage, welcome status, GPS, account, active game and history are unchanged.
+- Confirm the signed-out first launch still opens real Welcome and regular saves persist. Check compact and large layouts and larger text. TestFlight and production must hide the row and redirect `/onboarding-preview` to Profile even on a direct link.
+
 ## Off-course GPS Test
 
 - In development and the [internal preview](IPHONE_PREVIEW.md#test-gps-at-a-park), open GPS Test from Profile with a saved active round. Confirm the watch starts only on **Start GPS**. Check denied permission, retry, accuracy worse than 10 m and a reading aged 15 seconds. Hide live estimates and block new marks until a good fix arrives.
