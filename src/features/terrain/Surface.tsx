@@ -35,12 +35,14 @@ export function Surface({
   frame,
   hole,
   contours = 0,
+  onReady,
   onFail,
 }: {
   hole?: MappedHole;
   contours?: number;
   frame: Frame;
   onFail: () => void;
+  onReady?: () => void;
 }) {
   const [gl, setGl] = useState<ExpoWebGLRenderingContext | null>(null);
   const renderer = useRef<Renderer>(null);
@@ -53,6 +55,7 @@ export function Surface({
         if (cancelled || !scene) return;
         renderer.current = scene;
         setReady(true);
+        onReady?.();
       })
       .catch(() => {
         if (!cancelled) onFail();
@@ -62,7 +65,7 @@ export function Surface({
       renderer.current?.dispose();
       renderer.current = null;
     };
-  }, [gl, onFail, frame.land]);
+  }, [gl, onFail, onReady, frame.land]);
   useEffect(() => {
     if (ready) return;
     const timer = setTimeout(onFail, 18000);

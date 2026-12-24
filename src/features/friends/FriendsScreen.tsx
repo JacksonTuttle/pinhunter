@@ -74,6 +74,11 @@ export function FriendsContent() {
     setLive,
   } = useFriends();
   const { data } = useGame();
+  const ordered = links.slice().sort((a, b) => {
+    const order = (l: Link) =>
+      l.kind === 'incoming' ? 0 : l.playing ? 1 : l.kind === 'friend' ? 2 : 3;
+    return order(a) - order(b) || a.name.localeCompare(b.name);
+  });
   const [mode, select] = useState<'Sign in' | 'Create account'>('Sign in');
   const [name, setName] = useState(data.profile?.name ?? '');
   const [email, setEmail] = useState('');
@@ -488,7 +493,7 @@ export function FriendsContent() {
               {!loadingLinks && !offline && !links.length && (
                 <Txt color={c.secondary}>Your friends and invitations will appear here.</Txt>
               )}
-              {links.map((link) => (
+              {ordered.map((link) => (
                 <View key={link.id} style={styles.group}>
                   <View style={styles.line} />
                   <View style={styles.row}>

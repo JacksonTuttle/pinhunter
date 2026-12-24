@@ -23,8 +23,9 @@ import { RoundList } from '../play/RoundList';
 import { ClubHistoryRows } from './ClubHistoryRows';
 import { clubHistory } from '../play/clubHistory';
 import { ClubDistances } from './ClubRow';
+import { PracticeFocus } from '../training/PracticeFocus';
 import { RoundFigures } from './RoundFigures';
-import { ScoreTrend } from './ScoreTrend';
+import { ScoreTrend, type ScoreMetric } from './ScoreTrend';
 import { ShortGameTotals } from '../play/ShortGameFields';
 import { MissChart } from './MissChart';
 import { stats, breakdown } from './metrics';
@@ -51,7 +52,7 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
   );
   const [length, setLength] = useState<Length>(latestLength(rounds.length ? rounds : tests));
   const [period, setPeriod] = useState<Period>('All');
-  const [metric, setMetric] = useState<'strokes' | 'putts'>('strokes');
+  const [metric, setMetric] = useState<ScoreMetric>('strokes');
   const [showShots, setShowShots] = useState(false);
   const group = useMemo(() => roundSelection(rounds, length, period), [rounds, length, period]);
   const latest = group[0];
@@ -161,26 +162,23 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
           />
         </View>
       )}
-      {!demo && <HandicapRow />}
+      {!demo && <HandicapRow trend />}
       {summary && (
         <>
           <View style={styles.line} />
           {trend && (
             <View style={{ gap: space.sm }}>
-              <View style={styles.between}>
-                <Txt variant="heading" style={{ flex: 1 }}>
-                  {metric === 'strokes' ? 'Scoring trend' : 'Putting trend'}
-                </Txt>
-                <Tap
-                  haptic
-                  style={{ justifyContent: 'center' }}
-                  onPress={() => setMetric((m) => (m === 'strokes' ? 'putts' : 'strokes'))}
-                >
-                  <Txt variant="caption" color={c.gold}>
-                    {metric === 'strokes' ? 'Show putts' : 'Show strokes'}
-                  </Txt>
-                </Tap>
-              </View>
+              <Txt variant="heading" accessibilityRole="header">
+                {metric === 'putts' ? 'Putting trend' : 'Scoring trend'}
+              </Txt>
+              <Options
+                options={['strokes', 'relative', 'putts'] as const}
+                label={(key) =>
+                  key === 'relative' ? 'To par' : key === 'putts' ? 'Putts' : 'Strokes'
+                }
+                selected={metric}
+                onSelect={setMetric}
+              />
               <ScoreTrend key={length + period} group={group} metric={metric} />
             </View>
           )}
@@ -268,6 +266,7 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
           tracked={clubCounts.size > 0 || gpsClubs.size > 0}
         />
       )}
+      {summary && !demo && <PracticeFocus rounds={group} />}
       {summary && <ShortGameTotals scores={group.flatMap((round) => round.scores)} />}
       <View>
         <Section title="Scorecards" action="History" onPress={history} />

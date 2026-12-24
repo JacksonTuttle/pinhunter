@@ -48,6 +48,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [failed, setFailed] = useState(false);
   const [backup, setBackup] = useState<Progress | null>(null);
   const [restoring, setRestoring] = useState(false);
+  const restoringNow = useRef(false);
   const [restoreError, setRestoreError] = useState(false);
   const [attempt, retry] = useState(0);
   useEffect(() => {
@@ -97,10 +98,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
                 disabled={restoring}
                 label={restoring ? 'Restoring…' : 'Restore local backup'}
                 onPress={async () => {
+                  if (restoringNow.current) return;
+                  restoringNow.current = true;
                   setRestoring(true);
                   try {
                     setData(await repository.restore(backup));
                   } catch {
+                    restoringNow.current = false;
                     setRestoreError(true);
                     setRestoring(false);
                   }
@@ -114,7 +118,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
           <Button
             disabled={restoring}
             label="Retry"
+            secondary={!!backup}
             onPress={() => {
+              if (restoringNow.current) return;
               setFailed(false);
               setRestoreError(false);
               retry((n) => n + 1);
@@ -145,8 +151,12 @@ function Session({
   const [saveFailure, setSaveError] = useState<false | ReturnType<typeof problemKind>>(false);
   const saveError = !!saveFailure;
   const [noticeInSheet, setNoticeInSheet] = useState(false);
-  const persisted = useRef(initial);
-  const [savedData, record] = useState(initial);
+  // Recommit a replay through the same serialized queue as a normal edit.
+  // Keep sync and sign-out gated until the primary save actually succeeds.
+  const [savedData, record] = useState<Progress | null>(() =>
+    repository.needsSave() ? null : initial,
+  );
+  const persisted = useRef(savedData);
   const finishing = useRef(false);
   useEffect(() => {
     if (data === persisted.current) return;

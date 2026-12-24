@@ -101,6 +101,31 @@ export function recentPosts(links: Link[], results: SharedResults, holes: Length
     .slice(0, 6);
 }
 
+// Shared posts are distinct scores. Their publication order cannot reconstruct
+// rounds played, win counts or a player's scoring average.
+export function compareFriends(
+  me: Member,
+  links: Link[],
+  peer: string,
+  results: SharedResults,
+  holes: Length,
+) {
+  const friend = links.find((l) => l.kind === 'friend' && l.peer === peer);
+  if (!friend || peer === me.uid) return null;
+  function summary(uid: string) {
+    const scores = (results.get(uid) ?? []).filter((s) => s.holes === holes);
+    const latest = scores
+      .filter((s) => s.published !== undefined)
+      .sort((a, b) => b.published! - a.published!)[0];
+    return { best: scores.length ? Math.min(...scores.map((s) => s.relative)) : undefined, latest };
+  }
+  const mine = summary(me.uid),
+    theirs = summary(peer);
+  const difference =
+    mine.best !== undefined && theirs.best !== undefined ? mine.best - theirs.best : undefined;
+  return { mine, theirs, difference, friend };
+}
+
 export function standings(me: Member, links: Link[], results: SharedResults, holes: Length) {
   const players = [
     me,

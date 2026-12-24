@@ -69,6 +69,7 @@ function completed(round: Round) {
 // Matching front and back nines avoid inventing scores for unplayed holes.
 export function estimateHandicap(rounds: readonly Round[], set: RatingSet) {
   const recent: HandicapScore[] = [];
+  const progression: { id: string; date: string; value: number }[] = [];
   const waiting = new Map<string, Round[]>();
   let unmatched = 0,
     unrated = 0,
@@ -145,6 +146,9 @@ export function estimateHandicap(rounds: readonly Round[], set: RatingSet) {
     });
     if (recent.length > 20) recent.pop();
     result = calculate(recent);
+    // Keep the estimate actually available after each eligible result, not
+    // the differential for that card. Pair dates belong to the second nine.
+    if (result.value !== undefined) progression.push({ id: round.id, date, value: result.value });
   }
-  return { ...result, recent, unmatched, unrated, simulated };
+  return { ...result, recent, unmatched, unrated, simulated, progression };
 }

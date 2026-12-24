@@ -1,5 +1,7 @@
 # PinHunter UI, UX and native quality audit
 
+The [December 24 pre-TestFlight review](PRE_TESTFLIGHT_AUDIT.md) covers guided entry, Home, Profile, round review, Stats, Friends and offline recovery. Keep the original screen inventory below as the baseline.
+
 **December 19, 2026 · [Baseline 5468115](https://github.com/JacksonTuttle/pinhunter/tree/5468115) · Baseline findings with progress below**
 
 **25 findings across 15 routes** · 1 critical, 8 high, 14 medium and 2 low. [Prioritized plan](#prioritized-implementation-plan) · [Screen coverage](#screen-and-component-coverage) · [Evidence](#evidence-and-limits)

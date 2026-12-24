@@ -1,6 +1,8 @@
 import { drills } from '../../data/mock.ts';
 import { pendingReview } from '../play/accuracy.ts';
-import { isPersonal } from '../play/golf.ts';
+import { isPersonal, courseIndex, type Round } from '../play/golf.ts';
+import { eligibleRecap } from '../play/recap.ts';
+import { holesFor } from '../play/yardages.ts';
 import { type Progress, toggle } from '../../services/progress.ts';
 
 export type Drill = (typeof drills)[number];
@@ -29,6 +31,62 @@ export function weekMinutes(data: Progress, now: Date) {
     const time = Date.parse(entry.date);
     return time >= start.getTime() && time <= now.getTime() ? sum + entry.minutes : sum;
   }, 0);
+}
+
+// Practice cues use explicit, completed results. A GPS suggestion is never
+// evidence of a miss until the golfer reviews it.
+export function practiceFocus(rounds: readonly Round[]) {
+  let putts = 0,
+    holes = 0;
+  const fairway = { miss: 0, logged: 0 },
+    green = { miss: 0, logged: 0 };
+  for (const round of rounds) {
+    if (!eligibleRecap(round)) continue;
+    const layout = holesFor(round.card);
+    round.scores.forEach((s, i) => {
+      holes++;
+      if (s.putts >= 3) putts++;
+      if (
+        s.fairway !== undefined &&
+        !pendingReview(s, 'fairway') &&
+        layout[courseIndex(round, i)]!.par > 3
+      ) {
+        fairway.logged++;
+        if (!s.fairway) fairway.miss++;
+      }
+      if (s.gir !== undefined && !pendingReview(s, 'gir')) {
+        green.logged++;
+        if (!s.gir) green.miss++;
+      }
+    });
+  }
+  if (putts >= 2 && putts * 9 >= holes)
+    return {
+      drill: drills[0]!,
+      reason:
+        'Three or more putts on ' + putts + ' of ' + holes + ' holes. Work on speed from distance.',
+    };
+  if (fairway.logged >= 4 && fairway.miss * 2 >= fairway.logged)
+    return {
+      drill: drills[2]!,
+      reason:
+        'Missed ' +
+        fairway.miss +
+        ' of ' +
+        fairway.logged +
+        ' recorded fairways. Pick a target and rehearse a steady tee shot.',
+    };
+  if (green.logged >= 5 && green.miss * 2 >= green.logged)
+    return {
+      drill: drills[1]!,
+      reason:
+        'Missed ' +
+        green.miss +
+        ' of ' +
+        green.logged +
+        ' recorded greens in regulation. Practice landing at different distances.',
+    };
+  return null;
 }
 
 export function recommend(data: Progress) {

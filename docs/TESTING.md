@@ -1,5 +1,13 @@
 # Testing
 
+## First round and review regression
+
+1. Open Welcome offline. Test normal and reduced motion, open and dismiss the four tips, and continue while the course is still loading. Repeat from Profile → Testing → Preview onboarding. Confirm the guest save, account session and active round are unchanged.
+2. Choose a course on Home without location access. Start and interrupt a nine. Confirm Resume takes precedence. In a disposable local save, interrupt a hole edit after staging it, reopen and verify the primary save is retried. Test a damaged primary separately. Compare the automatic recovery preview with an untouched manual checkpoint.
+3. In the account emulator, cancel a guest copy, then confirm and repeat. Check for duplicates, missing guest data and unintended transfers of active rounds. Use disposable data only.
+4. Correct a hole on each half of a finished card and on a back nine alone. Check the score, prior result, estimate and practice drill update. Switch Stats metrics and time range. Tap typical GPS distance and compare all bin counts with the count of usable shots. Verify the median is independent of entered carry.
+5. With two connected test golfers, open a recap and follow it to the leaderboard. Check the length, period, no automatic posting, one-sided comparison, tie, withdrawal, disconnect and offline behavior. See the [audit](PRE_TESTFLIGHT_AUDIT.md) for remaining signed-device checks.
+
 ## Automated checks
 
 Run from the repository root with Node 24. Use `npm.cmd ci` on a fresh checkout.

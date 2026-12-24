@@ -37,7 +37,13 @@ const messages = {
 };
 type Status = keyof typeof messages;
 type Choice = { resolution: Resolution; revision: number };
-type State = { label: string; status: Status; retry: (choice?: Resolution) => void; busy: boolean };
+type State = {
+  label: string;
+  status: Status;
+  retry: (choice?: Resolution) => void;
+  busy: boolean;
+  setCorrecting: (open: boolean) => void;
+};
 const SyncContext = createContext<State | null>(null);
 export function useSync() {
   const sync = useContext(SyncContext);
@@ -49,9 +55,10 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { summary } = useGlobalSearchParams<{ summary?: string }>();
   // A finish opens the summary immediately. Back it up while the golfer reads it.
+  const [correcting, setCorrecting] = useState(false);
   const editing =
     ['/edit-profile', '/bag', '/round-backups'].includes(path) ||
-    (path === '/scorecard' && summary !== '1');
+    (path === '/scorecard' && (summary !== '1' || correcting));
   const { data, commit, saved, saveError } = useGame();
   const [status, set] = useState<Status>('waiting');
   const [synced, setSynced] = useState<typeof data>();
@@ -149,6 +156,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         status: state,
         label: messages[state],
         retry,
+        setCorrecting,
         busy: !!prefix && (state === 'syncing' || state === 'waiting' || !saved),
       }}
     >

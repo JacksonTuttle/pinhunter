@@ -1,6 +1,10 @@
+import { router } from 'expo-router';
+import { sharedLogin } from '@/services/accounts';
+import { useFriends } from '../friends/FriendsProvider';
 import { useRef, useState } from 'react';
-import { Platform, Share, View } from 'react-native';
-import { Button, Txt, styles } from '@/ui/components';
+import { Platform, ScrollView, Share, View } from 'react-native';
+import { PracticeFocus } from '../training/PracticeFocus';
+import { Button, Tap, Txt, styles } from '@/ui/components';
 import { colors as c, space } from '@/ui/theme';
 import { useGame } from '@/services/GameProvider';
 import { useHandicap } from '../stats/HandicapRow';
@@ -11,8 +15,17 @@ import { recap } from './recap';
 import { ScoreMark, scoreColor } from './ScoreMark';
 import { Sheet } from '@/ui/Sheet';
 
-export function RoundRecap({ round, card }: { round: Round; card: () => void }) {
+export function RoundRecap({
+  round,
+  card,
+  edit,
+}: {
+  round: Round;
+  card: () => void;
+  edit: (slot: number) => void;
+}) {
   const { data } = useGame();
+  const { account } = useFriends();
   const [preview, show] = useState(false),
     [failed, fail] = useState(false);
   const busy = useRef(false);
@@ -47,17 +60,65 @@ export function RoundRecap({ round, card }: { round: Round; card: () => void }) 
           </Txt>
           <Txt color={c.secondary}>Par {total.par}</Txt>
         </View>
+        {result.personalBest && (
+          <Txt variant="strong" color={c.mint}>
+            Best {round.scores.length}-hole result to par so far
+          </Txt>
+        )}
         {change !== undefined && (
           <Txt color={c.secondary}>
             {change === 0
-              ? 'Same result'
+              ? 'Matched your previous ' + round.scores.length + '-hole score to par.'
               : Math.abs(change) +
                 ' ' +
                 (Math.abs(change) === 1 ? 'stroke' : 'strokes') +
-                (change < 0 ? ' better' : ' higher')}{' '}
-            to par than your last {round.scores.length} holes.
+                (change < 0 ? ' better' : ' higher') +
+                ' to par than your previous ' +
+                round.scores.length +
+                '-hole round.'}
           </Txt>
         )}
+      </View>
+      <View style={styles.group}>
+        {result.splits.map((split) => (
+          <View key={split.start} style={{ gap: space.xs }}>
+            <View style={[styles.between, { flexWrap: 'wrap' }]}>
+              <Txt variant="subheading">{split.label}</Txt>
+              <Txt variant="strong" color={c.lightGold}>
+                {split.strokes} strokes · {relativeLabel(split.relative)}
+              </Txt>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: space.xs }}
+            >
+              {split.holes.map((h, i) => (
+                <Tap
+                  key={h.hole}
+                  onPress={() => edit(split.start + i)}
+                  accessibilityLabel={
+                    'Edit hole ' +
+                    h.hole +
+                    ', ' +
+                    h.strokes +
+                    ' strokes, ' +
+                    resultName(h.strokes, h.par)
+                  }
+                  style={{ alignItems: 'center', gap: space.xs, paddingVertical: space.xs }}
+                >
+                  <Txt variant="caption" color={c.secondary}>
+                    {h.hole}
+                  </Txt>
+                  <ScoreMark {...h} scale={1} />
+                </Tap>
+              ))}
+            </ScrollView>
+          </View>
+        ))}
+        <Txt variant="caption" color={c.secondary}>
+          Swipe through the holes. Tap a score to review or edit it.
+        </Txt>
       </View>
       <View style={{ gap: space.sm }}>
         <Txt variant="heading">Scoring</Txt>
@@ -126,6 +187,7 @@ export function RoundRecap({ round, card }: { round: Round; card: () => void }) 
           />
         )}
       </View>
+      <PracticeFocus rounds={[round]} />
       <Button label="View scorecard" onPress={card} />
       <Button
         secondary
@@ -135,6 +197,21 @@ export function RoundRecap({ round, card }: { round: Round; card: () => void }) 
           show(true);
         }}
       />
+      {sharedLogin && account && (
+        <Tap
+          style={{ justifyContent: 'center' }}
+          onPress={() =>
+            router.navigate({ pathname: '/events', params: { board: String(round.scores.length) } })
+          }
+        >
+          <Txt variant="strong" color={c.lightGold}>
+            Open Friends leaderboard
+          </Txt>
+          <Txt variant="caption" color={c.secondary}>
+            Choose a score there to share it. Nothing posts automatically.
+          </Txt>
+        </Tap>
+      )}
       {preview && (
         <Sheet title="Share result" close={() => show(false)}>
           <Txt selectable>{message}</Txt>

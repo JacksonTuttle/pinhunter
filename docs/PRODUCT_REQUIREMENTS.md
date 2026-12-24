@@ -1,5 +1,12 @@
 # Product requirements
 
+## First round through review
+
+- Keep first entry optional and usable offline. Offer a short, skippable view of a real mapped hole and four tips without starting GPS. Home prioritizes resuming a round over finding a course. Anyone can choose a playable course without location access.
+- Keep guest and account saves separate. A verified golfer can review missing items after sync and explicitly copy them. Preserve both current games, account corrections, deleted cards and existing equipment.
+- Make every hole editable in a personal recap. Compare earlier scores to par only for the same length. Label repeated nines by half. Derive practice suggestions from completed personal results and skip unconfirmed accuracy.
+- Show scoring and putting by selection, handicap across eligible results and GPS distance counts separately from entered carry. Keep all estimates unofficial. Compare friends only by mutual connection, selected period, length and voluntarily shared results.
+
 ## Course access and equipment
 
 - Start with Eagle Hills. Offer Tara Hills, Johnny Goodman, Willow Lakes, Benson Park, Bay Hills, Ashland, River Wilds and Quarry Oaks with separate published scorecards and supported tees. Keep the whole-course ruler available when a preview gains scoring. Retain the selected course during reload, corrections and history. Show approximate green centers consistently at every camera angle.

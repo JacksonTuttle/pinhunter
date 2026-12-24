@@ -1,5 +1,7 @@
 # Local storage and future database
 
+The private account archive retains its existing schema. Validate before encoding with consistent field order so an unchanged profile, bag or deletion list cannot trigger repeated saves after sync. Older field orders are readable.
+
 ## Current schema
 
 AsyncStorage stores one JSON snapshot under `pinhunter:progress:v1`. The key identifies the schema. Storage is device and app scoped. The browser preview has its own origin. Each installation has its own golf data. The optional `pinhunter:portrait:v1` key uses the same guest or account prefix. It holds a 192 × 192 JPEG encoded as base64 with a 160,000-character limit. It stays out of game archives and exports. Remove clears that key. Signing out retains it and deleting the account clears that account’s local keys.
@@ -98,6 +100,6 @@ The guest repository keeps its original keys. Signed-in saves, backups, checkpoi
 
 ### Interruption and completed rounds
 
-The optional `pinhunter:progress:v1:draft` journal stages the previous active card and its replacement before a save. On cold start, a valid primary snapshot must have the exact previous active card and matching ID. Malformed and stale journals are ignored. Only a successfully written primary finishes a round. Keep manual recovery for unreadable saves. A date-based legacy ID shared by two different round lengths receives a deterministic suffix on the draft when opening the local repository.
+The optional `pinhunter:progress:v1:draft` journal stages the previous active card and its replacement before a save. On cold start, replay only over an exact match of the previous active card with an unchanged ID. Validate the result and enqueue a full save before treating it as durable. A failed write leaves the normal retry path available. A damaged primary allows an explicit restore from the automatic copy with the same replay rules. Recheck against the preview and the original primary before writing. Manual checkpoints never replay a journal. Clear the journal after a successful primary write. Malformed and stale journals are ignored. Only a successfully written primary finishes a round. Keep manual recovery for unreadable saves. A date-based legacy ID shared by two different round lengths receives a deterministic suffix on the draft when opening the local repository.
 
 Completed personal scorecards may carry `excluded: true`. Exclusion survives export and sync. Account saves may contain `removedRoundIds` for deleted syncable cards only. IDs are unique and disjoint from active and saved cards. These identifiers remain in the bounded archive until account deletion or explicit conflict resolution. They stay out of portable exports. Earlier backup readers may reject an excluded card. Deletion leaves earlier exports and independent recovery checkpoints untouched.

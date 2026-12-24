@@ -30,10 +30,34 @@ export function localRepository(store: Store) {
   // Never infer that an interrupted finish, new round or deletion succeeded.
   let lastActive: Progress['active'] = null;
   let damaged: string | null | undefined;
+  let pendingReplay = false;
+  // Automatic copies and the main save follow the same validation path.
+  // A manual checkpoint always represents exactly what the player saved.
+  async function replay(game: Progress) {
+    const active = game.active;
+    if (!active) return null;
+    const raw = await store.getItem(draft);
+    if (!raw) return null;
+    try {
+      const { before, after } = JSON.parse(raw);
+      if (
+        after?.id !== active.id ||
+        JSON.stringify(before) !== JSON.stringify(active) ||
+        JSON.stringify(after) === JSON.stringify(active)
+      )
+        return null;
+      return decode(JSON.stringify({ ...game, active: after }));
+    } catch {
+      // A torn journal can't displace an intact scorecard.
+      return null;
+    }
+  }
   const repository = createRepository({
     async getItem(key) {
-      let value = await store.getItem(key);
       damaged = undefined;
+      pendingReplay = false;
+      lastActive = null;
+      let value = await store.getItem(key);
       if (
         value === null &&
         ((await store.getItem(backup)) !== null || (await store.getItem(checkpoint)) !== null)
@@ -41,8 +65,9 @@ export function localRepository(store: Store) {
         damaged = null;
         throw new Error('Main save missing');
       }
+      let game: Progress;
       try {
-        const game = decode(value);
+        game = decode(value);
         const active = game.active;
         if (active && game.rounds.some((r) => r.id === active.id)) {
           const ids = new Set([...game.rounds.map((r) => r.id), ...(game.removedRoundIds ?? [])]);
@@ -56,25 +81,9 @@ export function localRepository(store: Store) {
         damaged = value;
         throw error;
       }
-      if (lastActive) {
-        try {
-          const raw = await store.getItem(draft);
-          if (raw) {
-            const { before, after } = JSON.parse(raw);
-            if (
-              JSON.stringify(lastActive) === JSON.stringify(before) &&
-              after?.id === lastActive.id
-            ) {
-              const replay = JSON.stringify({ ...decode(value), active: after });
-              decode(replay);
-              return replay;
-            }
-          }
-        } catch {
-          /* An incomplete journal cannot displace a valid save. */
-        }
-      }
-      return value;
+      const recovered = await replay(game);
+      pendingReplay = !!recovered;
+      return recovered ? JSON.stringify(recovered) : value;
     },
     async setItem(key, value) {
       const after = decode(value).active;
@@ -83,7 +92,8 @@ export function localRepository(store: Store) {
       }
       // Never report a failed finish if only the secondary copy ran out of space.
       await store.setItem(key, value);
-      const clearDraft = !!lastActive;
+      const clearDraft = !!lastActive || damaged !== undefined;
+      pendingReplay = false;
       lastActive = after;
       if (clearDraft) await store.setItem(draft, '').catch(() => {});
       await store.setItem(backup, value).catch(() => {});
@@ -93,11 +103,13 @@ export function localRepository(store: Store) {
     if (damaged === undefined) return null;
     const raw = await store.getItem(backup);
     if (raw !== null) {
+      let copy: Progress | undefined;
       try {
-        return decode(raw);
+        copy = decode(raw);
       } catch {
         /* Try the independent checkpoint below. */
       }
+      if (copy) return (await replay(copy)) ?? copy;
     }
     const copy = await savedCopy();
     if (!copy && raw !== null) throw Error('Backup unavailable');
@@ -105,6 +117,7 @@ export function localRepository(store: Store) {
   }
   return {
     ...repository,
+    needsSave: () => pendingReplay,
     available,
     savedCopy,
     async checkpoint(snapshot: Progress) {

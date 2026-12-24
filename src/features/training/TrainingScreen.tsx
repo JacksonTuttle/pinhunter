@@ -136,36 +136,50 @@ export default function TrainingScreen() {
         Video lessons and swing analysis are planned for a future release.
       </Txt>
       {opened && (
-        <Sheet title={opened.name} close={() => setOpened(null)}>
-          <Txt color={c.secondary}>{opened.goal}</Txt>
-          <Txt variant="label" color={c.lightGold}>
-            {completedSteps(opened, data.steps)} OF {opened.steps.length} STEPS · {opened.minutes}{' '}
-            MIN
-          </Txt>
-          {opened.steps.map((step, i) => {
-            const checked = data.steps.includes(opened.id + i);
-            const Icon = checked ? CircleCheck : Circle;
-            return (
-              <Tap
-                key={step}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked }}
-                style={[styles.row, { gap: 12 }]}
-                onPress={() => {
-                  const date = new Date().toISOString();
-                  update((d) => markStep(d, opened, i, date));
-                }}
-              >
-                <Icon size={22} color={checked ? c.mint : c.secondary} />
-                <Txt color={checked ? c.mint : c.pearl} style={{ flex: 1 }}>
-                  {step}
-                </Txt>
-              </Tap>
-            );
-          })}
-          <Button label="Back to practice" onPress={() => setOpened(null)} />
-        </Sheet>
+        <DrillSheet opened={opened} close={() => setOpened(null)} doneLabel="Back to practice" />
       )}
     </Screen>
+  );
+}
+
+export function DrillSheet({
+  opened,
+  close,
+  doneLabel = 'Done',
+}: {
+  opened: Drill;
+  close: () => void;
+  doneLabel?: string;
+}) {
+  const { data, update } = useGame();
+  return (
+    <Sheet title={opened.name} close={close}>
+      <Txt color={c.secondary}>{opened.goal}</Txt>
+      <Txt variant="label" color={c.lightGold}>
+        {completedSteps(opened, data.steps)} OF {opened.steps.length} STEPS · {opened.minutes} MIN
+      </Txt>
+      {opened.steps.map((step, i) => {
+        const checked = data.steps.includes(opened.id + i);
+        const Icon = checked ? CircleCheck : Circle;
+        return (
+          <Tap
+            key={step}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked }}
+            style={[styles.row, { gap: 12 }]}
+            onPress={() => {
+              const date = new Date().toISOString();
+              update((d) => markStep(d, opened, i, date));
+            }}
+          >
+            <Icon size={22} color={checked ? c.mint : c.secondary} />
+            <Txt color={checked ? c.mint : c.pearl} style={{ flex: 1 }}>
+              {step}
+            </Txt>
+          </Tap>
+        );
+      })}
+      <Button label={doneLabel} onPress={close} />
+    </Sheet>
   );
 }

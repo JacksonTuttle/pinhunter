@@ -58,6 +58,22 @@ export function pattern(samples: Map<string, number[]>, name: string): ClubPatte
   };
 }
 
+// Integer yardage buckets cover every usable shot, including the maximum.
+export function distanceDistribution(samples: Map<string, number[]>, name: string) {
+  const values = samples.get(name.trim().toLowerCase());
+  if (!values || values.length < minimumShots) return [];
+  const min = Math.floor(values.reduce((a, b) => Math.min(a, b)) / 5) * 5;
+  const max = Math.ceil(values.reduce((a, b) => Math.max(a, b)));
+  const width = Math.max(5, Math.ceil((max - min + 1) / 30) * 5);
+  const bins = Array.from({ length: Math.floor((max - min) / width) + 1 }, (_, index) => ({
+    low: min + index * width,
+    high: min + (index + 1) * width - 1,
+    count: 0,
+  }));
+  for (const yards of values) bins[Math.floor((Math.round(yards) - min) / width)]!.count++;
+  return bins;
+}
+
 export function totalMatch(samples: Map<string, number[]>, bag: readonly Club[], yards: number) {
   if (yards <= 0) return null;
   let best: ClubPattern | null = null;

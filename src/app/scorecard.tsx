@@ -1,6 +1,7 @@
 import { RoundRecap } from '@/features/play/RoundRecap';
 import { eligibleRecap } from '@/features/play/recap';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSync } from '@/features/account/SyncProvider';
 import { Correction } from '@/features/play/ScoreEntry';
 import { router, useLocalSearchParams } from 'expo-router';
 import { RoundActions } from '@/features/play/RoundActions';
@@ -28,6 +29,14 @@ export default function RoundDetail() {
   const review = summary === '1';
   const setReview = (open: boolean) => router.setParams({ summary: open ? '1' : '0' });
   const local = round && !isDemo(round);
+  const { setCorrecting } = useSync();
+  // Allow a finished card to sync while reading the recap. Pause while
+  // the score editor holds a draft, just as on the full scorecard.
+  useEffect(() => {
+    if (!review || editing === null || !local) return;
+    setCorrecting(true);
+    return () => setCorrecting(false);
+  }, [review, editing, local, setCorrecting]);
   const close = () => setEditing(null);
   return (
     <Screen
@@ -48,7 +57,7 @@ export default function RoundDetail() {
                 : cardSource(round)}
           </Txt>
           {review && showRecap ? (
-            <RoundRecap round={round} card={() => setReview(false)} />
+            <RoundRecap edit={setEditing} round={round} card={() => setReview(false)} />
           ) : (
             <>
               {showRecap && (

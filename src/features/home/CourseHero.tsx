@@ -160,7 +160,6 @@ export function CourseHero() {
           </Txt>
           {confirmed && confirmed.count > 0 && (
             <Txt variant="strong" color={c.lightGold} style={{ marginTop: space.sm }}>
-              {confirmed.strokes} {confirmed.strokes === 1 ? 'stroke' : 'strokes'} ·{' '}
               {confirmed.relative === 0 ? 'Even' : relativeLabel(confirmed.relative)} through{' '}
               {confirmed.count} {confirmed.count === 1 ? 'hole' : 'holes'}
             </Txt>
@@ -177,13 +176,13 @@ export function CourseHero() {
         <Txt variant="strong" color={c.navy} style={{ fontSize: 16, flex: 1 }}>
           {active
             ? resumeLabel + ' · Hole ' + (courseIndex(active, active.index) + 1)
-            : 'Start round'}
+            : 'Set up round'}
         </Txt>
         <View>
           <ArrowRight color={c.navy} size={22} />
         </View>
       </Tap>
-      {nearest && (
+      {!active && (
         <Tap
           style={{ alignItems: 'center', justifyContent: 'center' }}
           onPress={() => setPicker(true)}

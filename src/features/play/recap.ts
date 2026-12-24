@@ -8,7 +8,7 @@ import {
   totals,
   type Round,
 } from './golf.ts';
-import { holesFor } from './yardages.ts';
+import { holesFor, nineLabel } from './yardages.ts';
 import { breakdown } from '../stats/metrics.ts';
 import { resultName } from './scoring.ts';
 
@@ -25,7 +25,7 @@ export function eligibleRecap(round: Round) {
 export function recap(round: Round, history: Round[]) {
   if (!eligibleRecap(round)) return null;
   const total = totals(round);
-  const previous = history
+  const earlier = history
     .filter(
       (other) =>
         other.id !== round.id &&
@@ -33,7 +33,10 @@ export function recap(round: Round, history: Round[]) {
         other.scores.length === round.scores.length &&
         Date.parse(other.date) < Date.parse(round.date),
     )
-    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))[0];
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  const previous = earlier[0];
+  const personalBest =
+    earlier.length > 0 && earlier.every((r) => total.relative < totals(r).relative);
   const change = previous ? total.relative - totals(previous).relative : undefined;
   const holes = holesFor(round.card);
   let drive: { hole: number; yards: number; error: number } | undefined;
@@ -54,6 +57,20 @@ export function recap(round: Round, history: Round[]) {
     if (score.penalties !== undefined) penalties = (penalties ?? 0) + score.penalties;
     return { hole: index + 1, par, strokes: score.strokes, delta: score.strokes - par };
   });
+  const splits = [0, 9]
+    .filter((start) => start < results.length)
+    .map((start) => {
+      const nine = results.slice(start, start + 9);
+      const strokes = nine.reduce((sum, h) => sum + h.strokes, 0);
+      const relative = nine.reduce((sum, h) => sum + h.delta, 0);
+      return {
+        label: nineLabel(round.card, courseIndex(round, start)),
+        strokes,
+        relative,
+        holes: nine,
+        start,
+      };
+    });
   const best = results.reduce((a, b) => (b.delta < a.delta ? b : a));
   const buckets = ['Eagle or better', 'Birdie', 'Par', 'Bogey', 'Double or worse'].map(
     (name, i) => ({
@@ -70,6 +87,8 @@ export function recap(round: Round, history: Round[]) {
   ].join('\n');
   return {
     total,
+    personalBest,
+    splits,
     change,
     best,
     drive,

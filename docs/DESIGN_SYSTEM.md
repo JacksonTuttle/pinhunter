@@ -91,7 +91,7 @@ For course search, use the sheet’s fixed header for the field and **Near me**.
 
 Show playable courses by default. In search results, group playable courses first. Use **Coming soon · Map preview** in the secondary line for known previews and include it in the spoken description. Preserve the query on return. An empty search result should suggest trying another course or city.
 
-On Home, keep active play above location suggestions. Use the actual course aerial for the nearest playable course. Leave **Find nearest playable course** available without permission, and use the same line to refresh the estimated distance. Offer **Change course** below **Start round** when a nearby course is available.
+On Home, keep active play above location suggestions. Use the actual course aerial for the nearest playable course. Leave **Find nearest playable course** available without permission, and use the same line to refresh the estimated distance. Offer **Change course** below **Set up round** whenever there is no active round. Keep **Start round** for the final action on Play.
 
 Update the club selector and carry alongside both yardages as the target moves. Use familiar wedge abbreviations in the compact selector and full names for speech and inspection. An off-green target opens **Landing zone** with the closest carry, its source, the difference from the target and both shot legs. Distinguish a manual selection and offer to use the suggested club in place. Emphasize the shot to the target and show the remaining approach alongside it. Reserve front, center and back for the flag, the panel’s **Left to pin** control and targets on the green.
 
@@ -128,7 +128,9 @@ Use translucent navy controls over the terrain. Give the selected camera a champ
 
 ## Welcome, accounts and results
 
-Welcome uses the original Home brand, the Eagle Hills aerial and one filled guest action. Account forms use the shared keyboard-aware Screen and native secure password inputs. The native Apple button appears only on supported, configured iOS devices. Play places labeled native switches after the tees. Tournament mode replaces the map switch with a text indicator. The scorecard summary pairs tabular totals with labeled proportional bars and the existing golf score mark. A separate Sheet previews exactly what will go into the native share action.
+Welcome uses the original Home brand, Eagle Hills and one filled guest action. Keep the aerial during loading, reduced motion or renderer failure. Stop the camera after one short pass and pause it during the guide. Keep actions available throughout. Reuse the four tips on empty Home. Account forms use the shared keyboard-aware Screen and native secure password inputs. The native Apple button appears only on supported, configured iOS devices. Play places labeled native switches after the tees. Tournament mode replaces the map switch with a text indicator. The scorecard summary pairs tabular totals with labeled proportional bars and the existing golf score mark. A separate Sheet previews exactly what will go into the native share action.
+
+The recap's two nine-hole strips use tappable score marks and accessible hole labels. `TrendPlot` pairs a date and value with previous and next controls. Handicap values use tenths and retain golf's plus-handicap convention. Show yardage bounds and counts beside bars so color is optional.
 
 The shared `Screen` accepts `back` for ordinary stack navigation or a callback for stepping back inside a single task such as the onboarding preview. Use the same accessible Back target in both cases.
 

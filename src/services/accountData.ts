@@ -30,14 +30,15 @@ function personal(round: Round) {
 export function archive(data: Progress): Archive {
   const { profile, bag, ratingSet, appearance, adjustmentMode, batterySaver } = data;
   return {
+    // Match the existing merged wire format, including the position of tombstones.
+    rounds: data.rounds.filter(personal),
+    ...(data.removedRoundIds?.length ? { removedRoundIds: data.removedRoundIds } : {}),
     profile,
     bag,
     ratingSet,
     appearance,
     adjustmentMode,
     batterySaver,
-    rounds: data.rounds.filter(personal),
-    ...(data.removedRoundIds?.length ? { removedRoundIds: data.removedRoundIds } : {}),
   };
 }
 
@@ -60,8 +61,9 @@ export function readArchive(text: string): Archive {
 export function encodeArchive(data: Archive) {
   const text = JSON.stringify(data);
   if (new TextEncoder().encode(text).length > archiveLimit) throw new ArchiveFull();
-  readArchive(text);
-  return text;
+  // Validate the full input before normalizing field order. Sync compares these
+  // bytes to decide whether applying the merge requires another local write.
+  return JSON.stringify(readArchive(text));
 }
 
 function same(a: unknown, b: unknown) {

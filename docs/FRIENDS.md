@@ -1,5 +1,11 @@
 # Friends and playing status
 
+## Comparing scores
+
+Open Events for incoming requests and voluntarily shared playing status. Friends lists requests first. A signed-in Friends member can open the leaderboard from a recap at the corresponding length. No score is attached to that navigation.
+
+**Compare with a friend** uses the same filtered board as the standings. Show the best gross result to par and the last dated post by publication time for each golfer. Only calculate a lead with two results. Remove comparisons when the friendship disappears. The existing refresh, offline and foreground rules apply. No new network subscription, background tracking, notification permission or profile photo upload is needed.
+
 ## Internal iPhone beta
 
 Play, scoring and saved rounds work without a login. On the configured beta, sign in with your [verified account](ACCOUNTS.md). Open **Events → Friends** or **Profile → Friends**. No second login is needed. Joining is optional. Choose a display name and a permanent username with 3–20 letters, numbers or underscores starting with a letter. The app shows initials based on that name. A Profile photo stays on the device.

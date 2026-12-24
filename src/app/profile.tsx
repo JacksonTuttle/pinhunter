@@ -1,8 +1,9 @@
+import { useState } from 'react';
 import { ProfilePhoto } from '@/features/profile/ProfilePhoto';
 import { GolferStyle } from '@/features/terrain/Golfer';
 import { router } from 'expo-router';
 import { gpsTestEnabled } from '@/features/profile/gpsTestEnabled';
-import { Bell, ChevronRight, LocateFixed } from '@/ui/icons';
+import { Bell, ChevronRight, LocateFixed, ChevronDown, ChevronUp } from '@/ui/icons';
 import { useGame } from '@/services/GameProvider';
 import { View } from 'react-native';
 import { handicapLabel } from '@/features/profile/profile';
@@ -19,6 +20,8 @@ import { colors as c } from '@/ui/theme';
 export default function Profile() {
   const { data } = useGame();
   const { profile } = data;
+  const [expanded, expand] = useState(false);
+  const carries = data.bag?.filter((club) => club.yards !== null).length ?? 0;
   const { member } = useAccount();
   const { account } = useFriends();
   const signIn = canTestAccounts() && !account;
@@ -54,6 +57,63 @@ export default function Profile() {
           <Button label="Set up profile" onPress={() => router.push('/edit-profile')} />
         </View>
       )}
+      {(__DEV__ || sharedLogin) && (
+        <Tap style={styles.between} onPress={() => router.push('/friends')}>
+          <View style={{ flex: 1 }}>
+            <Txt variant="strong">{signIn ? 'Friends · Sign in' : 'Friends'}</Txt>
+            <Txt variant="caption" color={c.secondary}>
+              {sharedLogin
+                ? account?.member.handle
+                  ? '@' + account.member.handle
+                  : 'Connect by username'
+                : account
+                  ? 'Signed in for testing'
+                  : signIn
+                    ? 'Email and password · Test accounts only'
+                    : 'Account sign-in is in testing'}
+            </Txt>
+          </View>
+          <ChevronRight size={18} color={c.lightGold} />
+        </Tap>
+      )}
+      <HandicapRow />
+      <View style={styles.line} />
+      <View style={styles.group}>
+        <Section title="My bag" action="Edit bag" onPress={() => router.push('/bag')} />
+        {data.bag ? (
+          <>
+            <Tap
+              style={styles.between}
+              onPress={() => expand(!expanded)}
+              accessibilityState={{ expanded }}
+              accessibilityLabel="View clubs and carry distances"
+            >
+              <View style={{ flex: 1 }}>
+                <Txt variant="strong">
+                  {data.bag.length} {data.bag.length === 1 ? 'club' : 'clubs'}
+                </Txt>
+                <Txt variant="caption" color={c.secondary}>
+                  {carries === 0
+                    ? 'Add carries for club suggestions'
+                    : carries + ' with carry distances'}
+                </Txt>
+              </View>
+              {expanded ? (
+                <ChevronUp size={18} color={c.gold} />
+              ) : (
+                <ChevronDown size={18} color={c.gold} />
+              )}
+            </Tap>
+            {expanded && <ClubDistances clubs={data.bag} />}
+          </>
+        ) : (
+          <Txt variant="caption" color={c.secondary}>
+            Your starter bag has 14 clubs. Add carries for club suggestions.
+          </Txt>
+        )}
+      </View>
+      <GolferStyle />
+      <View style={styles.line} />
       <View style={styles.group}>
         <Section title="On this device" />
         <Tap style={styles.between} onPress={() => router.push('/round-backups')}>
@@ -68,6 +128,17 @@ export default function Profile() {
           <ChevronRight size={18} color={c.secondary} />
         </Tap>
       </View>
+      <Tap
+        accessibilityLabel="Help and privacy"
+        style={styles.between}
+        onPress={() => router.push('/help')}
+      >
+        <Txt variant="strong" style={{ flex: 1 }}>
+          Help and privacy
+        </Txt>
+        <ChevronRight size={18} color={c.secondary} />
+      </Tap>
+      {(onboardingPreviewEnabled || gpsTestEnabled) && <Section title="Testing" />}
       {onboardingPreviewEnabled && (
         <Tap
           accessibilityLabel="Preview onboarding"
@@ -101,48 +172,6 @@ export default function Profile() {
           <ChevronRight size={18} color={c.lightGold} />
         </Tap>
       )}
-      <Tap
-        accessibilityLabel="Help and privacy"
-        style={styles.between}
-        onPress={() => router.push('/help')}
-      >
-        <Txt variant="strong" style={{ flex: 1 }}>
-          Help and privacy
-        </Txt>
-        <ChevronRight size={18} color={c.secondary} />
-      </Tap>
-      <HandicapRow />
-      <View style={styles.line} />
-      {(__DEV__ || sharedLogin) && (
-        <Tap style={styles.between} onPress={() => router.push('/friends')}>
-          <View style={{ flex: 1 }}>
-            <Txt variant="strong">{signIn ? 'Friends · Sign in' : 'Friends'}</Txt>
-            <Txt variant="caption" color={c.secondary}>
-              {sharedLogin
-                ? account?.member.handle
-                  ? '@' + account.member.handle
-                  : 'Connect by username'
-                : account
-                  ? 'Signed in for testing'
-                  : signIn
-                    ? 'Email and password · Test accounts only'
-                    : 'Account sign-in is in testing'}
-            </Txt>
-          </View>
-          <ChevronRight size={18} color={c.lightGold} />
-        </Tap>
-      )}
-      <GolferStyle />
-      <View style={styles.line} />
-      <View style={styles.group}>
-        <Section title="My bag" action="Edit bag" onPress={() => router.push('/bag')} />
-        <Txt variant="caption" color={c.secondary}>
-          {data.bag
-            ? `${data.bag.length} ${data.bag.length === 1 ? 'club' : 'clubs'} · Your carry estimates in yards`
-            : 'Start with 14 clubs. Swap any club and enter your own carry distances.'}
-        </Txt>
-        {data.bag && <ClubDistances clubs={data.bag} />}
-      </View>
       {__DEV__ && (
         <>
           <View style={styles.line} />

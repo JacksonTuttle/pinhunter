@@ -1,15 +1,17 @@
-import { router } from 'expo-router';
-import { useState, useRef } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState, useRef } from 'react';
 import { Image, StyleSheet, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Button, Options, Screen, Section, Tap, Txt, styles } from '@/ui/components';
 import { Sheet } from '@/ui/Sheet';
-import { ArrowRight, Bookmark, Plus } from '@/ui/icons';
+import { ArrowRight, Bookmark, ChevronRight, Plus } from '@/ui/icons';
 import { colors as c } from '@/ui/theme';
 import { photos } from '@/ui/photos';
 import { useGame } from '@/services/GameProvider';
 import { toggle } from '@/services/progress';
 import { sharedLogin } from '@/services/accounts';
+import { useFriends } from '../friends/FriendsProvider';
+import { relativeLabel } from '../play/golf';
 import { FriendsContent } from '../friends/FriendsScreen';
 import { Leaderboard } from '../friends/Leaderboard';
 import { EventRow, Teams, useSchedule } from './Schedule';
@@ -25,12 +27,51 @@ import {
 const sections = ['Schedule', 'Friends', 'Leaderboard'] as const;
 
 export default function EventsScreen() {
+  const { links, offline } = useFriends();
+  const incoming = links.filter((l) => l.kind === 'incoming');
+  const playing = links.filter((l) => l.kind === 'friend' && l.playing);
+  const { board } = useLocalSearchParams<{ board?: string }>();
   const [boardLength, setBoardLength] = useState<9 | 18>(18);
   const [section, select] = useState<(typeof sections)[number]>('Schedule');
+  useFocusEffect(
+    useCallback(() => {
+      if ((board === '9' || board === '18') && sharedLogin) {
+        setBoardLength(board === '9' ? 9 : 18);
+        select('Leaderboard');
+        router.setParams({ board: undefined });
+      }
+    }, [board, setBoardLength, select]),
+  );
   return (
     <Screen title="Events" compactTitle={section === 'Schedule' ? 'Events' : section} demo={false}>
       {(__DEV__ || sharedLogin) && (
         <Options options={sections} selected={section} onSelect={select} />
+      )}
+      {section === 'Schedule' && !offline && !!(incoming.length || playing.length) && (
+        <Tap onPress={() => select('Friends')} style={styles.between}>
+          <View style={{ flex: 1 }}>
+            {incoming.length > 0 && (
+              <Txt variant="strong" color={c.lightGold}>
+                {incoming.length === 1
+                  ? incoming[0]!.name + ' sent a friend request'
+                  : incoming.length + ' new friend requests'}
+              </Txt>
+            )}
+            {playing.map((friend) => (
+              <Txt key={friend.id} color={c.mint}>
+                {friend.name} ·{' '}
+                {friend.live
+                  ? relativeLabel(friend.live.relative) +
+                    ' through ' +
+                    friend.live.through +
+                    ' of ' +
+                    friend.live.holes
+                  : 'Playing now'}
+              </Txt>
+            ))}
+          </View>
+          <ChevronRight size={18} color={c.gold} />
+        </Tap>
       )}
       {section === 'Schedule' ? (
         <EventSchedule />

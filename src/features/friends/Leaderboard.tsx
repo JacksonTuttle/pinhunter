@@ -8,6 +8,7 @@ import { Check, ChevronRight } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { colors as c, space } from '@/ui/theme';
 import { courseFor, dateLabel, relativeLabel, roundLabel, type Length } from '../play/golf';
+import { CompareScores, postDate } from './CompareScores';
 import { canTestAccounts, useFriends } from './FriendsProvider';
 import {
   periods,
@@ -217,6 +218,9 @@ function Board({ account, openFriends, holes, choose }: BoardProps & { account: 
           </Txt>
         )}
       </View>
+      {connected && (
+        <CompareScores me={member} links={links} results={visible} holes={holes} period={period} />
+      )}
       {posts.length > 0 && (
         <View style={styles.group}>
           <Txt accessibilityRole="header" variant="subheading">
@@ -228,6 +232,9 @@ function Board({ account, openFriends, holes, choose }: BoardProps & { account: 
               <View key={post.peer + '-' + post.relative} style={styles.between}>
                 <View style={{ flex: 1 }}>
                   <Txt variant="strong">{post.name}</Txt>
+                  <Txt variant="caption" color={c.secondary}>
+                    {postDate(post.published)} UTC
+                  </Txt>
                   <Txt variant="caption" color={c.secondary}>
                     {delta === undefined
                       ? 'Shared score'

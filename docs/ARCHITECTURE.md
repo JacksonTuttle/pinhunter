@@ -1,5 +1,11 @@
 # Architecture
 
+## From Welcome to review
+
+Welcome and its isolated preview share the finite Eagle Hills camera pass, aerial fallback and first round guide. The preview never mounts a real sign-in action or changes the active game. Guest transfer plans use the archive filter and the same missing-card merge as restore. Recompute against current state on confirmation.
+
+Recap and Stats derive their results from the current cards. Keep the handicap progression in chronological calculation order, including the date of the second compatible nine. Use one trend plot and the existing drill sheet. Friends comparison consumes the visible leaderboard data. No new location samples, persisted statistics or social writes are required.
+
 ## Named nines
 
 A venue has one catalog entry, versioned card and terrain pack. At 27-hole venues, resolve each half through `nineAt`. Older cards retain the original rotation. `siteIndex` maps each round slot to its physical hole. `createRouteLookup` caches yardages and maps by source table and ordered pair. Score slots, manual flags and in-progress GPS tracking stay distinct even on a repeated nine. Same-hole forecasts compare physical holes. The local handicap estimator looks up a pair of distinct nines by its published order, tee and rating set, then allocates strokes in the actual playing order. A nine can qualify as the second half of a rated combination even if its own starting combination has no rating. Offline asset builders use `siteHoles` so every route contributes to relief and tree clearance even when the default card omits a nine.

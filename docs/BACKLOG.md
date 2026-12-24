@@ -1,5 +1,12 @@
 # Backlog
 
+## Internal beta follow-up
+
+- [x] Share the guided start with onboarding preview, offer manual course selection and review guest imports.
+- [x] Link editable nine splits, recorded practice needs, club totals, handicap trends and opt-in comparisons.
+- [x] Retry replayed edits as unsaved and recover matching edits from the automatic copy.
+- [ ] Run the [pre-TestFlight device and release checks](PRE_TESTFLIGHT_AUDIT.md) before wider access.
+
 ## Phase 2 follow-up
 
 - [x] Ship the five redesigned tabs, full-screen demo, club selector, manual accuracy, local event tools, illustrated drills and weekly progress in the workspace.

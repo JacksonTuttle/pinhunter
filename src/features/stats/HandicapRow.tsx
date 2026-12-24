@@ -7,6 +7,7 @@ import { Sheet } from '@/ui/Sheet';
 import { colors as c, space } from '@/ui/theme';
 import { courseFor, dateLabel } from '../play/golf';
 import { handicapLabel } from '../profile/profile';
+import { TrendPlot } from './ScoreTrend';
 import { estimateHandicap } from './handicap';
 import { routingLabel } from '../play/yardages';
 import { ratingSets, type RatingSet } from './teeRatings';
@@ -24,13 +25,16 @@ function status(result: ReturnType<typeof estimateHandicap>) {
   return 'Best ' + result.best.length + ' of ' + n;
 }
 
-export function HandicapRow() {
+export function HandicapRow({ trend = false }: { trend?: boolean } = {}) {
   const {
     data: { ratingSet },
     update,
   } = useGame();
   const [open, setOpen] = useState(false);
   const result = useHandicap();
+  const points = result?.progression.slice(-20) ?? [];
+  const chart =
+    points.length > 1 && points.some((p) => dateLabel(p.date) !== dateLabel(points[0]!.date));
   const label = result?.value === undefined ? undefined : handicapLabel(result.value);
   const detail = result
     ? status(result) + ' · ' + ratingSet + '’s ratings'
@@ -56,6 +60,19 @@ export function HandicapRow() {
         )}
         <ChevronRight size={18} color={c.gold} />
       </Tap>
+      {trend && chart && (
+        <View style={styles.group}>
+          <TrendPlot key={ratingSet} rounds={points} metric="handicap" />
+          <Txt variant="caption" color={c.secondary}>
+            Last {points.length} estimates · All eligible rounds across Stats filters. Unofficial.
+          </Txt>
+        </View>
+      )}
+      {trend && result?.value !== undefined && !chart && (
+        <Txt variant="caption" color={c.secondary}>
+          Finish another rated score on a different day to see your handicap trend.
+        </Txt>
+      )}
       {open && (
         <Sheet title="Estimated handicap" close={() => setOpen(false)}>
           <View style={styles.group}>

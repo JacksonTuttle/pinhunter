@@ -10,7 +10,8 @@ import { Button, Tap, Txt, styles } from '@/ui/components';
 import { colors as c, space } from '@/ui/theme';
 import { defaultCard } from '../play/yardages';
 import { mapHoles, imageryCredit } from '../terrain/land';
-import { CoursePortrait } from '../terrain/OverheadPhoto';
+import { CourseIntro } from './CourseIntro';
+import { FirstRoundGuide } from './FirstRoundGuide';
 import { useAccount } from './AccountProvider';
 
 export type WelcomePath = '/' | '/account' | '/edit-profile' | '/bag';
@@ -52,6 +53,7 @@ export function WelcomeView({
   const { height } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
   const hole = mapHoles(defaultCard)[0]!;
+  const [reading, setReading] = useState(false);
   return (
     <ScrollView
       style={styles.screen}
@@ -60,14 +62,15 @@ export function WelcomeView({
     >
       <View
         style={{
-          minHeight: Math.max(top + 158, height * 0.39),
+          minHeight: Math.max(top + 155, height * (height < 720 ? 0.31 : 0.42)),
           backgroundColor: c.navy,
           overflow: 'hidden',
         }}
       >
-        <CoursePortrait hole={hole} />
+        <CourseIntro hole={hole} paused={reading} />
         <LinearGradient
-          colors={['#07131DD9', '#07131D20', c.navy]}
+          colors={['#07131DE6', '#07131D0A', '#07131D40', c.navy]}
+          locations={[0, 0.33, 0.6, 1]}
           style={StyleSheet.absoluteFill}
         />
         <View
@@ -94,27 +97,26 @@ export function WelcomeView({
             <Brand />
           )}
           <Txt variant="caption" color={c.secondary}>
-            Eagle Hills · {imageryCredit(hole.land)}
+            Eagle Hills · Hole 1 · {imageryCredit(hole.land)}
+            {'\n'}USGS terrain · © OpenStreetMap contributors
           </Txt>
         </View>
       </View>
       <View
         style={[
           styles.content,
-          { flex: 1, justifyContent: 'space-between', gap: space.xl, paddingTop: space.md },
+          { flex: 1, justifyContent: 'space-between', gap: space.md, paddingTop: space.md },
         ]}
       >
-        <View style={styles.group}>
+        <View style={{ gap: space.sm }}>
           <Txt variant="hero" accessibilityRole="header">
-            Ready to play?
+            Plan your shot.
           </Txt>
           <Txt>
-            Find a nearby course, check the yardage and keep score. Your maps and scorecard work
-            offline.
+            Scout a hole in 3D, get GPS yardages and keep score offline. Turn on location when
+            you’re ready.
           </Txt>
-          <Txt color={c.secondary}>
-            Location is optional. Use it to find courses or start GPS when you’re ready to play.
-          </Txt>
+          <FirstRoundGuide onOpenChange={setReading} />
         </View>
         <View style={{ gap: space.sm }}>
           {error && (

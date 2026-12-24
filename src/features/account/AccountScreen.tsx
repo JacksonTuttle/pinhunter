@@ -14,8 +14,8 @@ import {
   sharedLogin,
   sandbox,
 } from '@/services/accounts';
-import { archive } from '@/services/accountData';
-import { restoreMissing } from '@/services/roundBackup';
+import { guestTransfer } from './guestTransfer';
+import type { Progress } from '@/services/progress';
 import { guestGame, useGame } from '@/services/GameProvider';
 import { EmailVerification } from './EmailVerification';
 import { useAccount } from './AccountProvider';
@@ -101,6 +101,8 @@ export default function AccountScreen() {
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
   const [confirm, show] = useState<'erase' | 'logout' | 'import' | 'connect'>();
+  const [guestCopy, previewGuest] = useState<Progress>();
+  const transfer = guestCopy && guestTransfer(data, guestCopy);
   const [apple, allowApple] = useState(false);
   useEffect(() => {
     if (Platform.OS === 'ios' && accountsEnabled && appleEnabled)
@@ -124,6 +126,7 @@ export default function AccountScreen() {
   }
   function close() {
     show(undefined);
+    previewGuest(undefined);
     secret('');
     fail('');
   }
@@ -187,14 +190,11 @@ export default function AccountScreen() {
       if (keys.length) await AsyncStorage.multiRemove(keys);
       return;
     }
-    const guest = archive(await guestGame.read());
-    const ok = await commit((current) => {
-      const { next } = restoreMissing(current, { active: null, rounds: guest.rounds });
-      return { ...next, profile: current.profile ?? guest.profile, bag: current.bag ?? guest.bag };
-    });
+    if (!guestCopy || !transfer?.available || !member.verified || sync.status !== 'done') return;
+    const ok = await commit((current) => guestTransfer(current, guestCopy).next);
     if (!ok) throw Error('Could not import');
     close();
-    say('Guest results checked. Any missing personal rounds were copied.');
+    say('Copied from this phone · ' + transfer.description);
   }
   const passwordField = (
     <TextInput
@@ -301,7 +301,17 @@ export default function AccountScreen() {
                   <Link
                     title="Copy guest rounds and setup"
                     disabled={blocked}
-                    press={() => show('import')}
+                    press={() =>
+                      run(async () => {
+                        const snapshot = await guestGame.read();
+                        if (!guestTransfer(data, snapshot).available) {
+                          say('No new guest rounds or setup to copy.');
+                          return;
+                        }
+                        previewGuest(snapshot);
+                        show('import');
+                      })
+                    }
                   />
                 )}
               </>
@@ -377,8 +387,13 @@ export default function AccountScreen() {
                   ? 'Enter your PinHunter password, then choose the Google account for ' +
                     member.email +
                     '. You can use either login to access the same rounds.'
-                  : 'Copy missing personal scorecards into this account and sync them. Use the guest profile and bag only where yours are empty. Your guest game stays intact.'}
+                  : 'Copy only your own rounds and setup. Your current details and original guest save will stay intact.'}
           </Txt>
+          {confirm === 'import' && (
+            <Txt variant="strong" color={c.lightGold}>
+              {transfer?.description || 'No new items'}
+            </Txt>
+          )}
           {confirm === 'erase' && googleErase && (
             <Txt>
               Confirm with Google to disconnect PinHunter. Your Google account stays active.
@@ -391,7 +406,13 @@ export default function AccountScreen() {
           )}
           {warning}
           <Button
-            disabled={blocked || sync.busy || unavailable || (needsPassword && !password)}
+            disabled={
+              blocked ||
+              sync.busy ||
+              unavailable ||
+              (confirm === 'import' && (!transfer?.available || sync.status !== 'done')) ||
+              (needsPassword && !password)
+            }
             label={
               confirm === 'erase'
                 ? 'Permanently delete'

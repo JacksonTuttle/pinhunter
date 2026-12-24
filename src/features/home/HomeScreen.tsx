@@ -15,6 +15,8 @@ import { RoundFigures } from '../stats/RoundFigures';
 import { CourseHero, HomeBar } from './CourseHero';
 import { EventRow, useSchedule } from '../events/Schedule';
 import { isLocalEvent } from '../events/scheduleModel';
+import { FirstRoundGuide } from '../account/FirstRoundGuide';
+import { GuestTransferHint } from '../account/GuestTransferHint';
 import { useAccount } from '../account/AccountProvider';
 import { useSync } from '../account/SyncProvider';
 import { useFriends } from '../friends/FriendsProvider';
@@ -54,6 +56,9 @@ export default function HomeScreen() {
                 <ChevronRight size={18} color={c.gold} />
               </Tap>
             )}
+          {member?.verified && !data.active && status === 'done' && !rounds.length && (
+            <GuestTransferHint />
+          )}
           {(summary || handicap !== undefined) && (
             <View style={{ gap: space.sm }}>
               <Tap
@@ -106,7 +111,7 @@ export default function HomeScreen() {
               <RoundList rounds={rounds.slice(0, 2)} />
             </View>
           )}
-          {(!data.profile || !data.bag) && (
+          {!data.active && (!data.profile || !data.bag) && (
             <Tap
               accessibilityLabel={data.profile ? 'Set up my bag' : 'Set up profile'}
               onPress={() => router.push(data.profile ? '/bag' : '/edit-profile')}
@@ -126,7 +131,8 @@ export default function HomeScreen() {
               <ChevronRight size={18} color={c.gold} />
             </Tap>
           )}
-          {!rounds.length && (
+          {!data.active && !data.rounds.length && <FirstRoundGuide />}
+          {!rounds.length && !!data.rounds.length && (
             <View>
               <View style={styles.line} />
               <Section
@@ -134,11 +140,10 @@ export default function HomeScreen() {
                 action="See all"
                 onPress={() => router.push('/history')}
               />
-              {!data.rounds.length && (
-                <Txt variant="caption" color={c.secondary}>
-                  Finish a round to see your scorecard here.
-                </Txt>
-              )}
+              <Txt variant="caption" color={c.secondary}>
+                Your saved cards are available in History. Finish a personal round to see your
+                stats.
+              </Txt>
             </View>
           )}
           {events.length > 0 && (

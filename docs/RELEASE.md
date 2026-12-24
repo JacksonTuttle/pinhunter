@@ -1,5 +1,7 @@
 # PinHunter release preparation
 
+Check the [pre-TestFlight audit](PRE_TESTFLIGHT_AUDIT.md) before approving the next distribution step.
+
 ## Build profiles
 
 | EAS profile | Distribution                              | Private game                           | GPS Test |

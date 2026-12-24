@@ -18,11 +18,18 @@ See [Resume on Home](docs/previews/quality/home-resume.png), [a single scorecard
 3. Finish and save directly from review. **History → My rounds** includes your saved scorecards. Test mode scores and older cards labeled **Excluded from stats** remain editable without affecting your personal stats, handicap or shared results.
 4. In development builds, **Stats → View demo stats** and **Round history → Demo** show the sample golfer and read-only example rounds separately. Simulated shot planning during play never changes your stroke count.
 
+## Review your game
+
+- Open a finished personal scorecard → **Round summary**. Swipe through each nine, tap a score to correct it and open a suggested drill when enough results are recorded.
+- In **Stats**, compare strokes, score to par and putts. The unofficial handicap history spans eligible results across filters. Tap a typical GPS club distance to see how the measured totals are distributed.
+- In the account beta, review guest data in **My account** before copying it. **Events → Leaderboard → Compare with a friend** only uses scores each golfer has shared. Opening the leaderboard from a recap does not post a score.
+- See the [pre-TestFlight audit](docs/PRE_TESTFLIGHT_AUDIT.md) for verification, remaining device checks and distribution limits.
+
 ## First launch and round settings
 
-In development and internal iPhone builds, open **Profile → Preview onboarding** above GPS Test to replay Welcome. Sign-in is view-only. Try a name, handicap or club change, then choose **Start over** or **Exit preview**. Preview drafts stay separate from the real game. TestFlight and production hide this option.
+In development and internal iPhone builds, open **Profile → Testing → Preview onboarding** to replay Welcome. Sign-in is view-only. Try a name, handicap or club change, then choose **Start over** or **Exit preview**. Preview drafts stay separate from the real game. TestFlight and production hide this option.
 
-New installations open **Welcome**. Continue as a guest, set up a name and optional handicap or review the starter bag. Returning golfers keep their existing save. See [private accounts](docs/ACCOUNTS.md) for local testing of optional sign-in, verification, password recovery, account deletion and private sync. Guest builds stay local. The separate [account beta](docs/ACCOUNTS.md#private-email-beta) uses a dedicated Firebase project. See the [release checklist](docs/RELEASE.md) for account testing, store materials and distribution status.
+New installations open **Welcome**. A short Eagle Hills flyover introduces the map. **First round guide** explains aiming, greens, shot tracking and scoring without starting a round. On Home, **Change course** works before location access and **Set up round** opens Play. Continue as a guest, set up a name and optional handicap or review the starter bag. Returning golfers keep their existing save. See [private accounts](docs/ACCOUNTS.md) for local testing of optional sign-in, verification, password recovery, account deletion and private sync. Guest builds stay local. The separate [account beta](docs/ACCOUNTS.md#private-email-beta) uses a dedicated Firebase project. See the [release checklist](docs/RELEASE.md) for account testing, store materials and distribution status.
 
 On an internal iPhone beta built with [Google sign-in](docs/ACCOUNTS.md#google-on-iphone), use **Sign in with Google** to create an account or return. Already signed in with email? Go to **Profile → My account → Connect Google**. Confirm your PinHunter password and choose the matching Google account to keep the same rounds. Guest play remains available.
 
