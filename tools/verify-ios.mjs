@@ -28,6 +28,12 @@ console.log(
   'Verified Apple sign-in is ' + (appleSignIn ? 'enabled' : 'off') + ' in native entitlements.',
 );
 
+const privacy = config._internal.modResults.ios.infoPlist;
+assert.match(privacy.NSPhotoLibraryUsageDescription, /profile on this device/);
+assert.equal(privacy.NSCameraUsageDescription, undefined);
+assert.equal(privacy.NSMicrophoneUsageDescription, undefined);
+console.log('Verified profile photo purpose with no camera or microphone permissions.');
+
 const google = config.extra?.googleSignIn;
 const schemes = config._internal.modResults.ios.infoPlist.CFBundleURLTypes.flatMap(
   (t) => t.CFBundleURLSchemes,

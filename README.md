@@ -10,7 +10,7 @@ This version runs locally with Expo SDK 58, React Native 0.88, Expo Router and s
 
 See [Resume on Home](docs/previews/quality/home-resume.png), [a single scorecard in Stats](docs/previews/quality/one-scorecard.png) and [Profile](docs/previews/quality/golfer-profile.png) with local test entries. The earlier Home and Stats previews above show the previous demo layout.
 
-1. Choose **Set up profile** to save a display name and optional handicap on this device. Play without signing in. Select course and tees in **Play**. After setup, **Edit profile → Round defaults** lets you save or clear a preference without changing any round. The [Friends test login](docs/FRIENDS.md) uses a separate email and password only with local emulators. Private account testing is separate.
+1. Choose **Set up profile** to save a display name and optional handicap on this device. Play without signing in. Select course and tees in **Play**. After setup, **Edit profile → Round defaults** lets you save or clear a preference without changing any round. Add a profile photo on this device. It stays out of sync and [Friends](docs/FRIENDS.md).
 2. **Home** and **Stats** start with your completed rounds. They show the length you most recently saved, with nine and eighteen holes counted separately. One result shows score, strokes to par and putts. Stats shows trends across two or more dates. Open **History** from Stats to see the selected length and range. During play, Home counts only confirmed holes.
 
    In **Stats → Estimated handicap**, choose the men’s or women’s tee ratings once. After three eligible 18-hole scores, your estimate updates on Home, Stats and Profile. Tap it in Stats to see the scores used. A front and back nine from the same course and tees can count together. Test, demo, simulated and unrated rounds stay out. This [local estimate](docs/COURSE_DATA.md#handicap-inputs) is separate from your optional self-reported handicap. There’s no official Handicap Index or GHIN posting.
@@ -34,11 +34,11 @@ Finish a personal round to see **Round summary**. Open it again from a saved sco
 
 ## Friends and sign-in
 
-Personal golf works offline without a login. **Events → Friends** and **Profile → Friends** open the same [local test service](docs/FRIENDS.md). Use disposable credentials, claim an exact @username or exchange friend codes and accept a request. With **Share when I play** enabled, accepted friends can see [Playing now on Home](docs/previews/quality/friend-activity.png) during a foreground round. Playing status contains no course, score or location. A separate switch shares confirmed progress and score to par. You can post or remove a handicap estimate separately.
+Personal golf works offline without a login. In the internal beta, **Events → Friends** and **Profile → Friends** use the same verified email or Google account as private sync. Joining is optional. Choose a display name and permanent @username, search by exact username and confirm the invitation. Friends see initials. Block removes the connection. Report opens an editable support email. With **Share when I play** enabled, accepted friends can see playing status during an eligible foreground round. A separate switch shares confirmed progress and score to par. You can post or remove a handicap estimate separately.
 
 **Events → Leaderboard** shows each golfer’s best shared gross score relative to par. Choose 9 or 18 holes, then **Share a score**. Pick a completed personal round and confirm. Each post has a hole count, score to par and server publication time. Recently shared results compare with your best shared score for that length. **Manage shared scores** lets you withdraw a result without affecting your scorecard. [Preview with test golfers](docs/previews/quality/friend-leaderboard.png).
 
-Both social features require the local emulators and a supported development client. Default iPhone builds keep them unavailable. Production accounts, public social features and push alerts remain disabled.
+Filter by week, month or all time using when the score was shared. See [Friends](docs/FRIENDS.md) for privacy, removal and local testing with disposable accounts. The guest preview and store profiles omit Friends. Apple sign-in, production accounts and push alerts remain off.
 
 ## Run on an iPhone
 

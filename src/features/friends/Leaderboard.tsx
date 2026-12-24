@@ -2,13 +2,17 @@ import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useGame } from '@/services/GameProvider';
-import { Button, SelectionMark, Tap, Txt, styles } from '@/ui/components';
+import { sharedLogin } from '@/services/accounts';
+import { Button, Options, SelectionMark, Tap, Txt, styles } from '@/ui/components';
 import { Check, ChevronRight } from '@/ui/icons';
 import { Sheet } from '@/ui/Sheet';
 import { colors as c, space } from '@/ui/theme';
 import { courseFor, dateLabel, relativeLabel, roundLabel, type Length } from '../play/golf';
 import { canTestAccounts, useFriends } from './FriendsProvider';
 import {
+  periods,
+  inPeriod,
+  type Period,
   recentPosts,
   shareableRounds,
   standings,
@@ -26,7 +30,7 @@ type BoardProps = {
 };
 
 export function Leaderboard(props: BoardProps) {
-  const { account, foreground, offline, retry } = useFriends();
+  const { account, foreground, offline, retry, loadingLinks } = useFriends();
   const focused = useIsFocused();
   if (!account)
     return (
@@ -38,7 +42,9 @@ export function Leaderboard(props: BoardProps) {
           Compare your best shared scores to par. Nine and eighteen holes have separate standings.
           You choose which scores to share.
         </Txt>
-        {canTestAccounts() ? (
+        {sharedLogin ? (
+          <Button label="Open Friends" onPress={props.openFriends} />
+        ) : canTestAccounts() ? (
           <>
             <Txt variant="caption" color={c.lightGold}>
               Local testing · Use test credentials only.
@@ -47,14 +53,14 @@ export function Leaderboard(props: BoardProps) {
           </>
         ) : (
           <Txt variant="caption" color={c.secondary}>
-            Friend leaderboards are in local testing and unavailable in this build. Your rounds stay
-            on this device.
+            Friend leaderboards aren’t available in this build. Your scores stay private.
           </Txt>
         )}
       </View>
     );
   if (!focused || !foreground) return null;
   if (offline) return <BoardError retry={retry} />;
+  if (loadingLinks) return <Txt color={c.secondary}>Loading standings…</Txt>;
   return <Board key={account.member.uid} account={account} {...props} />;
 }
 
@@ -62,7 +68,7 @@ function BoardError({ retry }: { retry: () => void }) {
   return (
     <View style={styles.group}>
       <Txt accessibilityRole="alert">
-        Couldn’t refresh the leaderboard. Check the local test connection.
+        Couldn’t refresh the leaderboard. Check your connection and try again.
       </Txt>
       <Button secondary label="Retry" onPress={retry} />
     </View>
@@ -73,6 +79,8 @@ function Board({ account, openFriends, holes, choose }: BoardProps & { account: 
   const { member, api } = account;
   const { data } = useGame();
   const { links } = useFriends();
+  const [period, selectPeriod] = useState<Period>('All time');
+  const [asOf, stamp] = useState(() => Date.now());
   const [results, show] = useState<SharedResults | null>(null);
   const [failed, fail] = useState(false);
   const [attempt, refresh] = useState(0);
@@ -85,6 +93,7 @@ function Board({ account, openFriends, holes, choose }: BoardProps & { account: 
     api.readScores(links, true).then(
       (next) => {
         if (current) {
+          stamp(Date.now());
           show(next);
           fail(false);
         }
@@ -115,12 +124,14 @@ function Board({ account, openFriends, holes, choose }: BoardProps & { account: 
         Loading shared scores…
       </Txt>
     );
-  const posts = recentPosts(links, results, holes);
-  const rows = standings(member, links, results, holes);
+  const visible = inPeriod(results, period, asOf);
+  const posts = recentPosts(links, visible, holes);
+  const rows = standings(member, links, visible, holes);
   const mine = (results.get(member.uid) ?? [])
     .filter((score) => score.holes === holes)
     .map(({ holes, relative }) => ({ holes, relative }))
     .sort((a, b) => a.relative - b.relative);
+  const best = rows.find((row) => row.uid === member.uid)?.relative;
   const available = shareableRounds(data.rounds, holes).filter(
     ({ score }) => !mine.some((shared) => shared.relative === score.relative),
   );
@@ -152,8 +163,19 @@ function Board({ account, openFriends, holes, choose }: BoardProps & { account: 
             ))}
           </View>
         </View>
+        <Options
+          options={periods}
+          selected={period}
+          onSelect={selectPeriod}
+          label={(v) => (v === 'All time' ? v : 'This ' + v.toLowerCase())}
+        />
         <Txt variant="caption" color={c.secondary}>
-          One score per golfer · No handicap adjustment
+          {period === 'All time'
+            ? 'Best shared score per golfer'
+            : period === 'Week'
+              ? 'Shared since Monday, UTC'
+              : 'Shared since the start of this month, UTC'}{' '}
+          · No handicap adjustment
         </Txt>
         {rows.length ? (
           rows.map(({ rank, tied, relative, uid, name }) => {
@@ -189,7 +211,10 @@ function Board({ account, openFriends, holes, choose }: BoardProps & { account: 
             );
           })
         ) : (
-          <Txt>No {holes}-hole scores shared yet.</Txt>
+          <Txt>
+            No {holes}-hole scores shared{' '}
+            {period === 'All time' ? 'yet' : 'this ' + period.toLowerCase()}.
+          </Txt>
         )}
       </View>
       {posts.length > 0 && (
@@ -198,7 +223,7 @@ function Board({ account, openFriends, holes, choose }: BoardProps & { account: 
             Recently shared · {holes} holes
           </Txt>
           {posts.map((post) => {
-            const delta = mine[0] && post.relative - mine[0].relative;
+            const delta = best === undefined ? undefined : post.relative - best;
             return (
               <View key={post.peer + '-' + post.relative} style={styles.between}>
                 <View style={{ flex: 1 }}>
@@ -221,7 +246,7 @@ function Board({ account, openFriends, holes, choose }: BoardProps & { account: 
       <View style={styles.line} />
       <View style={styles.group}>
         <Txt variant="subheading" accessibilityRole="header">
-          Your scores
+          Your scores · All time
         </Txt>
         <Txt color={c.secondary} variant="caption">
           {mine.length
@@ -245,7 +270,7 @@ function Board({ account, openFriends, holes, choose }: BoardProps & { account: 
           </Txt>
         )}
         <Txt variant="caption" color={c.secondary}>
-          Local test service · {member.name}
+          {sharedLogin ? 'Sharing as @' + member.handle : 'Local test service · ' + member.name}
         </Txt>
       </View>
       {editing && (

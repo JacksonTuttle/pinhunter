@@ -1,3 +1,4 @@
+import { ProfilePhoto } from '@/features/profile/ProfilePhoto';
 import { GolferStyle } from '@/features/terrain/Golfer';
 import { router } from 'expo-router';
 import { gpsTestEnabled } from '@/features/profile/gpsTestEnabled';
@@ -7,6 +8,7 @@ import { View } from 'react-native';
 import { handicapLabel } from '@/features/profile/profile';
 import { HandicapRow } from '@/features/stats/HandicapRow';
 import { ClubDistances } from '@/features/stats/ClubRow';
+import { sharedLogin } from '@/services/accounts';
 import { AccountRow } from '@/features/account/AccountRow';
 import { useAccount } from '@/features/account/AccountProvider';
 import { canTestAccounts, useFriends } from '@/features/friends/FriendsProvider';
@@ -27,6 +29,7 @@ export default function Profile() {
       subtitle={member ? 'My game' : 'Saved on this device'}
       demo={false}
     >
+      <ProfilePhoto name={profile?.name ?? account?.member.name} prefix={member?.prefix ?? ''} />
       <AccountRow />
       {profile ? (
         <View style={styles.group}>
@@ -93,16 +96,20 @@ export default function Profile() {
       </Tap>
       <HandicapRow />
       <View style={styles.line} />
-      {__DEV__ && (
+      {(__DEV__ || sharedLogin) && (
         <Tap style={styles.between} onPress={() => router.push('/friends')}>
           <View style={{ flex: 1 }}>
             <Txt variant="strong">{signIn ? 'Friends · Sign in' : 'Friends'}</Txt>
             <Txt variant="caption" color={c.secondary}>
-              {account
-                ? 'Signed in for testing'
-                : signIn
-                  ? 'Email and password · Test accounts only'
-                  : 'Account sign-in is in testing'}
+              {sharedLogin
+                ? account?.member.handle
+                  ? '@' + account.member.handle
+                  : 'Connect by username'
+                : account
+                  ? 'Signed in for testing'
+                  : signIn
+                    ? 'Email and password · Test accounts only'
+                    : 'Account sign-in is in testing'}
             </Txt>
           </View>
           <ChevronRight size={18} color={c.lightGold} />

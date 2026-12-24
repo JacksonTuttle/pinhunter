@@ -60,6 +60,26 @@ export function username(input: string) {
   if (!/^[a-z][a-z0-9_]{2,19}$/.test(handle)) throw Error('invalid-handle');
   return handle;
 }
+export const periods = ['Week', 'Month', 'All time'] as const;
+export type Period = (typeof periods)[number];
+
+// Periods refer to publication, not the private date on a scorecard.
+// A single UTC boundary keeps the standings the same for traveling golfers.
+export function inPeriod(results: SharedResults, period: Period, now: number): SharedResults {
+  if (period === 'All time') return results;
+  const date = new Date(now);
+  const start = Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    period === 'Month' ? 1 : date.getUTCDate() - ((date.getUTCDay() + 6) % 7),
+  );
+  return new Map(
+    Array.from(results, ([uid, scores]) => [
+      uid,
+      scores.filter((s) => s.published !== undefined && s.published >= start && s.published <= now),
+    ]),
+  );
+}
 export function recentPosts(links: Link[], results: SharedResults, holes: Length) {
   return links
     .filter((l) => l.kind === 'friend')

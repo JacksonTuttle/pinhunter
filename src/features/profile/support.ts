@@ -21,6 +21,14 @@ export const support = [
     'If your build offers Google, sign in to your verified email account first. In Profile → My account, choose Connect Google. Confirm your PinHunter password and choose the matching Google email. Both logins open the same game.',
   ],
   [
+    'How do I find a friend?',
+    'In the Friends beta, sign in with a verified account. Choose a name and username in Events → Friends. Search for your friend’s exact @username, check their name and send a request. They must accept before either of you can see shared results. Use Block to stop contact and Report a problem to open an email to support.',
+  ],
+  [
+    'What do friends see?',
+    'Playing status, live score and your handicap estimate each have separate controls. Use Events → Leaderboard to share or remove a completed score. Standings use the date you shared it. Editing or deleting a private round does not change a shared result.',
+  ],
+  [
     'What if the verification email is missing?',
     'Look for PinHunter in Spam or Junk. If you requested the message and recognize it, move it to your inbox. Open the newest link, then return to PinHunter. If the link won’t open, choose Verify email in Profile and use a copied link. Never share the link with anyone.',
   ],
@@ -30,7 +38,7 @@ export const support = [
   ],
   [
     'How do I delete my account?',
-    'In an account-enabled build, go to Profile → My account → Delete account. Confirm your identity and select Permanently delete. This removes the cloud game, login and this account’s local saves on this device. Contact support if a step fails.',
+    'In an account-enabled build, go to Profile → My account → Delete account. Confirm your identity and select Permanently delete. Use the latest beta if you joined Friends. This removes your Friends profile, connections and posts, cloud game, login and this account’s local saves on this device. Contact support if a step fails.',
   ],
 ] as const;
 export const privacy = [
@@ -47,6 +55,14 @@ export const privacy = [
     'In the account beta, Firebase handles email and password or Google sign-in, your user ID and session. If you choose Google, Google shares your email and basic profile with Firebase to identify you. PinHunter does not request access to your inbox or contacts. A verified account syncs its profile, bag, preferences, completed personal cards, marked shot summaries and deleted card identifiers to private storage in the United States. A round in progress stays on this device. Guest data stays separate unless you copy it.',
   ],
   [
+    'Photos and Friends',
+    'Your chosen profile photo stays on this device and may be included in device backups. Remove it in Profile. Friends see initials instead. Joining Friends is optional. Other members who know your username or account ID can look up the name and username you choose. Firebase stores that profile, request and connection IDs, request timing and your private block list. Blocking removes your connection and stops new requests and access to shared data between you.',
+  ],
+  [
+    'What you share',
+    'Current and future accepted friends can see scores and estimates you choose to publish until you withdraw them. A post includes holes played, score to par and time shared. You can separately share playing status and live score. During eligible rounds the app refreshes a timestamp while open. Live scoring adds holes planned, holes confirmed and score to par. Friends lose access to these updates after three minutes without a refresh. An old timestamp or score may remain stored until cleared. Private scorecards, course and location are never shared with friends.',
+  ],
+  [
     'Network requests',
     'Course forecasts use National Weather Service data. Map requests can use USGS imagery. They use course coordinates. External links such as Google Earth open another service. Providers receive ordinary network information such as your IP address and process requests under their own policies.',
   ],
@@ -56,6 +72,6 @@ export const privacy = [
   ],
   [
     'Retention and deletion',
-    'Local saves remain after sign-out. In Profile → My account, Delete account removes the account and private archive, then clears that account’s saves on this device. Other devices, guest games, exports and earlier backups are separate. Delete the app to remove remaining local game files. A service provider may retain limited logs or backups under its own policies. Contact support for access, correction or deletion help.',
+    'Local saves remain after sign-out. In Profile → My account, Use the latest beta to delete your account. Delete account removes your Friends profile, posts and connections, login and private archive, then clears that account’s saves on this device. Other members may retain your ID and username in their block lists. Other devices, guest games, exports and earlier backups are separate. Delete the app to remove remaining local game files. A service provider may retain limited logs or backups under its own policies. Contact support for access, correction or deletion help.',
   ],
 ] as const;

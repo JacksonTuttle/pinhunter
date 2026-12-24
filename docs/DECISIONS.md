@@ -139,3 +139,7 @@ Keep exclusion distinct from deletion. The former remains a personal scorecard f
 ## December 23, 2026 · Google sign-in for the internal iPhone beta
 
 Use the native Google account picker with the existing Firebase JS client. Keep the same UID and session repository across linked providers. Configure only the Google callback and public client IDs in the signed beta. Keep TestFlight email-only pending [store login review](RELEASE.md). No provider changes to the independent Friends emulator.
+
+## December 24, 2026 · Verified Friends in the internal beta
+
+Reuse the signed-in beta identity for an optional public-to-members name and exact handle. Keep the private archive permissions unchanged. Keep social writes independent of the round save path. Require separate consent for activity, live score, handicap and completed results. Use the publication clock for fair comparison without revealing the round date. Ship a local thumbnail and initials to avoid uploading library data. The internal beta alone enables the new Friends client. Apple sign-in awaits owner configuration.

@@ -11,6 +11,7 @@ import {
   accountsEnabled,
   appleEnabled,
   googleOptions,
+  sharedLogin,
   sandbox,
 } from '@/services/accounts';
 import { archive } from '@/services/accountData';
@@ -18,6 +19,7 @@ import { restoreMissing } from '@/services/roundBackup';
 import { guestGame, useGame } from '@/services/GameProvider';
 import { EmailVerification } from './EmailVerification';
 import { useAccount } from './AccountProvider';
+import { useFriends } from '../friends/FriendsProvider';
 import { useSync } from './SyncProvider';
 
 // The button imports native code which isn't present in Expo Go.
@@ -90,6 +92,7 @@ export default function AccountScreen() {
   }, [dismissPrompt]);
   const { data, saved, commit } = useGame();
   const sync = useSync();
+  const friends = useFriends();
   const [form, choose] = useState<Form>('Sign in');
   const [email, address] = useState(''),
     [password, secret] = useState('');
@@ -174,6 +177,7 @@ export default function AccountScreen() {
       return;
     }
     if (confirm === 'logout') {
+      if (sharedLogin) await friends.logout();
       await accounts().logout();
       return;
     }
@@ -282,6 +286,17 @@ export default function AccountScreen() {
                     />
                   )
                 )}
+                {sharedLogin &&
+                  sync.status === 'done' &&
+                  !friends.account &&
+                  !friends.checking &&
+                  !data.active && (
+                    <Link
+                      title="Choose a Friends username"
+                      disabled={blocked}
+                      press={() => router.push('/friends')}
+                    />
+                  )}
                 {sync.status === 'done' && (
                   <Link
                     title="Copy guest rounds and setup"
@@ -418,7 +433,7 @@ export default function AccountScreen() {
         >
           <Txt>
             {confirm === 'erase'
-              ? 'Permanently remove your login, cloud scores and this account’s local saves, including any unfinished round. Guest data stays here.'
+              ? 'Permanently remove your login, cloud scores, Friends profile, connections, shared results and this account’s local saves, including any unfinished round. Guest data stays here.'
               : confirm === 'logout'
                 ? 'Your local account saves stay on this device for your next sign-in. Guest play opens separately.'
                 : confirm === 'connect'

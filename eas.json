@@ -6,12 +6,20 @@
   "build": {
     "beta": {
       "extends": "preview",
-      "env": { "EXPO_PUBLIC_GOLF_ACCOUNTS": "beta", "GOLF_GOOGLE_SIGN_IN": "1" }
+      "env": {
+        "EXPO_PUBLIC_GOLF_ACCOUNTS": "beta",
+        "GOLF_GOOGLE_SIGN_IN": "1",
+        "EXPO_PUBLIC_GOLF_FRIENDS": "1"
+      }
     },
     "testflight": {
       "extends": "beta",
       "distribution": "store",
-      "env": { "EXPO_PUBLIC_GPS_TEST": "0", "GOLF_GOOGLE_SIGN_IN": "0" }
+      "env": {
+        "EXPO_PUBLIC_GPS_TEST": "0",
+        "GOLF_GOOGLE_SIGN_IN": "0",
+        "EXPO_PUBLIC_GOLF_FRIENDS": "0"
+      }
     },
     "production": {
       "distribution": "store",

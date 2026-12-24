@@ -23,6 +23,7 @@ import {
   setLogLevel,
 } from 'firebase/firestore/lite';
 import { authenticateGoogle, type GoogleAction } from './googleAccount';
+import { clearCommunity, friendData } from './friends';
 import { verifyEmailLink } from './verifyEmail';
 import { accountPersistence } from './persistence';
 import { syncArchive } from './privateGames';
@@ -33,6 +34,8 @@ import {
   accountsEnabled,
   appleEnabled,
   googleOptions,
+  sharedLogin,
+  beta,
   projectId,
   apiKey,
   appId,
@@ -80,6 +83,14 @@ export function connect() {
     }
   }
   return {
+    social(prefix: string) {
+      if (!sharedLogin) throw Error('Friends unavailable');
+      return friendData(db, () => {
+        const user = current(prefix);
+        if (!user.emailVerified || deleting) throw Error('Verification required');
+        return user.uid;
+      });
+    },
     observe: (change: (who: GolferAccount | null) => void) =>
       onAuthStateChanged(auth, (user) => change(user ? describe(user) : null)),
     async signIn(email: string, password: string, create: boolean) {
@@ -135,6 +146,8 @@ export function connect() {
       }
       deleting = true;
       try {
+        if ((beta || sharedLogin) && user.emailVerified)
+          await clearCommunity(db, current(prefix).uid);
         await deleteDoc(doc(db, 'privateGames', current(prefix).uid));
         await deleteUser(current(prefix));
       } finally {

@@ -4,10 +4,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ErrorBoundaryProps } from 'expo-router';
 import { Button, Txt, styles } from '@/ui/components';
 import { space } from '@/ui/theme';
+import { problemKind } from '@/services/diagnostics';
 import { Contact } from './HelpScreen';
 
 // Keep exceptions, navigation arguments, scorecards and device identifiers out of reports.
-export function GameError({ retry }: ErrorBoundaryProps) {
+export function GameError({ retry, error }: ErrorBoundaryProps) {
   const [busy, setBusy] = useState(false);
   return (
     <SafeAreaView style={styles.screen}>
@@ -30,10 +31,10 @@ export function GameError({ retry }: ErrorBoundaryProps) {
           }}
         />
         <Txt>
-          Reporting opens an email with the app version and platform. Add what happened and review
-          it before sending.
+          Reporting opens an email with the issue type, app version and platform. Add what happened
+          and review it before sending.
         </Txt>
-        <Contact issue />
+        <Contact issue={problemKind(error)} />
       </ScrollView>
     </SafeAreaView>
   );

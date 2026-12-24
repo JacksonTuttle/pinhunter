@@ -16,6 +16,7 @@ import {
   signOut,
 } from 'firebase/auth';
 import {
+  type Firestore,
   collection,
   connectFirestoreEmulator,
   deleteDoc,
@@ -35,6 +36,7 @@ import {
 export type Link = {
   id: string;
   peer: string;
+  handle?: string;
   kind: 'incoming' | 'outgoing' | 'friend';
   name: string;
   playing: boolean;
@@ -43,6 +45,7 @@ export type Link = {
 };
 export interface Member {
   uid: string;
+  handle?: string;
   name: string;
 }
 export type Friends = ReturnType<typeof connectFriends>;
@@ -105,7 +108,48 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
       throw error;
     }
   }
+  return {
+    ...friendData(db, me, false),
+    login,
+    logout: () => signOut(auth),
+    dispose: () => deleteApp(app),
+    app,
+  };
+}
+export type Social = ReturnType<typeof friendData>;
+export function friendData(db: Firestore, me: () => string, integrated = true) {
+  async function profile(): Promise<Member | null> {
+    const uid = me();
+    const found = (await online(getDoc(doc(db, 'golfers', uid)))).data();
+    if (!found) return null;
+    if (found.closing) throw Error('closing');
+    return { uid, name: found.name, handle: found.handle };
+  }
+  async function join(input: string, display: string) {
+    if (!integrated) throw Error('Use the local test login');
+    const handle = username(input),
+      name = display.trim(),
+      uid = me();
+    if (!name || name.length > 32 || /[@\r\n]/.test(name)) throw Error('invalid-name');
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'handles', handle), { uid });
+    batch.set(doc(db, 'golfers', uid), { name, handle });
+    try {
+      await online(batch.commit());
+    } catch (error) {
+      // A timed-out batch can still commit on the server. Recover its result
+      // on a retry, including when another device already finished setup.
+      if (error instanceof Error && 'code' in error && error.code === 'permission-denied') {
+        const existing = await profile();
+        if (existing) return existing;
+        throw Error('taken');
+      }
+      throw error;
+    }
+    return { uid, name, handle };
+  }
   async function claim(input: string) {
+    if (integrated) throw Error('Use profile setup');
     const handle = username(input),
       uid = me();
     const batch = writeBatch(db);
@@ -121,17 +165,27 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
     return handle;
   }
   async function find(input: string) {
-    const match = await online(getDoc(doc(db, 'handles', username(input))));
+    const match = await online(getDoc(doc(db, 'handles', username(input)))).catch((e) => {
+      if (e?.code === 'permission-denied') throw Error('no-match');
+      throw e;
+    });
     const uid = match.data()?.uid;
     if (!uid || uid === me()) throw Error('no-match');
     const profile = await online(getDoc(doc(db, 'golfers', uid)));
     if (!profile.exists()) throw Error('no-match');
-    return { uid: String(uid), name: String(profile.data()?.name) };
+    return {
+      uid: String(uid),
+      name: String(profile.data()?.name),
+      ...(integrated ? { handle: profile.data()?.handle } : {}),
+    };
   }
   async function ownDetails() {
     const uid = me();
     const [claim, estimate] = await online(
-      Promise.all([getDoc(doc(db, 'handleOwners', uid)), getDoc(doc(db, 'sharedEstimates', uid))]),
+      Promise.all([
+        getDoc(doc(db, integrated ? 'golfers' : 'handleOwners', uid)),
+        getDoc(doc(db, 'sharedEstimates', uid)),
+      ]),
     );
     return {
       handle: claim.data()?.handle as string | undefined,
@@ -149,6 +203,8 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
         async (tx) => {
           if (!(await tx.get(doc(db, 'golfers', recipient))).exists())
             throw new Error('invalid-code');
+          if (integrated)
+            tx.set(doc(db, 'inviteClocks', sender), { at: serverTimestamp(), recipient });
           tx.set(doc(db, 'links', sender + ':' + recipient), {
             sender,
             recipient,
@@ -161,7 +217,7 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
   }
   // A short, foreground-only refresh avoids holding a Firestore streaming
   // connection open on the development server. Lite never queues writes offline.
-  const names = new Map<string, string>();
+  const names = new Map<string, Member>();
   async function readLinks(uid: string): Promise<Link[]> {
     const pages = await Promise.all(
       ['sender', 'recipient'].map((field) =>
@@ -175,12 +231,17 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
           const { sender, recipient, state } = row.data();
           const peer = sender === uid ? recipient : sender;
           const kind = state === 'accepted' ? 'friend' : sender === uid ? 'outgoing' : 'incoming';
-          let name = names.get(peer);
-          if (!name) {
-            const profile = await getDoc(doc(db, 'golfers', peer));
-            name = String(profile.data()?.name ?? 'Golfer');
-            names.set(peer, name);
+          let details = names.get(peer);
+          if (!details) {
+            const user = await getDoc(doc(db, 'golfers', peer));
+            details = {
+              uid: peer,
+              name: String(user.data()?.name ?? 'Golfer'),
+              handle: user.data()?.handle,
+            };
+            names.set(peer, details);
           }
+          const { name, handle } = details;
           let playing = false;
           let live: LiveScore | undefined, estimate: number | undefined;
           if (kind === 'friend') {
@@ -204,12 +265,16 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
             if (data?.through && data.at?.toMillis() === at)
               live = { holes: data.holes, through: data.through, relative: data.relative };
           }
-          return { id: row.id, peer, name, kind, playing, live, estimate };
+          return { id: row.id, peer, name, handle, kind, playing, live, estimate };
         }),
     );
   }
   let refresh: (() => void) | undefined;
-  function subscribe(publish: (links: Link[]) => void, failed: () => void) {
+  function subscribe(
+    publish: (links: Link[]) => void,
+    failed: () => void,
+    interval = integrated ? 60000 : 5000,
+  ) {
     const uid = me();
     let revision = 0;
     let timer: ReturnType<typeof setTimeout>;
@@ -222,7 +287,7 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
       } catch {
         if (current === revision) failed();
       }
-      if (current === revision) timer = setTimeout(load, 5000);
+      if (current === revision) timer = setTimeout(load, interval);
     }
     refresh = load;
     void load();
@@ -265,7 +330,28 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
   }
   let statusWrite = Promise.resolve();
   return {
-    login,
+    profile,
+    join,
+    async blocked() {
+      const rows = await online(getDocs(collection(db, 'myBlocks', me(), 'people')));
+      return rows.docs.map((d) => ({
+        uid: d.id,
+        at: Number(d.data().at.toMillis()),
+        handle: String(d.data().handle),
+      }));
+    },
+    async block(link: Link) {
+      const uid = me(),
+        batch = writeBatch(db);
+      batch.set(doc(db, 'myBlocks', uid, 'people', link.peer), {
+        at: serverTimestamp(),
+        handle: link.handle,
+      });
+      batch.delete(doc(db, 'links', link.id));
+      names.delete(link.peer);
+      await change(batch.commit());
+    },
+    unblock: (peer: string) => change(deleteDoc(doc(db, 'myBlocks', me(), 'people', peer))),
     claim,
     find,
     ownDetails,
@@ -306,8 +392,35 @@ export function connectFriends(instance: string, host = '127.0.0.1') {
       statusWrite = write.catch(() => {});
       await write;
     },
-    logout: () => signOut(auth),
-    dispose: () => deleteApp(app),
-    app,
   };
+}
+
+// Stop new activity and revoke friends' access before pruning shared data. Each
+// phase is restartable if connectivity or recent authentication expires.
+export async function clearCommunity(db: Firestore, uid: string) {
+  const root = doc(db, 'golfers', uid);
+  const golfer = (await online(getDoc(root))).data();
+  if (!golfer) return;
+  if (!golfer.closing) await online(updateDoc(root, { closing: true }));
+  const pages = await online(
+    Promise.all([
+      getDocs(collection(db, 'myBlocks', uid, 'people')),
+      getDocs(collection(db, 'sharedScores', uid, 'results')),
+      ...['sender', 'recipient'].map((f) =>
+        getDocs(query(collection(db, 'links'), where(f, '==', uid))),
+      ),
+    ]),
+  );
+  const refs = pages.flatMap((p) => p.docs.map((d) => d.ref));
+  while (refs.length) {
+    const batch = writeBatch(db);
+    refs.splice(0, 100).forEach((r) => batch.delete(r));
+    await online(batch.commit());
+  }
+  const end = writeBatch(db);
+  for (const key of ['inviteClocks', 'playing', 'liveScores', 'sharedEstimates'])
+    end.delete(doc(db, key, uid));
+  end.delete(doc(db, 'handles', golfer.handle));
+  end.delete(root);
+  await online(end.commit());
 }

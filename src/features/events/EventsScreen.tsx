@@ -9,6 +9,7 @@ import { colors as c } from '@/ui/theme';
 import { photos } from '@/ui/photos';
 import { useGame } from '@/services/GameProvider';
 import { toggle } from '@/services/progress';
+import { sharedLogin } from '@/services/accounts';
 import { FriendsContent } from '../friends/FriendsScreen';
 import { Leaderboard } from '../friends/Leaderboard';
 import { EventRow, Teams, useSchedule } from './Schedule';
@@ -28,7 +29,9 @@ export default function EventsScreen() {
   const [section, select] = useState<(typeof sections)[number]>('Schedule');
   return (
     <Screen title="Events" compactTitle={section === 'Schedule' ? 'Events' : section} demo={false}>
-      {__DEV__ && <Options options={sections} selected={section} onSelect={select} />}
+      {(__DEV__ || sharedLogin) && (
+        <Options options={sections} selected={section} onSelect={select} />
+      )}
       {section === 'Schedule' ? (
         <EventSchedule />
       ) : section === 'Friends' ? (

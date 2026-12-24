@@ -7,6 +7,7 @@ import {
   decode,
   saveCompletedRound,
 } from '../src/services/progress.ts';
+import { problemKind } from '../src/services/diagnostics.ts';
 import { localRepository } from '../src/services/recovery.ts';
 import {
   archive,
@@ -26,6 +27,16 @@ import {
   shareableRounds,
 } from '../src/features/friends/leaderboardModel.ts';
 
+test('support labels never include stack traces, private input or unexpected error codes', () => {
+  assert.equal(problemKind(new Error('failed to fetch?token=private')), 'Connection issue');
+  assert.equal(problemKind(new Error('SQLITE_FULL at /user/private')), 'Storage full');
+  assert.equal(problemKind({ code: 'ENOSPC' }), 'Storage full');
+  assert.equal(
+    problemKind({ code: 'unknown secret', message: 'someone@example.test' }),
+    'Screen failed to open',
+  );
+  assert.equal(problemKind(null), 'Screen failed to open');
+});
 const make = (n: number): Round => ({
   id: 'local-' + n,
   card: defaultCard,
@@ -102,6 +113,30 @@ test('duplicate and active IDs cannot finish twice or overwrite history', async 
   await assert.rejects(saveCompletedRound(repo, result, first.id));
   assert.equal(writes, 1);
 });
+test('a failed finish keeps the saved card and a retry survives secondary storage failures', async () => {
+  const active = { ...startRound(18, first.date), id: first.id, scores: first.scores };
+  const primary = 'pinhunter:progress:v1';
+  let saved = JSON.stringify({ ...initialProgress, active }),
+    full = true;
+  const open = () =>
+    localRepository({
+      getItem: async (key) => (key === primary ? saved : null),
+      setItem: async (key, value) => {
+        if (full || key !== primary) throw Error('disk full');
+        saved = value;
+      },
+    });
+  const repo = open();
+  await assert.rejects(saveCompletedRound(repo, await repo.read(), active.id), /disk full/);
+  const retry = open(),
+    loaded = await retry.read();
+  assert.deepEqual(loaded.active, active);
+  full = false;
+  const next = await saveCompletedRound(retry, loaded, active.id);
+  assert.equal(next.rounds.length, 1);
+  assert.deepEqual(await open().read(), next);
+  await assert.rejects(saveCompletedRound(retry, next, active.id));
+});
 test('interrupted offline edits replay only over the original active round, even with low storage', async () => {
   const rows = new Map<string, string>();
   const primary = 'pinhunter:progress:v1';
@@ -169,6 +204,10 @@ test('beta deploy scope contains exactly the tested private archive rules', () =
     rules.slice(rules.indexOf('    // Private'), rules.indexOf('    match /golfers')) +
     '  }\n}\n';
   assert.equal(read('firestore.private.rules'), expected);
+  assert.ok(
+    read('firestore.beta.rules').startsWith(expected.slice(0, expected.lastIndexOf('  }\n}'))),
+  );
+  assert.equal(JSON.parse(read('firebase.community.json')).firestore.rules, 'firestore.beta.rules');
   assert.deepEqual(JSON.parse(read('firebase.beta.json')), {
     auth: {
       providers: {
@@ -180,6 +219,6 @@ test('beta deploy scope contains exactly the tested private archive rules', () =
         },
       },
     },
-    firestore: { rules: 'firestore.private.rules' },
+    firestore: { rules: 'firestore.beta.rules' },
   });
 });

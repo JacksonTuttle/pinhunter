@@ -1,12 +1,16 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { usePathname } from 'expo-router';
+import { accounts, sharedLogin } from '@/services/accounts';
+import { useAccount } from '@/features/account/AccountProvider';
 import { AppState, Platform } from 'react-native';
 import { liveScore } from './leaderboardModel';
 import { isPersonal } from '@/features/play/golf';
 import { useGame } from '@/services/GameProvider';
-import type { Friends, Link, Member } from '@/services/friends';
+import type { Friends, Link, Member, Social } from '@/services/friends';
 
 export function canTestAccounts() {
   return (
+    !sharedLogin &&
     __DEV__ &&
     (Platform.OS === 'web'
       ? typeof window !== 'undefined' &&
@@ -24,12 +28,20 @@ async function client() {
 }
 interface Account {
   member: Member;
-  api: Friends;
+  api: Social;
+  test?: Friends;
 }
 function useNetwork() {
   const { data } = useGame();
+  const path = usePathname();
+  const { member } = useAccount();
+  const prefix = sharedLogin && member?.verified ? member.prefix : undefined;
+  const [loaded, mark] = useState<string>();
+  const checking = !!prefix && loaded !== prefix;
+  const [closing, retire] = useState(false);
+  const [reload, request] = useState(0);
   const [account, setAccount] = useState<Account | null>(null);
-  const [links, setLinks] = useState<Link[]>([]);
+  const [links, setLinks] = useState<Link[] | null>(null);
   const [share, changeShare] = useState(false);
   const [live, setLive] = useState(false);
   function setShare(enabled: boolean) {
@@ -39,6 +51,36 @@ function useNetwork() {
   const [offline, fail] = useState(false);
   const [attempt, retry] = useState(0);
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
+  useEffect(() => {
+    if (!prefix) return;
+    let current = true;
+    const api = accounts().social(prefix);
+    api.profile().then(
+      (who) => {
+        if (!current) return;
+        if (who) setAccount({ member: who, api });
+        fail(false);
+        mark(prefix);
+      },
+      (e) => {
+        if (current) {
+          fail(true);
+          retire(e instanceof Error && e.message === 'closing');
+          mark(prefix);
+        }
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [prefix, reload]);
+  async function join(handle: string, name: string) {
+    if (!prefix || account || checking) throw Error('Verification required');
+    const api = accounts().social(prefix);
+    const who = await api.join(handle, name);
+    setAccount({ api, member: who });
+    fail(false);
+  }
   const playing =
     !!account &&
     share &&
@@ -51,25 +93,31 @@ function useNetwork() {
     through = score?.through,
     relative = score?.relative;
   useEffect(() => {
-    if (!account) return;
-    const listener = AppState.addEventListener('change', (state) =>
-      setForeground(state === 'active'),
-    );
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') setLinks(null);
+      setForeground(state === 'active');
+    });
     return () => listener.remove();
-  }, [account]);
+  }, []);
   useEffect(() => {
-    if (!account || !foreground) return;
-    return account.api.subscribe(
+    if (!account || !foreground || (sharedLogin && !['/', '/events', '/friends'].includes(path)))
+      return;
+    const unsubscribe = account.api.subscribe(
       (next) => {
         setLinks(next);
         fail(false);
       },
       () => {
-        setLinks([]);
+        setLinks(null);
         fail(true);
       },
+      sharedLogin ? (path === '/' ? 120000 : 60000) : 5000,
     );
-  }, [account, attempt, foreground]);
+    return () => {
+      unsubscribe();
+      setLinks(null);
+    };
+  }, [account, attempt, foreground, path]);
   useEffect(() => {
     if (!account || !playing) return;
     const beat = () =>
@@ -95,7 +143,7 @@ function useNetwork() {
     const api = await client();
     try {
       const member = await api.login(email, password, name);
-      setAccount({ member, api });
+      setAccount({ member, api, test: api });
     } catch (error) {
       void api.dispose().catch(() => {});
       throw error;
@@ -110,24 +158,36 @@ function useNetwork() {
         new Promise<void>((resolve) => setTimeout(resolve, 1500)),
       ]);
     setShare(false);
-    setLinks([]);
+    setLinks(null);
     fail(false);
     setAccount(null);
-    await account.api.logout();
-    void account.api.dispose().catch(() => {});
+    if (account.test) {
+      await account.test.logout();
+      void account.test.dispose().catch(() => {});
+    }
   }
   return {
     account,
     foreground,
     login,
     logout,
-    links,
+    loadingLinks: !!account && !links && !offline,
+    links: foreground && links ? links : [],
+    join,
+    checking,
+    closing,
+    verified: !!prefix,
     share,
     setShare,
     live,
     setLive,
     offline,
-    retry: () => retry((n) => n + 1),
+    retry: () => {
+      if (sharedLogin && !account) {
+        mark(undefined);
+        request((n) => n + 1);
+      } else retry((n) => n + 1);
+    },
   };
 }
 const Context = createContext<ReturnType<typeof useNetwork> | null>(null);

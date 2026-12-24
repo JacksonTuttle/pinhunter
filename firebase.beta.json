@@ -1,6 +1,6 @@
 {
   "firestore": {
-    "rules": "firestore.private.rules"
+    "rules": "firestore.beta.rules"
   },
   "auth": {
     "providers": {

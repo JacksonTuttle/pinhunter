@@ -2,16 +2,23 @@ import { useEffect, useRef, useState } from 'react';
 import { TextInput, View, StyleSheet, Switch } from 'react-native';
 import { Button, Screen, Txt, Tap, styles, Options } from '@/ui/components';
 import { colors as c, space } from '@/ui/theme';
+import { router } from 'expo-router';
+import { sharedLogin } from '@/services/accounts';
+import { useAccount } from '../account/AccountProvider';
+import { Sheet } from '@/ui/Sheet';
+import { Initials } from '../profile/Initials';
 import { canTestAccounts, useFriends } from './FriendsProvider';
 import { useGame } from '@/services/GameProvider';
 
 import { useHandicap } from '../stats/HandicapRow';
 import { handicapLabel } from '../profile/profile';
 import { relativeLabel } from '../play/golf';
-import type { Member } from '@/services/friends';
+import type { Link, Member } from '@/services/friends';
 
 function message(error: unknown) {
   if (error instanceof Error) {
+    if (error.message === 'invalid-name')
+      return 'Enter a display name up to 32 characters. Leave out your email address.';
     if (error.message === 'invalid-handle')
       return 'Start with a letter. Use 3–20 letters, numbers or underscores.';
     if (error.message === 'taken') return 'That username is taken. Try another.';
@@ -28,7 +35,10 @@ function message(error: unknown) {
   )
     return 'Check your email and password.';
   if (code === 'permission-denied' || (error instanceof Error && error.message === 'invalid-code'))
-    return 'Check the friend code and existing invitations.';
+    return sharedLogin
+      ? 'Check the username and existing invitations. Wait ten seconds between requests.'
+      : 'Check the friend code and existing invitations.';
+  if (sharedLogin) return 'Couldn’t reach Friends. Check your connection and try again.';
   return 'Can’t reach the local test service. Check the connection and try again.';
 }
 
@@ -41,8 +51,28 @@ export default function FriendsScreen() {
 }
 
 export function FriendsContent() {
-  const { account, login, logout, links, offline, retry, share, setShare, live, setLive } =
-    useFriends();
+  const { member: owner } = useAccount();
+  const [blocking, block] = useState<Link>();
+  const [blocked, list] = useState<{ uid: string; at: number; handle: string }[]>([]);
+  const [notice, say] = useState('');
+  const [attempt, refresh] = useState(0);
+  const {
+    join,
+    checking,
+    closing,
+    verified,
+    account,
+    login,
+    logout,
+    links,
+    loadingLinks,
+    offline,
+    retry,
+    share,
+    setShare,
+    live,
+    setLive,
+  } = useFriends();
   const { data } = useGame();
   const [mode, select] = useState<'Sign in' | 'Create account'>('Sign in');
   const [name, setName] = useState(data.profile?.name ?? '');
@@ -57,6 +87,15 @@ export function FriendsContent() {
   useEffect(() => {
     if (!account) return;
     let current = true;
+    if (sharedLogin)
+      account.api.blocked().then(
+        (rows) => {
+          if (current) list(rows);
+        },
+        () => {
+          if (current) setError('Couldn’t load blocked golfers. Refresh to try again.');
+        },
+      );
     account.api.ownDetails().then(
       ({ handle, estimate }) => {
         if (current) {
@@ -65,13 +104,13 @@ export function FriendsContent() {
         }
       },
       () => {
-        if (current) setError('Couldn’t load sharing settings. Check the local connection.');
+        if (current) setError('Couldn’t load sharing settings. Refresh to try again.');
       },
     );
     return () => {
       current = false;
     };
-  }, [account]);
+  }, [account, attempt]);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -80,6 +119,7 @@ export function FriendsContent() {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
+    say('');
     setError('');
     try {
       await task();
@@ -101,7 +141,88 @@ export function FriendsContent() {
       {error}
     </Txt>
   ) : null;
-  const available = canTestAccounts();
+  const available = sharedLogin || canTestAccounts();
+  if (sharedLogin && !account) {
+    if (!verified)
+      return (
+        <View style={styles.group}>
+          <Txt variant="heading">Play with friends</Txt>
+          <Txt>
+            Use your verified PinHunter account to connect by username. You choose what to share.
+          </Txt>
+          <Button
+            label={owner ? 'Verify email' : 'Sign in or create account'}
+            onPress={() => router.push('/account')}
+          />
+        </View>
+      );
+    if (checking) return <Txt accessibilityRole="progressbar">Checking your Friends profile…</Txt>;
+    if (closing)
+      return (
+        <>
+          <Txt>Account deletion was interrupted. Return to My account to finish.</Txt>
+          <Button label="My account" onPress={() => router.push('/account')} />
+        </>
+      );
+    if (offline)
+      return (
+        <>
+          <Txt accessibilityRole="alert">
+            Friends is offline. Your saved game is still available.
+          </Txt>
+          <Button label="Retry" onPress={retry} />
+        </>
+      );
+    return (
+      <View style={styles.group}>
+        <Txt variant="heading">Choose your username</Txt>
+        <Txt>
+          Golfers can find your name with your exact username. Scores, handicap and playing status
+          start private.
+        </Txt>
+        <Txt variant="strong">Display name</Txt>
+        <TextInput
+          accessibilityLabel="Display name"
+          style={s.field}
+          value={name}
+          onChangeText={setName}
+          maxLength={32}
+          editable={!busy}
+          placeholder="Name friends will see"
+          placeholderTextColor={c.secondary}
+        />
+        <Txt variant="strong">Username</Txt>
+        <TextInput
+          accessibilityLabel="Username"
+          style={s.field}
+          value={handle}
+          onChangeText={setHandle}
+          editable={!busy}
+          autoCapitalize="none"
+          autoCorrect={false}
+          placeholder="@username"
+          placeholderTextColor={c.secondary}
+          maxLength={21}
+        />
+        <Txt color={c.secondary}>
+          Choose carefully. Your username is permanent. Start with a letter and use 3–20 letters,
+          digits or underscores.
+        </Txt>
+        {warning}
+        <Button
+          label={busy ? 'Setting up…' : 'Join Friends'}
+          disabled={busy || !handle.trim() || !name.trim()}
+          onPress={() => submit(() => join(handle, name))}
+        />
+        <Button
+          secondary
+          disabled={busy}
+          label="Keep playing privately"
+          onPress={() => router.replace('/')}
+        />
+      </View>
+    );
+  }
   return (
     <>
       {!available ? (
@@ -111,10 +232,12 @@ export function FriendsContent() {
         </Txt>
       ) : (
         <>
-          <Txt variant="caption" color={c.lightGold}>
-            Local test service · Use test credentials only. Share scores separately on the
-            leaderboard.
-          </Txt>
+          {!sharedLogin && (
+            <Txt variant="caption" color={c.lightGold}>
+              Local test service · Use test credentials only. Share scores separately on the
+              leaderboard.
+            </Txt>
+          )}
           {!account ? (
             <View style={styles.group}>
               <Options
@@ -174,10 +297,29 @@ export function FriendsContent() {
           ) : (
             <>
               <View style={styles.group}>
-                <Txt variant="heading">{account.member.name}</Txt>
-                {mine ? (
+                <View style={styles.between}>
+                  <Txt variant="heading" style={{ flex: 1 }}>
+                    {account.member.name}
+                  </Txt>
+                  {sharedLogin && (
+                    <Tap
+                      style={s.action}
+                      disabled={busy}
+                      onPress={() => {
+                        setError('');
+                        retry();
+                        refresh((n) => n + 1);
+                      }}
+                    >
+                      <Txt color={c.gold} variant="strong">
+                        Refresh
+                      </Txt>
+                    </Tap>
+                  )}
+                </View>
+                {mine || account.member.handle ? (
                   <Txt selectable color={c.lightGold}>
-                    @{mine}
+                    @{mine || account.member.handle}
                   </Txt>
                 ) : (
                   mine !== undefined && (
@@ -204,12 +346,16 @@ export function FriendsContent() {
                     </>
                   )
                 )}
-                <Txt variant="caption" color={c.secondary}>
-                  Your friend code · Select to copy
-                </Txt>
-                <Txt selectable variant="strong" color={c.lightGold}>
-                  {account.member.uid}
-                </Txt>
+                {!sharedLogin && (
+                  <>
+                    <Txt variant="caption" color={c.secondary}>
+                      Your friend code · Select to copy
+                    </Txt>
+                    <Txt selectable variant="strong" color={c.lightGold}>
+                      {account.member.uid}
+                    </Txt>
+                  </>
+                )}
                 <View style={styles.between}>
                   <Txt variant="strong" style={{ flex: 1 }}>
                     Share when I play
@@ -291,7 +437,8 @@ export function FriendsContent() {
               <View style={styles.group}>
                 <Txt variant="heading">Add a friend</Txt>
                 <TextInput
-                  accessibilityLabel="Friend code or @username"
+                  accessibilityLabel={sharedLogin ? 'Friend username' : 'Friend code or @username'}
+                  editable={!busy}
                   autoCapitalize="none"
                   autoCorrect={false}
                   value={code}
@@ -300,7 +447,7 @@ export function FriendsContent() {
                     setCode(s);
                   }}
                   style={s.field}
-                  placeholder="@username or friend code"
+                  placeholder={sharedLogin ? '@username' : '@username or friend code'}
                   placeholderTextColor={c.secondary}
                 />
                 {found && (
@@ -313,31 +460,48 @@ export function FriendsContent() {
                   label={
                     busy
                       ? 'Working…'
-                      : !found && code.trim().startsWith('@')
+                      : !found && (sharedLogin || code.trim().startsWith('@'))
                         ? 'Find golfer'
                         : 'Send request'
                   }
                   onPress={() =>
                     submit(async () => {
-                      if (code.trim().startsWith('@') && !found) {
+                      if ((sharedLogin || code.trim().startsWith('@')) && !found) {
                         show(await account.api.find(code));
                         return;
                       }
                       await account.api.invite(found?.uid ?? code);
+                      say('Friend request sent.');
                       show(undefined);
                       setCode('');
                     })
                   }
                 />
-                {warning}
+                {!blocking && warning}
+                {!!notice && (
+                  <Txt accessibilityLiveRegion="polite" color={c.mint}>
+                    {notice}
+                  </Txt>
+                )}
               </View>
-              {!links.length && (
+              {loadingLinks && <Txt color={c.secondary}>Checking for requests…</Txt>}
+              {!loadingLinks && !offline && !links.length && (
                 <Txt color={c.secondary}>Your friends and invitations will appear here.</Txt>
               )}
               {links.map((link) => (
                 <View key={link.id} style={styles.group}>
                   <View style={styles.line} />
-                  <Txt variant="strong">{link.name}</Txt>
+                  <View style={styles.row}>
+                    {sharedLogin && <Initials name={link.name} />}
+                    <View style={{ flex: 1 }}>
+                      <Txt variant="strong">{link.name}</Txt>
+                      {!!link.handle && (
+                        <Txt variant="caption" color={c.secondary}>
+                          @{link.handle}
+                        </Txt>
+                      )}
+                    </View>
+                  </View>
                   <Txt color={link.playing ? c.mint : c.secondary}>
                     {link.kind === 'incoming'
                       ? 'Wants to be friends'
@@ -384,24 +548,100 @@ export function FriendsContent() {
                             : 'Cancel request'}
                       </Txt>
                     </Tap>
+                    {sharedLogin && (
+                      <Tap
+                        accessibilityLabel={'Block @' + link.handle}
+                        disabled={busy}
+                        style={s.action}
+                        onPress={() => {
+                          setError('');
+                          block(link);
+                        }}
+                      >
+                        <Txt color={c.danger}>Block</Txt>
+                      </Tap>
+                    )}
                   </View>
                 </View>
               ))}
-              <Button
-                secondary
-                disabled={busy}
-                label="Sign out"
-                onPress={() =>
-                  submit(async () => {
-                    await logout();
-                    setMine(undefined);
-                    setPosted(undefined);
-                    setHandle('');
-                    show(undefined);
-                    setCode('');
-                  })
-                }
-              />
+              {sharedLogin && blocking && (
+                <Sheet
+                  title={'Block @' + blocking.handle + '?'}
+                  busy={busy}
+                  close={() => block(undefined)}
+                >
+                  <Txt>
+                    This removes the connection and prevents requests and access to each other’s
+                    shared results. Unblocking will not reconnect you.
+                  </Txt>
+                  {warning}
+                  <Button
+                    label="Block golfer"
+                    disabled={busy}
+                    onPress={() =>
+                      submit(async () => {
+                        await account.api.block(blocking);
+                        block(undefined);
+                        refresh((n) => n + 1);
+                        say('Golfer blocked.');
+                      })
+                    }
+                  />
+                  <Button
+                    secondary
+                    label="Cancel"
+                    disabled={busy}
+                    onPress={() => block(undefined)}
+                  />
+                </Sheet>
+              )}
+              {sharedLogin && !!blocked.length && (
+                <View style={styles.group}>
+                  <Txt variant="subheading">Blocked golfers</Txt>
+                  {blocked.map((person) => (
+                    <View style={styles.between} key={person.uid}>
+                      <Txt style={{ flex: 1 }}>@{person.handle}</Txt>
+                      <Tap
+                        accessibilityLabel={'Unblock @' + person.handle}
+                        disabled={busy}
+                        style={s.action}
+                        onPress={() =>
+                          submit(async () => {
+                            await account.api.unblock(person.uid);
+                            list((rows) => rows.filter((row) => row.uid !== person.uid));
+                            say('Unblocked. A new request is required.');
+                          })
+                        }
+                      >
+                        <Txt color={c.lightGold}>Unblock</Txt>
+                      </Tap>
+                    </View>
+                  ))}
+                </View>
+              )}
+              {sharedLogin ? (
+                <Button
+                  secondary
+                  label="Report a problem"
+                  onPress={() => router.push('/help?report=friends')}
+                />
+              ) : (
+                <Button
+                  secondary
+                  disabled={busy}
+                  label="Sign out"
+                  onPress={() =>
+                    submit(async () => {
+                      await logout();
+                      setMine(undefined);
+                      setPosted(undefined);
+                      setHandle('');
+                      show(undefined);
+                      setCode('');
+                    })
+                  }
+                />
+              )}
             </>
           )}
         </>

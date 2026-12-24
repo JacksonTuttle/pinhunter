@@ -2,7 +2,7 @@
 
 ## Current schema
 
-AsyncStorage stores one JSON snapshot under `pinhunter:progress:v1`. The key identifies the schema. Storage is device and app scoped. The browser preview has its own origin. Each installation has its own golf data. [Social test accounts](FRIENDS.md) do not own, upload or partition local saves.
+AsyncStorage stores one JSON snapshot under `pinhunter:progress:v1`. The key identifies the schema. Storage is device and app scoped. The browser preview has its own origin. Each installation has its own golf data. The optional `pinhunter:portrait:v1` key uses the same guest or account prefix. It holds a 192 × 192 JPEG encoded as base64 with a 160,000-character limit. It stays out of game archives and exports. Remove clears that key. Signing out retains it and deleting the account clears that account’s local keys.
 
 | Field        | Type and meaning                                                                                                    |
 | ------------ | ------------------------------------------------------------------------------------------------------------------- |
@@ -80,9 +80,11 @@ The `pinhunter-rounds-v1` JSON envelope includes only `format`, `active` and `ro
 
 ## Friends leaderboard test data
 
-The emulator-only path `sharedScores/{uid}/results/{holes}_{relative}` stores two integers plus an optional server publication time `sharedAt`. `holes` is 9 or 18. `relative` is the signed gross score minus par. Bounds of −4 through +17 per hole cover the 1–20 stroke range on par 3–5 holes. The canonical key makes repeat writes idempotent. The [rules](../firestore.rules) reject unexpected fields and mismatched keys. Only the signed-in owner can write or delete. Reads require ownership or accepted friendship in either direction.
+The [beta rules](../firestore.beta.rules) bind a verified user’s `golfers/{uid}` name and handle to `handles/{handle}` in a single write. No directory listing. Requests use `links/{sender}:{recipient}`, with server time and last recipient in `inviteClocks/{sender}`. Each private `myBlocks/{uid}/people/{peer}` holds a username and server timestamp. See [Friends](FRIENDS.md) for lifecycle and retention.
 
-Completed posts omit the round date, course, round ID, hole scores, shots and position. A separate opt-in publishes an estimate in tenths at `sharedEstimates/{uid}`. `playing/{uid}` contains only a server timestamp. Separate `liveScores/{uid}` documents contain holes planned, holes scored, score to par and the same server timestamp. Rules require an accepted friendship, matching playing status and a timestamp less than three minutes old for peer access. An atomic claim binds `handles/{handle}` to `handleOwners/{uid}` for exact username lookup without directory listing. Shared snapshots do not follow edits to local history. This test client cannot verify ownership of device-local scores. There is no leaderboard cache or local schema change.
+The path `sharedScores/{uid}/results/{holes}_{relative}` stores two integers plus a server publication time `sharedAt` required in beta. `holes` is 9 or 18. `relative` is the signed gross score minus par. Bounds of −4 through +17 per hole cover the 1–20 stroke range on par 3–5 holes. The beta permits one creation per distinct score until withdrawn. Both the beta and [legacy rules](../firestore.rules) reject unexpected fields and mismatched keys. Only the signed-in owner can write or delete. Reads require ownership or accepted friendship in either direction.
+
+Completed posts omit the round date, course, round ID, hole scores, shots and position. A separate opt-in publishes an estimate in tenths at `sharedEstimates/{uid}`. `playing/{uid}` contains only a server timestamp. Separate `liveScores/{uid}` documents contain holes planned, holes scored, score to par and the same server timestamp. Rules require an accepted friendship, matching playing status and a timestamp less than three minutes old for peer access. Only the legacy emulator binds `handles/{handle}` to `handleOwners/{uid}` for exact username lookup without directory listing. Shared snapshots do not follow edits to local history. The client cannot independently verify ownership of device-local scores. There is no leaderboard cache or local schema change.
 
 ## Candidate cloud model
 

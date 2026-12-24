@@ -17,6 +17,7 @@ import { Button, Loading, Txt, styles } from '@/ui/components';
 import { SheetNotice } from '@/ui/Sheet';
 import { colors, space } from '@/ui/theme';
 import { saveCompletedRound, type Progress } from './progress';
+import { problemKind } from './diagnostics';
 import { localRepository } from './recovery';
 
 function openGame(prefix: string) {
@@ -141,7 +142,8 @@ function Session({
 }) {
   const [data, update] = useState(initial);
   const [gpsRound, setGpsRound] = useState<string | null>(null);
-  const [saveError, setSaveError] = useState(false);
+  const [saveFailure, setSaveError] = useState<false | ReturnType<typeof problemKind>>(false);
+  const saveError = !!saveFailure;
   const [noticeInSheet, setNoticeInSheet] = useState(false);
   const persisted = useRef(initial);
   const [savedData, record] = useState(initial);
@@ -158,8 +160,8 @@ function Session({
           setSaveError(false);
         }
       })
-      .catch(() => {
-        if (current) setSaveError(true);
+      .catch((error) => {
+        if (current) setSaveError(problemKind(error));
       });
     return () => {
       current = false;
@@ -219,7 +221,9 @@ function Session({
   const notice = saveError && (
     <View style={[styles.row, { flexWrap: 'wrap', paddingVertical: space.sm }]}>
       <Txt accessibilityRole="alert" color={colors.danger} style={{ flexBasis: 156, flexGrow: 1 }}>
-        Changes aren’t saved. Keep PinHunter open.
+        {saveFailure === 'Storage full'
+          ? 'Storage is full. Keep PinHunter open, free up space and retry.'
+          : 'Changes aren’t saved. Keep PinHunter open.'}
       </Txt>
       <View style={{ flexGrow: 1 }}>
         <Button label="Retry save" secondary onPress={() => update((d) => ({ ...d }))} />

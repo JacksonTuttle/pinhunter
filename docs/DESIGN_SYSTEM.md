@@ -129,3 +129,7 @@ Use translucent navy controls over the terrain. Give the selected camera a champ
 ## Welcome, accounts and results
 
 Welcome uses the original Home brand, the Eagle Hills aerial and one filled guest action. Account forms use the shared keyboard-aware Screen and native secure password inputs. The native Apple button appears only on supported, configured iOS devices. Play places labeled native switches after the tees. Tournament mode replaces the map switch with a text indicator. The scorecard summary pairs tabular totals with labeled proportional bars and the existing golf score mark. A separate Sheet previews exactly what will go into the native share action.
+
+## Profile identity
+
+[Initials](../src/features/profile/Initials.tsx) derives at most two letters from a chosen name. Treat it as decorative beside a readable name. Use the 44-point version on Friends rows and the 60-point version in Profile. [ProfilePhoto](../src/features/profile/ProfilePhoto.tsx) is the only surface for the optional local image. Use labeled Add, Change and Remove actions, prevent concurrent selections and explain visibility before selection.

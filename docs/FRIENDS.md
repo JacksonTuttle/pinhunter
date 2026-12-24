@@ -1,8 +1,25 @@
 # Friends and playing status
 
-Play, scoring and saved rounds work without a login. When configured for local testing, **Events → Friends** or **Profile → Friends** offers email and password sign-in or test account creation. The display name is local profile information. No login is required to save it. An Expo login only connects the Expo tools. The local golfer, bag, history and active round belong to this installation and remain visible on it after social sign-out. Never use a shared device to test with real golf records.
+## Internal iPhone beta
 
-The [optional private golf account](ACCOUNTS.md) uses a separate session and private storage. A Friends sign-in alone never starts game sync. Use separate disposable identities in the emulator. Release builds hide both Friends entry points and the sample events.
+Play, scoring and saved rounds work without a login. On the configured beta, sign in with your [verified account](ACCOUNTS.md). Open **Events → Friends** or **Profile → Friends**. No second login is needed. Joining is optional. Choose a display name and a permanent username with 3–20 letters, numbers or underscores starting with a letter. The app shows initials based on that name. A Profile photo stays on the device.
+
+- Search by exact @username, confirm the display name and send a request. Other verified members with the exact username or account ID can look up your Friends name and username. Directory listing is denied. The server limits invitations to one per sender per ten seconds. Only the recipient may accept. Either side can end a connection.
+- All sharing starts off. **Share when I play** is a foreground playing indicator. **Share live score** adds holes planned, confirmed progress and score to par. Both reset on a new session. Neither reveals your course, location, shot details or scorecard. A handicap estimate is a separate removable post. A friend cannot read the private archive.
+- **Events → Leaderboard** compares 9 or 18 holes by gross score to par. The week starts Monday at 00:00 UTC and the month on the first at 00:00 UTC. Filters use server publication time. A distinct result can be published once while listed. Withdraw it before posting the same score again. All current and future accepted friends can see published results until withdrawal, even if the private card changes.
+- Blocking removes a pending request or friendship and stops further direct lookup, invitations and friend reads in both directions. Unblocking requires a fresh request to reconnect. **Report a problem** opens a user-reviewed support email. There is no automated moderation or notification service.
+- Home checks links every two minutes in the foreground. Friends and Events use a minute. Other screens stop polling. The app sends opted-in activity once a minute and updates on score changes. The server denies friends access to activity after three minutes without refresh. An already displayed value may remain until the next refresh. A clean stop attempts removal. An offline stop can leave an expired document stored. Score posts and estimates persist separately.
+- Account deletion in the updated app requires fresh authentication. It closes the Friends profile, stops new connections, removes incoming and outgoing links, the owner’s blocks and posts, activity, estimate and invite clock, then releases the username and profile together. Retry an interrupted deletion from My account. Other golfers may retain your ID and username in their private block lists. Older apps and direct account deletion outside the app can orphan records. Before production add trusted cleanup, abuse controls, quota monitoring and signed-device verification. Shared scores are self-reported.
+
+## Test the beta rules locally
+
+1. Use Node 24 and Java 25. Stop the legacy emulators first. Run `npm.cmd run community:dev` to load [the beta rules](../firestore.beta.rules) with the [loopback config](../firebase.community.json). This uses only the disposable `demo-pinhunter` project. Never use real login details.
+2. In another terminal run `npm.cmd run community:test` and `npm.cmd run accounts:test`. Verify denials for unverified users, extra fields, private data, pending requests, removed connections and blocked users. Confirm an interrupted profile deletion can finish without changing the private archive.
+3. In a fresh PowerShell window set `$env:EXPO_PUBLIC_GOLF_ACCOUNTS='emulator'` and `$env:EXPO_PUBLIC_GOLF_FRIENDS='1'`, then run `npm.cmd run web`. Use two isolated localhost browser profiles, register disposable addresses ending in `@example.test`, verify using the local emulator and follow the iPhone steps above. Stop both terminals and discard the test data when finished.
+
+## Legacy standalone test login
+
+Only the standalone development path uses separate disposable Friends credentials. It never starts game sync. The steps below exercise the original rules and friend codes. Do not deploy this configuration.
 
 ## Try two golfers on one computer
 
@@ -23,7 +40,7 @@ The commands in [package.json](../package.json) use [firebase.json](../firebase.
 
 [Leaderboard preview](previews/quality/friend-leaderboard.png) uses synthetic rounds in two isolated browser profiles. Real phone access and production service deployment remain out of scope for the emulator test.
 
-## Privacy and data
+## Standalone emulator data
 
 - [The adapter](../src/services/friends.ts) keeps credentials out of game storage. Sessions use memory. Signed-in users can get a display name at an exact code (`golfers/{uid}`). Profile listing is denied. The friend code is the test account ID and grants no access by itself.
 - A `links/{sender}:{recipient}` document holds the two IDs and pending or accepted state. Only the recipient may accept. Either participant may remove it. While signed in and foregrounded, the development client uses Firestore Lite to check its own links and accepted friends’ status every five seconds. A failed refresh hides activity and offers a retry. Evaluate cost and scale before any production rollout.

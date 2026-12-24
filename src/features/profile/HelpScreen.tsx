@@ -4,9 +4,10 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { Button, Screen, Txt, styles } from '@/ui/components';
 import { colors } from '@/ui/theme';
+import type { problemKind } from '@/services/diagnostics';
 import { support, privacy, supportEmail } from './support';
 
-export function Contact({ issue = false }: { issue?: boolean }) {
+export function Contact({ issue }: { issue?: ReturnType<typeof problemKind> | 'Friends report' }) {
   const [failed, fail] = useState(false);
   const version = Constants.expoConfig?.version ?? 'unknown';
   const build = Constants.nativeBuildVersion;
@@ -16,7 +17,7 @@ export function Contact({ issue = false }: { issue?: boolean }) {
     (build ? ' (' + build + ')' : '') +
     ' · ' +
     Platform.OS +
-    (issue ? ' · Screen failed to open' : '');
+    (issue ? ' · ' + issue : '');
   return (
     <View style={styles.group}>
       <Txt variant="caption" color={colors.secondary} selectable>
@@ -41,7 +42,27 @@ export function Contact({ issue = false }: { issue?: boolean }) {
   );
 }
 
-export function HelpScreen({ policy = false }: { policy?: boolean }) {
+export function HelpScreen({
+  policy = false,
+  report = false,
+}: {
+  policy?: boolean;
+  report?: boolean;
+}) {
+  if (report && !policy)
+    return (
+      <Screen title="Report a problem" back compactTitle="Report a problem" demo={false}>
+        <Txt>
+          Tell support what happened and include the golfer’s @username if you know it. Leave out
+          passwords, verification links and locations.
+        </Txt>
+        <Txt color={colors.secondary}>
+          Review your email before sending. You can block a golfer in Friends to stop requests and
+          sharing immediately.
+        </Txt>
+        <Contact issue="Friends report" />
+      </Screen>
+    );
   const title = policy ? 'Privacy policy' : 'Help & support';
   return (
     <Screen title={title} back compactTitle={title} demo={false}>

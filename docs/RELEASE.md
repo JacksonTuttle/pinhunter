@@ -9,7 +9,7 @@
 | testflight  | Store signing with preview environment    | Guest or verified email beta           | Off      |
 | production  | Store signing with production environment | Guest only pending production approval | Off      |
 
-All four profiles use release JavaScript. Simulated shots, local Friends, sample results and developer routes stay unavailable. The separate Apple provider remains off in these profiles. No profile automatically submits a build. An existing installation does not receive these changes without a new signed build.
+All four profiles use release JavaScript. Simulated shots, local Friends, sample results and developer routes stay unavailable. Only `beta` enables [verified Friends](FRIENDS.md) and its leaderboard. TestFlight explicitly disables both Google and Friends. The Apple provider remains off in all four profiles. Before wider distribution verify account deletion with multiple clients, handle cleanup after older-client deletion, moderation, retention, usage limits and signed-device photo privacy. No profile automatically submits a build. An existing installation does not receive these changes without a new signed build.
 
 The registered iPhone beta enables [Google](ACCOUNTS.md#google-on-iphone) separately. TestFlight explicitly disables this inherited option. Before enabling Google for the App Store, provide an equivalent privacy-preserving login under [Apple guideline 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services). Plan to configure and verify Sign in with Apple alongside Google, including revocation and deletion. Test upgrades for Google-only accounts before changing profiles.
 
