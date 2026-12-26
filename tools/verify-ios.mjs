@@ -82,4 +82,14 @@ for (const face of [
 ]) {
   assert.ok(fonts.has(face + '.ttf'), 'Missing iOS font ' + face);
 }
-console.log('Verified the iOS bundle, ' + catalog.length + ' course aerials and five fonts.');
+for (const name of ['GoogleSans-Medium.ttf', 'g-logo.png']) {
+  const file = resolve('assets/google-signin', name);
+  const artifact = sources.get(file);
+  assert.ok(artifact, 'Missing iOS Google sign-in asset ' + name);
+  assert.ok(readFileSync(file).equals(readFileSync(artifact)), 'Mismatched sign-in asset ' + name);
+}
+console.log(
+  'Verified the iOS bundle, ' +
+    catalog.length +
+    ' course aerials, five app fonts and Google sign-in assets.',
+);

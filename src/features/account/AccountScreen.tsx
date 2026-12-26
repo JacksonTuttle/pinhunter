@@ -1,5 +1,5 @@
 import { ScoutCourses } from '../courses/ScoutCourses';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, TextInput, StyleSheet, View, Keyboard } from 'react-native';
 import * as Apple from 'expo-apple-authentication';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -19,12 +19,11 @@ import { guestTransfer } from './guestTransfer';
 import type { Progress } from '@/services/progress';
 import { guestGame, useGame } from '@/services/GameProvider';
 import { EmailVerification } from './EmailVerification';
+import GoogleButton from './GoogleButton';
 import { useAccount } from './AccountProvider';
 import { useFriends } from '../friends/FriendsProvider';
 import { useSync } from './SyncProvider';
 
-// The button imports native code which isn't present in Expo Go.
-const GoogleButton = lazy(() => import('./GoogleButton'));
 type Form = 'Sign in' | 'Create account' | 'Reset password';
 function explain(error: unknown) {
   const code = error && typeof error === 'object' && 'code' in error ? error.code : null;
@@ -485,11 +484,7 @@ function SignInForm({
               ? 'Your account includes your golfer profile. Verify your email to sync your game.'
               : 'Sign in to open your golfer profile, bag and saved rounds.'}
       </Txt>
-      {googleOptions && !reset && (
-        <Suspense fallback={<View style={{ height: 52 }} />}>
-          <GoogleButton disabled={blocked} press={login?.google ?? noop} />
-        </Suspense>
-      )}
+      {googleOptions && !reset && <GoogleButton disabled={blocked} press={login?.google ?? noop} />}
       {login?.apple && !reset && !busy && (
         <Apple.AppleAuthenticationButton
           buttonType={Apple.AppleAuthenticationButtonType.CONTINUE}
