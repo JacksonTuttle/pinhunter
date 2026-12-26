@@ -22,7 +22,8 @@ import { useSync } from '../account/SyncProvider';
 import { useFriends } from '../friends/FriendsProvider';
 
 export default function HomeScreen() {
-  const { data } = useGame();
+  const { data, profile, anonymous } = useGame();
+  const setupProfile = !profile && !anonymous;
   const { member } = useAccount();
   const { status, label } = useSync();
   const { links } = useFriends();
@@ -111,19 +112,19 @@ export default function HomeScreen() {
               <RoundList rounds={rounds.slice(0, 2)} />
             </View>
           )}
-          {!data.active && (!data.profile || !data.bag) && (
+          {!data.active && (setupProfile || !data.bag) && (
             <Tap
-              accessibilityLabel={data.profile ? 'Set up my bag' : 'Set up profile'}
-              onPress={() => router.push(data.profile ? '/bag' : '/edit-profile')}
+              accessibilityLabel={!setupProfile ? 'Set up my bag' : 'Set up profile'}
+              onPress={() => router.push(!setupProfile ? '/bag' : '/edit-profile')}
               style={[styles.row, { gap: space.md, paddingVertical: space.sm }]}
             >
               <Golfer size={54} />
               <View style={{ flex: 1, gap: 4 }}>
                 <Txt variant="strong" color={c.lightGold}>
-                  {data.profile ? 'Set up my bag' : 'Set up profile'}
+                  {!setupProfile ? 'Set up my bag' : 'Set up profile'}
                 </Txt>
                 <Txt variant="caption" color={c.secondary}>
-                  {data.profile
+                  {!setupProfile
                     ? 'Use your carry distances to plan shots.'
                     : 'Save your name and optional handicap.'}
                 </Txt>

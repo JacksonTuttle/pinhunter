@@ -1,5 +1,10 @@
 # Backlog
 
+## Account identity
+
+- [x] Use the sign-in identity for golfer details and hide legacy guest identities after sign-out.
+- [ ] Verify account switching, private profile photos and returning to Welcome with Google on a registered iPhone.
+
 ## Winter field and release follow-up
 
 - [x] Separate virtual scorecards from personal play, exercise weak and stale signals, compare lines and enable one-phone team and indoor practice sessions.

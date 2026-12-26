@@ -21,6 +21,8 @@ type Identity = {
   member: GolferAccount | null;
   failed: boolean;
   verificationPrompt: boolean;
+  signedOut: boolean;
+  dismissSignOut: () => void;
   dismissPrompt: () => void;
   linkGoogle: (prefix: string, password: string) => Promise<void>;
   delivery?: Delivery;
@@ -38,6 +40,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     accountsEnabled ? undefined : null,
   );
   const [failed, fail] = useState(false);
+  const [signedOut, showWelcome] = useState(false);
+  const dismissSignOut = useCallback(() => showWelcome(false), []);
   const [verificationPrompt, prompt] = useState(false);
   const dismissPrompt = useCallback(() => prompt(false), []);
   const [delivery, notify] = useState<Delivery>();
@@ -80,7 +84,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     if (!accountsEnabled) return;
     let off: (() => void) | undefined;
     let active = true;
-    let guest = false;
+    let guest: boolean | undefined;
     prepareAccounts()
       .then((client) => {
         if (active)
@@ -88,7 +92,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
             if (!active) return;
             // Switching saves remounts the navigator. Only a new sign-in from
             // guest play should take the golfer straight to verification.
-            prompt(guest && !!who && !who.verified);
+            prompt(guest === true && !!who && !who.verified);
+            if (who) showWelcome(false);
+            else if (guest === false) showWelcome(true);
             guest = who === null;
             set(who);
           });
@@ -110,6 +116,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       key={member?.prefix ?? 'guest'}
       value={{
         member,
+        signedOut,
+        dismissSignOut,
         refresh,
         failed,
         verificationPrompt,

@@ -1,3 +1,5 @@
+import { accountsEnabled } from './accounts';
+import { profileView, type ProfileView } from '@/features/account/profileIdentity';
 import { useAccount } from '@/features/account/AccountProvider';
 import { courseIndex } from '@/features/play/golf';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -5,6 +7,7 @@ import {
   createContext,
   useContext,
   useRef,
+  useMemo,
   useState,
   useEffect,
   type ReactNode,
@@ -29,18 +32,20 @@ function openGame(prefix: string) {
 }
 type Repository = ReturnType<typeof openGame>;
 export const guestGame = openGame('');
-const GameContext = createContext<{
-  virtual: boolean;
-  data: Progress;
-  saved: boolean;
-  roundCopies: Repository['copies'];
-  update: Dispatch<SetStateAction<Progress>>;
-  finishRound: (id: string) => Promise<boolean>;
-  commit: (change: (data: Progress) => Progress) => Promise<boolean>;
-  saveError: boolean;
-  gpsRound: string | null;
-  setGpsRound: (id: string | null) => void;
-} | null>(null);
+const GameContext = createContext<
+  | (ProfileView & {
+      virtual: boolean;
+      saved: boolean;
+      roundCopies: Repository['copies'];
+      update: Dispatch<SetStateAction<Progress>>;
+      finishRound: (id: string) => Promise<boolean>;
+      commit: (change: (data: Progress) => Progress) => Promise<boolean>;
+      saveError: boolean;
+      gpsRound: string | null;
+      setGpsRound: (id: string | null) => void;
+    })
+  | null
+>(null);
 
 export function GameProvider({
   children,
@@ -162,6 +167,8 @@ function Session({
   children: ReactNode;
 }) {
   const [data, update] = useState(initial);
+  const { member } = useAccount();
+  const view = useMemo(() => profileView(data, member, accountsEnabled), [data, member]);
   const [gpsRound, setGpsRound] = useState<string | null>(null);
   const [saveFailure, setSaveError] = useState<false | ReturnType<typeof problemKind>>(false);
   const saveError = !!saveFailure;
@@ -259,7 +266,7 @@ function Session({
     <GameContext.Provider
       value={{
         virtual,
-        data,
+        ...view,
         saved: savedData === data,
         roundCopies: repository.copies,
         update,

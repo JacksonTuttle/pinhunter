@@ -32,7 +32,7 @@ export function GuestTransferHint() {
           Played as a guest?
         </Txt>
         <Txt variant="caption" color={c.secondary}>
-          Review what you can copy in My account.
+          Review what you can copy in Account settings.
         </Txt>
       </View>
       <ChevronRight size={18} color={c.gold} />

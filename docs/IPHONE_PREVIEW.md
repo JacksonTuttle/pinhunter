@@ -43,4 +43,12 @@ The [upload rules](../.easignore) include only `src`, `assets` and the required 
 
 ## Email beta
 
-The regular preview keeps guest play. The separate `beta` profile uses the EAS preview environment and real private email accounts. See [release profiles](RELEASE.md). Building a new IPA and distributing it require owner approval. Updating repository code does not replace an already installed copy.
+The regular preview keeps guest play. The separate `beta` profile uses the EAS preview environment and real private email accounts. See [release profiles](RELEASE.md).
+
+The owner has approved the following workflow after each completed change.
+
+1. Run the checks, review the changes, commit and push. Verify the remote commit and check that the build inputs match it.
+2. Confirm an included iOS build is available. Use the existing EAS preview environment, signing credentials and registered devices. Run `eas build --platform ios --profile beta --non-interactive` and wait for it to finish. Stop before incurring costs or changing signing credentials.
+3. Verify the build number, commit, internal distribution and install manifest. Show the owner the iOS installation QR with the private build page as a fallback. Keep signing material and install codes out of the repository. The owner can install over the existing beta to retain local game data.
+
+If no free build is available, report the pushed commit and explain that the installed version is unchanged. This workflow does not authorize distribution to other testers or submission to TestFlight or the App Store.

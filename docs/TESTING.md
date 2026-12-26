@@ -1,5 +1,9 @@
 # Testing
 
+## Account identity and sign-out
+
+With the local authentication emulator, start from a guest save with an existing name, photo and handicap. Check that Guest, Home, Stats and scorecards omit that identity. Open the editor directly and verify sign-in is required. Create an account, edit its name and sign out. Confirm Welcome appears. Enter as a guest, reload and check the old identity is still absent. Create a second account and confirm it sees only its own details. Sign back into the first account to recover the edits. Check verified sync on a second client, and verify that a placeholder name never replaces a saved cloud profile. Repeat photo and Google account checks on iPhone.
+
 ## Winter beta acceptance
 
 Run `node --test tests/winter.test.ts` and the full repository checks. Use a guest and a separate member on a small and large iPhone.
@@ -385,6 +389,6 @@ Check foreground return, password manager behavior, the keyboard, large text and
 ## Verified Friends, photo privacy and recovery
 
 - Use the [beta walkthrough](FRIENDS.md#test-the-beta-rules-locally) with separate browser profiles. Test invitation, decline, accept, duplicate requests, block, unblock, re-invite and closing the account mid-operation. Verify that a request needs acceptance after unblocking. Confirm reporting opens a draft with no account information. Do not send test email.
-- On signed devices test offline start, cancel and retry in the system picker, portrait and landscape crops, remove, switch account, relaunch, interrupted deletion and restoration to another phone. Only the original local profile should show a photo. Check initials, long names, VoiceOver, larger type and reduced motion on compact and large screens.
+- On signed devices test offline start, cancel and retry in the system picker, portrait and landscape crops, remove, switch account, relaunch, interrupted deletion and restoration to another phone. Only the original signed-in golfer on that device should see the account photo. Check initials, long names, VoiceOver, larger type and reduced motion on compact and large screens.
 - Test weekly and monthly boundaries in UTC, equal ranks, separate lengths and post withdrawal. Check each sharing switch alone and together. Background, kill or disconnect mid-round. Allow for the three-minute server cutoff and the next viewer refresh. Confirm play and saving continue offline. Compare battery use during two full rounds with sharing off and on.
 - Exercise a full disk during a save and a finish using disposable storage. Check Retry save, recovery after an interrupted write, and a single completed card after a successful retry. Support drafts may include only fixed issue labels, app version, build and platform until the user adds text.

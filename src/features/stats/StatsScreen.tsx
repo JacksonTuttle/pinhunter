@@ -44,7 +44,7 @@ export function DemoStats() {
 }
 
 function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
-  const { data } = useGame();
+  const { data, profile, anonymous } = useGame();
   const { launch, resumeLabel } = useRoundLaunch();
   const tests = useMemo(
     () => (!__DEV__ || demo ? [] : data.rounds.filter((r) => r.testMode && !r.practice)),
@@ -108,7 +108,7 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
         {(latest || demo) && (
           <View style={[styles.between, { flexWrap: 'wrap' }]}>
             <Txt variant="caption" color={c.secondary} style={{ flexGrow: 1, maxWidth: '100%' }}>
-              {demo ? golfer.name + ' (sample) · ' : data.profile ? data.profile.name + ' · ' : ''}
+              {demo ? golfer.name + ' (sample) · ' : profile ? profile.name + ' · ' : ''}
               {group.length} {single ? 'round' : 'rounds'}
             </Txt>
             {single && latest && (
@@ -325,16 +325,18 @@ function Results({ rounds, demo }: { rounds: Round[]; demo: boolean }) {
         ) : (
           <Section
             title="My profile"
-            action="Edit profile"
-            onPress={() => router.push('/edit-profile')}
+            action={anonymous ? 'Sign in' : 'Edit profile'}
+            onPress={() => router.push(anonymous ? '/account' : '/edit-profile')}
           />
         )}
         <Txt color={c.secondary}>
           {demo
             ? golfer.estimatedHandicap.toFixed(1) + ' · Fixed demo estimate'
-            : handicap === undefined
-              ? 'You can also save a handicap you already know.'
-              : handicapLabel(handicap) + ' · Self-reported handicap'}
+            : anonymous
+              ? 'Sign in to save a handicap to your profile.'
+              : handicap === undefined
+                ? 'You can also save a handicap you already know.'
+                : handicapLabel(handicap) + ' · Self-reported handicap'}
         </Txt>
       </View>
     </Screen>

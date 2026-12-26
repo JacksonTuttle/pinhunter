@@ -26,6 +26,7 @@ export const googleOptions =
     ? { iosClientId: google.iosClientId as string, webClientId: google.webClientId as string }
     : undefined;
 export type GolferAccount = {
+  displayName?: string;
   email: string;
   verified: boolean;
   apple: boolean;

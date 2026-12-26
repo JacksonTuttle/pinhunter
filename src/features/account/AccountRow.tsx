@@ -12,20 +12,20 @@ export function AccountRow() {
   if (!accountsEnabled) return null;
   const title = member
     ? member.verified
-      ? 'My account'
+      ? 'Account settings'
       : 'Verify email'
     : 'Sign in or create account';
   return (
     <Tap
       accessibilityLabel={title}
-      accessibilityHint={member ? label : 'Guest. Saved on this device.'}
+      accessibilityHint={member ? label : 'Sign in to access your golfer profile.'}
       style={styles.between}
       onPress={() => router.push('/account')}
     >
       <View style={{ flex: 1 }}>
         <Txt variant="strong">{title}</Txt>
         <Txt variant="caption" color={c.secondary}>
-          {member ? label : 'Guest · Saved on this device'}
+          {member ? label : 'Access your golfer profile and rounds'}
         </Txt>
       </View>
       <ChevronRight size={18} color={c.gold} />

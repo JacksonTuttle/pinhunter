@@ -18,7 +18,7 @@ export const support = [
   ],
   [
     'Can I use Google with my existing rounds?',
-    'If your build offers Google, sign in to your verified email account first. In Profile → My account, choose Connect Google. Confirm your PinHunter password and choose the matching Google email. Both logins open the same game.',
+    'If your build offers Google, sign in to your verified email account first. In Profile → Account settings, choose Connect Google. Confirm your PinHunter password and choose the matching Google email. Both logins open the same game.',
   ],
   [
     'How do I find a friend?',
@@ -38,13 +38,13 @@ export const support = [
   ],
   [
     'How do I delete my account?',
-    'In an account-enabled build, go to Profile → My account → Delete account. Confirm your identity and select Permanently delete. Use the latest beta if you joined Friends. This removes your Friends profile, connections and posts, cloud game, login and this account’s local saves on this device. Contact support if a step fails.',
+    'In an account-enabled build, go to Profile → Account settings → Delete account. Confirm your identity and select Permanently delete. Use the latest beta if you joined Friends. This removes your Friends profile, connections and posts, cloud game, login and this account’s local saves on this device. Contact support if a step fails.',
   ],
 ] as const;
 export const privacy = [
   [
     'Your game',
-    'You can play as a guest. PinHunter saves your profile, clubs, preferences, rounds and practice on your device. The app keeps local recovery copies. Device backups may include these files.',
+    'You can play as a guest. In builds with sign-in, your golfer profile belongs to your account. PinHunter saves local copies of your game for offline use. The app keeps local recovery copies. Device backups may include these files.',
   ],
   [
     'Location and shots',
@@ -72,6 +72,6 @@ export const privacy = [
   ],
   [
     'Retention and deletion',
-    'Local saves remain after sign-out. In Profile → My account, Use the latest beta to delete your account. Delete account removes your Friends profile, posts and connections, login and private archive, then clears that account’s saves on this device. Other members may retain your ID and username in their block lists. Other devices, guest games, exports and earlier backups are separate. Delete the app to remove remaining local game files. A service provider may retain limited logs or backups under its own policies. Contact support for access, correction or deletion help.',
+    'Signing out hides your profile and account rounds. Local copies remain for your next sign-in. To delete your account, open Profile → Account settings in the latest beta. Delete account removes your Friends profile, posts and connections, login and private archive, then clears that account’s saves on this device. Other members may retain your ID and username in their block lists. Other devices, guest games, exports and earlier backups are separate. Delete the app to remove remaining local game files. A service provider may retain limited logs or backups under its own policies. Contact support for access, correction or deletion help.',
   ],
 ] as const;

@@ -31,7 +31,7 @@ function explain(error: unknown) {
     case 'ERR_REQUEST_CANCELED':
       return '';
     case 'auth/account-exists-with-different-credential':
-      return 'Sign in with your original login. You can connect Google from My account.';
+      return 'Sign in with your original login. You can connect Google from Account settings.';
     case 'auth/credential-already-in-use':
       return 'That Google account already has a PinHunter login. Your accounts are still separate.';
     case 'auth/provider-already-linked':
@@ -40,7 +40,7 @@ function explain(error: unknown) {
     case 'google/mismatch':
       return 'Choose the Google account that matches your PinHunter email.';
     case 'google/changed':
-      return 'Your sign-in changed. Open My account and try again.';
+      return 'Your sign-in changed. Open Account settings and try again.';
     case 'auth/operation-not-allowed':
     case 'google/incomplete':
       return 'This sign-in option is unavailable. Try again later or continue as a guest.';
@@ -86,7 +86,7 @@ function Link({
 }
 
 export default function AccountScreen() {
-  const { member, send, failed, dismissPrompt, linkGoogle } = useAccount();
+  const { member, send, failed, dismissPrompt, linkGoogle, signedOut } = useAccount();
   useEffect(() => {
     dismissPrompt();
   }, [dismissPrompt]);
@@ -111,6 +111,7 @@ export default function AccountScreen() {
         .catch(() => {});
   }, []);
   if (!accountsEnabled) return <Redirect href="/profile" />;
+  if (!member && signedOut) return <Redirect href="/welcome" />;
   const create = form === 'Create account',
     reset = form === 'Reset password';
   const blocked = busy || !saved || failed;
@@ -221,7 +222,7 @@ export default function AccountScreen() {
   ) : null;
   return (
     <Screen
-      title={member ? (member.verified ? 'My account' : 'Check your email') : form}
+      title={member ? (member.verified ? 'Account settings' : 'Check your email') : form}
       back
       compactTitle="Account"
       demo={false}
@@ -382,7 +383,7 @@ export default function AccountScreen() {
             {confirm === 'erase'
               ? 'Permanently remove your login, cloud scores, Friends profile, connections, shared results and this account’s local saves, including any unfinished round. Guest data stays here.'
               : confirm === 'logout'
-                ? 'Your local account saves stay on this device for your next sign-in. Guest play opens separately.'
+                ? 'Your profile and account rounds will be hidden until you sign back in. You can still play as a guest.'
                 : confirm === 'connect'
                   ? 'Enter your PinHunter password, then choose the Google account for ' +
                     member.email +
@@ -466,10 +467,10 @@ function SignInForm({
         {reset
           ? 'We’ll email you a link to choose a new password.'
           : googleOptions
-            ? 'Use Google or your email to sync your game. Guest rounds stay separate until you copy them.'
+            ? 'Sign in with Google or email to open your golfer profile.'
             : create
-              ? 'We’ll send a link to verify your email before your game syncs. Guest rounds stay separate until you copy them.'
-              : 'Sync your profile, bag, settings and finished rounds privately. Guest rounds stay separate unless you choose to copy them.'}
+              ? 'Your account includes your golfer profile. Verify your email to sync your game.'
+              : 'Sign in to open your golfer profile, bag and saved rounds.'}
       </Txt>
       {googleOptions && !reset && (
         <Suspense fallback={<View style={{ height: 52 }} />}>

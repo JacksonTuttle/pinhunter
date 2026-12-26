@@ -44,6 +44,8 @@ import {
 function describe(user: User): GolferAccount {
   return {
     email: user.email ?? 'Apple Account',
+    displayName:
+      user.displayName ?? user.providerData.find((p) => p.displayName)?.displayName ?? undefined,
     verified: user.emailVerified,
     google: user.providerData.some((p) => p.providerId === 'google.com'),
     password: user.providerData.some((p) => p.providerId === 'password'),

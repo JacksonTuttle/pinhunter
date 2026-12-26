@@ -25,9 +25,7 @@ import { useRoundLaunch } from '../play/useRoundLaunch';
 import { cardSummary } from '../play/scoring';
 
 export function HomeBar({ compact }: { compact: boolean }) {
-  const {
-    data: { profile },
-  } = useGame();
+  const { profile } = useGame();
   const { top } = useSafeAreaInsets();
   return (
     <View

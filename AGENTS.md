@@ -22,7 +22,8 @@ Build an original iPhone-first golf companion. Prioritize outdoor readability, f
 2. Use `npm.cmd ci` on a fresh checkout. Keep the npm lockfile. Check the installed SDK and iPhone Expo Go support before upgrades. Use `npx.cmd expo install` for Expo-compatible modules. Avoid unnecessary dependencies.
 3. Use `npm.cmd start` for Expo Go. Keep credentials in the official sign-in flow. Do not modify unrelated projects, machine policy or personal files.
 4. Run `npm.cmd run check` and relevant manual flows from [testing](docs/TESTING.md). Run Expo Doctor after dependency, config or native changes. Report any limits on physical testing.
-5. Review the diff and untracked files. The owner authorizes committing completed, verified PinHunter work and pushing it to the project’s GitHub remote at meaningful checkpoints. Exclude unrelated changes. Deployment, paid services and production Firebase still require explicit authorization.
+5. After each completed change, review the diff and untracked files, exclude unrelated work, commit the verified PinHunter changes and push to the project’s GitHub remote. Confirm the remote branch points to the new commit.
+6. The owner authorizes a signed internal iPhone build after each push. Follow the [iPhone beta workflow](docs/IPHONE_PREVIEW.md#email-beta). Check the free allowance first, build the pushed commit with the existing `beta` profile, wait for completion and show the owner the verified installation QR and private link. If blocked, report the reason and the last available build. Never label an older build as current. Paid services, production Firebase, deployment, distribution to other testers and store submissions require separate approval.
 
 ## Engineering conventions
 

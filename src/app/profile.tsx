@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ProfilePhoto } from '@/features/profile/ProfilePhoto';
 import { GolferStyle } from '@/features/terrain/Golfer';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { gpsTestEnabled } from '@/features/profile/gpsTestEnabled';
 import { Bell, ChevronRight, LocateFixed, ChevronDown, ChevronUp } from '@/ui/icons';
 import { useGame } from '@/services/GameProvider';
@@ -18,24 +18,26 @@ import { Button, Section, Screen, Txt, styles, Tap } from '@/ui/components';
 import { colors as c } from '@/ui/theme';
 
 export default function Profile() {
-  const { data } = useGame();
-  const { profile } = data;
+  const { data, profile, anonymous } = useGame();
   const [expanded, expand] = useState(false);
   const carries = data.bag?.filter((club) => club.yards !== null).length ?? 0;
-  const { member } = useAccount();
+  const { member, signedOut } = useAccount();
   const { account } = useFriends();
   const signIn = canTestAccounts() && !account;
+  if (!member && signedOut) return <Redirect href="/welcome" />;
   return (
     <Screen
       back
-      title={profile?.name ?? 'My profile'}
+      title={anonymous ? 'Guest' : (profile?.name ?? 'My profile')}
       compactTitle="My profile"
-      subtitle={member ? 'My game' : 'Saved on this device'}
+      subtitle={anonymous ? undefined : (member?.email ?? 'Saved on this device')}
       demo={false}
     >
-      <ProfilePhoto name={profile?.name ?? account?.member.name} prefix={member?.prefix ?? ''} />
+      {!anonymous && (
+        <ProfilePhoto name={profile?.name ?? account?.member.name} prefix={member?.prefix ?? ''} />
+      )}
       <AccountRow />
-      {profile ? (
+      {anonymous ? null : profile ? (
         <View style={styles.group}>
           <Section
             title="My details"

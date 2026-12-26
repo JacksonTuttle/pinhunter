@@ -42,7 +42,7 @@ The entry point is `expo-router/entry`. `src/app/_layout.tsx` hosts an app-wide 
 
 ## Profile and defaults
 
-`/edit-profile` keeps edits in memory until Save. A new local profile needs a name only. The optional home card can be set or cleared later. Play resolves the preferred tee when available. The Friends test account has separate credentials. Actual rounds own their card, including the optional short 11th. Home and Stats use the most recently saved personal round length by default. `/demo-stats` uses the same charts with a separate data source, filters and demo bag. Closing it restores the personal view.
+`/edit-profile` keeps edits in memory until Save. The account identity supplies a private display name until saved or synced details arrive. Keep this fallback out of persistence, guest import and Friends. Account-enabled guest views omit legacy profile fields and never mount the photo reader. The repository retains the original guest save. Offline-only editions still support local profiles. The optional home card can be set or cleared later. Play resolves the preferred tee when available. The Friends test account has separate credentials. Actual rounds own their card, including the optional short 11th. Home and Stats use the most recently saved personal round length by default. `/demo-stats` uses the same charts with a separate data source, filters and demo bag. Closing it restores the personal view.
 
 ## Score entry
 

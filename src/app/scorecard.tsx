@@ -21,7 +21,7 @@ import { Button, Screen, Txt } from '@/ui/components';
 
 export default function RoundDetail() {
   const { id, summary } = useLocalSearchParams<{ id: string; summary?: string }>();
-  const { data, update } = useGame();
+  const { data, update, profile } = useGame();
   const [editing, setEditing] = useState<number | null>(null);
   const saved = findScorecard(data.rounds, id);
   const round = saved && (__DEV__ || !isDemo(saved)) ? saved : undefined;
@@ -53,7 +53,7 @@ export default function RoundDetail() {
             {!local
               ? 'Demo round'
               : isPersonal(round)
-                ? (data.profile?.name ?? 'Your round')
+                ? (profile?.name ?? 'Your round')
                 : cardSource(round)}
           </Txt>
           {review && showRecap ? (

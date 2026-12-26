@@ -1,5 +1,9 @@
 # PinHunter
 
+## Your golfer profile
+
+In builds with sign-in, creating an account or signing in opens your profile. Tap the avatar on Home to edit your display name, handicap and preferred course or open **Account settings**. Your saved profile takes precedence over the sign-in name. Sign out to hide your name, photo and account rounds and return to Welcome. Guest play remains available without creating a separate profile. An older guest save can still be reviewed for import after verification.
+
 ## Play from home
 
 - **Profile → Testing → Virtual round** opens a separate game in development and internal iPhone builds. Choose a course, tees and length. Aim in 2D or 3D, tap **Demo shot**, choose a miss and tap **Play shot**. Use **Score** for strokes and putts. Tap **Virtual** to rehearse weak or stale GPS. Reopen Virtual round to resume or view its own scorecards.
@@ -31,7 +35,7 @@ See [Resume on Home](docs/previews/quality/home-resume.png), [a single scorecard
 
 - Open a finished personal scorecard → **Round summary**. Swipe through each nine, tap a score to correct it and open a suggested drill when enough results are recorded.
 - In **Stats**, compare strokes, score to par and putts. The unofficial handicap history spans eligible results across filters. Tap a typical GPS club distance to see how the measured totals are distributed.
-- In the account beta, review guest data in **My account** before copying it. **Events → Leaderboard → Compare with a friend** only uses scores each golfer has shared. Opening the leaderboard from a recap does not post a score.
+- In the account beta, review guest data in **Account settings** before copying it. **Events → Leaderboard → Compare with a friend** only uses scores each golfer has shared. Opening the leaderboard from a recap does not post a score.
 - See the [pre-TestFlight audit](docs/PRE_TESTFLIGHT_AUDIT.md) for verification, remaining device checks and distribution limits.
 
 ## First launch and round settings
@@ -40,7 +44,7 @@ In development and internal iPhone builds, open **Profile → Testing → Previe
 
 New installations open **Welcome**. A short Eagle Hills flyover introduces the map. **First round guide** explains aiming, greens, shot tracking and scoring without starting a round. On Home, **Change course** works before location access and **Set up round** opens Play. Continue as a guest, set up a name and optional handicap or review the starter bag. Returning golfers keep their existing save. See [private accounts](docs/ACCOUNTS.md) for local testing of optional sign-in, verification, password recovery, account deletion and private sync. Guest builds stay local. The separate [account beta](docs/ACCOUNTS.md#private-email-beta) uses a dedicated Firebase project. See the [release checklist](docs/RELEASE.md) for account testing, store materials and distribution status.
 
-On an internal iPhone beta built with [Google sign-in](docs/ACCOUNTS.md#google-on-iphone), use **Sign in with Google** to create an account or return. Already signed in with email? Go to **Profile → My account → Connect Google**. Confirm your PinHunter password and choose the matching Google account to keep the same rounds. Guest play remains available.
+On an internal iPhone beta built with [Google sign-in](docs/ACCOUNTS.md#google-on-iphone), use **Sign in with Google** to create an account or return. Already signed in with email? Go to **Profile → Account settings → Connect Google**. Confirm your PinHunter password and choose the matching Google account to keep the same rounds. Guest play remains available.
 
 For email sign-up, open the verification link from **PinHunter** and return to the app. It checks automatically. If the message landed in Junk, check that you requested it before moving it to your inbox. **Profile → Verify email** also lets you check manually, use a copied verification link or request another email.
 

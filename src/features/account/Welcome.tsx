@@ -18,7 +18,7 @@ export type WelcomePath = '/' | '/account' | '/edit-profile' | '/bag';
 
 export default function Welcome() {
   const { commit } = useGame();
-  const { member } = useAccount();
+  const { member, dismissSignOut } = useAccount();
   const saving = useRef(false);
   const [busy, setBusy] = useState(false),
     [error, fail] = useState(false);
@@ -27,6 +27,7 @@ export default function Welcome() {
     saving.current = true;
     setBusy(true);
     if (await commit((d) => ({ ...d, welcomed: true }))) {
+      dismissSignOut();
       router.replace(path);
     } else {
       saving.current = false;
@@ -51,6 +52,7 @@ export function WelcomeView({
   exitPreview?: () => void;
 }) {
   const { height } = useWindowDimensions();
+  const offerLogin = accountsEnabled && !member;
   const { top, bottom } = useSafeAreaInsets();
   const hole = mapHoles(defaultCard)[0]!;
   const [reading, setReading] = useState(false);
@@ -126,27 +128,26 @@ export function WelcomeView({
           )}
           <Button
             disabled={busy}
-            label={member ? 'Go to Home' : 'Continue as guest'}
-            onPress={() => open('/')}
+            label={
+              offerLogin ? 'Sign in or create account' : member ? 'Go to Home' : 'Continue as guest'
+            }
+            onPress={() => open(offerLogin ? '/account' : '/')}
           />
-          {accountsEnabled && !member && (
-            <Button
-              secondary
-              disabled={busy}
-              label="Sign in or create account"
-              onPress={() => open('/account')}
-            />
+          {offerLogin && (
+            <Button secondary disabled={busy} label="Continue as guest" onPress={() => open('/')} />
           )}
           <View style={[styles.between, { flexWrap: 'wrap' }]}>
-            <Tap
-              disabled={busy}
-              style={{ justifyContent: 'center' }}
-              onPress={() => open('/edit-profile')}
-            >
-              <Txt variant="strong" color={c.gold}>
-                Set up profile
-              </Txt>
-            </Tap>
+            {(!offerLogin || exitPreview) && (
+              <Tap
+                disabled={busy}
+                style={{ justifyContent: 'center' }}
+                onPress={() => open('/edit-profile')}
+              >
+                <Txt variant="strong" color={c.gold}>
+                  {member ? 'Edit profile' : 'Set up profile'}
+                </Txt>
+              </Tap>
+            )}
             <Tap disabled={busy} style={{ justifyContent: 'center' }} onPress={() => open('/bag')}>
               <Txt variant="strong" color={c.gold}>
                 Review your bag

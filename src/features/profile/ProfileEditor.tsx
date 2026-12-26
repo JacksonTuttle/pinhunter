@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useDraft, KeyboardDone } from '@/ui/useDraft';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
@@ -15,11 +15,9 @@ import { CoursePortrait } from '../terrain/OverheadPhoto';
 import { type GolferProfile, handicapLabel, nameLimit, readHandicap, validName } from './profile';
 
 export default function ProfileEditor() {
-  const {
-    data: { profile },
-    commit,
-  } = useGame();
+  const { profile, anonymous, commit } = useGame();
   const { member } = useAccount();
+  if (anonymous) return <Redirect href="/account" />;
   return (
     <ProfileForm
       profile={profile}
@@ -73,7 +71,7 @@ export function ProfileForm({
         preview
           ? 'Preview only · Changes disappear when you exit.'
           : signedIn
-            ? 'My game'
+            ? 'Your account profile'
             : 'Saved on this device · No sign-in needed'
       }
       demo={false}

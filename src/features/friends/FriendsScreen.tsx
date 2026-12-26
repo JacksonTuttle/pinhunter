@@ -165,8 +165,8 @@ export function FriendsContent() {
     if (closing)
       return (
         <>
-          <Txt>Account deletion was interrupted. Return to My account to finish.</Txt>
-          <Button label="My account" onPress={() => router.push('/account')} />
+          <Txt>Account deletion was interrupted. Return to Account settings to finish.</Txt>
+          <Button label="Account settings" onPress={() => router.push('/account')} />
         </>
       );
     if (offline)
