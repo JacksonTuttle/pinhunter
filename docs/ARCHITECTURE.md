@@ -1,5 +1,11 @@
 # Architecture
 
+## Practice isolation
+
+The internal virtual-round route mounts a second GameProvider beneath the account and personal game. Only the selected home course and bag flow in. A different local repository owns the virtual draft, save queue, recovery and history. No cloud provider mounts inside it. RoundSetup and RoundGame share normal control paths, with a virtual exit and finish destination. Virtual readings pass through the ordinary freshness, accuracy and mapped green checks with a fixed clock.
+
+Team matches and the practice journal use separate codecs and account-prefixed repositories through `useLocalRecords`. Serialize writes per key, reject stale snapshots and publish the new UI state only after saving. Explicit bag calibration still commits through the personal game. SwingReview owns two muted players for the lifetime of its sheet. The planning sheet uses pure geometry, mapped crossings, optional playing adjustments and saved carry estimates.
+
 ## From Welcome to review
 
 Welcome and its isolated preview share the finite Eagle Hills camera pass, aerial fallback and first round guide. The preview never mounts a real sign-in action or changes the active game. Guest transfer plans use the archive filter and the same missing-card merge as restore. Recompute against current state on confirmation.

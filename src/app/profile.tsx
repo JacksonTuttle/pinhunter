@@ -139,6 +139,21 @@ export default function Profile() {
         <ChevronRight size={18} color={c.secondary} />
       </Tap>
       {(onboardingPreviewEnabled || gpsTestEnabled) && <Section title="Testing" />}
+      {gpsTestEnabled && onboardingPreviewEnabled && (
+        <Tap
+          accessibilityLabel="Virtual round"
+          style={styles.between}
+          onPress={() => router.push('/virtual-round')}
+        >
+          <View style={{ flex: 1, gap: 4 }}>
+            <Txt variant="strong">Virtual round</Txt>
+            <Txt variant="caption" color={c.secondary}>
+              Play from home. Separate scores, no location needed.
+            </Txt>
+          </View>
+          <ChevronRight size={18} color={c.lightGold} />
+        </Tap>
+      )}
       {onboardingPreviewEnabled && (
         <Tap
           accessibilityLabel="Preview onboarding"

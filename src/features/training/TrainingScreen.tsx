@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
@@ -25,6 +26,17 @@ export default function TrainingScreen() {
   const minutes = weekMinutes(data, new Date());
   return (
     <Screen title="Training" compactTitle="Training" demo={false}>
+      <Tap style={styles.between} onPress={() => router.push('/practice-log')}>
+        <View style={{ flex: 1 }}>
+          <Txt color={c.lightGold} variant="strong">
+            Practice journal
+          </Txt>
+          <Txt color={c.secondary} variant="caption">
+            Indoor sessions · Club distances
+          </Txt>
+        </View>
+        <ChevronRight size={20} color={c.lightGold} />
+      </Tap>
       <Tap style={{ overflow: 'hidden', borderRadius: 10 }} onPress={() => setOpened(drill)}>
         <Image
           accessible={false}

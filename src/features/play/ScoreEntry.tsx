@@ -259,12 +259,13 @@ export function Correction({
   save: (score: Score) => void;
   cancel: () => void;
 }) {
+  const { virtual } = useGame();
   const [draft, setDraft] = useState(initial);
   const { fontScale } = useWindowDimensions();
   const [showStats, setShowStats] = useState(
     initial.fairway !== undefined ||
       initial.gir !== undefined ||
-      (__DEV__ && !!initial.shots?.length) ||
+      ((__DEV__ || virtual) && !!initial.shots?.length) ||
       !!initial.gpsShots?.length,
   );
   return (
@@ -318,10 +319,11 @@ function ScoreFields({
   const { fontScale } = useWindowDimensions();
 
   const par = holesFor(selected)[index]!.par;
+  const { virtual } = useGame();
   const review = useShotReview({
     card: selected,
     index,
-    shots: __DEV__ ? score.shots : undefined,
+    shots: __DEV__ || virtual ? score.shots : undefined,
     measured: score.gpsShots,
   });
   const missed =
@@ -409,7 +411,8 @@ function ScoreFields({
                 {needsReview(score)
                   ? 'Review accuracy'
                   : summary ||
-                    (selected && ((__DEV__ && score.shots?.length) || score.gpsShots?.length)
+                    (selected &&
+                    (((__DEV__ || virtual) && score.shots?.length) || score.gpsShots?.length)
                       ? 'Review shots'
                       : 'Optional')}
               </Txt>

@@ -44,6 +44,9 @@ export default function RootLayout() {
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="welcome" options={{ gestureEnabled: false }} />
               <Stack.Screen name="scout" options={{ gestureEnabled: false }} />
+              <Stack.Screen name="practice-log" />
+              <Stack.Screen name="team-match" />
+              <Stack.Screen name="virtual-round" options={{ gestureEnabled: false }} />
               <Stack.Screen name="active-round" options={{ gestureEnabled: false }} />
             </Stack>
           </FriendsProvider>

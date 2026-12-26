@@ -1,5 +1,12 @@
 # Backlog
 
+## Winter field and release follow-up
+
+- [x] Separate virtual scorecards from personal play, exercise weak and stale signals, compare lines and enable one-phone team and indoor practice sessions.
+- [ ] On a registered iPhone, verify installation over the prior beta, interrupted saves, VoiceOver, two slow-motion clips, thermal behavior and offline account transitions.
+- [ ] Verify front, center and back readings, shot distances, flag anchoring and routing on location before making accuracy claims.
+- [ ] Scope multi-device event invitations and synchronization, swing capture, validated prediction quality and release review independently.
+
 ## Internal beta follow-up
 
 - [x] Share the guided start with onboarding preview, offer manual course selection and review guest imports.

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Button, Options, Txt, styles } from '@/ui/components';
 import { Sheet } from '@/ui/Sheet';
@@ -7,6 +8,7 @@ import { flightColor, missColor } from './Tracer';
 import type { Target } from './accuracy';
 
 export function Caddie({
+  children,
   model,
   par,
   index,
@@ -15,6 +17,7 @@ export function Caddie({
   enabled,
   toggle,
 }: {
+  children?: ReactNode;
   model: Forecast;
   par: number;
   index: number;
@@ -32,6 +35,7 @@ export function Caddie({
       close={close}
       footer={<Button label="Back to the hole" onPress={close} />}
     >
+      {children}
       {par !== 3 && (
         <Options
           options={['fairway', 'gir'] as const}

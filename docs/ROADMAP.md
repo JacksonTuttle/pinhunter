@@ -1,5 +1,9 @@
 # PinHunter roadmap
 
+## Winter beta status
+
+Local practice now includes isolated virtual play, indoor shot grouping and paired swing playback. One phone can score four pairs. The caddie compares estimated lines using existing data. Shared tournament state, individualized predictive modeling, integrated video capture, physical GPS verification and public release remain open. The internal build is a test milestone.
+
 | Phase | Objective                                   | Scope and status                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ----- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 1     | Application foundation                      | Implemented with Expo, TypeScript, Router, local storage and automated checks.                                                                                                                                                                                                                                                                                                                                           |

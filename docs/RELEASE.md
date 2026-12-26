@@ -1,5 +1,9 @@
 # PinHunter release preparation
 
+## Winter internal build
+
+The signed beta inherits both internal flags from preview. Virtual round requires both. TestFlight and production set both to zero. Verify the beta account configuration with the existing EAS preview environment. The app adds expo-video for local comparison, extends the photo picker purpose string and requests no recording permissions. Install over the previous internal build on a registered device and keep the installation link private. Complete device, account, media, data disclosure and field checks before requesting store distribution.
+
 Check the [pre-TestFlight audit](PRE_TESTFLIGHT_AUDIT.md) before approving the next distribution step.
 
 ## Build profiles

@@ -30,6 +30,7 @@ function openGame(prefix: string) {
 type Repository = ReturnType<typeof openGame>;
 export const guestGame = openGame('');
 const GameContext = createContext<{
+  virtual: boolean;
   data: Progress;
   saved: boolean;
   roundCopies: Repository['copies'];
@@ -41,9 +42,21 @@ const GameContext = createContext<{
   setGpsRound: (id: string | null) => void;
 } | null>(null);
 
-export function GameProvider({ children }: { children: ReactNode }) {
+export function GameProvider({
+  children,
+  virtual = false,
+}: {
+  children: ReactNode;
+  virtual?: boolean;
+}) {
   const { member } = useAccount();
-  const [repository] = useState(() => (member ? openGame(member.prefix) : guestGame));
+  const [repository] = useState(() =>
+    virtual
+      ? openGame((member?.prefix ?? '') + 'virtual:')
+      : member
+        ? openGame(member.prefix)
+        : guestGame,
+  );
   const [data, setData] = useState<Progress | null>(null);
   const [failed, setFailed] = useState(false);
   const [backup, setBackup] = useState<Progress | null>(null);
@@ -131,17 +144,19 @@ export function GameProvider({ children }: { children: ReactNode }) {
     );
   }
   return (
-    <Session repository={repository} initial={data}>
+    <Session virtual={virtual} repository={repository} initial={data}>
       {children}
     </Session>
   );
 }
 
 function Session({
+  virtual,
   initial,
   children,
   repository,
 }: {
+  virtual: boolean;
   repository: Repository;
   initial: Progress;
   children: ReactNode;
@@ -243,6 +258,7 @@ function Session({
   return (
     <GameContext.Provider
       value={{
+        virtual,
         data,
         saved: savedData === data,
         roundCopies: repository.copies,

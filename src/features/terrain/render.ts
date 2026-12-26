@@ -77,6 +77,8 @@ const fragment = `
  varying float depth;
  varying vec2 ground;
  varying float altitude;
+ // Fixed studio lighting, independent of the time or the weather feed.
+ const vec3 lightDir=vec3(-.737,.472,-.484);
  const vec3 horizon=vec3(.745,.853,.889);
  float grain(vec2 p) {
    vec3 v=fract(vec3(p.xyx)*vec3(.1271,.1137,.1099));
@@ -254,6 +256,9 @@ const fragment = `
    vec3 lit=mix(vec3(.395,.614,.283),vec3(.64,.674,.25),variety);
    vec3 rgb=mix(shade,mid,smoothstep(-.1,.61,light));
    rgb=mix(rgb,lit,smoothstep(.52,1.29,light));
+   float backLight=max(0.,dot(normalize(p-eye),lightDir));
+   float edge=(1.-smoothstep(.18,.49,coverage))*smoothstep(.25,.82,rim);
+   rgb+=vec3(.31,.238,.074)*edge*backLight*backLight*nearDetail;
    return rgb+vec3(.11,.12,.041)*smoothstep(.68,.91,tips)*nearDetail;
  }
  // Curve and taper a band of stalks on each of the two intersecting
@@ -288,7 +293,9 @@ const fragment = `
      +.06*noiseAt(p*21.)+.02*noiseAt(p*48.);
    vec3 blue=mix(horizon,vec3(.225,.545,.818),smoothstep(0.,.36,rise));
    float scatter=smoothstep(.46,.74,wisps)*smoothstep(.0,.075,rise);
-   return mix(blue,vec3(1.,.982,.935),scatter*.86);
+   float facing=max(.0,dot(direction,lightDir));
+   vec3 clouds=mix(blue,vec3(1.,.982,.935),scatter*.86);
+   return mix(clouds,vec3(1.,.88,.656),.26*pow(facing,9.)+.56*pow(facing,175.));
  }
  // Sample the projected canopy along the reflected ray, at several heights.
  // The waves are fixed in metres. The reflection moves only with the view.
@@ -317,6 +324,9 @@ const fragment = `
    vec3 reflection=mix(sky,vec3(.075,.209,.148)+swell*.046,trees);
    float strength=(.092+.535*grazing*grazing)*(.52+.48*shore);
    vec3 water=mix(deep,reflection,strength);
+   // Warm glints line up with the sky, fixed to the existing ripple field.
+   float shine=max(.0,dot(reflect(view,vec3(0.,1.,0.)),lightDir));
+   water+=vec3(.61,.493,.298)*pow(shine,48.)*smoothstep(.17,.47,wave)*shore*(1.-trees);
    water+=vec3(.12,.15,.16)*wave;
    water+=vec3(.139,.166,.176)*smoothstep(.25,.53,wave)*(.3+.7*small);
    return water*(.7+.3*smoothstep(.0,.54,bank));

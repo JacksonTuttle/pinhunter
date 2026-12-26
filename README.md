@@ -1,5 +1,14 @@
 # PinHunter
 
+## Play from home
+
+- **Profile → Testing → Virtual round** opens a separate game in development and internal iPhone builds. Choose a course, tees and length. Aim in 2D or 3D, tap **Demo shot**, choose a miss and tap **Play shot**. Use **Score** for strokes and putts. Tap **Virtual** to rehearse weak or stale GPS. Reopen Virtual round to resume or view its own scorecards.
+- Open the caddie bag on the map to compare your aim with a layup or the flag. Club matches use your saved carries. The map and optional slope and forecast adjustments are estimates. Tournament mode keeps assistance off.
+- **Events → Team match** lets one scorekeeper run four pairs, review skins and award optional flags. The internal simulation prefills editable sample scores. Results stay on this phone.
+- **Training → Practice journal** records indoor putting and carry sessions. Paste 1–100 rows for one club in yards, with carry first and signed offline distance second. Use commas or tabs, with an optional `carry,offline` header. For example, `182,-6` means 182 yards with a miss six yards left. Five or more shots enable an explicit median carry update. **Compare swings** opens two clips from Photos with independent alignment and shared playback speed. The app never uploads these clips.
+
+The journal, team matches and virtual rounds are local to this golfer and device. They are outside regular round exports and sync. Indoor tests cannot establish on-course GPS accuracy.
+
 An iPhone-first golf app for tracking rounds, reviewing scores and practicing between games. The long-term vision includes AI-powered golf GPS, 3D course visualization, shot tracking and tournament management.
 
 This version runs locally with Expo SDK 58, React Native 0.88, Expo Router and strict TypeScript. Play solo at thirteen courses in the Omaha area. Scout in 3D combines public aerial photography, elevation and approximate routes. New rounds use [published yardages](docs/COURSE_DATA.md) for the selected tee. An optional foreground GPS view estimates distances to the mapped green. Promotional illustrations, simulated shots, sample rounds, example events and starting golfer metrics are fictional. Daily tee and pin distances require on-course verification.

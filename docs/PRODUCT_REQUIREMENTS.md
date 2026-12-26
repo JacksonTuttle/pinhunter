@@ -1,5 +1,12 @@
 # Product requirements
 
+## Winter practice and private testing
+
+- Keep a virtual game's active card and history separate from a personal game. Both may be unfinished. In a signed build, expose Virtual round only with both internal testing flags. Never read phone location for its simulated fixes or include test scores in personal or Friends results.
+- Allow a single scorekeeper to save four pairs on one device, including gross best ball, scramble, aggregate and two-side Cup scoring. Label simulated matches throughout. Keep skins and side-contest flags separate from gross scoring.
+- Offer indoor putting, carry imports in yards, weekly minutes, a journal, explicit club calibration and temporary swing clip comparison. Keep video selection private. Leave the bag unchanged unless the golfer chooses the suggested carry.
+- Let a golfer compare selectable shot plans using the map and existing conditions settings. Show estimated distances and the size of any indoor sample. Do not claim measured trajectories or AI predictions.
+
 ## First round through review
 
 - Keep first entry optional and usable offline. Offer a short, skippable view of a real mapped hole and four tips without starting GPS. Home prioritizes resuming a round over finding a course. Anyone can choose a playable course without location access.
@@ -60,7 +67,7 @@ Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. 
 ## Phase 2 acceptance
 
 - Home should preserve the course image across the entire screen width and lead with course, start or resume, three compact metrics, recent rounds and upcoming events. Profile and notifications remain reachable from the avatar.
-- During play, show the course without tabs. Limit simulated shot entry, undo and sample GPS rehearsal to development. Keep GPS tracking available in release builds. The aim point must remain consistent across views. Offer club selection, published yardages, accessible scoring, exit and resume. Show the current hole’s overhead aerial photograph in 2D.
+- During play, show the course without tabs. Limit simulated shot entry and undo in regular Play to development. Keep test tools separate under Profile in internal builds. Keep GPS tracking available in release builds. The aim point must remain consistent across views. Offer club selection, published yardages, accessible scoring, exit and resume. Show the current hole’s overhead aerial photograph in 2D.
 - Analytics should distinguish demo from entered rounds, compare dates and show actual fairway and green answers. Show empty states when handicap history, measured dispersion, strokes gained or outcome data is absent.
 - Event creation, codes, templates and RSVPs are local. The active and completed competitions are labeled fixtures. Live results and invitations remain future work.
 - Practice suggestions use saved responses and progress. Finishing a drill credits its planned minutes toward a 50-minute week. Instructional videos and swing analysis remain clearly marked as future features.

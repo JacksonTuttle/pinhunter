@@ -55,9 +55,11 @@ function TestModePrompt({ close, start }: { close: () => void; start: (test: boo
   );
 }
 
-function RoundSetup({ home }: { home: Card }) {
+export function RoundSetup({ home, virtualStart }: { home: Card; virtualStart?: () => void }) {
   const {
     data: { active },
+    virtual,
+    update,
   } = useGame();
   const { launch, mode } = useRoundLaunch();
   const [tournament, choose] = useState(!!active?.tournament);
@@ -107,13 +109,20 @@ function RoundSetup({ home }: { home: Card }) {
   function start(testMode: boolean) {
     showPrompt(false);
     const round = startRound(count, new Date().toISOString(), card, startHole);
+    if (virtual) {
+      const draft = { ...round, testMode: true as const };
+      update((d) => (d.active ? d : { ...d, active: draft }));
+      virtualStart?.();
+      return;
+    }
     if (tournament) round.tournament = true;
     else if (__DEV__ && testMode) round.testMode = true;
     launch(round);
   }
   function play() {
-    if (active) launch();
-    else if (__DEV__ && !tournament) showPrompt(true);
+    if (virtual && active) virtualStart?.();
+    else if (active) launch();
+    else if (!virtual && __DEV__ && !tournament) showPrompt(true);
     else start(false);
   }
   return (
@@ -128,12 +137,17 @@ function RoundSetup({ home }: { home: Card }) {
             style={StyleSheet.absoluteFill}
             colors={['#04101BBB', '#04101B40', c.navy]}
           />
-          <View style={[styles.content, { paddingTop: Math.max(12, top), gap: space.sm }]}>
+          <View
+            style={[
+              styles.content,
+              { paddingTop: virtual ? 12 : Math.max(12, top), gap: space.sm },
+            ]}
+          >
             <View style={styles.between}>
               <Txt accessibilityRole="header" variant="heading">
-                {active ? 'Resume play' : 'Play'}
+                {virtual ? 'Virtual round' : active ? 'Resume play' : 'Play'}
               </Txt>
-              {!active?.tournament && (
+              {!active?.tournament && !(active && virtual) && (
                 <Tap
                   accessibilityLabel="Browse courses"
                   style={styles.row}
@@ -214,7 +228,12 @@ function RoundSetup({ home }: { home: Card }) {
               </Txt>
             )}
           </View>
-          {mode === 'map' ? (
+          {virtual ? (
+            <Txt color={c.secondary}>
+              Tap the map to aim. Save each simulated landing and enter your score. This game stays
+              on this device, separate from your personal rounds.
+            </Txt>
+          ) : mode === 'map' ? (
             <Txt variant="caption" color={c.secondary}>
               Original demo layout
             </Txt>
@@ -256,12 +275,23 @@ function RoundSetup({ home }: { home: Card }) {
           },
         ]}
       >
-        {(mode === 'gps' || tournament || (!__DEV__ && !active)) && (
+        {!virtual && (mode === 'gps' || tournament || (!__DEV__ && !active)) && (
           <Txt variant="caption" color={c.secondary}>
             Uses your location during play for distances and shot tracking.
           </Txt>
         )}
-        <Button label={active ? 'Resume round' : 'Start round'} onPress={play} />
+        <Button
+          label={
+            virtual
+              ? active
+                ? 'Resume virtual round'
+                : 'Play virtual round'
+              : active
+                ? 'Resume round'
+                : 'Start round'
+          }
+          onPress={play}
+        />
       </View>
       {__DEV__ && prompt && !active && (
         <TestModePrompt close={() => showPrompt(false)} start={start} />
@@ -270,10 +300,10 @@ function RoundSetup({ home }: { home: Card }) {
         <CoursePicker
           card={card}
           close={() => showPicker(false)}
-          scoutOnly={!!active}
+          scoutOnly={!!active && !virtual}
           select={(choice) => {
             showPicker(false);
-            if (active) scout(choice);
+            if (active && !virtual) scout(choice);
             else if (choice.version !== card.version) select(selectCard(choice, card.tee));
           }}
         />

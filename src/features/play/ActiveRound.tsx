@@ -1,3 +1,6 @@
+import { ShotPlans } from './ShotPlans';
+import { SimulationPanel, MissOptions } from './SimulationPanel';
+import { virtualLanding, type Signal, type Miss } from './simulation';
 import { ClubInsight } from './ClubInsight';
 import { HoleTools } from './HoleTools';
 import { withFlag } from './courseMarks';
@@ -73,6 +76,7 @@ type Menu =
   | 'review'
   | 'card'
   | 'discard'
+  | 'simulation'
   | 'tracking'
   | 'info'
   | 'yards'
@@ -85,7 +89,16 @@ function leave() {
 type RoundView = 'scores' | '3D' | '2D';
 
 export default function ActiveRound() {
-  const { data } = useGame();
+  return <RoundGame />;
+}
+export function RoundGame({
+  onLeave = leave,
+  onFinish,
+}: {
+  onLeave?: () => void;
+  onFinish?: () => void;
+}) {
+  const { data, virtual } = useGame();
   const { entry } = useLocalSearchParams<{ entry?: string }>();
   // Direct score entry needs neither the terrain renderer nor the course forecast.
   const [view, setView] = useState<RoundView>(
@@ -102,24 +115,30 @@ export default function ActiveRound() {
     <ConditionsProvider
       key={r.id}
       area={
-        !r.tournament && r.card && view !== 'scores' ? mapHoles(r.card)[0]!.land.area : undefined
+        !virtual && !r.tournament && r.card && view !== 'scores'
+          ? mapHoles(r.card)[0]!.land.area
+          : undefined
       }
     >
-      <HoleView view={view} setView={setView} round={r} />
+      <HoleView exit={onLeave} onFinish={onFinish} view={view} setView={setView} round={r} />
     </ConditionsProvider>
   );
 }
 
 function HoleView({
+  exit,
+  onFinish,
   round,
   view,
   setView,
 }: {
+  exit: () => void;
+  onFinish?: () => void;
   round: InProgress;
   view: RoundView;
   setView: (view: RoundView) => void;
 }) {
-  const { update, data, finishRound, saveError, gpsRound, setGpsRound } = useGame();
+  const { virtual, update, data, finishRound, saveError, gpsRound, setGpsRound } = useGame();
   const startInScoring = view === 'scores';
   const [menu, setMenu] = useState<Menu>(startInScoring ? 'score' : null);
   const [navigation] = useState(createScoreNavigation);
@@ -133,6 +152,10 @@ function HoleView({
     setCompletion('saving');
     if (await finishRound(round.id)) {
       feedback('success');
+      if (onFinish) {
+        onFinish();
+        return;
+      }
       router.replace({ pathname: '/scorecard', params: { id: round.id, summary: '1' } });
     } else {
       setCompletion('failed');
@@ -165,7 +188,7 @@ function HoleView({
         : teeLabel(round.card);
   const current = scores[slot]!;
   const gpsCount = nextGpsStroke(current.gpsShots ?? []) - 1;
-  const testing = __DEV__ && roundMode(round, true) === 'test';
+  const testing = (virtual || __DEV__) && roundMode(round, true) === 'test';
   const shots = testing ? (current.shots ?? []) : [];
   const completedShots = gpsCount || shots.length;
   const lastShot = shots.at(-1);
@@ -178,6 +201,8 @@ function HoleView({
   const [gps, showGps] = useState(
     !startInScoring && !testing && !!round.card && gpsRound === round.id,
   );
+  const [miss, setMiss] = useState<Miss>('On line');
+  const [signal, setSignal] = useState<Signal>('Ready');
   const [tracking, setTracking] = useState(false);
   const [pending, setPending] = useState<Move | null>(null);
   function setGps(enabled: boolean) {
@@ -308,6 +333,7 @@ function HoleView({
     router.push('/bag');
   }
   function saveShots(next: DemoShot[]) {
+    setMiss('On line');
     if (!testing) return;
     update((d) =>
       d.active?.id === round.id &&
@@ -388,7 +414,7 @@ function HoleView({
         />
       )}
       <View style={[styles.row, s.header, { top: Math.max(10, top), gap: compact ? 4 : 9 }]}>
-        <Tap accessibilityLabel="Leave and save progress" onPress={leave} style={s.back}>
+        <Tap accessibilityLabel="Leave and save progress" onPress={exit} style={s.back}>
           <ChevronLeft color={c.pearl} size={26} />
         </Tap>
         <Tap
@@ -452,6 +478,17 @@ function HoleView({
             onPress={() => setMenu('gps')}
           >
             <LocateFixed size={21} color={c.lightGold} />
+          </Tap>
+        )}
+        {virtual && (
+          <Tap
+            style={[s.about, { marginLeft: 'auto', minWidth: 60, paddingHorizontal: 5 }]}
+            accessibilityLabel="Virtual GPS"
+            onPress={() => setMenu('simulation')}
+          >
+            <Txt variant="caption" maxFontSizeMultiplier={1.12} color={c.lightGold}>
+              {signal === 'Ready' ? 'Virtual' : signal}
+            </Txt>
           </Tap>
         )}
         {!round.tournament && !gps && !testing && round.card && (
@@ -531,7 +568,7 @@ function HoleView({
           style={{
             position: 'absolute',
             top: Math.max(10, top) + 46,
-            right: width >= 390 ? 98 : 78,
+            right: virtual ? 91 : width >= 390 ? 98 : 78,
             backgroundColor: c.overlay,
             borderRadius: 18,
             borderWidth: 1,
@@ -565,7 +602,19 @@ function HoleView({
           select={setFocus}
           enabled={showTraces}
           toggle={() => toggleTraces((v) => !v)}
-        />
+        >
+          {round.card && (
+            <ShotPlans
+              setup={{ hole, yards, ball, target, pin, bag }}
+              demo={testing && !data.bag}
+              aim={(point) => {
+                setSelection(null);
+                aim(point);
+                close();
+              }}
+            />
+          )}
+        </Caddie>
       )}
       {!round.tournament && !gps && (
         <RoundPanel
@@ -588,7 +637,14 @@ function HoleView({
           inspectPin={inspectPin}
           select={() => setMenu('clubs')}
           score={() => setMenu('score')}
-          track={testing ? () => setMenu('tracking') : undefined}
+          track={
+            testing
+              ? () => {
+                  setMiss('On line');
+                  setMenu(signal === 'Ready' ? 'tracking' : 'simulation');
+                }
+              : undefined
+          }
           card={round.card}
           index={index}
         />
@@ -642,7 +698,7 @@ function HoleView({
               <Txt variant="caption" color={c.secondary}>
                 Add carry distances to get a club suggestion for this target.
               </Txt>
-              <Button label="Edit bag" secondary onPress={editBag} />
+              {!virtual && <Button label="Edit bag" secondary onPress={editBag} />}
             </>
           ) : (
             <Txt>Move the target away from the ball to compare clubs.</Txt>
@@ -687,11 +743,13 @@ function HoleView({
             <Txt variant="caption" color={c.secondary}>
               {!testing || data.bag ? 'My carry' : 'Demo carry'} · yd
             </Txt>
-            <Tap style={{ justifyContent: 'center' }} onPress={editBag}>
-              <Txt variant="strong" color={c.lightGold}>
-                Edit bag
-              </Txt>
-            </Tap>
+            {!virtual && (
+              <Tap style={{ justifyContent: 'center' }} onPress={editBag}>
+                <Txt variant="strong" color={c.lightGold}>
+                  Edit bag
+                </Txt>
+              </Tap>
+            )}
           </View>
           {bag.map((item) => (
             <Tap
@@ -776,8 +834,27 @@ function HoleView({
           <Button label="Back to the hole" onPress={close} />
         </Sheet>
       )}
+      {virtual && menu === 'simulation' && origin && (
+        <SimulationPanel
+          hole={hole}
+          origin={origin}
+          signal={signal}
+          setSignal={setSignal}
+          close={close}
+        />
+      )}
       {testing && menu === 'tracking' && (
-        <Sheet title="Track a demo shot" close={close}>
+        <Sheet title={virtual ? 'Virtual shot' : 'Track a demo shot'} close={close}>
+          {virtual && (
+            <MissOptions
+              selected={miss}
+              choose={setMiss}
+              target={target}
+              yards={yards}
+              ball={ball}
+            />
+          )}
+
           <Txt variant="heading">
             {club.name} · {shot} yd
           </Txt>
@@ -785,7 +862,18 @@ function HoleView({
           <ShotReadings
             card={round.card}
             index={index}
-            shots={shot ? [...shots, demoShot(club.name, target, yards)] : shots}
+            shots={
+              shot
+                ? [
+                    ...shots,
+                    demoShot(
+                      club.name,
+                      virtual ? virtualLanding(target, miss, yards) : target,
+                      yards,
+                    ),
+                  ]
+                : shots
+            }
           />
           {shots.map((item, i) => (
             <View style={styles.between} key={i}>
@@ -798,9 +886,16 @@ function HoleView({
             </View>
           ))}
           <Button
-            label="Save demo shot"
-            disabled={!shot}
-            onPress={() => saveShots([...shots, demoShot(club.name, target, yards)])}
+            label={virtual ? 'Play shot' : 'Save demo shot'}
+            disabled={
+              !shot || (virtual && distance(ball, virtualLanding(target, miss, yards)) < 0.5)
+            }
+            onPress={() =>
+              saveShots([
+                ...shots,
+                demoShot(club.name, virtual ? virtualLanding(target, miss, yards) : target, yards),
+              ])
+            }
           />
           {shots.length > 0 && (
             <Button
@@ -909,7 +1004,7 @@ function HoleView({
             secondary
             onPress={() => {
               update((d) => ({ ...d, active: null }));
-              leave();
+              exit();
             }}
           />
         </Sheet>

@@ -1,5 +1,15 @@
 # Testing
 
+## Winter beta acceptance
+
+Run `node --test tests/winter.test.ts` and the full repository checks. Use a guest and a separate member on a small and large iPhone.
+
+1. Leave a personal game open. Go to Profile → Testing → Virtual round. Choose Front 9, compare caddie lines and switch between 3D and 2D. Try each miss with Demo shot. Verify the landing and undo. Change Virtual GPS to Weak and Stale. Check that readings disappear inside that panel and scoring remains usable. Restore Ready. Try changing holes, quitting and resuming. Finish and reopen the virtual scorecard. Verify the personal game, Stats and Friends stayed unchanged. Try a named nine. Check that the store profiles hide and redirect the virtual route.
+2. In Events → Team match simulate eight golfers on an internal build. Give two pairs a tied low score, award a flag, continue and correct that score. Check skins after relaunch. Finish nine holes and inspect history. Check two-side Cup ties and an aggregate score. Confirm the demo indicator persists.
+3. In Training → Practice journal enter putting results, set a weekly goal, paste five carry rows with signed lateral distances and verify a median before applying it. Reject missing cells and an invalid row without partial import. Confirm removal leaves the bag unchanged.
+4. Compare two short videos from Photos, cancel the picker, try slow playback, independent 0.05 s adjustments, pause, rewind and app interruption. Reopen the sheet and confirm the selection is gone. Check reduced motion, a large text size and the keyboard.
+5. The simulator validates scoring and signal handling only. Repeat the separate on-course checks using measured references when conditions allow.
+
 ## First round and review regression
 
 1. Open Welcome offline. Test normal and reduced motion, open and dismiss the four tips, and continue while the course is still loading. Repeat from Profile → Testing → Preview onboarding. Confirm the guest save, account session and active round are unchanged.

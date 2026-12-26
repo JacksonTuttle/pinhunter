@@ -1,5 +1,9 @@
 # Design system implementation reference
 
+## Practice screens
+
+Use the same navy surfaces, champagne selection color and labeled touch targets as solo scoring. EntryField pairs a visible label with a native accessible text input. Keep team names and player initials alongside colors. A dispersion ring uses the aim line as the horizontal origin and median carry as the vertical origin. Include numeric equivalents. Use explicit simulation labels and provide a way back to the saved virtual game.
+
 Follow [DESIGN.md](../DESIGN.md) and the [UI and native experience standards](UI_UX_STANDARDS.md). This page describes current patterns and implementation details. See the [current audit](UI_UX_AUDIT.md) for differences and proposed changes. The older combined previews predate the personal profile and separate demo history.
 
 The reference screens pair an editorial golf landscape with compact, one-handed controls. Compare the [Home and Play preview](previews/home-play.png) and [remaining tabs](previews/stats-events-training.png). These are browser captures of the running interface, without iOS system chrome.

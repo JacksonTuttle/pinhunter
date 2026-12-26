@@ -47,6 +47,19 @@ export default function EventsScreen() {
       {(__DEV__ || sharedLogin) && (
         <Options options={sections} selected={section} onSelect={select} />
       )}
+      {section === 'Schedule' && (
+        <Tap style={styles.between} onPress={() => router.push('/team-match')}>
+          <View style={{ flex: 1 }}>
+            <Txt color={c.lightGold} variant="strong">
+              Team match
+            </Txt>
+            <Txt color={c.secondary} variant="caption">
+              2v2v2v2 · Score together on one phone
+            </Txt>
+          </View>
+          <ChevronRight size={20} color={c.lightGold} />
+        </Tap>
+      )}
       {section === 'Schedule' && !offline && !!(incoming.length || playing.length) && (
         <Tap onPress={() => select('Friends')} style={styles.between}>
           <View style={{ flex: 1 }}>

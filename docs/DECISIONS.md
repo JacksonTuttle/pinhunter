@@ -1,5 +1,9 @@
 # Engineering decisions
 
+## Keep indoor tools local
+
+Virtual rounds reuse scoring in a separate repository so a real round can remain open and a rehearsal cannot be shared by sync. Match scoring uses one phone with explicit hole saves and recomputed results. The journal accepts a narrow two-column yard format and requires an explicit carry change. Swing comparison uses the system picker and temporary playback without requesting camera or microphone access. These choices leave multi-device tournament coordination, recording and automated swing analysis for later work.
+
 Initial decisions recorded December 18, 2026.
 
 ## 001 · Expo Go for the first iPhone milestone

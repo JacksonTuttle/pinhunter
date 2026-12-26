@@ -1,5 +1,14 @@
 # Local storage and future database
 
+## Device-only practice data
+
+The account prefix precedes each key. Guests have no prefix. Existing account deletion covers prefixed records. Personal backup, guest import, Friends and cloud sync do not process these records.
+
+- `virtual:` precedes the existing game repository keys. The same progress validator applies. A virtual draft must have a mapped card, testMode and no GPS strokes. Simulated signal state and coordinates of synthetic fixes remain transient. Simulated landings use demo yards.
+- `pinhunter:journal:v1` stores a weekly minute goal and dated sessions. A session has minutes, an optional note and either putts made and attempted or a club with up to 100 carry and signed offline pairs in yards. Video paths, files and player state stay out of this record. Removing a session leaves any applied bag change intact.
+- `pinhunter:team-matches:v1` stores games with date, course card, length, format, eight player labels, simulation marker and consecutive hole scores. Each hole has four scramble or eight individual scores, plus an optional zero-based flag winner. Derive standings from scores every time to include corrections. Allow one unfinished match.
+- Missing records start empty. Malformed or conflicting data blocks saving. No migration of personal game data is required.
+
 The private account archive retains its existing schema. Validate before encoding with consistent field order so an unchanged profile, bag or deletion list cannot trigger repeated saves after sync. Older field orders are readable.
 
 ## Current schema
