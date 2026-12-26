@@ -1,6 +1,16 @@
 import * as Apple from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import { OAuthProvider, reauthenticateWithCredential, type User } from 'firebase/auth';
+
+// The provider UID is Apple's user identifier. Do not store another identity.
+export async function appleAccessLost(uid: string) {
+  const state = await Apple.getCredentialStateAsync(uid);
+  return (
+    state === Apple.AppleAuthenticationCredentialState.REVOKED ||
+    state === Apple.AppleAuthenticationCredentialState.NOT_FOUND
+  );
+}
+
 export async function appleCredential() {
   const rawNonce = Crypto.randomUUID() + Crypto.randomUUID();
   const nonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);

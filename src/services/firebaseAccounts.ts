@@ -118,7 +118,18 @@ export function connect() {
       if (!appleEnabled) throw Error('Apple disabled');
       const { appleCredential } = await import('./appleAccount');
       const { credential } = await appleCredential();
-      await signInWithCredential(auth, credential);
+      const { user } = await signInWithCredential(auth, credential);
+      return user.emailVerified ? undefined : describe(user).prefix;
+    },
+    async checkApple(prefix: string) {
+      if (!appleEnabled || deleting) return;
+      const session = current(prefix);
+      const identity = session.providerData.find((p) => p.providerId === 'apple.com');
+      if (!identity?.uid) return;
+      const { appleAccessLost } = await import('./appleAccount');
+      const lost = await appleAccessLost(identity.uid);
+      // A check can finish after switching accounts or during reauthentication.
+      if (lost && auth.currentUser === session && !deleting) await signOut(auth);
     },
     resend: (prefix: string) => sendEmailVerification(current(prefix)),
     async confirmLink(prefix: string, text: string) {
@@ -135,19 +146,20 @@ export function connect() {
     logout: () => signOut(auth),
     async erase(prefix: string, password: string) {
       const user = current(prefix);
-      if (describe(user).apple) {
-        const { reauthorizeApple } = await import('./appleAccount');
-        await reauthorizeApple(user, apiKey!, projectId!);
-      } else if (describe(user).google && googleOptions) {
-        await google({ kind: 'erase', user });
-      } else {
-        await reauthenticateWithCredential(
-          user,
-          EmailAuthProvider.credential(user.email!, password),
-        );
-      }
+      if (deleting) throw Error('Deletion already in progress');
       deleting = true;
       try {
+        if (describe(user).apple) {
+          const { reauthorizeApple } = await import('./appleAccount');
+          await reauthorizeApple(user, apiKey!, projectId!);
+        } else if (describe(user).google && googleOptions) {
+          await google({ kind: 'erase', user });
+        } else {
+          await reauthenticateWithCredential(
+            user,
+            EmailAuthProvider.credential(user.email!, password),
+          );
+        }
         if ((beta || sharedLogin) && user.emailVerified)
           await clearCommunity(db, current(prefix).uid);
         await deleteDoc(doc(db, 'privateGames', current(prefix).uid));

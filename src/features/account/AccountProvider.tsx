@@ -13,6 +13,7 @@ import {
   prepareAccounts,
   accounts,
   accountsEnabled,
+  appleEnabled,
   type GolferAccount,
 } from '@/services/accounts';
 import { Loading } from '@/ui/components';
@@ -110,6 +111,33 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       off?.();
     };
   }, []);
+  const applePrefix = appleEnabled && member?.apple ? member.prefix : undefined;
+  useEffect(() => {
+    if (!applePrefix) return;
+    // Loss of connectivity alone is not evidence that Apple revoked access.
+    const check = () =>
+      void accounts()
+        .checkApple(applePrefix)
+        .catch(() => {});
+    check();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') check();
+    });
+    let listening = true;
+    let stop: (() => void) | undefined;
+    void import('expo-apple-authentication')
+      .then((apple) => {
+        if (!listening) return;
+        const listener = apple.addRevokeListener(check);
+        stop = () => listener.remove();
+      })
+      .catch(() => {});
+    return () => {
+      listening = false;
+      subscription.remove();
+      stop?.();
+    };
+  }, [applePrefix]);
   if (member === undefined) return <Loading label="Opening your game" />;
   return (
     <AccountContext.Provider

@@ -3,7 +3,8 @@ import { SimulationPanel, MissOptions } from './SimulationPanel';
 import { virtualLanding, type Signal, type Miss } from './simulation';
 import { ClubInsight } from './ClubInsight';
 import { HoleTools } from './HoleTools';
-import { withFlag } from './courseMarks';
+import { useFlaggedHole } from './useFlaggedHole';
+import { discardRound } from '@/services/progress';
 import { HazardDistances } from './HazardDistances';
 import { nextGpsStroke } from './gpsShots';
 import { GreenView, GreenInfo } from './GreenView';
@@ -34,6 +35,8 @@ import {
   courseIndex,
   roundMode,
   isScored,
+  roundLabel,
+  courseFor,
   jumpToHole,
   canChooseEleven,
   chooseEleven,
@@ -138,7 +141,8 @@ function HoleView({
   view: RoundView;
   setView: (view: RoundView) => void;
 }) {
-  const { virtual, update, data, finishRound, saveError, gpsRound, setGpsRound } = useGame();
+  const { virtual, update, commit, data, finishRound, saveError, gpsRound, setGpsRound } =
+    useGame();
   const startInScoring = view === 'scores';
   const [menu, setMenu] = useState<Menu>(startInScoring ? 'score' : null);
   const [navigation] = useState(createScoreNavigation);
@@ -147,6 +151,7 @@ function HoleView({
   }, [navigation, round.index, menu]);
   const [completion, setCompletion] = useState<'idle' | 'saving' | 'failed'>('idle');
   const saving = completion === 'saving';
+  const [discard, setDiscard] = useState<'idle' | 'saving' | 'failed'>('idle');
   async function complete() {
     if (saving || saveError || !navigation.canFinish(performance.now())) return;
     setCompletion('saving');
@@ -196,7 +201,7 @@ function HoleView({
   const flag = round.flags?.[slot];
   const pin = flag ?? { x: 0, y: yards };
   const base = mapHoles(round.card)[index]!;
-  const hole = withFlag(base, flag, yards);
+  const hole = useFlaggedHole(base, flag, yards);
   const beyond = round.card ? maxBeyondCenter : 0;
   const [gps, showGps] = useState(
     !startInScoring && !testing && !!round.card && gpsRound === round.id,
@@ -210,8 +215,8 @@ function HoleView({
     showGps(enabled);
     setGpsRound(enabled ? round.id : null);
   }
-  const [continuous, setContinuous] = useState(startInScoring);
-  const [showStats, setShowStats] = useState(true);
+  const continuous = data.keepScoreOpen ?? startInScoring;
+  const showStats = data.showHoleStats ?? !startInScoring;
   const [editing, setEditing] = useState<number | null>(null);
   const bag = data.bag ?? (testing ? golfer.clubs : starterBag);
   const suggested = recommendClub(bag, distance(ball, pin));
@@ -223,8 +228,8 @@ function HoleView({
   const [focus, setFocus] = useState<Target | null>(null);
   const kind = focus ?? (par === 3 || completedShots ? 'gir' : 'fairway');
   const model = useMemo(
-    () => (gps || round.tournament ? null : forecast(data.rounds, round, kind)),
-    [gps, data.rounds, round, kind],
+    () => (startInScoring || gps || round.tournament ? null : forecast(data.rounds, round, kind)),
+    [startInScoring, gps, data.rounds, round, kind],
   );
   const traces = { enabled: showTraces && !!round.card, miss: model?.miss?.direction };
   const [lastCursor, setLastCursor] = useState(cursor);
@@ -295,7 +300,6 @@ function HoleView({
   const inspectTarget = () =>
     setMenu(targetOnGreen(round.card ? hole : undefined, target, yards) ? 'pin' : 'landing');
   const close = () => {
-    if (view === 'scores') setView(round.tournament || data.batterySaver ? '2D' : '3D');
     setMenu(null);
   };
   function navigate(move: Move) {
@@ -344,9 +348,51 @@ function HoleView({
     );
     close();
   }
+  function editSlot(i: number) {
+    if (isScored(round, i)) setEditing(i);
+    else requestMove({ slot: i, destination: 'score' });
+  }
+  const scoreAction =
+    tally.count === round.length ? (
+      <Button label="Review scorecard" onPress={() => setMenu('review')} />
+    ) : (
+      <Button label={'Score hole ' + (index + 1)} onPress={() => setMenu('score')} />
+    );
+  const discardAction = (
+    <Tap
+      style={{ alignItems: 'center', justifyContent: 'center' }}
+      onPress={() => {
+        setDiscard('idle');
+        setMenu('discard');
+      }}
+    >
+      <Txt variant="caption" color={c.danger}>
+        Discard round
+      </Txt>
+    </Tap>
+  );
   return (
     <View style={styles.screen}>
-      {gps ? (
+      {startInScoring ? (
+        !menu &&
+        editing === null && (
+          <Screen
+            back={exit}
+            title="Scorecard"
+            compactTitle="Scorecard"
+            demo={false}
+            subtitle={
+              (round.card ? courseFor(round.card).name : 'Original demo') +
+              ' · ' +
+              roundLabel(round)
+            }
+          >
+            {scoreAction}
+            <Scorecard round={round} onEdit={editSlot} inProgress />
+            {discardAction}
+          </Screen>
+        )
+      ) : gps ? (
         <GreenView
           key={index}
           base={base}
@@ -413,101 +459,105 @@ function HoleView({
           }}
         />
       )}
-      <View style={[styles.row, s.header, { top: Math.max(10, top), gap: compact ? 4 : 9 }]}>
-        <Tap accessibilityLabel="Leave and save progress" onPress={exit} style={s.back}>
-          <ChevronLeft color={c.pearl} size={26} />
-        </Tap>
-        <Tap
-          style={[styles.row, { gap: 2 }]}
-          accessibilityLabel="Change hole"
-          accessibilityValue={{ text: (nine ? nine + ', ' : '') + 'Hole ' + (index + 1) }}
-          onPress={() => setMenu('holes')}
-        >
-          <Txt
-            variant="title"
-            maxFontSizeMultiplier={1.18}
-            style={{ fontSize: compact ? 22 : 29, marginTop: -4 }}
-          >
-            Hole {index + 1}
-          </Txt>
-          <ChevronDown size={15} color={c.lightGold} />
-        </Tap>
-        <View style={s.divider} />
-        <Tap
-          style={{ flex: 1, justifyContent: 'center' }}
-          accessibilityLabel="Hole yardages"
-          accessibilityValue={{
-            text: round.card
-              ? `Par ${par}, ${round.card.tee} tees, ${yards} yards`
-              : `Original demo, par ${par}`,
-          }}
-          onPress={() => setMenu(round.card ? 'yards' : 'info')}
-        >
-          <Txt
-            variant="strong"
-            maxFontSizeMultiplier={1.18}
-            style={{ fontSize: compact ? 13 : 15, maxWidth: '100%' }}
-          >
-            {headline}
-          </Txt>
-          <Txt
-            variant="caption"
-            color={c.lightGold}
-            maxFontSizeMultiplier={1.12}
-            style={{ fontSize: compact ? 11 : 12 }}
-          >
-            {teeText}
-          </Txt>
-        </Tap>
-        <RoundTotal tally={tally} card={() => setMenu('card')} />
-      </View>
-      <View
-        pointerEvents="box-none"
-        style={[
-          styles.row,
-          s.shortcuts,
-          { top: Math.max(10, top) + 46 },
-          width < 360 && { left: 6, gap: 4 },
-        ]}
-      >
-        <HoleArrows round={round} select={(slot) => requestMove({ slot, destination: null })} />
-        {gps && (
-          <Tap
-            accessibilityLabel="About GPS distances"
-            style={[styles.row, s.about, { marginLeft: 'auto' }]}
-            onPress={() => setMenu('gps')}
-          >
-            <LocateFixed size={21} color={c.lightGold} />
-          </Tap>
-        )}
-        {virtual && (
-          <Tap
-            style={[s.about, { marginLeft: 'auto', minWidth: 60, paddingHorizontal: 5 }]}
-            accessibilityLabel="Virtual GPS"
-            onPress={() => setMenu('simulation')}
-          >
-            <Txt variant="caption" maxFontSizeMultiplier={1.12} color={c.lightGold}>
-              {signal === 'Ready' ? 'Virtual' : signal}
-            </Txt>
-          </Tap>
-        )}
-        {!round.tournament && !gps && !testing && round.card && (
-          <Tap
-            accessibilityLabel="About map yardages"
-            onPress={() => setMenu('info')}
-            style={[s.about, width < 360 && { paddingHorizontal: 0, width: 44 }]}
-          >
-            <Txt
-              variant="caption"
-              style={width < 360 && { fontSize: 11, textAlign: 'center' }}
-              color={c.lightGold}
-              maxFontSizeMultiplier={1.15}
+      {!startInScoring && (
+        <>
+          <View style={[styles.row, s.header, { top: Math.max(10, top), gap: compact ? 4 : 9 }]}>
+            <Tap accessibilityLabel="Leave and save progress" onPress={exit} style={s.back}>
+              <ChevronLeft color={c.pearl} size={26} />
+            </Tap>
+            <Tap
+              style={[styles.row, { gap: 2 }]}
+              accessibilityLabel="Change hole"
+              accessibilityValue={{ text: (nine ? nine + ', ' : '') + 'Hole ' + (index + 1) }}
+              onPress={() => setMenu('holes')}
             >
-              Tee plan
-            </Txt>
-          </Tap>
-        )}
-      </View>
+              <Txt
+                variant="title"
+                maxFontSizeMultiplier={1.18}
+                style={{ fontSize: compact ? 22 : 29, marginTop: -4 }}
+              >
+                Hole {index + 1}
+              </Txt>
+              <ChevronDown size={15} color={c.lightGold} />
+            </Tap>
+            <View style={s.divider} />
+            <Tap
+              style={{ flex: 1, justifyContent: 'center' }}
+              accessibilityLabel="Hole yardages"
+              accessibilityValue={{
+                text: round.card
+                  ? `Par ${par}, ${round.card.tee} tees, ${yards} yards`
+                  : `Original demo, par ${par}`,
+              }}
+              onPress={() => setMenu(round.card ? 'yards' : 'info')}
+            >
+              <Txt
+                variant="strong"
+                maxFontSizeMultiplier={1.18}
+                style={{ fontSize: compact ? 13 : 15, maxWidth: '100%' }}
+              >
+                {headline}
+              </Txt>
+              <Txt
+                variant="caption"
+                color={c.lightGold}
+                maxFontSizeMultiplier={1.12}
+                style={{ fontSize: compact ? 11 : 12 }}
+              >
+                {teeText}
+              </Txt>
+            </Tap>
+            <RoundTotal tally={tally} card={() => setMenu('card')} />
+          </View>
+          <View
+            pointerEvents="box-none"
+            style={[
+              styles.row,
+              s.shortcuts,
+              { top: Math.max(10, top) + 46 },
+              width < 360 && { left: 6, gap: 4 },
+            ]}
+          >
+            <HoleArrows round={round} select={(slot) => requestMove({ slot, destination: null })} />
+            {gps && (
+              <Tap
+                accessibilityLabel="About GPS distances"
+                style={[styles.row, s.about, { marginLeft: 'auto' }]}
+                onPress={() => setMenu('gps')}
+              >
+                <LocateFixed size={21} color={c.lightGold} />
+              </Tap>
+            )}
+            {virtual && (
+              <Tap
+                style={[s.about, { marginLeft: 'auto', minWidth: 60, paddingHorizontal: 5 }]}
+                accessibilityLabel="Virtual GPS"
+                onPress={() => setMenu('simulation')}
+              >
+                <Txt variant="caption" maxFontSizeMultiplier={1.12} color={c.lightGold}>
+                  {signal === 'Ready' ? 'Virtual' : signal}
+                </Txt>
+              </Tap>
+            )}
+            {!round.tournament && !gps && !testing && round.card && (
+              <Tap
+                accessibilityLabel="About map yardages"
+                onPress={() => setMenu('info')}
+                style={[s.about, width < 360 && { paddingHorizontal: 0, width: 44 }]}
+              >
+                <Txt
+                  variant="caption"
+                  style={width < 360 && { fontSize: 11, textAlign: 'center' }}
+                  color={c.lightGold}
+                  maxFontSizeMultiplier={1.15}
+                >
+                  Tee plan
+                </Txt>
+              </Tap>
+            )}
+          </View>
+        </>
+      )}
       {(menu === 'holes' || menu === 'scoreHoles') && (
         <HolePicker
           round={round}
@@ -531,7 +581,7 @@ function HoleView({
           />
         </Sheet>
       )}
-      {!round.tournament && !gps && !testing && round.card && (
+      {!startInScoring && !round.tournament && !gps && !testing && round.card && (
         <Tap
           accessibilityLabel="GPS distances"
           style={[styles.row, s.gps, { top: Math.max(10, top) + 46 }]}
@@ -616,7 +666,7 @@ function HoleView({
           )}
         </Caddie>
       )}
-      {!round.tournament && !gps && (
+      {!startInScoring && !round.tournament && !gps && (
         <RoundPanel
           recap={
             previous && isScored(round, slot - 1)
@@ -908,15 +958,20 @@ function HoleView({
       )}
       {menu === 'score' && (
         <ScoreEntry
+          scoresOnly={startInScoring}
           round={round}
           step={step}
           close={close}
           changeHole={() => setMenu('scoreHoles')}
           card={() => setMenu('card')}
           continuous={continuous}
-          toggleContinuous={() => setContinuous((v) => !v)}
+          toggleContinuous={() =>
+            update((d) => ({ ...d, keepScoreOpen: !(d.keepScoreOpen ?? startInScoring) }))
+          }
           showStats={showStats}
-          toggleStats={() => setShowStats((v) => !v)}
+          toggleStats={() =>
+            update((d) => ({ ...d, showHoleStats: !(d.showHoleStats ?? !startInScoring) }))
+          }
         />
       )}
       {editing !== null ? (
@@ -963,48 +1018,40 @@ function HoleView({
                     onPress={complete}
                   />
                 </View>
-              ) : tally.count === round.length ? (
-                <Button label="Review scorecard" onPress={() => setMenu('review')} />
               ) : (
-                <Button label={'Score hole ' + (index + 1)} onPress={() => setMenu('score')} />
+                scoreAction
               )
             }
           >
-            <Scorecard
-              round={round}
-              onEdit={(i) =>
-                isScored(round, i) ? setEditing(i) : requestMove({ slot: i, destination: 'score' })
-              }
-              inProgress={menu === 'card'}
-            />
+            <Scorecard round={round} onEdit={editSlot} inProgress={menu === 'card'} />
             {menu === 'review' ? (
               <Button label="Edit scores" secondary onPress={() => setMenu('score')} />
             ) : (
-              <Tap
-                style={{ alignItems: 'center', justifyContent: 'center' }}
-                onPress={() => setMenu('discard')}
-              >
-                <Txt variant="caption" color={c.danger}>
-                  Discard round
-                </Txt>
-              </Tap>
+              discardAction
             )}
           </Sheet>
         )
       )}
       {menu === 'discard' && (
-        <Sheet title="Discard round?" close={close}>
+        <Sheet title="Discard round?" busy={discard === 'saving'} close={close}>
           <Txt>
             This will remove the current round and its shots. Your finished rounds will stay in
             history.
           </Txt>
-          <Button label="Keep playing" onPress={close} />
+          {discard === 'failed' && (
+            <Txt accessibilityRole="alert" color={c.danger}>
+              Couldn’t discard. Your round is still open.
+            </Txt>
+          )}
+          <Button disabled={discard === 'saving'} label="Keep playing" onPress={close} />
           <Button
-            label="Discard round"
+            disabled={discard === 'saving'}
+            label={discard === 'saving' ? 'Discarding…' : 'Discard round'}
             secondary
-            onPress={() => {
-              update((d) => ({ ...d, active: null }));
-              exit();
+            onPress={async () => {
+              setDiscard('saving');
+              if (await commit((current) => discardRound(current, round.id))) exit();
+              else setDiscard('failed');
             }}
           />
         </Sheet>

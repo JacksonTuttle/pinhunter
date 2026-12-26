@@ -1,5 +1,11 @@
 # Architecture
 
+## Score entry and course loading
+
+The launch hook commits a new card before opening play. An in-flight launch checks focus before requesting navigation. Score only opens the same round with `entry=scores`. It skips the map renderer, GPS and course weather and returns to a scorecard with editing and review. Restoring a save does not start tracking.
+
+Playable courses retain their bounds and route identities at startup. `courseSurface` decodes and memoizes elevation, relief and turf on first use. A manual flag keeps the same mapped hole reference across unrelated score and save updates.
+
 ## Practice isolation
 
 The internal virtual-round route mounts a second GameProvider beneath the account and personal game. Only the selected home course and bag flow in. A different local repository owns the virtual draft, save queue, recovery and history. No cloud provider mounts inside it. RoundSetup and RoundGame share normal control paths, with a virtual exit and finish destination. Virtual readings pass through the ordinary freshness, accuracy and mapped green checks with a fixed clock.

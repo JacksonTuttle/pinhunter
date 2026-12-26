@@ -1,5 +1,13 @@
 # Testing
 
+## Reliability and score entry
+
+1. Run `node --test tests/betaReliability.test.ts tests/courseAlignment.test.ts`. Check that all playable routes and tees pair with the right greens. Check front, center and back ordering, the projected cup and the Eagle Hills 7 rotation sweep. Repeat with a real device and independent yardage references before claiming accuracy.
+2. On compact and large screens create a disposable account. Use Next from Email, Show and Hide on Password and background the app while the password is visible. Verify it is masked on return. Test a second account and sign out. Check the old identity, draft and scoring preferences stay private.
+3. In Play select a tee and **Score only**. No location prompt, GPS controls, 3D surface or course forecast should start. Enter scores, putts and misses. On a compact screen expand Hole stats and check that both targets scroll into view. Close to the scorecard, correct an earlier hole and reopen. Toggle **Keep open** and **Hole stats**, restart mid-round and resume in Score only. Check the draft and preferences. Resume from Play with GPS separately.
+4. On disposable data fail the first write, a mid-round write and a discard. Setup should stay open after a failed start. Check the save warning, automatic retry after a transient failure, manual retry after a full disk and preservation of the active card until discard succeeds. Finish all 18, retry after a failed finish and check that history contains exactly one card.
+5. Run `npm.cmd run ios:verify` with the default settings and the beta configuration. Check the Apple entitlement only in a separate opt-in export. Verify real Apple consent, cancellation, relaunch, revocation, deletion and offline recovery on a signed iPhone before enabling Apple for testers.
+
 ## Account identity and sign-out
 
 With the local authentication emulator, start from a guest save with an existing name, photo and handicap. Check that Welcome shows Scout, account entry and Help without tabs or golfer details. Select Eagle Hills, change holes, measure a shot and return. Open each protected link in `src/features/account/access.ts` directly and verify no private screen appears. Repeat with a damaged guest save and with accounts disabled. Create an account, edit its name and sign out. Confirm Welcome appears. Try Back and reload. Confirm personal features and the old identity remain hidden. Create a second account and confirm it sees only its own details. Sign back into the first account to recover the edits. Check verified sync on a second client, and verify that a placeholder name never replaces a saved cloud profile. Repeat photo and Google account checks on iPhone.

@@ -181,20 +181,32 @@ function Session({
   useEffect(() => {
     if (data === persisted.current) return;
     let current = true;
-    repository
-      .write(data)
-      .then(() => {
-        if (current) {
-          persisted.current = data;
-          record(data);
-          setSaveError(false);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const delays = [1500, 5000];
+    async function save() {
+      try {
+        await repository.write(data);
+        if (!current) return;
+        persisted.current = data;
+        record(data);
+        setSaveError(false);
+      } catch (error) {
+        if (!current) return;
+        const issue = problemKind(error);
+        setSaveError(issue);
+        const delay = delays.shift();
+        if (delay && issue !== 'Storage full') {
+          timer = setTimeout(() => {
+            // Never queue an old draft behind a finish, discard or newer edit.
+            if (current && !finishing.current && persisted.current !== data) void save();
+          }, delay);
         }
-      })
-      .catch((error) => {
-        if (current) setSaveError(problemKind(error));
-      });
+      }
+    }
+    void save();
     return () => {
       current = false;
+      clearTimeout(timer);
     };
   }, [data, repository]);
 

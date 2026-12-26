@@ -1,7 +1,6 @@
 import { useAccount } from '../account/AccountProvider';
 import { router, useLocalSearchParams } from 'expo-router';
-import { maxBeyondCenter } from '../play/geometry';
-import { withFlag } from '../play/courseMarks';
+import { useFlaggedHole } from '../play/useFlaggedHole';
 import { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,7 +22,7 @@ import { ChevronLeft, ChevronRight, ChevronDown } from '@/ui/icons';
 import { colors as c } from '@/ui/theme';
 import { Sheet } from '@/ui/Sheet';
 import { Explorer } from './Explorer';
-import { mapHoles, toDemo, toGround, type Ground } from './land';
+import { mapHoles, toGround, type Ground } from './land';
 import { CourseScout } from '../courses/CourseScout';
 import { ConditionsProvider } from '../play/PlayingConditions';
 import { CourseOverview } from '../courses/CourseOverview';
@@ -88,7 +87,7 @@ function PublishedScout({ initialCard, initialHole }: { initialCard: Card; initi
   const base = holes[index];
   const flag = base && flags[base.way];
   const yards = scorecard[index]?.yards ?? 0;
-  const h = base && withFlag(base, flag && toDemo(base, flag, yards, maxBeyondCenter), yards);
+  const h = useFlaggedHole(base, flag, yards);
   const nine = nineAt(card, Math.max(index, 0));
   const land = holes[0]!.land;
   const feet = h ? Math.round((land.heightAt(h.pin) - land.heightAt(h.tee)) / 0.3048) : 0;

@@ -60,15 +60,14 @@ export function RoundSetup({ home, virtualStart }: { home: Card; virtualStart?: 
   const {
     data: { active },
     virtual,
-    update,
   } = useGame();
-  const { launch, mode } = useRoundLaunch();
+  const { launch, mode, starting, failed } = useRoundLaunch();
   const [tournament, choose] = useState(!!active?.tournament);
   const [prompt, showPrompt] = useState(false);
   const [format, setFormat] = useState<'Front 9' | 'Back 9' | 'Full 18'>('Full 18');
   const [picker, showPicker] = useState(false);
   const { top } = useSafeAreaInsets();
-  const { height, width } = useWindowDimensions();
+  const { height, width, fontScale } = useWindowDimensions();
   const compact = height < 720;
   const [namedLength, setNamedLength] = useState<'9 holes' | '18 holes'>('18 holes');
   const { fromHome } = useLocalSearchParams<{ fromHome?: string }>();
@@ -97,22 +96,20 @@ export function RoundSetup({ home, virtualStart }: { home: Card; virtualStart?: 
   const { par, yards } = layout(count, card, startHole);
   const portrait = mapHoles(active ? active.card : card)[opening]!;
   const completed = active && cardSummary(active, true);
-  function start(testMode: boolean) {
+  function start(testMode: boolean, scoresOnly = false) {
     showPrompt(false);
     const round = startRound(count, new Date().toISOString(), card, startHole);
     if (virtual) {
-      const draft = { ...round, testMode: true as const };
-      update((d) => (d.active ? d : { ...d, active: draft }));
-      virtualStart?.();
+      void launch({ ...round, testMode: true }, false, virtualStart);
       return;
     }
     if (tournament) round.tournament = true;
     else if (__DEV__ && testMode) round.testMode = true;
-    launch(round);
+    void launch(round, scoresOnly);
   }
   function play() {
     if (virtual && active) virtualStart?.();
-    else if (active) launch();
+    else if (active) void launch();
     else if (!virtual && __DEV__ && !tournament) showPrompt(true);
     else start(false);
   }
@@ -268,21 +265,48 @@ export function RoundSetup({ home, virtualStart }: { home: Card; virtualStart?: 
       >
         {!virtual && (mode === 'gps' || tournament || (!__DEV__ && !active)) && (
           <Txt variant="caption" color={c.secondary}>
-            Uses your location during play for distances and shot tracking.
+            Score only skips GPS. Regular play uses your location for distances.
           </Txt>
         )}
-        <Button
-          label={
-            virtual
-              ? active
-                ? 'Resume virtual round'
-                : 'Play virtual round'
-              : active
-                ? 'Resume round'
-                : 'Start round'
-          }
-          onPress={play}
-        />
+        {failed && (
+          <Txt accessibilityRole="alert" color={c.danger}>
+            Couldn’t save the new round. Check storage and try again.
+          </Txt>
+        )}
+        <View
+          style={{
+            flexDirection: width < 350 || fontScale > 1.2 ? 'column' : 'row',
+            gap: space.sm,
+          }}
+        >
+          {!virtual && (
+            <View style={{ flexGrow: 1 }}>
+              <Button
+                label="Score only"
+                disabled={starting}
+                secondary
+                onPress={() => (active ? void launch(undefined, true) : start(false, true))}
+              />
+            </View>
+          )}
+          <View style={{ flexGrow: 1 }}>
+            <Button
+              disabled={starting}
+              label={
+                starting
+                  ? 'Saving…'
+                  : virtual
+                    ? active
+                      ? 'Resume virtual round'
+                      : 'Play virtual round'
+                    : active
+                      ? 'Resume round'
+                      : 'Start round'
+              }
+              onPress={play}
+            />
+          </View>
+        </View>
       </View>
       {__DEV__ && prompt && !active && (
         <TestModePrompt close={() => showPrompt(false)} start={start} />

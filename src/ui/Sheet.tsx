@@ -23,6 +23,7 @@ export const SheetNotice = createContext<{
 
 export function Sheet({
   title,
+  cover,
   close,
   children,
   footer,
@@ -32,6 +33,7 @@ export function Sheet({
   busy = false,
 }: {
   title: ReactNode;
+  cover?: ReactNode;
   footer?: ReactNode;
   fixedHeader?: ReactNode;
   scrollRef?: Ref<ScrollViewInstance>;
@@ -71,6 +73,16 @@ export function Sheet({
           style={[StyleSheet.absoluteFill, { backgroundColor: '#02090FA6' }]}
           onPress={close}
         />
+        {cover && (
+          <View
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{ flex: 1, marginTop: -top - 10, marginBottom: -26, overflow: 'hidden' }}
+          >
+            {cover}
+          </View>
+        )}
         <LinearGradient
           colors={[c.slate, c.navy]}
           style={{

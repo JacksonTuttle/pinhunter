@@ -5,13 +5,16 @@ export const sandbox = __DEV__ && process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'emu
 export const projectId = sandbox ? 'demo-pinhunter' : process.env.EXPO_PUBLIC_GOLF_PROJECT;
 export const apiKey = sandbox ? 'emulator-only' : process.env.EXPO_PUBLIC_GOLF_API_KEY;
 export const appId = sandbox ? 'demo-pinhunter' : process.env.EXPO_PUBLIC_GOLF_APP_ID;
-export const appleEnabled = process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'live';
+const live = process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'live';
 export const beta =
   process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'beta' && projectId === 'pinhunter-beta-omaha';
-export const accountsEnabled = !!(
-  sandbox ||
-  ((beta || appleEnabled) && projectId && apiKey && appId)
-);
+export const accountsEnabled = !!(sandbox || ((beta || live) && projectId && apiKey && appId));
+export const appleEnabled =
+  accountsEnabled &&
+  (live || beta) &&
+  Platform.OS === 'ios' &&
+  Constants.executionEnvironment !== ExecutionEnvironment.StoreClient &&
+  Constants.expoConfig?.ios?.usesAppleSignIn === true;
 export const sharedLogin =
   accountsEnabled && (beta || sandbox) && process.env.EXPO_PUBLIC_GOLF_FRIENDS === '1';
 // Only an explicitly configured iPhone beta has the native SDK and callback.

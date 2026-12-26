@@ -7,38 +7,41 @@ interface Vault {
   remove: (key: string) => Promise<void>;
 }
 export function sessionStorage(vault: Vault, hash: (key: string) => Promise<string>) {
-  async function header(key: string) {
+  async function header(key: string, clearing = false) {
     const info = await vault.read(key);
     if (!info) return null;
-    const [id, count] = info.split('.');
-    if (
-      !id ||
-      !/^[ab]$/.test(id) ||
-      !count ||
-      !Number.isInteger(+count) ||
-      +count < 1 ||
-      +count > 128
-    )
+    const match = /^([ab])\.([1-9]\d{0,2})$/.exec(info);
+    if (!match || Number(match[2]) > 128) {
+      // A malformed header must not prevent the owner from signing out.
+      if (clearing) return null;
       throw Error('Unreadable session');
+    }
+    const id = match[1]!,
+      count = match[2]!;
     return { id, parts: Array.from({ length: +count }, (_, i) => key + '.' + id + '.' + i) };
   }
   async function clear(keys: string[]) {
     await Promise.all(keys.map((key) => vault.remove(key)));
   }
   let pending = Promise.resolve();
-  function serialize(work: () => Promise<void>) {
+  // A read must keep its selected generation until all chunks have arrived.
+  function serialize<T>(work: () => Promise<T>) {
     const next = pending.then(work);
-    pending = next.catch(() => {});
+    pending = next.then(
+      () => {},
+      () => {},
+    );
     return next;
   }
   return {
-    async getItem(name: string) {
-      await pending;
-      const entry = await header(await hash(name));
-      if (!entry) return null;
-      const parts = await Promise.all(entry.parts.map((part) => vault.read(part)));
-      if (parts.some((x) => x === null)) throw Error('Incomplete session');
-      return decodeURIComponent(parts.join(''));
+    getItem(name: string) {
+      return serialize(async () => {
+        const entry = await header(await hash(name));
+        if (!entry) return null;
+        const parts = await Promise.all(entry.parts.map((part) => vault.read(part)));
+        if (parts.some((x) => x === null)) throw Error('Incomplete session');
+        return decodeURIComponent(parts.join(''));
+      });
     },
     setItem(name: string, value: string) {
       return serialize(async () => {
@@ -61,7 +64,7 @@ export function sessionStorage(vault: Vault, hash: (key: string) => Promise<stri
     removeItem(name: string) {
       return serialize(async () => {
         const key = await hash(name),
-          previous = await header(key);
+          previous = await header(key, true);
         await vault.remove(key);
         if (previous) await clear(previous.parts);
       });

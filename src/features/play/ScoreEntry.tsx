@@ -1,5 +1,9 @@
 import { OutcomeTarget } from './OutcomeTarget';
 import { ScoreMark } from './ScoreMark';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CoursePortrait } from '../terrain/OverheadPhoto';
+import { imageryCredit, mapHoles } from '../terrain/land';
 import { ShotResults, useShotReview } from './ShotReadings';
 import { shotQuestions } from './shotHints';
 import { ShortGameFields } from './ShortGameFields';
@@ -30,6 +34,8 @@ import { colors as c, radius, space } from '@/ui/theme';
 import { useGame } from '@/services/GameProvider';
 import {
   courseIndex,
+  courseFor,
+  roundLabel,
   editHole,
   canChooseEleven,
   chooseEleven,
@@ -48,8 +54,50 @@ import { trackedScore, pickScore, quickPutts, resultName, strokeRow } from './sc
 type Change = (update: (current: Score) => Score) => void;
 type Field = 'strokes' | 'putts';
 
+// Only the exposed area above the sheet needs a still aerial. Never mount GL or GPS here.
+function ScoreCover({ round }: { round: InProgress }) {
+  const [height, resize] = useState(0);
+  const { top } = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
+  const base = mapHoles(round.card)[courseIndex(round, round.index)]!;
+  const available = height - top - 26;
+  const showTitle = available > 100 * fontScale;
+  return (
+    <View
+      style={{ flex: 1, backgroundColor: c.navy }}
+      onLayout={(e) => resize(e.nativeEvent.layout.height)}
+    >
+      {available > 42 * fontScale && (
+        <>
+          <CoursePortrait hole={base} />
+          <LinearGradient
+            style={StyleSheet.absoluteFill}
+            colors={['#07131D44', '#07131D28', '#07131DEF']}
+          />
+          <View
+            style={[
+              styles.content,
+              { position: 'absolute', left: 0, right: 0, bottom: 26 + space.md, gap: space.xs },
+            ]}
+          >
+            {showTitle && (
+              <Txt variant="heading" numberOfLines={1}>
+                {courseFor(round.card).name}
+              </Txt>
+            )}
+            <Txt variant="caption" numberOfLines={1}>
+              {roundLabel(round)} · {imageryCredit(base.land)}
+            </Txt>
+          </View>
+        </>
+      )}
+    </View>
+  );
+}
+
 export function ScoreEntry({
   round,
+  scoresOnly,
   step,
   close,
   changeHole,
@@ -60,6 +108,7 @@ export function ScoreEntry({
   toggleContinuous,
 }: {
   round: InProgress;
+  scoresOnly: boolean;
   step: (slot: number | null, confirm: boolean) => void;
   close: () => void;
   changeHole: () => void;
@@ -70,6 +119,7 @@ export function ScoreEntry({
   toggleContinuous: () => void;
 }) {
   const { update } = useGame();
+  const scroll = useRef<ScrollViewInstance>(null);
   const { fontScale } = useWindowDimensions();
   const { scores, index, length } = round;
   const hole = courseIndex(round, index);
@@ -82,7 +132,9 @@ export function ScoreEntry({
     );
   return (
     <Sheet
+      scrollRef={scroll}
       scrollKey={index}
+      cover={scoresOnly && round.card ? <ScoreCover round={round} /> : undefined}
       title={<HoleTitle index={hole} selected={round.card} card={card} changeHole={changeHole} />}
       close={close}
       footer={
@@ -168,8 +220,14 @@ export function ScoreEntry({
           />
         ))}
       </View>
+      {scoresOnly && (round.testMode || round.practice) && (
+        <Txt variant="caption" color={c.lightGold}>
+          Practice · Excluded from personal stats
+        </Txt>
+      )}
       {fontScale > 1.5 && <HoleDetails index={hole} selected={round.card} />}
       <ScoreFields
+        scroll={scroll}
         key={index}
         selected={round.card}
         index={hole}
@@ -210,6 +268,7 @@ function HoleTitle({
   changeHole?: () => void;
 }) {
   const { fontScale } = useWindowDimensions();
+  const { saved, saveError } = useGame();
   return (
     <View style={[styles.row, { gap: 10 }]}>
       <View style={[styles.row, { flex: 1, flexWrap: 'wrap', rowGap: 0 }]}>
@@ -238,8 +297,18 @@ function HoleTitle({
         {fontScale <= 1.5 && <HoleDetails index={index} selected={selected} />}
       </View>
       {card && (
-        <Tap accessibilityLabel="View scorecard" onPress={card} style={s.center}>
+        <Tap
+          accessibilityLabel="View scorecard"
+          accessibilityValue={{
+            text: saved ? 'Saved on device' : saveError ? 'Not saved' : 'Saving',
+          }}
+          onPress={card}
+          style={s.center}
+        >
           <TableProperties color={c.lightGold} size={21} />
+          <Txt variant="caption" color={saveError ? c.danger : c.secondary}>
+            {saved ? 'Saved' : saveError ? 'Not saved' : 'Saving…'}
+          </Txt>
         </Tap>
       )}
     </View>
@@ -261,6 +330,7 @@ export function Correction({
 }) {
   const { virtual } = useGame();
   const [draft, setDraft] = useState(initial);
+  const scroll = useRef<ScrollViewInstance>(null);
   const { fontScale } = useWindowDimensions();
   const [showStats, setShowStats] = useState(
     initial.fairway !== undefined ||
@@ -270,6 +340,7 @@ export function Correction({
   );
   return (
     <Sheet
+      scrollRef={scroll}
       title={<HoleTitle index={index} selected={selected} />}
       close={cancel}
       footer={
@@ -287,6 +358,7 @@ export function Correction({
     >
       {fontScale > 1.5 && <HoleDetails index={index} selected={selected} />}
       <ScoreFields
+        scroll={scroll}
         selected={selected}
         index={index}
         score={draft}
@@ -299,6 +371,7 @@ export function Correction({
 }
 
 function ScoreFields({
+  scroll,
   firstEntry = false,
   selected,
   index,
@@ -311,11 +384,15 @@ function ScoreFields({
   index: number;
   score: Score;
   firstEntry?: boolean;
+  scroll: React.RefObject<ScrollViewInstance | null>;
   change: Change;
   showStats: boolean;
   toggleStats: () => void;
 }) {
   const [expanded, setExpanded] = useState<Field | null>(null);
+  const revealAccuracy = useRef(false);
+  const fieldsTop = useRef(0);
+  const reduceMotion = useReducedMotion();
   const { fontScale } = useWindowDimensions();
 
   const par = holesFor(selected)[index]!.par;
@@ -338,7 +415,12 @@ function ScoreFields({
     .filter(Boolean)
     .join(' · ');
   return (
-    <View style={{ gap: 12 }}>
+    <View
+      style={{ gap: 12 }}
+      onLayout={(e) => {
+        fieldsTop.current = e.nativeEvent.layout.y;
+      }}
+    >
       {firstEntry && trackedScore(score, 1) && (
         <View style={{ gap: space.xs }}>
           <Txt variant="caption" color={c.secondary}>
@@ -389,14 +471,28 @@ function ScoreFields({
           }}
         />
       ))}
-      <View style={s.stats}>
+      <View
+        style={s.stats}
+        onLayout={(e) => {
+          // Reveal both targets on small screens only when the golfer opens them.
+          if (!showStats || !revealAccuracy.current) return;
+          revealAccuracy.current = false;
+          scroll.current?.scrollTo({
+            y: fieldsTop.current + e.nativeEvent.layout.y,
+            animated: !reduceMotion,
+          });
+        }}
+      >
         <Tap
           style={[styles.between, { flexWrap: 'wrap', rowGap: space.xs }]}
           accessibilityLabel="Hole stats"
           accessibilityValue={needsReview(score) ? { text: 'Review accuracy' } : undefined}
           aria-expanded={showStats}
           accessibilityState={{ expanded: showStats }}
-          onPress={toggleStats}
+          onPress={() => {
+            revealAccuracy.current = !showStats;
+            toggleStats();
+          }}
         >
           <Txt variant="strong" style={{ maxWidth: '100%' }}>
             {showStats ? 'Accuracy' : par === 3 ? 'Green' : 'Fairway & green'}

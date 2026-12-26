@@ -54,10 +54,9 @@ export interface Scenery {
 }
 
 function surface(id: number, area: typeof eagleBounds, rows: string[]) {
-  const samples = Float32Array.from(
-    rows.flatMap((row) => row.match(/.../g)!.map((v) => parseInt(v, 16) / 10)),
+  return courseSurface(id, area, () =>
+    Float32Array.from(rows.flatMap((row) => row.match(/.../g)!.map((v) => parseInt(v, 16) / 10))),
   );
-  return groundSurface(id, area, samples);
 }
 
 export function groundSurface(
@@ -116,9 +115,57 @@ export function groundSurface(
       : grass.surfaceAt,
   };
 }
+// Scouting, routing and scorecards only need bounds and stable course identity.
+// Decode elevation, grass and relief once, when a view needs that course's terrain.
+export type Land = ReturnType<typeof groundSurface>;
+export function courseSurface(
+  id: number,
+  area: Land['area'],
+  read: () => Float32Array,
+  scenery?: Scenery,
+): Land {
+  let built: Land | undefined;
+  const load = () => (built ??= groundSurface(id, area, read(), scenery));
+  return {
+    id,
+    area,
+    scenery,
+    preview: undefined,
+    get gridSize() {
+      return load().gridSize;
+    },
+    get heightAt() {
+      return load().heightAt;
+    },
+    get displayHeightAt() {
+      return load().displayHeightAt;
+    },
+    get surfaceAt() {
+      return load().surfaceAt;
+    },
+    get detail() {
+      return load().detail;
+    },
+    get turf() {
+      return load().turf;
+    },
+    get cells() {
+      return load().cells;
+    },
+    get steps() {
+      return load().steps;
+    },
+    get paths() {
+      return load().paths;
+    },
+    get bunkerEdge() {
+      return load().bunkerEdge;
+    },
+  };
+}
+
 export const eagle = surface(courses['eagle-hills-2026'].id, eagleBounds, elevation);
 export const { area, gridSize, heightAt } = eagle;
-export type Land = typeof eagle;
 
 export function imageryCredit(land: Land) {
   const usgs = land.preview && !land.preview.naip;
@@ -184,7 +231,7 @@ function publishedMap(version: Card['version'], pack: CoursePack) {
     )
   )
     throw new Error('Invalid building data: ' + version);
-  const land = groundSurface(courses[version].id, area, decodeHeights(heights), {
+  const land = courseSurface(courses[version].id, area, () => decodeHeights(heights), {
     ...scenery,
     buildings,
   });

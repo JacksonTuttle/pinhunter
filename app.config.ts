@@ -3,9 +3,13 @@ import { withEntitlementsPlist } from 'expo/config-plugins';
 
 // Offline and emulator builds do not request any new Apple provisioning capability.
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const enabled = process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'live';
+  const beta = process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'beta';
+  const appleBeta = process.env.GOLF_APPLE_SIGN_IN === '1';
+  if (appleBeta && (!beta || config.ios?.bundleIdentifier !== 'com.jacksontuttle.pinhunter'))
+    throw Error('Apple beta requires the PinHunter iPhone beta profile');
+  const enabled = appleBeta || process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'live';
   if (
-    process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'beta' &&
+    beta &&
     (process.env.EXPO_PUBLIC_GOLF_PROJECT !== 'pinhunter-beta-omaha' ||
       !process.env.EXPO_PUBLIC_GOLF_APP_ID ||
       !process.env.EXPO_PUBLIC_GOLF_API_KEY)

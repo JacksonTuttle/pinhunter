@@ -1,5 +1,12 @@
 # Backlog
 
+## Reliability and refinement
+
+- [x] Save new rounds and discards before navigation. Retry transient score writes, show local save status and exercise interrupted 18-hole recovery.
+- [x] Add Score only, remember scoring preferences on device and defer unused terrain work.
+- [x] Serialize local session reads with updates and sign-out. Add an opt-in Apple beta export check.
+- [ ] Confirm the Apple provider and signing setup separately, then verify native authentication and revocation on a signed phone. Repeat interrupted and offline scoring on hardware.
+
 ## Account identity
 
 - [x] Limit guests to course scouting, account entry and Help. Protect personal links and allow explicit recovery of older guest rounds.

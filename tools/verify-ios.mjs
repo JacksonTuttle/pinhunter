@@ -19,7 +19,14 @@ const config = JSON.parse(
 const entitlements = config._internal?.modResults?.ios?.entitlements;
 assert.ok(entitlements, 'Could not inspect iOS signing capabilities');
 const appleSignIn = entitlements['com.apple.developer.applesignin'];
-if (config.ios?.usesAppleSignIn) {
+const expectsApple =
+  process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'live' || process.env.GOLF_APPLE_SIGN_IN === '1';
+assert.equal(
+  !!config.ios?.usesAppleSignIn,
+  expectsApple,
+  'Apple capability and build settings disagree',
+);
+if (expectsApple) {
   assert.deepEqual(appleSignIn, ['Default'], 'Missing Apple sign-in capability');
 } else {
   assert.equal(appleSignIn, undefined, 'Unexpected Apple sign-in capability in offline build');

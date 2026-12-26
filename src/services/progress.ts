@@ -29,6 +29,8 @@ export interface Progress {
   appearance?: Appearance;
   adjustmentMode?: AdjustmentMode;
   batterySaver?: boolean;
+  keepScoreOpen?: boolean;
+  showHoleStats?: boolean;
   welcomed?: boolean;
   ratingSet?: RatingSet;
   localEvents?: Competition[];
@@ -201,6 +203,8 @@ export function decode(raw: string | null): Progress {
     (data.bag !== undefined && !validBag(data.bag)) ||
     (data.appearance !== undefined && !validLook(data.appearance)) ||
     (data.welcomed !== undefined && typeof data.welcomed !== 'boolean') ||
+    (data.keepScoreOpen !== undefined && typeof data.keepScoreOpen !== 'boolean') ||
+    (data.showHoleStats !== undefined && typeof data.showHoleStats !== 'boolean') ||
     (data.batterySaver !== undefined && typeof data.batterySaver !== 'boolean') ||
     (data.adjustmentMode !== undefined && !adjustmentModes.includes(data.adjustmentMode)) ||
     (data.localEvents !== undefined &&
@@ -236,6 +240,19 @@ export function decode(raw: string | null): Progress {
 export interface ProgressRepository {
   read(): Promise<Progress>;
   write(value: Progress): Promise<void>;
+}
+
+// An in-flight start or discard must never replace a different round.
+export function openRound(data: Progress, round: InProgress): Progress {
+  if (data.active) throw Error('Another round is already open');
+  const next = { ...data, active: round };
+  if (!uniqueRounds(next)) throw Error('Round already recorded');
+  return next;
+}
+
+export function discardRound(data: Progress, id: string): Progress {
+  if (data.active?.id !== id) throw Error('Round is no longer active');
+  return { ...data, active: null };
 }
 
 // Publish the finished card only after storage accepts the entire snapshot.

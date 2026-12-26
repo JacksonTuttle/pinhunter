@@ -6,7 +6,7 @@ The scoring prompts use existing playable course geometry. A tracked endpoint in
 
 ## Eagle Hills scorecard yardages
 
-On December 19, 2026 the [City of Papillion layout](https://www.papillion.org/364/Course-Layout) and the [Nebraska Golf Association scorecard](https://www.nebgolf.org/course-directory/eagle-hills-golf-course/) agreed on the 18 pars and all 72 standard tee lengths. The [USGA course listing](https://ncrdb.usga.org/courseTeeInfo?CourseID=8452) independently matched the four full lengths and par 72. These are published scorecard values. The sources do not locate today’s tee markers or hole cuts.
+On December 26, 2026 the [City of Papillion layout](https://www.papillion.org/364/Course-Layout) and the [Nebraska Golf Association scorecard](https://www.nebgolf.org/course-directory/eagle-hills-golf-course/) agreed on the 18 pars and all 72 standard tee lengths. The December 19 check of the [USGA course listing](https://ncrdb.usga.org/courseTeeInfo?CourseID=8452) independently matched the four full lengths and par 72. These are published scorecard values. The sources do not locate today’s tee markers or hole cuts.
 
 | Tee   | Out   | In    | Total | Hole 11 standard | Hole 11 short |
 | ----- | ----- | ----- | ----- | ---------------- | ------------- |
@@ -17,7 +17,7 @@ On December 19, 2026 the [City of Papillion layout](https://www.papillion.org/36
 
 The city lists a second length on Hole 11. The longer number matches the association and official totals. Selecting the shorter one reduces the back nine and overall length by 30 yards. Confirm the setup at the course. Only the standard-length setup has a matched rating.
 
-The [versioned data](../src/features/play/yardages.ts) uses the city’s hole order. [Regression tests](../tests/yardages.test.ts) compare it against the association’s separate front and back tables, both layouts on the 11th, the totals and the original demo constraints. Recheck the sources before release and add a new edition for any change so old rounds retain their original card.
+The [versioned data](../src/features/play/yardages.ts) uses the city’s hole order. [Camera tests](../tests/courseAlignment.test.ts) check that mapped pins stay on their greens, including 144 combinations of tilt, rotation and screen size on Eagle Hills 7. These are geometry checks. GPS and actual hole cuts need field measurements. [Regression tests](../tests/yardages.test.ts) compare it against the association’s separate front and back tables, both layouts on the 11th, the totals and the original demo constraints. Recheck the sources before release and add a new edition for any change so old rounds retain their original card.
 
 ## Tara Hills scorecard yardages
 

@@ -1,5 +1,11 @@
 # Engineering decisions
 
+## Separate scoring from map startup
+
+Start, discard and finish use the existing ordered repository commit before moving the golfer to another screen. Individual edits remain responsive and retry transient errors. Score only uses the same active card as map play, with a scorecard in place of the map. An explicit resume in Play starts the location flow. Keep score entry preferences local to the current account and device.
+
+Retain a stable course object for route lookup and camera state. Build each playable course’s elevation grid and surface data once on first use. This avoids decoding every course when someone opens the app.
+
 ## Keep indoor tools local
 
 Virtual rounds reuse scoring in a separate repository so a real round can remain open and a rehearsal cannot be shared by sync. Match scoring uses one phone with explicit hole saves and recomputed results. The journal accepts a narrow two-column yard format and requires an explicit carry change. Swing comparison uses the system picker and temporary playback without requesting camera or microphone access. These choices leave multi-device tournament coordination, recording and automated swing analysis for later work.

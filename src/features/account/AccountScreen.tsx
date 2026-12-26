@@ -1,6 +1,6 @@
 import { ScoutCourses } from '../courses/ScoutCourses';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, TextInput, StyleSheet, View, Keyboard } from 'react-native';
+import { AppState, Platform, TextInput, StyleSheet, View, Keyboard } from 'react-native';
 import * as Apple from 'expo-apple-authentication';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Redirect, router } from 'expo-router';
@@ -60,7 +60,7 @@ function explain(error: unknown) {
     case 'auth/requires-recent-login':
       return 'Please sign in again before deleting your account.';
     case 'auth/network-request-failed':
-      return 'Check your connection and try again. You can still play offline.';
+      return 'Check your connection and try again. Saved rounds stay on this device.';
     default:
       return 'Couldn’t complete this request. Check your connection and try again.';
   }
@@ -100,16 +100,31 @@ export default function AccountScreen() {
     [notice, say] = useState('');
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
+  const passwordInput = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const [visible, reveal] = useState(false);
+  useEffect(() => {
+    if (!visible) return;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') reveal(false);
+    });
+    return () => subscription.remove();
+  }, [visible]);
   const [confirm, show] = useState<'erase' | 'logout' | 'import' | 'connect'>();
   const [guestCopy, previewGuest] = useState<Progress>();
   const [includeDraft, setIncludeDraft] = useState(false);
   const transfer = guestCopy && guestTransfer(data, guestCopy, includeDraft);
   const [apple, allowApple] = useState(false);
   useEffect(() => {
-    if (Platform.OS === 'ios' && accountsEnabled && appleEnabled)
-      void Apple.isAvailableAsync()
-        .then(allowApple)
-        .catch(() => {});
+    if (Platform.OS !== 'ios' || !appleEnabled) return;
+    let active = true;
+    void Apple.isAvailableAsync()
+      .then((available) => {
+        if (active) allowApple(available);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
   if (!accountsEnabled) return <Redirect href="/" />;
   if (!member && signedOut) return <Redirect href="/welcome" />;
@@ -121,12 +136,14 @@ export default function AccountScreen() {
     confirm === 'connect' || (confirm === 'erase' && !member?.apple && !googleErase);
   const unavailable = confirm === 'erase' && needsPassword && !member?.password;
   function switchTo(next: Form) {
+    reveal(false);
     choose(next);
     fail('');
     say('');
     secret('');
   }
   function close() {
+    reveal(false);
     show(undefined);
     previewGuest(undefined);
     setIncludeDraft(false);
@@ -136,6 +153,7 @@ export default function AccountScreen() {
   async function run(action: () => Promise<void>) {
     if (locked.current || blocked) return;
     locked.current = true;
+    reveal(false);
     Keyboard.dismiss();
     setBusy(true);
     fail('');
@@ -200,22 +218,41 @@ export default function AccountScreen() {
     say('Copied from this phone · ' + transfer.description);
   }
   const passwordField = (
-    <TextInput
-      style={s.input}
-      accessibilityLabel="Password"
-      placeholder={create ? 'Password · 8+ characters' : 'Password'}
-      placeholderTextColor={c.secondary}
-      textContentType={create ? 'newPassword' : 'password'}
-      autoComplete={create ? 'new-password' : 'current-password'}
-      secureTextEntry
-      autoCapitalize="none"
-      autoCorrect={false}
-      value={password}
-      onChangeText={secret}
-      editable={!busy}
-      onSubmitEditing={confirm ? undefined : submit}
-      returnKeyType="done"
-    />
+    <View style={{ gap: space.xs }}>
+      <Txt variant="caption" color={c.secondary}>
+        {create ? 'Password · 8+ characters' : 'Password'}
+      </Txt>
+      <View style={s.password}>
+        <TextInput
+          ref={passwordInput}
+          style={[s.input, { flex: 1, minWidth: 0 }]}
+          keyboardAppearance="dark"
+          accessibilityLabel="Password"
+          placeholder="Password"
+          placeholderTextColor={c.secondary}
+          textContentType={create ? 'newPassword' : 'password'}
+          autoComplete={create ? 'new-password' : 'current-password'}
+          secureTextEntry={!visible}
+          autoCapitalize="none"
+          autoCorrect={false}
+          value={password}
+          onChangeText={secret}
+          editable={!busy}
+          onSubmitEditing={confirm ? undefined : submit}
+          returnKeyType="done"
+        />
+        <Tap
+          style={s.reveal}
+          disabled={busy}
+          accessibilityLabel={visible ? 'Hide password' : 'Show password'}
+          onPress={() => reveal(!visible)}
+        >
+          <Txt variant="strong" color={c.lightGold}>
+            {visible ? 'Hide' : 'Show'}
+          </Txt>
+        </Tap>
+      </View>
+    </View>
   );
   const warning = error ? (
     <Txt accessibilityRole="alert" color={c.danger}>
@@ -353,9 +390,16 @@ export default function AccountScreen() {
             blocked,
             submit,
             passwordField,
+            focusPassword: () => passwordInput.current?.focus(),
             warning,
             google: signInWithGoogle,
-            apple: apple ? () => run(() => accounts().apple()) : undefined,
+            apple: apple
+              ? () =>
+                  run(async () => {
+                    const pending = await accounts().apple();
+                    if (pending) await send(pending);
+                  })
+              : undefined,
           }}
         />
       )}
@@ -453,6 +497,7 @@ type LoginActions = {
   google: () => void;
   apple?: () => void;
   passwordField: React.ReactNode;
+  focusPassword: () => void;
   warning: React.ReactNode;
 };
 
@@ -485,14 +530,16 @@ function SignInForm({
               : 'Sign in to open your golfer profile, bag and saved rounds.'}
       </Txt>
       {googleOptions && !reset && <GoogleButton disabled={blocked} press={login?.google ?? noop} />}
-      {login?.apple && !reset && !busy && (
-        <Apple.AppleAuthenticationButton
-          buttonType={Apple.AppleAuthenticationButtonType.CONTINUE}
-          buttonStyle={Apple.AppleAuthenticationButtonStyle.WHITE}
-          cornerRadius={radius.medium}
-          style={{ height: 52 }}
-          onPress={login.apple}
-        />
+      {login?.apple && !reset && (
+        <View pointerEvents={blocked ? 'none' : 'auto'} accessibilityElementsHidden={blocked}>
+          <Apple.AppleAuthenticationButton
+            buttonType={Apple.AppleAuthenticationButtonType.CONTINUE}
+            buttonStyle={Apple.AppleAuthenticationButtonStyle.WHITE}
+            cornerRadius={radius.medium}
+            style={{ height: 52 }}
+            onPress={blocked ? noop : login.apple}
+          />
+        </View>
       )}
       <View style={styles.group}>
         {googleOptions && !reset && (
@@ -500,21 +547,29 @@ function SignInForm({
             {create ? 'Create an account with email' : 'Sign in with email'}
           </Txt>
         )}
-        <TextInput
-          style={s.input}
-          accessibilityLabel="Email"
-          placeholder="Email"
-          placeholderTextColor={c.secondary}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          textContentType={login ? 'emailAddress' : 'none'}
-          autoComplete={login ? 'email' : 'off'}
-          autoCorrect={false}
-          value={login?.email ?? ''}
-          onChangeText={login?.address}
-          editable={!!login && !busy}
-          onSubmitEditing={reset ? login?.submit : undefined}
-        />
+        <View style={{ gap: space.xs }}>
+          <Txt variant="caption" color={c.secondary}>
+            Email
+          </Txt>
+          <TextInput
+            style={s.input}
+            accessibilityLabel="Email"
+            keyboardAppearance="dark"
+            placeholder="you@example.com"
+            placeholderTextColor={c.secondary}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            textContentType={login ? 'emailAddress' : 'none'}
+            autoComplete={login ? 'email' : 'off'}
+            autoCorrect={false}
+            returnKeyType={reset ? 'done' : 'next'}
+            submitBehavior={reset ? 'blurAndSubmit' : 'submit'}
+            onSubmitEditing={reset ? login?.submit : login?.focusPassword}
+            value={login?.email ?? ''}
+            onChangeText={login?.address}
+            editable={!!login && !busy}
+          />
+        </View>
         {!reset &&
           (login?.passwordField ?? (
             <TextInput
@@ -573,6 +628,13 @@ export function AccountPreview({ back, guest }: { back: () => void; guest: () =>
   );
 }
 const s = StyleSheet.create({
+  password: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: c.elevated,
+    borderRadius: radius.medium,
+  },
+  reveal: { paddingHorizontal: space.md, justifyContent: 'center' },
   input: {
     fontFamily: 'Body',
     fontSize: 17,
