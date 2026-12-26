@@ -44,7 +44,7 @@ function Editor({
 }: Props & { card: Card; setFlag: SetFlag }) {
   const [editing, edit] = useState<'flag' | 'report' | null>(null);
   const [notice, notify] = useState('');
-  const { commit } = useGame();
+  const { commit, anonymous } = useGame();
   const lock = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, fail] = useState('');
@@ -115,12 +115,14 @@ function Editor({
             <Txt color={c.lightGold}>Reset to green center</Txt>
           </Tap>
         )}
-        <Tap style={[styles.between, { flexWrap: 'wrap' }]} onPress={() => open('report')}>
-          <Txt variant="strong">Report a map issue</Txt>
-          <Txt variant="caption" color={c.secondary}>
-            Save locally
-          </Txt>
-        </Tap>
+        {!anonymous && (
+          <Tap style={[styles.between, { flexWrap: 'wrap' }]} onPress={() => open('report')}>
+            <Txt variant="strong">Report a map issue</Txt>
+            <Txt variant="caption" color={c.secondary}>
+              Save locally
+            </Txt>
+          </Tap>
+        )}
       </>
     );
   const flag = editing === 'flag';

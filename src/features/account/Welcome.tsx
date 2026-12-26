@@ -1,9 +1,9 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { ScrollView, View, useWindowDimensions, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useGame } from '@/services/GameProvider';
+import { ScoutCourses } from '../courses/ScoutCourses';
 import { accountsEnabled } from '@/services/accounts';
 import { Brand } from '@/ui/Brand';
 import { Button, Tap, Txt, styles } from '@/ui/components';
@@ -17,42 +17,26 @@ import { useAccount } from './AccountProvider';
 export type WelcomePath = '/' | '/account' | '/edit-profile' | '/bag';
 
 export default function Welcome() {
-  const { commit } = useGame();
   const { member, dismissSignOut } = useAccount();
-  const saving = useRef(false);
-  const [busy, setBusy] = useState(false),
-    [error, fail] = useState(false);
-  async function open(path: WelcomePath) {
-    if (saving.current) return;
-    saving.current = true;
-    setBusy(true);
-    if (await commit((d) => ({ ...d, welcomed: true }))) {
-      dismissSignOut();
-      router.replace(path);
-    } else {
-      saving.current = false;
-      setBusy(false);
-      fail(true);
-    }
-  }
-  return <WelcomeView member={!!member} busy={busy} error={error} open={open} />;
+  if (member) return <Redirect href="/" />;
+  return (
+    <WelcomeView
+      open={() => {
+        dismissSignOut();
+        router.push('/account');
+      }}
+    />
+  );
 }
 
 export function WelcomeView({
-  member = false,
-  busy = false,
-  error = false,
   open,
   exitPreview,
 }: {
-  member?: boolean;
-  busy?: boolean;
-  error?: boolean;
   open: (path: WelcomePath) => void;
   exitPreview?: () => void;
 }) {
   const { height } = useWindowDimensions();
-  const offerLogin = accountsEnabled && !member;
   const { top, bottom } = useSafeAreaInsets();
   const hole = mapHoles(defaultCard)[0]!;
   const [reading, setReading] = useState(false);
@@ -64,7 +48,7 @@ export function WelcomeView({
     >
       <View
         style={{
-          minHeight: Math.max(top + 155, height * (height < 720 ? 0.31 : 0.42)),
+          minHeight: Math.max(top + 155, height * (height < 720 ? 0.39 : 0.49)),
           backgroundColor: c.navy,
           overflow: 'hidden',
         }}
@@ -112,48 +96,35 @@ export function WelcomeView({
       >
         <View style={{ gap: space.sm }}>
           <Txt variant="hero" accessibilityRole="header">
-            Plan your shot.
+            Explore in 3D
           </Txt>
-          <Txt>
-            Scout a hole in 3D, get GPS yardages and keep score offline. Turn on location when
-            you’re ready.
-          </Txt>
-          <FirstRoundGuide onOpenChange={setReading} />
+          <Txt>Study each hole from the tee or measure a shot on the aerial map.</Txt>
+          {exitPreview && <FirstRoundGuide onOpenChange={setReading} />}
         </View>
-        <View style={{ gap: space.sm }}>
-          {error && (
-            <Txt color={c.danger} accessibilityRole="alert">
-              Couldn’t save setup. Check storage and try again.
-            </Txt>
+        <View style={{ gap: space.md }}>
+          {exitPreview ? (
+            <Button label="Scout a course" onPress={() => open('/')} />
+          ) : (
+            <ScoutCourses />
           )}
-          <Button
-            disabled={busy}
-            label={
-              offerLogin ? 'Sign in or create account' : member ? 'Go to Home' : 'Continue as guest'
-            }
-            onPress={() => open(offerLogin ? '/account' : '/')}
-          />
-          {offerLogin && (
-            <Button secondary disabled={busy} label="Continue as guest" onPress={() => open('/')} />
+          {accountsEnabled && (
+            <Button secondary label="Sign in or create account" onPress={() => open('/account')} />
           )}
-          <View style={[styles.between, { flexWrap: 'wrap' }]}>
-            {(!offerLogin || exitPreview) && (
-              <Tap
-                disabled={busy}
-                style={{ justifyContent: 'center' }}
-                onPress={() => open('/edit-profile')}
-              >
-                <Txt variant="strong" color={c.gold}>
-                  {member ? 'Edit profile' : 'Set up profile'}
-                </Txt>
-              </Tap>
-            )}
-            <Tap disabled={busy} style={{ justifyContent: 'center' }} onPress={() => open('/bag')}>
-              <Txt variant="strong" color={c.gold}>
-                Review your bag
+          <Txt variant="caption" color={c.secondary} style={{ textAlign: 'center' }}>
+            {accountsEnabled
+              ? 'Sign in for Play, Stats, Events and Training.'
+              : 'Course preview · Sign-in is unavailable in this build.'}
+          </Txt>
+          {!exitPreview && (
+            <Tap
+              style={{ alignSelf: 'center', justifyContent: 'center' }}
+              onPress={() => router.push('/help')}
+            >
+              <Txt variant="caption" color={c.lightGold}>
+                Help & privacy
               </Txt>
             </Tap>
-          </View>
+          )}
         </View>
       </View>
     </ScrollView>

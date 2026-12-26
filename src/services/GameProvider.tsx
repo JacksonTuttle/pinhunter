@@ -1,4 +1,3 @@
-import { accountsEnabled } from './accounts';
 import { profileView, type ProfileView } from '@/features/account/profileIdentity';
 import { useAccount } from '@/features/account/AccountProvider';
 import { courseIndex } from '@/features/play/golf';
@@ -23,14 +22,17 @@ import { saveCompletedRound, type Progress } from './progress';
 import { problemKind } from './diagnostics';
 import { localRepository } from './recovery';
 
-function openGame(prefix: string) {
+function openGame(prefix: string | null) {
   const repository = localRepository({
-    getItem: (key) => AsyncStorage.getItem(prefix + key),
-    setItem: (key, value) => AsyncStorage.setItem(prefix + key, value),
+    getItem: (key) =>
+      prefix === null ? Promise.resolve(null) : AsyncStorage.getItem(prefix + key),
+    setItem: (key, value) =>
+      prefix === null ? Promise.resolve() : AsyncStorage.setItem(prefix + key, value),
   });
   return { ...repository, copies: { read: repository.savedCopy, save: repository.checkpoint } };
 }
 type Repository = ReturnType<typeof openGame>;
+// Older guest data is available only to the signed-in import flow.
 export const guestGame = openGame('');
 const GameContext = createContext<
   | (ProfileView & {
@@ -56,11 +58,7 @@ export function GameProvider({
 }) {
   const { member } = useAccount();
   const [repository] = useState(() =>
-    virtual
-      ? openGame((member?.prefix ?? '') + 'virtual:')
-      : member
-        ? openGame(member.prefix)
-        : guestGame,
+    openGame(member ? member.prefix + (virtual ? 'virtual:' : '') : null),
   );
   const [data, setData] = useState<Progress | null>(null);
   const [failed, setFailed] = useState(false);
@@ -168,7 +166,7 @@ function Session({
 }) {
   const [data, update] = useState(initial);
   const { member } = useAccount();
-  const view = useMemo(() => profileView(data, member, accountsEnabled), [data, member]);
+  const view = useMemo(() => profileView(data, member), [data, member]);
   const [gpsRound, setGpsRound] = useState<string | null>(null);
   const [saveFailure, setSaveError] = useState<false | ReturnType<typeof problemKind>>(false);
   const saveError = !!saveFailure;

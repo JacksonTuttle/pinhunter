@@ -14,51 +14,43 @@ import { onboardingPreviewEnabled } from '@/features/account/onboardingPreviewEn
 import { AccountRow } from '@/features/account/AccountRow';
 import { useAccount } from '@/features/account/AccountProvider';
 import { canTestAccounts, useFriends } from '@/features/friends/FriendsProvider';
-import { Button, Section, Screen, Txt, styles, Tap } from '@/ui/components';
+import { Section, Screen, Txt, styles, Tap } from '@/ui/components';
 import { colors as c } from '@/ui/theme';
 
 export default function Profile() {
-  const { data, profile, anonymous } = useGame();
+  const { data, profile } = useGame();
   const [expanded, expand] = useState(false);
   const carries = data.bag?.filter((club) => club.yards !== null).length ?? 0;
-  const { member, signedOut } = useAccount();
+  const { member } = useAccount();
   const { account } = useFriends();
   const signIn = canTestAccounts() && !account;
-  if (!member && signedOut) return <Redirect href="/welcome" />;
+  if (!member || !profile) return <Redirect href="/" />;
   return (
     <Screen
       back
-      title={anonymous ? 'Guest' : (profile?.name ?? 'My profile')}
+      title={profile.name}
       compactTitle="My profile"
-      subtitle={anonymous ? undefined : (member?.email ?? 'Saved on this device')}
+      subtitle={member.email}
       demo={false}
     >
-      {!anonymous && (
-        <ProfilePhoto name={profile?.name ?? account?.member.name} prefix={member?.prefix ?? ''} />
-      )}
+      <ProfilePhoto name={profile.name} prefix={member.prefix} />
       <AccountRow />
-      {anonymous ? null : profile ? (
-        <View style={styles.group}>
-          <Section
-            title="My details"
-            action="Edit profile"
-            onPress={() => router.push('/edit-profile')}
-          />
-          <View style={styles.between}>
-            <Txt variant="caption" color={c.secondary} style={{ flex: 1 }}>
-              Handicap · Self-reported
-            </Txt>
-            <Txt variant="strong" color={c.lightGold}>
-              {profile.handicap === undefined ? 'Not set' : handicapLabel(profile.handicap)}
-            </Txt>
-          </View>
+
+      <View style={styles.group}>
+        <Section
+          title="My details"
+          action="Edit profile"
+          onPress={() => router.push('/edit-profile')}
+        />
+        <View style={styles.between}>
+          <Txt variant="caption" color={c.secondary} style={{ flex: 1 }}>
+            Handicap · Self-reported
+          </Txt>
+          <Txt variant="strong" color={c.lightGold}>
+            {profile.handicap === undefined ? 'Not set' : handicapLabel(profile.handicap)}
+          </Txt>
         </View>
-      ) : (
-        <View style={styles.group}>
-          <Txt>Save your display name and optional handicap. You can play without an account.</Txt>
-          <Button label="Set up profile" onPress={() => router.push('/edit-profile')} />
-        </View>
-      )}
+      </View>
       {(__DEV__ || sharedLogin) && (
         <Tap style={styles.between} onPress={() => router.push('/friends')}>
           <View style={{ flex: 1 }}>

@@ -1,3 +1,4 @@
+import { ScoutCourses } from '../courses/ScoutCourses';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Platform, TextInput, StyleSheet, View, Keyboard } from 'react-native';
 import * as Apple from 'expo-apple-authentication';
@@ -43,7 +44,7 @@ function explain(error: unknown) {
       return 'Your sign-in changed. Open Account settings and try again.';
     case 'auth/operation-not-allowed':
     case 'google/incomplete':
-      return 'This sign-in option is unavailable. Try again later or continue as a guest.';
+      return 'This sign-in option is unavailable. Try again later or scout a course.';
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
@@ -102,7 +103,8 @@ export default function AccountScreen() {
   const locked = useRef(false);
   const [confirm, show] = useState<'erase' | 'logout' | 'import' | 'connect'>();
   const [guestCopy, previewGuest] = useState<Progress>();
-  const transfer = guestCopy && guestTransfer(data, guestCopy);
+  const [includeDraft, setIncludeDraft] = useState(false);
+  const transfer = guestCopy && guestTransfer(data, guestCopy, includeDraft);
   const [apple, allowApple] = useState(false);
   useEffect(() => {
     if (Platform.OS === 'ios' && accountsEnabled && appleEnabled)
@@ -110,7 +112,7 @@ export default function AccountScreen() {
         .then(allowApple)
         .catch(() => {});
   }, []);
-  if (!accountsEnabled) return <Redirect href="/profile" />;
+  if (!accountsEnabled) return <Redirect href="/" />;
   if (!member && signedOut) return <Redirect href="/welcome" />;
   const create = form === 'Create account',
     reset = form === 'Reset password';
@@ -128,6 +130,7 @@ export default function AccountScreen() {
   function close() {
     show(undefined);
     previewGuest(undefined);
+    setIncludeDraft(false);
     secret('');
     fail('');
   }
@@ -192,7 +195,7 @@ export default function AccountScreen() {
       return;
     }
     if (!guestCopy || !transfer?.available || !member.verified || sync.status !== 'done') return;
-    const ok = await commit((current) => guestTransfer(current, guestCopy).next);
+    const ok = await commit((current) => guestTransfer(current, guestCopy, includeDraft).next);
     if (!ok) throw Error('Could not import');
     close();
     say('Copied from this phone · ' + transfer.description);
@@ -233,7 +236,7 @@ export default function AccountScreen() {
         </Txt>
       )}
       {failed && (
-        <Txt accessibilityRole="alert">Sign-in is unavailable. Your guest game is still here.</Txt>
+        <Txt accessibilityRole="alert">Sign-in is unavailable. You can still scout courses.</Txt>
       )}
       {member ? (
         <>
@@ -305,7 +308,7 @@ export default function AccountScreen() {
                     press={() =>
                       run(async () => {
                         const snapshot = await guestGame.read();
-                        if (!guestTransfer(data, snapshot).available) {
+                        if (!guestTransfer(data, snapshot, true).available) {
                           say('No new guest rounds or setup to copy.');
                           return;
                         }
@@ -338,11 +341,6 @@ export default function AccountScreen() {
             disabled={blocked || sync.busy}
             press={() => show('erase')}
           />
-        </>
-      ) : data.active ? (
-        <>
-          <Txt>Finish your guest round before switching accounts. Your scores stay here.</Txt>
-          <Button label="Go to Play" onPress={() => router.replace('/play')} />
         </>
       ) : (
         <SignInForm
@@ -383,7 +381,7 @@ export default function AccountScreen() {
             {confirm === 'erase'
               ? 'Permanently remove your login, cloud scores, Friends profile, connections, shared results and this account’s local saves, including any unfinished round. Guest data stays here.'
               : confirm === 'logout'
-                ? 'Your profile and account rounds will be hidden until you sign back in. You can still play as a guest.'
+                ? 'Your profile and account rounds will be hidden until you sign back in. You can still scout courses.'
                 : confirm === 'connect'
                   ? 'Enter your PinHunter password, then choose the Google account for ' +
                     member.email +
@@ -391,9 +389,24 @@ export default function AccountScreen() {
                   : 'Copy only your own rounds and setup. Your current details and original guest save will stay intact.'}
           </Txt>
           {confirm === 'import' && (
-            <Txt variant="strong" color={c.lightGold}>
-              {transfer?.description || 'No new items'}
-            </Txt>
+            <>
+              {transfer?.canIncludeDraft && (
+                <Tap
+                  style={styles.between}
+                  accessibilityRole="checkbox"
+                  accessibilityLabel="Include unfinished round"
+                  accessibilityState={{ checked: includeDraft }}
+                  onPress={() => setIncludeDraft(!includeDraft)}
+                  disabled={busy}
+                >
+                  <Txt>Include unfinished round</Txt>
+                  <Txt color={c.lightGold}>{includeDraft ? 'Yes' : 'No'}</Txt>
+                </Tap>
+              )}
+              <Txt variant="strong" color={c.lightGold}>
+                {transfer?.description || 'No items selected'}
+              </Txt>
+            </>
           )}
           {confirm === 'erase' && googleErase && (
             <Txt>
@@ -541,7 +554,11 @@ function SignInForm({
           <Link title="Forgot password?" disabled={busy} press={() => switchTo('Reset password')} />
         )}
       </View>
-      <Button secondary label="Continue as guest" disabled={busy} onPress={guest} />
+      {login ? (
+        <ScoutCourses secondary disabled={busy} />
+      ) : (
+        <Button secondary label="Scout a course" disabled={busy} onPress={guest} />
+      )}
     </>
   );
 }

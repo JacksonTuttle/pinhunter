@@ -2,12 +2,11 @@ import { Redirect } from 'expo-router';
 import HomeScreen from '@/features/home/HomeScreen';
 import { useGame } from '@/services/GameProvider';
 import { useAccount } from '@/features/account/AccountProvider';
-import { initialProgress } from '@/services/progress';
+import Welcome from '@/features/account/Welcome';
 export default function HomeRoute() {
   const { data } = useGame();
-  const { member, verificationPrompt, signedOut } = useAccount();
-  if (verificationPrompt && member && !member.verified && !data.active)
-    return <Redirect href="/account" />;
-  if (!member && (signedOut || data === initialProgress)) return <Redirect href="/welcome" />;
+  const { member, verificationPrompt } = useAccount();
+  if (!member) return <Welcome />;
+  if (verificationPrompt && !member.verified && !data.active) return <Redirect href="/account" />;
   return <HomeScreen />;
 }

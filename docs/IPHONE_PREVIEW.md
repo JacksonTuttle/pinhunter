@@ -43,7 +43,7 @@ The [upload rules](../.easignore) include only `src`, `assets` and the required 
 
 ## Email beta
 
-The regular preview keeps guest play. The separate `beta` profile uses the EAS preview environment and real private email accounts. See [release profiles](RELEASE.md).
+The regular preview supports guest scouting only. The separate `beta` profile uses the EAS preview environment and real private email accounts. See [release profiles](RELEASE.md).
 
 The owner has approved the following workflow after each completed change.
 

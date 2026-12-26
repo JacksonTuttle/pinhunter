@@ -70,7 +70,7 @@ export function OnboardingPreview() {
           demo={false}
           back={() => show('welcome')}
         >
-          <Txt>Next, a new golfer would go to Home to find a course or start a round.</Txt>
+          <Txt>Guests can scout courses. Sign in to start a round or save personal details.</Txt>
           <Txt color={c.secondary}>
             These details stay in the preview. Start over or exit to clear them.
           </Txt>

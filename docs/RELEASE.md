@@ -8,12 +8,12 @@ Check the [pre-TestFlight audit](PRE_TESTFLIGHT_AUDIT.md) before approving the n
 
 ## Build profiles
 
-| EAS profile | Distribution                              | Private game                           | GPS Test |
-| ----------- | ----------------------------------------- | -------------------------------------- | -------- |
-| preview     | Registered iPhone                         | Guest                                  | On       |
-| beta        | Registered iPhone                         | Guest, verified email or Google        | On       |
-| testflight  | Store signing with preview environment    | Guest or verified email beta           | Off      |
-| production  | Store signing with production environment | Guest only pending production approval | Off      |
+| EAS profile | Distribution                              | Private game                              | GPS Test |
+| ----------- | ----------------------------------------- | ----------------------------------------- | -------- |
+| preview     | Registered iPhone                         | Scouting only                             | On       |
+| beta        | Registered iPhone                         | Scouting, email or Google sign-in         | On       |
+| testflight  | Store signing with preview environment    | Scouting or email sign-in                 | Off      |
+| production  | Store signing with production environment | Scouting only pending production approval | Off      |
 
 Only internal preview and beta builds enable **Preview onboarding** through `EXPO_PUBLIC_ONBOARDING_PREVIEW`. Both store profiles explicitly disable it.
 
@@ -47,11 +47,11 @@ golf,scorecard,yardage,rangefinder,handicap,greens,putts,omaha,nebraska
 
 [Scout](previews/store/scout.png) · [Green](previews/store/green.png) · [Round setup](previews/store/play.png) · [Home](previews/store/home.png) · [Guest entry](previews/store/welcome.png)
 
-These are 1320 × 2868 browser captures from the guest release export. They show bundled Eagle Hills imagery and estimated geometry. Preserve attribution and approximation labels. Check [Apple’s screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) and replace with reviewed native captures from the selected submission build. Do not use private golfer data.
+These historical 1320 × 2868 browser captures predate the sign-in requirement for Home and Play. They show bundled Eagle Hills imagery and estimated geometry. Preserve attribution and approximation labels. Check [Apple’s screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) and replace with reviewed native captures from the selected submission build. Do not use private golfer data.
 
 ## Reviewer path and outstanding work
 
-1. Continue as guest. In Play, choose Eagle Hills, open Scout and tap the map. Return to Play and start a nine. Decline location permission to verify scoring without GPS. Enable precise location outdoors on a supported course to verify measured distances. Check recovery in airplane mode and after force-quit. Check 3D performance, battery drain and readability in sunlight. Verify VoiceOver, larger Dynamic Type, reduced motion, contrast and keyboard handling on compact and large iPhones.
+1. Choose Scout a course from Welcome, open Eagle Hills and tap the map. Confirm the tabs are absent. Use an account-enabled build to sign in and start a nine in Play. Decline location permission to verify scoring without GPS. Enable precise location outdoors on a supported course to verify measured distances. Check recovery in airplane mode and after force-quit. Check 3D performance, battery drain and readability in sunlight. Verify VoiceOver, larger Dynamic Type, reduced motion, contrast and keyboard handling on compact and large iPhones.
 2. Verify [the account beta](ACCOUNTS.md) on two signed phones. Verify email delivery, reset, Keychain persistence, sign-out, guest separation, restored cards, offline edits and [account deletion](https://developer.apple.com/support/offering-account-deletion-in-your-app/). Resolve interrupted deletion, revocation and stale device behavior before opening enrollment. No Apple provider is configured for the beta.
 3. Review the [support](../site/index.html) and [privacy](../site/privacy.html) drafts, retention policy, provider disclosures, age rating and [App Privacy](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/) responses against the exact binary and SDK behavior. Rebuild the pages with `node tools/support.mjs` after editing the shared source. Obtain publication approval and verify public HTTPS URLs before submission. No site is published.
 4. Run the checks in [Testing](TESTING.md), iOS export and Expo Doctor. Resolve the toolchain advisory tracked in [Backlog](BACKLOG.md). Review native privacy manifests, signing, app record and export compliance. Get explicit approval before building, uploading, inviting testers or submitting for review.

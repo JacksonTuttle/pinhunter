@@ -8,7 +8,8 @@ import { Loading } from '@/ui/components';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SyncProvider } from '@/features/account/SyncProvider';
-import { AccountProvider } from '@/features/account/AccountProvider';
+import { memberScreens, publicScreens } from '@/features/account/access';
+import { AccountProvider, useAccount } from '@/features/account/AccountProvider';
 import { GameProvider } from '@/services/GameProvider';
 import { FriendsProvider } from '@/features/friends/FriendsProvider';
 import { colors } from '@/ui/theme';
@@ -19,7 +20,6 @@ export { GameError as ErrorBoundary } from '@/features/profile/GameError';
 export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {
-  const reduceMotion = useReducedMotion();
   const [ready, error] = useFonts({
     Display: PlayfairDisplay_500Medium,
     DisplayBold: PlayfairDisplay_600SemiBold,
@@ -34,24 +34,45 @@ export default function RootLayout() {
         <SyncProvider>
           <FriendsProvider>
             <StatusBar style="light" />
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                animation: reduceMotion ? 'none' : 'default',
-                contentStyle: { backgroundColor: colors.navy },
-              }}
-            >
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="welcome" options={{ gestureEnabled: false }} />
-              <Stack.Screen name="scout" options={{ gestureEnabled: false }} />
-              <Stack.Screen name="practice-log" />
-              <Stack.Screen name="team-match" />
-              <Stack.Screen name="virtual-round" options={{ gestureEnabled: false }} />
-              <Stack.Screen name="active-round" options={{ gestureEnabled: false }} />
-            </Stack>
+            <Routes />
           </FriendsProvider>
         </SyncProvider>
       </GameProvider>
     </AccountProvider>
+  );
+}
+
+function Routes() {
+  const { member } = useAccount();
+  const reduceMotion = useReducedMotion();
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        animation: reduceMotion ? 'none' : 'default',
+        contentStyle: { backgroundColor: colors.navy },
+      }}
+    >
+      {publicScreens.map((name) => (
+        <Stack.Screen
+          key={name}
+          name={name}
+          options={name === 'scout' || name === 'welcome' ? { gestureEnabled: false } : undefined}
+        />
+      ))}
+      <Stack.Protected guard={!!member}>
+        {memberScreens.map((name) => (
+          <Stack.Screen
+            key={name}
+            name={name}
+            options={
+              name === 'active-round' || name === 'virtual-round'
+                ? { gestureEnabled: false }
+                : undefined
+            }
+          />
+        ))}
+      </Stack.Protected>
+    </Stack>
   );
 }

@@ -48,6 +48,31 @@ test('guest preview and copy agree, skip conflicts and leave both active games p
   assert.deepEqual(setup.next.profile, guest.profile);
   assert.equal(guest.rounds.length, 4);
 });
+test('a verified guest import can opt into a legacy draft without replacing another game', () => {
+  const active = startRound(9, make(4).date);
+  const guest = { ...initialProgress, active };
+  const preview = guestTransfer(initialProgress, guest);
+  assert.equal(preview.canIncludeDraft, true);
+  assert.equal(preview.available, false);
+  assert.equal(preview.next.active, null);
+  const copy = guestTransfer(initialProgress, guest, true);
+  assert.equal(copy.description, '1 unfinished round');
+  assert.deepEqual(copy.next.active, active);
+  assert.equal(archive(copy.next).rounds.length, 0);
+  for (const current of [
+    copy.next,
+    { ...initialProgress, active: startRound(9, make(5).date) },
+    { ...initialProgress, removedRoundIds: [active.id] },
+    { ...initialProgress, rounds: [{ ...make(1), id: active.id }] },
+  ]) {
+    const skipped = guestTransfer(current, guest, true);
+    assert.equal(skipped.canIncludeDraft, false);
+    assert.deepEqual(skipped.next, current);
+  }
+  const sample = { ...guest, active: { ...active, testMode: true as const } };
+  assert.equal(guestTransfer(initialProgress, sample, true).available, false);
+  assert.deepEqual(guest.active, active);
+});
 test('sync settles after a guest import, a reload and an older archive with a different field order', () => {
   const guest = { ...initialProgress, profile: { name: 'Guest' }, rounds: [make(1)] };
   const account = { ...initialProgress, removedRoundIds: ['removed'] };

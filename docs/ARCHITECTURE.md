@@ -8,7 +8,7 @@ Team matches and the practice journal use separate codecs and account-prefixed r
 
 ## From Welcome to review
 
-Welcome and its isolated preview share the finite Eagle Hills camera pass, aerial fallback and first round guide. The preview never mounts a real sign-in action or changes the active game. Guest transfer plans use the archive filter and the same missing-card merge as restore. Recompute against current state on confirmation.
+Welcome and its isolated preview share the finite Eagle Hills camera pass and aerial fallback. Guests can open the scouting picker, account entry and Help. [Route lists](../src/features/account/access.ts) define the public stack, protected stack and signed-in tabs. The root index renders Welcome without a tab bar until sign-in. The preview and empty signed-in Home include the first round guide. The preview never mounts a real sign-in action or changes the active game. Guest transfer plans use the archive filter and the same missing-card merge as restore. Recompute against current state on confirmation.
 
 Recap and Stats derive their results from the current cards. Keep the handicap progression in chronological calculation order, including the date of the second compatible nine. Use one trend plot and the existing drill sheet. Friends comparison consumes the visible leaderboard data. No new location samples, persisted statistics or social writes are required.
 
@@ -42,7 +42,7 @@ The entry point is `expo-router/entry`. `src/app/_layout.tsx` hosts an app-wide 
 
 ## Profile and defaults
 
-`/edit-profile` keeps edits in memory until Save. The account identity supplies a private display name until saved or synced details arrive. Keep this fallback out of persistence, guest import and Friends. Account-enabled guest views omit legacy profile fields and never mount the photo reader. The repository retains the original guest save. Offline-only editions still support local profiles. The optional home card can be set or cleared later. Play resolves the preferred tee when available. The Friends test account has separate credentials. Actual rounds own their card, including the optional short 11th. Home and Stats use the most recently saved personal round length by default. `/demo-stats` uses the same charts with a separate data source, filters and demo bag. Closing it restores the personal view.
+`/edit-profile` keeps edits in memory until Save. The account identity supplies a private display name until saved or synced details arrive. Keep this fallback out of persistence, guest import and Friends. Guest views never mount the photo reader. Builds without accounts support scouting only. The optional home card can be set or cleared later. Play resolves the preferred tee when available. The Friends test account has separate credentials. Actual rounds own their card, including the optional short 11th. Home and Stats use the most recently saved personal round length by default. `/demo-stats` uses the same charts with a separate data source, filters and demo bag. Closing it restores the personal view.
 
 ## Score entry
 
@@ -153,7 +153,7 @@ Metro serves development JavaScript over the LAN. Once the app loads, scoring ne
 
 ## Private game sessions
 
-[AccountProvider](../src/features/account/AccountProvider.tsx) selects the storage owner before mounting GameProvider. Guest builds skip Firebase initialization. The [account adapter](../src/services/firebaseAccounts.ts) is loaded only in configured builds. A change of owner remounts the game, backups, Friends session and navigator together. The original guest keys remain the default. [SyncProvider](../src/features/account/SyncProvider.tsx) observes successful device saves, pauses for active rounds and editors, and uses the same ordered commit path for accepted changes. Transactions run through [privateGames](../src/services/privateGames.ts). The [merge model](../src/services/accountData.ts) contains no UI or SDK code.
+[AccountProvider](../src/features/account/AccountProvider.tsx) selects the storage owner before mounting GameProvider. Guest builds skip Firebase initialization. The [account adapter](../src/services/firebaseAccounts.ts) is loaded only in configured builds. A change of owner remounts the game, backups, Friends session and navigator together. Scouting uses transient state without opening the original guest repository. Verified golfers can review a legacy import after sync and opt into copying an eligible draft locally. [SyncProvider](../src/features/account/SyncProvider.tsx) observes successful device saves, pauses for active rounds and editors, and uses the same ordered commit path for accepted changes. Transactions run through [privateGames](../src/services/privateGames.ts). The [merge model](../src/services/accountData.ts) contains no UI or SDK code.
 
 [Google authentication](../src/services/googleAccount.ts) accepts a native picker through the Firebase adapter. The iPhone beta loads the SDK only for a configured native sign-in surface. The SDK consumes its callback, which [Expo Router ignores](../src/app/+native-intent.ts). Provider linking updates the current member in place. Neither account keys nor private archive rules depend on the login method.
 

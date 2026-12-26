@@ -2,11 +2,11 @@
 
 ## Account identity and sign-out
 
-With the local authentication emulator, start from a guest save with an existing name, photo and handicap. Check that Guest, Home, Stats and scorecards omit that identity. Open the editor directly and verify sign-in is required. Create an account, edit its name and sign out. Confirm Welcome appears. Enter as a guest, reload and check the old identity is still absent. Create a second account and confirm it sees only its own details. Sign back into the first account to recover the edits. Check verified sync on a second client, and verify that a placeholder name never replaces a saved cloud profile. Repeat photo and Google account checks on iPhone.
+With the local authentication emulator, start from a guest save with an existing name, photo and handicap. Check that Welcome shows Scout, account entry and Help without tabs or golfer details. Select Eagle Hills, change holes, measure a shot and return. Open each protected link in `src/features/account/access.ts` directly and verify no private screen appears. Repeat with a damaged guest save and with accounts disabled. Create an account, edit its name and sign out. Confirm Welcome appears. Try Back and reload. Confirm personal features and the old identity remain hidden. Create a second account and confirm it sees only its own details. Sign back into the first account to recover the edits. Check verified sync on a second client, and verify that a placeholder name never replaces a saved cloud profile. Repeat photo and Google account checks on iPhone.
 
 ## Winter beta acceptance
 
-Run `node --test tests/winter.test.ts` and the full repository checks. Use a guest and a separate member on a small and large iPhone.
+Run `node --test tests/winter.test.ts` and the full repository checks. Use a signed-in member on a small and large iPhone. Test guest restrictions separately.
 
 1. Leave a personal game open. Go to Profile → Testing → Virtual round. Choose Front 9, compare caddie lines and switch between 3D and 2D. Try each miss with Demo shot. Verify the landing and undo. Change Virtual GPS to Weak and Stale. Check that readings disappear inside that panel and scoring remains usable. Restore Ready. Try changing holes, quitting and resuming. Finish and reopen the virtual scorecard. Verify the personal game, Stats and Friends stayed unchanged. Try a named nine. Check that the store profiles hide and redirect the virtual route.
 2. In Events → Team match simulate eight golfers on an internal build. Give two pairs a tied low score, award a flag, continue and correct that score. Check skins after relaunch. Finish nine holes and inspect history. Check two-side Cup ties and an aggregate score. Confirm the demo indicator persists.
@@ -16,9 +16,9 @@ Run `node --test tests/winter.test.ts` and the full repository checks. Use a gue
 
 ## First round and review regression
 
-1. Open Welcome offline. Test normal and reduced motion, open and dismiss the four tips, and continue while the course is still loading. Repeat from Profile → Testing → Preview onboarding. Confirm the guest save, account session and active round are unchanged.
+1. Open Welcome offline. Test normal and reduced motion and enter Scout while the aerial loads. After sign-in, try the four tips in Profile → Testing → Preview onboarding. Confirm the guest save, account session and active round are unchanged.
 2. Choose a course on Home without location access. Start and interrupt a nine. Confirm Resume takes precedence. In a disposable local save, interrupt a hole edit after staging it, reopen and verify the primary save is retried. Test a damaged primary separately. Compare the automatic recovery preview with an untouched manual checkpoint.
-3. In the account emulator, cancel a guest copy, then confirm and repeat. Check for duplicates, missing guest data and unintended transfers of active rounds. Use disposable data only.
+3. In the account emulator, cancel a guest copy, then confirm and repeat. Check for duplicates and missing guest data. Verify a draft is skipped by default, can be included explicitly on an empty account and never overwrites an existing round. Use disposable data only.
 4. Correct a hole on each half of a finished card and on a back nine alone. Check the score, prior result, estimate and practice drill update. Switch Stats metrics and time range. Tap typical GPS distance and compare all bin counts with the count of usable shots. Verify the median is independent of entered carry.
 5. With two connected test golfers, open a recap and follow it to the leaderboard. Check the length, period, no automatic posting, one-sided comparison, tie, withdrawal, disconnect and offline behavior. See the [audit](PRE_TESTFLIGHT_AUDIT.md) for remaining signed-device checks.
 
@@ -59,7 +59,7 @@ Follow the [standing standards](UI_UX_STANDARDS.md) for every affected screen. R
 ## Standalone iPhone preview
 
 1. Follow the [preview guide](IPHONE_PREVIEW.md). Run `npm.cmd run ios:verify` and inspect the local build archive after changing asset inputs, native configuration or upload rules. Verify that it contains all tracked source and assets, the app config and lockfile. Exclude local logs, signing files, environment settings and Git history.
-2. Install the signed build on a registered iPhone. Open it once online and check the icon and display name. Confirm that solo play opens without a login or location prompt. Use disposable test scores in the independent preview save.
+2. Install the signed build on a registered iPhone. Open it once online and check the icon and display name. Confirm Scout opens without a login or location prompt. Use disposable test scores after sign-in on the beta.
 3. Stop Metro, switch off Wi-Fi and cellular data and close the app. Reopen from the Home Screen. Inspect a preview course, then start Eagle Hills and switch between 3D and 2D. Check for missing imagery or fonts and confirm that failed detail requests leave the bundled map usable.
 4. Enter two scores and advance to hole 3. Wait for the save, close the app and reopen offline. Verify the course, tee, scores and current hole. Resume, correct a score, finish and confirm one saved card. Test installing the next signed preview over this one with history intact.
 5. Test denial, weak readings, screen lock and foreground recovery. On the course, compare green distances and two marked shots with independent references. Keep coordinates out of test notes. Record physical results separately from simulated browser tests and local exports.
@@ -176,9 +176,9 @@ Browser checks covered 375 × 667, 390 × 844 and 430 × 932 layouts, including 
 
 ## Replay onboarding
 
-- In development and internal iPhone builds, open **Profile → Preview onboarding** as a guest with a saved round, then as a verified test account. Expect the first-launch guest choices even when signed in. Confirm **Exit preview** returns to Profile with the same identity and round.
+- In development and internal iPhone builds, open **Profile → Preview onboarding** as a signed-in tester with a saved round. Expect the first-launch guest choices even when signed in. Confirm **Exit preview** returns to Profile with the same identity and round.
 - In a build with accounts, switch between Sign in, Create account and Forgot password. No credential input, autofill, Google picker, reset or verification email should be possible. Test sign-in separately outside the preview.
-- Enter a test display name and handicap. Test invalid input. Check the 14-club starter bag, change a carry and reopen it. Check Back, Continue as guest, Start over, Exit preview, the iOS back gesture and interruption. Reopen and confirm a fresh preview. Check that storage, welcome status, GPS, account, active game and history are unchanged.
+- Enter a test display name and handicap. Test invalid input. Check the 14-club starter bag, change a carry and reopen it. Check Back, Scout a course, Start over, Exit preview, the iOS back gesture and interruption. Reopen and confirm a fresh preview. Check that storage, welcome status, GPS, account, active game and history are unchanged.
 - Confirm the signed-out first launch still opens real Welcome and regular saves persist. Check compact and large layouts and larger text. TestFlight and production must hide the row and redirect `/onboarding-preview` to Profile even on a direct link.
 
 ## Off-course GPS Test
@@ -356,7 +356,7 @@ On Windows the initial implementation was checked with Node 24, the automated su
 
 ## Release paths and accounts
 
-1. On clean storage check Welcome, optional profile and bag setup and guest entry. Reopen a saved installation and confirm no interruption to recovery. In a release export open demo statistics, sample event, notifications, Friends and rehearsal links directly. Confirm no sample content or authentication prompts appear in guest play. In development recheck isolated test rounds.
+1. On clean storage check Welcome and guest scouting, then sign in for profile and bag setup. Reopen a saved installation and confirm no interruption to recovery. In a release export open demo statistics, sample event, notifications, Friends and rehearsal links directly. Confirm no sample content or authentication prompts appear during guest scouting. In development recheck isolated test rounds.
 2. Run [account verification](ACCOUNTS.md) with disposable credentials. Check failed login, recovery, resend, persistence, denied cross-account reads, guest import, conflicts, deletion and sign-out. Verify signed Apple sign-in and revocation separately before activation. Keep action links and device identifiers private.
 3. Turn on tournament mode. Check that no Scout, forecast, suggestions, wind, contour view or 3D control is accessible during the round, including after reopening it or following a Scout link. Confirm GPS, Measure, manual club selection, Score and Stop GPS still work. Confirm casual settings return afterward.
 4. Check battery saver persists on relaunch, opens in 2D and permits 3D. On a real phone compare repeated flyovers, backgrounding, interruptions and full-round battery use. Verify both views keep an unfinished GPS shot and require fresh readings on return.

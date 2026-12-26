@@ -23,7 +23,7 @@ export const archiveLimit = 750000;
 function only(obj: object, keys: readonly string[]) {
   if (Object.keys(obj).some((k) => !keys.includes(k))) throw Error('Unexpected account field');
 }
-function personal(round: Round) {
+export function personalScorecard(round: Round) {
   return personalCard(round) && !!round.card && !round.scores.some((s) => s.shots?.length);
 }
 
@@ -31,7 +31,7 @@ export function archive(data: Progress): Archive {
   const { profile, bag, ratingSet, appearance, adjustmentMode, batterySaver } = data;
   return {
     // Match the existing merged wire format, including the position of tombstones.
-    rounds: data.rounds.filter(personal),
+    rounds: data.rounds.filter(personalScorecard),
     ...(data.removedRoundIds?.length ? { removedRoundIds: data.removedRoundIds } : {}),
     profile,
     bag,
@@ -55,7 +55,7 @@ export function readArchive(text: string): Archive {
   if (data.bag) for (const club of data.bag) only(club, ['name', 'yards']);
   if (data.appearance) only(data.appearance, ['polo', 'tone']);
   const checked = parseBackup(exportBackup({ rounds: data.rounds, active: null }));
-  if (!checked.rounds.every(personal)) throw Error('Not a personal scorecard');
+  if (!checked.rounds.every(personalScorecard)) throw Error('Not a personal scorecard');
   return archive(data);
 }
 export function encodeArchive(data: Archive) {
@@ -116,7 +116,7 @@ export function reconcile(
   };
 }
 export function applyArchive(current: Progress, saved: Archive): Progress {
-  const other = current.rounds.filter((r) => !personal(r));
+  const other = current.rounds.filter((r) => !personalScorecard(r));
   const ids = new Set(other.map((r) => r.id));
   if (
     [...saved.rounds.map((r) => r.id), ...(saved.removedRoundIds ?? [])].some(

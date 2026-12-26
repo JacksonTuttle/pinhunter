@@ -1,3 +1,4 @@
+import { useAccount } from '../account/AccountProvider';
 import { router, useLocalSearchParams } from 'expo-router';
 import { maxBeyondCenter } from '../play/geometry';
 import { withFlag } from '../play/courseMarks';
@@ -29,9 +30,10 @@ import { CourseOverview } from '../courses/CourseOverview';
 
 function leave() {
   if (router.canGoBack()) router.back();
-  else router.replace('/play');
+  else router.replace('/');
 }
 export default function Scout() {
+  const { member } = useAccount();
   const { preview, hole, version, tee, short11, routing, backNine } = useLocalSearchParams<{
     routing?: string;
     backNine?: string;
@@ -52,7 +54,10 @@ export default function Scout() {
     return (
       <Screen title="Course map unavailable" back demo={false}>
         <Txt>This link points to a course edition that isn’t available on this device.</Txt>
-        <Button label="Go to Play" onPress={() => router.replace('/play')} />
+        <Button
+          label={member ? 'Go to Play' : 'Back to courses'}
+          onPress={() => router.replace(member ? '/play' : '/')}
+        />
       </Screen>
     );
   const card = routeCard(selectCard(base ?? defaultCard, tee), routing, backNine);
@@ -71,6 +76,7 @@ export default function Scout() {
 
 function PublishedScout({ initialCard, initialHole }: { initialCard: Card; initialHole: number }) {
   const { top, bottom } = useSafeAreaInsets();
+  const { member } = useAccount();
   const [index, setIndex] = useState(initialHole);
   const overview = index === -1;
   const [select, setSelect] = useState(false);
@@ -252,7 +258,9 @@ function PublishedScout({ initialCard, initialHole }: { initialCard: Card; initi
               </View>
             ))}
           <Txt variant="caption" color={c.secondary}>
-            Explore freely. Scouting doesn’t change your scorecard.
+            {member
+              ? 'Explore freely. Scouting doesn’t change your scorecard.'
+              : 'Explore the course without starting a round.'}
           </Txt>
         </Sheet>
       )}

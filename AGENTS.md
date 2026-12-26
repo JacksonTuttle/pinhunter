@@ -4,7 +4,7 @@
 
 Build an original iPhone-first golf companion. Prioritize outdoor readability, fast solo scoring and reliable recovery of a round on the course. The long-term vision includes realistic 3D holes, data-informed course management, multiplayer competitions, performance analysis, training and replay. Read [requirements](docs/PRODUCT_REQUIREMENTS.md) before changing product behavior.
 
-- Keep Home, Stats, Play, Events and Training in that order. Play stays in the center with the same icon size as the other tabs. Highlight only the current tab. Active play lives outside the tabs.
+- Guests can scout courses, access sign-in and read Help. Require an account for personal features and their direct links. For signed-in golfers, keep Home, Stats, Play, Events and Training in that order. Play stays in the center with the same icon size as the other tabs. Highlight only the current tab. Active play lives outside the tabs.
 - Start from Eagle Hills Golf Course in Papillion, Nebraska. Label all unverified course and sample data. Preserve the mock golfer’s 8.0 estimate, 290-yard driver and 185-yard 7-iron unless product requirements change.
 - Follow the [nine phases](docs/ROADMAP.md). Keep the local course renderer replaceable. Saved map coordinates always use demo yards. For explicitly marked GPS shots store only the [summary](docs/DATABASE.md). Never persist a device fix, location timestamp or route history.
 - Never present fictional positions, trajectories, weather or statistics as measured or live. Never simulate an AI response. Keep estimates visually distinct.

@@ -207,7 +207,7 @@ export function MeasureBar({
   close,
   placeGolfer,
 }: Plan & { close: () => void; placeGolfer?: () => void }) {
-  const { data } = useGame();
+  const { data, anonymous } = useGame();
   const { width, fontScale } = useWindowDimensions();
   const compact = width < 365 || fontScale > 1.15;
   const [details, setDetails] = useState(false);
@@ -252,12 +252,16 @@ export function MeasureBar({
       <View style={[styles.row, { gap: 0 }]}>
         <Tap
           style={s.values}
-          accessibilityLabel="Layups and club carry"
+          accessibilityLabel={anonymous ? 'Layup distances' : 'Layups and club carry'}
           accessibilityState={{ expanded: details }}
           accessibilityValue={{
             text:
               `About ${toTarget} yards to target, ${remaining} left to ${hole.mappedCenter ? 'flag' : 'center'}. ` +
-              (closest ? `Nearest saved carry, ${closest.name}, ${difference}` : noMatch),
+              (anonymous
+                ? ''
+                : closest
+                  ? `Nearest saved carry, ${closest.name}, ${difference}`
+                  : noMatch),
           }}
           onPress={() => setDetails(!details)}
         >
@@ -289,26 +293,28 @@ export function MeasureBar({
               </Txt>
             </View>
           ))}
-          <View style={{ flex: compact ? 1.45 : 1.23, gap: 3 }}>
-            <Txt
-              variant="strong"
-              maxFontSizeMultiplier={1.2}
-              numberOfLines={2}
-              adjustsFontSizeToFit
-            >
-              {closest?.name ?? '—'}
-            </Txt>
-            <Txt
-              variant="caption"
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              maxFontSizeMultiplier={1.15}
-              style={{ fontSize: 11 }}
-              color={c.secondary}
-            >
-              {!closest ? noMatch : difference}
-            </Txt>
-          </View>
+          {!anonymous && (
+            <View style={{ flex: compact ? 1.45 : 1.23, gap: 3 }}>
+              <Txt
+                variant="strong"
+                maxFontSizeMultiplier={1.2}
+                numberOfLines={2}
+                adjustsFontSizeToFit
+              >
+                {closest?.name ?? '—'}
+              </Txt>
+              <Txt
+                variant="caption"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                maxFontSizeMultiplier={1.15}
+                style={{ fontSize: 11 }}
+                color={c.secondary}
+              >
+                {!closest ? noMatch : difference}
+              </Txt>
+            </View>
+          )}
           <Chevron size={17} color={c.lightGold} />
         </Tap>
         <Tap style={s.close} accessibilityLabel="Stop measuring" onPress={close}>
@@ -347,7 +353,7 @@ export function MeasureBar({
         <Sheet title="Hazard distances" close={() => showCrossings(false)}>
           <Txt>To target · ≈{toTarget} yd</Txt>
           <HazardDistances hole={hole} from={from} to={mark} />
-          <ClubInsight yards={estimate?.adjusted ?? toTarget} />
+          {!anonymous && <ClubInsight yards={estimate?.adjusted ?? toTarget} />}
         </Sheet>
       )}
       {details && (
@@ -386,13 +392,15 @@ export function MeasureBar({
               })}
             </View>
           )}
-          <Txt variant="caption" color={c.secondary} maxFontSizeMultiplier={1.2}>
-            {closest
-              ? `Nearest carry · ${closest.name} · ${closest.yards} yd · ${difference}`
-              : !toTarget
-                ? 'Move the target to compare clubs.'
-                : 'Add carry distances in Edit bag to compare clubs.'}
-          </Txt>
+          {!anonymous && (
+            <Txt variant="caption" color={c.secondary} maxFontSizeMultiplier={1.2}>
+              {closest
+                ? `Nearest carry · ${closest.name} · ${closest.yards} yd · ${difference}`
+                : !toTarget
+                  ? 'Move the target to compare clubs.'
+                  : 'Add carry distances in Edit bag to compare clubs.'}
+            </Txt>
+          )}
           {placeGolfer && (
             <Tap style={{ justifyContent: 'center' }} onPress={placeGolfer}>
               <Txt variant="strong" color={c.lightGold}>

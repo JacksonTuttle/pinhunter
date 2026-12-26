@@ -14,7 +14,7 @@ export function GuestTransferHint() {
     let current = true;
     guestGame.read().then(
       (guest) => {
-        if (current) set(guestTransfer(data, guest).available);
+        if (current) set(guestTransfer(data, guest, true).available);
       },
       () => {
         if (current) set(false);

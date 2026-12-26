@@ -10,7 +10,7 @@ export const support = [
   ],
   [
     'How do I move to a new iPhone?',
-    'In a build with accounts, finish the round, then check for Synced under Profile. On the new phone, sign in with the same verified email. For a guest game, use Profile → Round backups → Export rounds and import the file on the new phone. Keep your original copy until you check the new one.',
+    'Finish the round, then check for Synced under Profile. On the new phone, sign in with the same verified email. For rounds from an earlier guest save, use Account settings → Copy guest rounds and setup on the original phone after syncing. Keep your original copy until you check the new one.',
   ],
   [
     'Can I correct a score?',
@@ -44,15 +44,15 @@ export const support = [
 export const privacy = [
   [
     'Your game',
-    'You can play as a guest. In builds with sign-in, your golfer profile belongs to your account. PinHunter saves local copies of your game for offline use. The app keeps local recovery copies. Device backups may include these files.',
+    'Guests can scout courses. Sign in or create an account for Play, Stats, Events and Training. Your golfer profile belongs to your account. PinHunter saves local copies of your game for offline use. The app keeps local recovery copies. Device backups may include these files.',
   ],
   [
     'Location and shots',
     'With permission, PinHunter uses your location while the app is open to find nearby courses, show yardages and measure shots. PinHunter does not save your GPS fixes, fix timestamps or route. A shot you mark can save its club, stroke number, distance, accuracy range and estimated result. You can turn off location in iPhone Settings.',
   ],
   [
-    'Optional accounts',
-    'In the account beta, Firebase handles email and password or Google sign-in, your user ID and session. If you choose Google, Google shares your email and basic profile with Firebase to identify you. PinHunter does not request access to your inbox or contacts. A verified account syncs its profile, bag, preferences, completed personal cards, marked shot summaries and deleted card identifiers to private storage in the United States. A round in progress stays on this device. Guest data stays separate unless you copy it.',
+    'Your account',
+    'In the account beta, Firebase handles email and password or Google sign-in, your user ID and session. If you choose Google, Google shares your email and basic profile with Firebase to identify you. PinHunter does not request access to your inbox or contacts. A verified account syncs its profile, bag, preferences, completed personal cards, marked shot summaries and deleted card identifiers to private storage in the United States. A round in progress stays on this device. Earlier guest saves stay separate unless you copy them.',
   ],
   [
     'Photos and Friends',

@@ -1,3 +1,4 @@
+import { openScout } from '../courses/ScoutCourses';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ScrollView, useWindowDimensions, View, StyleSheet } from 'react-native';
@@ -92,17 +93,7 @@ export function RoundSetup({ home, virtualStart }: { home: Card; virtualStart?: 
   const card = active?.card ?? (frontOnly ? { ...selection, short11: false } : selection);
   const course = courseFor(active ? active.card : card);
   const scout = (choice: typeof card) =>
-    router.push({
-      pathname: '/scout',
-      params: {
-        hole: String(choice.version === card.version ? opening : 0),
-        version: choice.version,
-        tee: choice.tee,
-        routing: choice.routing,
-        backNine: choice.backNine,
-        short11: choice.short11 ? '1' : '0',
-      },
-    });
+    openScout(choice, choice.version === card.version ? opening : 0);
   const { par, yards } = layout(count, card, startHole);
   const portrait = mapHoles(active ? active.card : card)[opening]!;
   const completed = active && cardSummary(active, true);

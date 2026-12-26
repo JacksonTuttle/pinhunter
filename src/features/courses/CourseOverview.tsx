@@ -42,7 +42,7 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
   const [points, mark] = useState<Ground[]>([]);
   const [landing, aim] = useState<Ground | null>(null);
   const [endpoint, selectEndpoint] = useState<'Start' | 'End' | 'Target'>('End');
-  const { data } = useGame();
+  const { data, anonymous } = useGame();
   const [step, setStep] = useState<5 | 25>(25);
   const unavailable = useCallback(() => fail(true), []);
   const flat = mode === '2D';
@@ -139,7 +139,7 @@ export function CourseOverview({ land, top }: { land: Land; top: number }) {
       <View style={[styles.between, s.gutter]}>
         <View style={{ flex: 1 }}>
           <Txt variant="strong">{result}</Txt>
-          {b && (
+          {b && (!landing || !anonymous) && (
             <Txt variant="caption" color={c.secondary}>
               {landing
                 ? club

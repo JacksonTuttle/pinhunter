@@ -1,3 +1,4 @@
+import { initialProgress } from '../../services/progress.ts';
 import { validName, type GolferProfile } from '../profile/profile.ts';
 import type { Progress } from '../../services/progress.ts';
 
@@ -24,15 +25,14 @@ export interface ProfileView {
   profile?: GolferProfile;
   anonymous: boolean;
 }
-export function profileView(
-  data: Progress,
-  member: AccountName | null,
-  enabled: boolean,
-): ProfileView {
+export function profileView(data: Progress, member: AccountName | null): ProfileView {
   if (member)
     return { data, profile: data.profile ?? { name: accountName(member) }, anonymous: false };
-  if (!enabled) return { data, profile: data.profile, anonymous: false };
-  // Keep any older guest identity in its original save for an explicit import.
-  // Expose no personal details to screens, even on the first render after logout.
-  return { data: data.profile ? { ...data, profile: undefined } : data, anonymous: true };
+  // Guest Scout can adjust the map for this session, without reading a saved game.
+  return {
+    data: data.adjustmentMode
+      ? { ...initialProgress, adjustmentMode: data.adjustmentMode }
+      : initialProgress,
+    anonymous: true,
+  };
 }

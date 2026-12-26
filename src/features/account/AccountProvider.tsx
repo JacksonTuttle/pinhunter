@@ -91,7 +91,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           off = client.observe((who) => {
             if (!active) return;
             // Switching saves remounts the navigator. Only a new sign-in from
-            // guest play should take the golfer straight to verification.
+            // scouting should take the golfer straight to verification.
             prompt(guest === true && !!who && !who.verified);
             if (who) showWelcome(false);
             else if (guest === false) showWelcome(true);

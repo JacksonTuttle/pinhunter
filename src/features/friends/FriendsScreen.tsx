@@ -232,8 +232,7 @@ export function FriendsContent() {
     <>
       {!available ? (
         <Txt color={c.secondary}>
-          Friends is in testing. Email and password sign-in is unavailable in this build. You can
-          play and save rounds on this device without an account.
+          Friends is unavailable in this build. Your private rounds are unaffected.
         </Txt>
       ) : (
         <>

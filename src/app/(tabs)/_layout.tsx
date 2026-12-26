@@ -1,3 +1,5 @@
+import { useAccount } from '@/features/account/AccountProvider';
+import { memberTabs } from '@/features/account/access';
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import { ChartNoAxesColumn, House, Target, Trophy } from '@/ui/icons';
 import { View, StyleSheet } from 'react-native';
@@ -68,18 +70,26 @@ function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
 
 export default function TabsLayout() {
   const reduceMotion = useReducedMotion();
+  const { member } = useAccount();
   return (
     <Tabs
-      tabBar={(props) => <TabBar {...props} />}
+      tabBar={(props) => (member ? <TabBar {...props} /> : null)}
       screenOptions={{
         headerShown: false,
         animation: reduceMotion ? 'none' : 'fade',
         sceneStyle: { backgroundColor: c.navy },
       }}
     >
-      {tabs.map((t) => (
-        <Tabs.Screen key={t.name} name={t.name} options={{ title: t.label }} />
-      ))}
+      <Tabs.Screen name="index" options={{ title: member ? 'Home' : 'PinHunter' }} />
+      <Tabs.Protected guard={!!member}>
+        {memberTabs.map((name) => (
+          <Tabs.Screen
+            key={name}
+            name={name}
+            options={{ title: tabs.find((t) => t.name === name)!.label }}
+          />
+        ))}
+      </Tabs.Protected>
     </Tabs>
   );
 }

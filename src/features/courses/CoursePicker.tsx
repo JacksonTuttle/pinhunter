@@ -28,7 +28,7 @@ export function CoursePicker({
   close,
   scoutOnly,
 }: {
-  card: Card;
+  card?: Card;
   select: (card: Card) => void;
   close: () => void;
   scoutOnly: boolean;
@@ -63,7 +63,7 @@ export function CoursePicker({
     }
   }
   const results = findCourses(query, origin);
-  const resultType = query.trim() ? 'result' : 'playable course';
+  const resultType = query.trim() ? 'result' : scoutOnly ? 'course' : 'playable course';
   return (
     <Sheet
       title={preview ? 'Course preview' : scoutOnly ? 'Scout courses' : 'Choose course'}
@@ -152,7 +152,7 @@ export function CoursePicker({
           </Txt>
           <View>
             {results.slice(0, limit).map(({ site, miles }) => {
-              const chosen = site.card?.version === card.version;
+              const chosen = !!card && site.card?.version === card.version;
               const Icon = site.card ? Flag : MapPin;
               const availability = site.card
                 ? (scoutOnly ? 'Scout · ' : 'Play · ') + venueLabel(site.card)

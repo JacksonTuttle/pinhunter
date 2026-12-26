@@ -79,6 +79,7 @@ import { overhead } from './overhead';
 import { WindIndicator } from './WindIndicator';
 import { Surface } from './Surface';
 import { RouteOverlay } from './RouteOverlay';
+import { useGame } from '@/services/GameProvider';
 import { GolferStyle } from './Golfer';
 
 import type { Card } from '../play/yardages';
@@ -184,6 +185,7 @@ function MapView({
   mark: Ground | null;
   setMark: (p: Ground) => void;
 }) {
+  const { anonymous } = useGame();
   const [flat, setFlat] = useState(false);
   const { height: screenHeight, fontScale } = useWindowDimensions();
   const { bottom } = useSafeAreaInsets();
@@ -440,7 +442,7 @@ function MapView({
   const controlTop = Math.max(top + (play || gps ? 105 : 74), height * 0.31);
   const infoButton = (
     <Tap
-      accessibilityLabel="Map controls and golfer"
+      accessibilityLabel={anonymous ? 'Map controls' : 'Map controls and golfer'}
       onPress={() => {
         stopAnimation();
         setInfo(true);
@@ -466,7 +468,7 @@ function MapView({
         <Button label="View in 2D" onPress={switchMode} />
         <Button label="Retry 3D" secondary onPress={() => setFailed(false)} />
         <Button label="Open Google Earth" secondary onPress={earth} />
-        {!play && !gps && <Button label="Back to setup" secondary onPress={exit} />}
+        {!play && !gps && <Button label="Exit scouting" secondary onPress={exit} />}
       </ScrollView>
     );
   return (
@@ -800,8 +802,11 @@ function MapView({
           {!play && !gps && (
             <Txt variant="caption" color={c.secondary}>
               Drag the ring to move your target. Drag elsewhere to pan in 3D. The blue arc is a
-              planned shot. Open the distance bar to choose a layup, compare clubs or move your
-              golfer. These map estimates use one approximate tee for all colors.
+              planned shot. Open the distance bar to{' '}
+              {anonymous
+                ? 'choose a layup or move your golfer.'
+                : 'choose a layup, compare clubs or move your golfer.'}{' '}
+              These map estimates use one approximate tee for all colors.
             </Txt>
           )}
           {!flat && (
@@ -828,8 +833,12 @@ function MapView({
           )}
           <Button label="Open Google Earth" icon={ExternalLink} secondary onPress={earth} />
           <View style={styles.line} />
-          <GolferStyle />
-          <View style={styles.line} />
+          {!anonymous && (
+            <>
+              <GolferStyle />
+              <View style={styles.line} />
+            </>
+          )}
           <Txt variant="strong">About this map</Txt>
           <Txt variant="caption" color={c.secondary}>
             3D shows slopes at {terrainScale}×. Elevation readings use the original terrain.

@@ -228,7 +228,7 @@ export function ConditionsSheet({
   center?: boolean;
 }) {
   const settings = useContext(ConditionsContext);
-  const { data, update } = useGame();
+  const { data, update, anonymous } = useGame();
   const mode = data.active?.tournament ? 'Off' : (data.adjustmentMode ?? defaultAdjustment);
   const weather = settings?.weather;
   const club = estimate && closestCarry(data.bag ?? [], estimate.adjusted);
@@ -240,7 +240,9 @@ export function ConditionsSheet({
       footer={<Button label="Done" onPress={close} />}
     >
       <Txt variant="caption" color={c.lightGold}>
-        For casual play. Tournament mode turns off adjustments and club suggestions.
+        {anonymous
+          ? 'Distance adjustments apply during this scouting session.'
+          : 'For casual play. Tournament mode turns off adjustments and club suggestions.'}
       </Txt>
       <Options
         options={adjustmentModes}
@@ -262,7 +264,7 @@ export function ConditionsSheet({
               </Txt>
             )}
           </View>
-          <ClubInsight yards={estimate.adjusted} />
+          {!anonymous && <ClubInsight yards={estimate.adjusted} />}
           <View style={styles.line} />
           <View style={[styles.between, { flexWrap: 'wrap' }]}>
             <Txt>{slopeLabel(estimate.riseFeet)}</Txt>

@@ -2,6 +2,7 @@
 
 ## Account identity
 
+- [x] Limit guests to course scouting, account entry and Help. Protect personal links and allow explicit recovery of older guest rounds.
 - [x] Use the sign-in identity for golfer details and hide legacy guest identities after sign-out.
 - [ ] Verify account switching, private profile photos and returning to Welcome with Google on a registered iPhone.
 
