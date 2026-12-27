@@ -1,3 +1,4 @@
+import { reviewFor, reviewNote } from './mapReview';
 import { ShotPlans } from './ShotPlans';
 import { SimulationPanel, MissOptions } from './SimulationPanel';
 import { virtualLanding, type Signal, type Miss } from './simulation';
@@ -143,7 +144,8 @@ function HoleView({
 }) {
   const { virtual, update, commit, data, finishRound, saveError, gpsRound, setGpsRound } =
     useGame();
-  const startInScoring = view === 'scores';
+  const review = reviewFor(round.card, courseIndex(round, round.index));
+  const startInScoring = view === 'scores' || review === 'scoreOnly';
   const [menu, setMenu] = useState<Menu>(startInScoring ? 'score' : null);
   const [navigation] = useState(createScoreNavigation);
   useLayoutEffect(() => {
@@ -204,7 +206,7 @@ function HoleView({
   const hole = useFlaggedHole(base, flag, yards);
   const beyond = round.card ? maxBeyondCenter : 0;
   const [gps, showGps] = useState(
-    !startInScoring && !testing && !!round.card && gpsRound === round.id,
+    view !== 'scores' && !testing && !!round.card && gpsRound === round.id,
   );
   const [miss, setMiss] = useState<Miss>('On line');
   const [signal, setSignal] = useState<Signal>('Ready');
@@ -215,8 +217,8 @@ function HoleView({
     showGps(enabled);
     setGpsRound(enabled ? round.id : null);
   }
-  const continuous = data.keepScoreOpen ?? startInScoring;
-  const showStats = data.showHoleStats ?? !startInScoring;
+  const continuous = data.keepScoreOpen ?? view === 'scores';
+  const showStats = data.showHoleStats ?? view !== 'scores';
   const [editing, setEditing] = useState<number | null>(null);
   const bag = data.bag ?? (testing ? golfer.clubs : starterBag);
   const suggested = recommendClub(bag, distance(ball, pin));
@@ -387,6 +389,7 @@ function HoleView({
               roundLabel(round)
             }
           >
+            {review === 'scoreOnly' && <Txt color={c.lightGold}>{reviewNote(review)}</Txt>}
             {scoreAction}
             <Scorecard round={round} onEdit={editSlot} inProgress />
             {discardAction}
@@ -965,13 +968,9 @@ function HoleView({
           changeHole={() => setMenu('scoreHoles')}
           card={() => setMenu('card')}
           continuous={continuous}
-          toggleContinuous={() =>
-            update((d) => ({ ...d, keepScoreOpen: !(d.keepScoreOpen ?? startInScoring) }))
-          }
+          toggleContinuous={() => update((d) => ({ ...d, keepScoreOpen: !continuous }))}
           showStats={showStats}
-          toggleStats={() =>
-            update((d) => ({ ...d, showHoleStats: !(d.showHoleStats ?? !startInScoring) }))
-          }
+          toggleStats={() => update((d) => ({ ...d, showHoleStats: !showStats }))}
         />
       )}
       {editing !== null ? (

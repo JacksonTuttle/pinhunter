@@ -15,10 +15,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     // Reject preview resources even when a build inherits local environment variables.
     if (
       (profile && profile !== 'production') ||
-      !project ||
-      !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(project) ||
-      project === 'pinhunter-beta-omaha' ||
-      project.startsWith('demo-') ||
+      project !== 'pintheory-golf' ||
       !appId ||
       !/^1:\d+:web:[a-f0-9]+$/i.test(appId) ||
       !process.env.EXPO_PUBLIC_GOLF_API_KEY?.trim()

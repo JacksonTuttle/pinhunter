@@ -44,6 +44,13 @@ test('virtual signal gates every mapped tee and named nine, with no persisted lo
         .slice(0, names.length ? 9 : 18)
         .forEach((hole, i) => {
           const point = toGround(hole, { x: 0, y: 0 }, holes[i]!.yards);
+          if (card.version === 'quarry-oaks-2026' && i === 8) {
+            for (const signal of ['Ready', 'Weak', 'Stale'] as const) {
+              assert.deepEqual(simulatedReading(hole, point, signal), { status: 'unmapped' });
+            }
+            checked++;
+            return;
+          }
           const reading = simulatedReading(hole, point, 'Ready');
           assert.equal(reading.status, 'ready', card.version + ' hole ' + (i + 1));
           assert.ok(reading.front <= reading.center && reading.center <= reading.back);

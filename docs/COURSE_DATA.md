@@ -1,5 +1,14 @@
 # PinTheory course data
 
+## Map review
+
+Use [mapReview.ts](../src/features/play/mapReview.ts) to flag a source route across tees, nines and saved cards. Keep printed lengths independent of map estimates. A route check does not verify the daily tee or pin.
+
+- [Quarry Oaks](https://www.nebgolf.org/course-directory/quarry-oaks-golf-club/) 9 is a par 5 with 548 yards on I. The two-point route spans about 392 yards. Use the course overview in Scout and Score only during play. Suppress automatic accuracy results and GPS green readings. Verify the tee, route and green against the course before restoring guidance.
+- [River Wilds](https://www.nebgolf.org/course-directory/river-wilds-golf-course/) 10 has a dogleg and incomplete fairway coverage. Score the drive manually, including after resuming an older round with a GPS summary. Green results are independent. Check the fairway cut and route on site before restoring suggestions.
+
+The route IDs and regression checks are specific to the stored editions. Preserve existing manual entries and completed scores. Recheck holds when importing new geometry.
+
 ## Short-game estimates
 
 The scoring prompts use existing playable course geometry. A tracked endpoint inside or within 4 metres of mapped water can prompt a penalty check. A mark within 30 yards of the green edge can suggest a greenside lie. A short non-putter shot of at most 55 yards from there can suggest a chip or greenside bunker shot. Sand uses the signed edge samples that shape the bunker. Suppress uncertain boundaries and ignore endpoint classifications above 5 metres of reported error. These heuristics are unverified in the field. Water outlines do not establish penalty boundaries or relief, and a marked position cannot determine a ruling.

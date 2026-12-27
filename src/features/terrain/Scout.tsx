@@ -1,3 +1,4 @@
+import { mapReview } from '../play/mapReview';
 import { useAccount } from '../account/AccountProvider';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useFlaggedHole } from '../play/useFlaggedHole';
@@ -85,6 +86,7 @@ function PublishedScout({ initialCard, initialHole }: { initialCard: Card; initi
   const holes = mapHoles(card);
   const [flags, setFlags] = useState<Record<number, Ground | undefined>>({});
   const base = holes[index];
+  const review = mapReview(base);
   const flag = base && flags[base.way];
   const yards = scorecard[index]?.yards ?? 0;
   const h = useFlaggedHole(base, flag, yards);
@@ -94,7 +96,7 @@ function PublishedScout({ initialCard, initialHole }: { initialCard: Card; initi
   return (
     <View style={styles.screen}>
       <ConditionsProvider area={land.area}>
-        {h ? (
+        {h && review !== 'scoreOnly' ? (
           <Explorer
             hole={h}
             top={top}
@@ -171,7 +173,11 @@ function PublishedScout({ initialCard, initialHole }: { initialCard: Card; initi
                 style={{ fontSize: 11, textAlign: 'center' }}
                 color={c.secondary}
               >
-                Est. {feet === 0 ? 'Level' : (feet > 0 ? '+' : '') + feet + ' ft'}
+                {review === 'scoreOnly'
+                  ? 'Course view · Tee under review'
+                  : review === 'manualFairway'
+                    ? 'Fairway outline incomplete'
+                    : 'Est. ' + (feet === 0 ? 'Level' : (feet > 0 ? '+' : '') + feet + ' ft')}
               </Txt>
             </>
           )}

@@ -6,7 +6,11 @@ PinTheory is the App Store name for the project previously called PinHunter. The
 
 For a personal install through Apple, follow [Personal TestFlight](docs/IPHONE_PREVIEW.md#personal-testflight). Run `npm.cmd run ios:testflight:verify` to check the email-only build locally without using a cloud build or inviting testers.
 
-The [release checklist](docs/RELEASE.md) covers the App Store record, [English listing](store/en-US.json), provider setup and signed-device evidence. Run `npm.cmd run release:verify` for the local repository checks, native configuration matrix and a synthetic store export. This does not build, upload or activate a backend. Production service setup and distribution remain pending.
+The [release checklist](docs/RELEASE.md) covers the App Store record, [English listing](store/en-US.json), provider setup and signed-device evidence. Run `npm.cmd run release:verify` for the local repository checks, native configuration matrix and a synthetic store export. This does not build, upload or activate a backend. Production email, Google and private sync use the separate `pintheory-golf` Firebase project. Apple provider setup, device tests and distribution remain pending.
+
+The public [PinTheory website](https://jacksontuttle.github.io/pinhunter/) has course coverage, support, privacy, terms and account deletion instructions. Run `node tools/support.mjs` after changing shared copy or course coverage. Only the generated `site/` directory belongs on the Pages branch.
+
+Quarry Oaks 9 uses the printed card and manual scoring while its tee is under review. River Wilds 10 needs manual fairway entry. See [course checks](docs/COURSE_DATA.md#map-review).
 
 **Moving from the private beta** · Before installing a store version, finish your round on a beta containing **Move my game**. Verify your account, wait for **Synced**, then open **Profile → Account settings → Move my game**. Keep the plain text private. In the new version sign in, verify, wait for sync and review the import. This copies missing personal scorecards, golfer profile and bag. Your login, photos, unfinished rounds, practice records and beta social data stay separate. See [transfer details](docs/ACCOUNTS.md#moving-from-the-private-beta).
 

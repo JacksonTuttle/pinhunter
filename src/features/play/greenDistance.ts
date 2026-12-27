@@ -1,3 +1,4 @@
+import { mapReview } from './mapReview.ts';
 import { mapYards } from '../terrain/measure.ts';
 import {
   clamp,
@@ -122,6 +123,7 @@ export function demoGreen(hole: MappedHole, ball: Point, yards: number): GreenYa
 }
 
 export function greenReading(hole: MappedHole, fix: Fix, now: number) {
+  if (mapReview(hole) === 'scoreOnly') return { status: 'unmapped' } as const;
   const reading = positionReading(fix, now);
   if (reading.status !== 'ready') return reading;
   const { latitude, longitude, accuracy, timestamp } = reading.fix;

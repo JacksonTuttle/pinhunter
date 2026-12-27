@@ -3,112 +3,170 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Help &amp; support · PinTheory</title>
-    <link rel="stylesheet" href="style.css" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Golf maps &amp; scoring for iPhone · PinTheory</title>
+    <link rel="icon" href="./media/flag.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
   </head>
-  <body>
+  <body class="landing">
+    <a class="skip" href="#main">Skip to content</a>
     <header>
-      <a href="index.html">PinTheory</a>
-      <nav><a href="privacy.html">Privacy policy</a></nav>
+      <div class="wrap">
+        <a class="brand" href="./"
+          ><img src="./media/flag.svg" width="32" height="35" alt="" />PinTheory</a
+        >
+        <nav aria-label="Main">
+          <a href="./#courses">Courses</a><a href="./support/">Support</a>
+        </nav>
+      </div>
     </header>
-    <main>
-      <h1>Help &amp; support</h1>
-      <section>
-        <h2>How do I get started?</h2>
-        <p>
-          Choose Scout a course to explore without signing in. Sign in for your personal game. In
-          Play, choose a course, tees and holes, then tap Score only or Start round. A map-only
-          course supports scouting.
+    <main id="main">
+      <section class="hero">
+        <div class="wrap">
+          <p class="eyebrow">Omaha area &nbsp; / &nbsp; Golf for iPhone</p>
+          <h1>Know the hole.<br />Pick your line.</h1>
+          <p class="lede">Scout in 3D, keep score offline and see where your shots tend to miss.</p>
+          <a class="action" href="#preview">Explore a hole <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+      <section class="wrap tour" id="preview">
+        <div class="intro">
+          <p class="eyebrow">Eagle Hills &nbsp; / &nbsp; Hole 1</p>
+          <h2>From tee to green</h2>
+        </div>
+        <fieldset>
+          <legend class="sr">Choose a course view</legend>
+          <input class="sr" type="radio" name="view" id="scout" checked />
+          <label for="scout"
+            ><span class="number" aria-hidden="true">01</span
+            ><span
+              ><strong>Study the fairway</strong>See how the hole turns and where the bunkers sit.
+              Scout a course without signing in.</span
+            ></label
+          >
+          <figure>
+            <img
+              src="media/scout.jpg"
+              alt="Aerial view of the first fairway and the route to the green"
+              width="609"
+              height="1321"
+            />
+          </figure>
+          <input class="sr" type="radio" name="view" id="tee" />
+          <label for="tee"
+            ><span class="number" aria-hidden="true">02</span
+            ><span
+              ><strong>Look from the tee</strong>Move to the tee and choose a target. See the
+              distance to your landing spot and what’s left to the green.</span
+            ></label
+          >
+          <figure>
+            <img
+              src="media/tee.jpg"
+              alt="View along the fairway from behind the golfer"
+              width="609"
+              height="1321"
+            />
+          </figure>
+          <input class="sr" type="radio" name="view" id="green" />
+          <label for="green"
+            ><span class="number" aria-hidden="true">03</span
+            ><span
+              ><strong>Read the green</strong>Switch to the green for estimated contours. The arrows
+              point downhill. Check the actual break when you arrive.</span
+            ></label
+          >
+          <figure>
+            <img
+              src="media/green.jpg"
+              alt="Estimated green contours with downhill arrows"
+              width="609"
+              height="1321"
+            />
+          </figure>
+        </fieldset>
+        <p class="credit">
+          Browser preview · Estimated terrain<br />USDA NAIP · USGS 3DEP ·
+          <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
         </p>
       </section>
-      <section>
-        <h2>How accurate are the yardages?</h2>
-        <p>
-          Tee yardages come from published scorecards. The map may show one approximate starting
-          point for several tees. GPS gives estimates to mapped green edges and center. The course
-          sets the daily pin. Check local markers and use Score only if distances look wrong.
-        </p>
-      </section>
-      <section>
-        <h2>How do I keep a round safe?</h2>
-        <p>
-          PinTheory saves as you play. If saving stops, keep the app open, free up storage and tap
-          Retry save. After an interruption, resume from Home. Check the last hole before
-          continuing.
-        </p>
-      </section>
-      <section>
-        <h2>Can I play offline?</h2>
-        <p>
-          Bundled course maps and scoring work offline. For yardages, allow precise location while
-          using PinTheory and wait for a clear signal outdoors. You can still enter scores without
-          GPS. Maps, green slopes and adjusted distances are estimates.
-        </p>
-      </section>
-      <section>
-        <h2>How do I move to a new iPhone?</h2>
-        <p>
-          Finish the round, then check for Synced under Profile. On the new phone, use the same
-          account and sign-in method. Your active round, profile photo and practice journal stay on
-          the original device. For rounds from an earlier guest save, use Account settings → Copy
-          guest rounds and setup on the original phone after syncing. Keep your original copy until
-          you check the new one.
-        </p>
-      </section>
-      <section>
-        <h2>How do I bring my game from the private beta?</h2>
-        <p>
-          Before switching versions, finish any round, verify your account and wait for Synced. In
-          Profile → Account settings → Move my game, export your game. Store the plain text
-          privately. In the new version, verify your account and import that text from the same
-          menu. Review the additions before saving. Existing scores and settings stay intact. Delete
-          the export when you have checked your game.
-        </p>
-      </section>
-      <section>
-        <h2>Can I correct a score?</h2>
-        <p>
-          In Round history, open the scorecard and choose a hole to edit. Exclude from stats keeps
-          the card in History. Include in stats adds it back. Delete round requires confirmation.
-        </p>
-      </section>
-      <section>
-        <h2>Can I use Google with my existing rounds?</h2>
-        <p>
-          If your build offers Google, sign in to your verified email account first. In Profile →
-          Account settings, choose Connect Google. Confirm your PinTheory password and choose the
-          matching Google email. Both logins open the same game.
-        </p>
-      </section>
-      <section>
-        <h2>What if the verification email is missing?</h2>
-        <p>
-          Check Spam or Junk for your verification email. If you requested the message and recognize
-          it, move it to your inbox. Open the newest link, then return to PinTheory. If the link
-          won’t open, choose Verify email in Profile and use a copied link. Never share the link
-          with anyone.
-        </p>
-      </section>
-      <section>
-        <h2>What if I forget my password?</h2>
-        <p>
-          Choose Forgot password? on the sign-in screen. Check your inbox and junk folder. Never
-          send passwords, sign-in links or verification codes to support.
-        </p>
-      </section>
-      <section>
-        <h2>How do I delete my account?</h2>
-        <p>
-          Open Profile → Account settings → Delete account. Confirm your identity and choose
-          Permanently delete. This removes your login, private cloud game and this account’s local
-          saves on this phone. Other phones and exported copies are separate. Contact support if a
-          step fails.
-        </p>
+      <section class="coverage" id="courses">
+        <div class="wrap">
+          <p class="eyebrow">Course directory</p>
+          <h2>Where you can play</h2>
+          <p>Keep score at 13 courses around Omaha. Explore 130 more with maps only.</p>
+          <ul>
+            <li>
+              <div><strong>Ashland</strong><br />Ashland, NE</div>
+              <span>18 holes</span>
+            </li>
+            <li>
+              <div><strong>Bay Hills</strong><br />Plattsmouth, NE</div>
+              <span>18 holes</span>
+            </li>
+            <li>
+              <div><strong>Benson Park</strong><br />Omaha, NE</div>
+              <span>18 holes</span>
+            </li>
+            <li>
+              <div><strong>Eagle Hills</strong><br />Papillion, NE</div>
+              <span>18 holes</span>
+            </li>
+            <li>
+              <div><strong>Eagle Run</strong><br />Omaha, NE</div>
+              <span>18 holes</span>
+            </li>
+            <li>
+              <div><strong>Indian Creek</strong><br />Elkhorn, NE</div>
+              <span>27 holes</span>
+            </li>
+            <li>
+              <div><strong>Johnny Goodman</strong><br />Omaha, NE</div>
+              <span>18 holes</span>
+            </li>
+            <li>
+              <div><strong>Quarry Oaks</strong><br />Ashland, NE</div>
+              <span>18 holes</span>
+            </li>
+            <li>
+              <div><strong>River Wilds</strong><br />Blair, NE</div>
+              <span>18 holes</span>
+            </li>
+            <li>
+              <div><strong>Stone Creek</strong><br />Omaha, NE</div>
+              <span>27 holes</span>
+            </li>
+            <li>
+              <div><strong>Tara Hills</strong><br />Papillion, NE</div>
+              <span>18 holes</span>
+            </li>
+            <li>
+              <div><strong>Tiburon</strong><br />Omaha, NE</div>
+              <span>27 holes</span>
+            </li>
+            <li>
+              <div><strong>Willow Lakes</strong><br />Bellevue, NE</div>
+              <span>18 holes</span>
+            </li>
+          </ul>
+          <p class="note">
+            Quarry Oaks 9 is score only while we check the tee location. On River Wilds 10, enter
+            your fairway result by hand. Use course markers to check estimated yardages.
+          </p>
+          <a href="support/">Scoring and GPS help <span aria-hidden="true">→</span></a>
+        </div>
       </section>
     </main>
-    <footer>
-      <h2>Contact PinTheory</h2>
-      <a href="mailto:jacksontuttlemail@gmail.com">jacksontuttlemail@gmail.com</a>
+    <footer class="wrap">
+      <span>© 2026 PinTheory</span>
+      <nav aria-label="More information">
+        <a href="./support/">Help & support</a><a href="./privacy/">Privacy policy</a
+        ><a href="./delete-account/">Delete your account</a><a href="./terms/">Terms of use</a>
+      </nav>
     </footer>
   </body>
 </html>

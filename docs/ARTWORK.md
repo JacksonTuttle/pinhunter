@@ -39,3 +39,9 @@ Landscape wide 3:2 cinematic sports photography. A single adult male golfer view
 ## Terrain and golfer
 
 See [course data and credits](COURSE_DATA.md) for 2D photography, online previews and all bundled 3D surfaces. Canopies, pitched roofs, facade shading and water highlights are original procedural illustrations. The golfer, golf bag, cap and flag are original vector shapes with a choice of polo and skin colors. The [Tara Hills tee](previews/tara-tee.png), [active 3D](previews/play3d.png) and [green distances](previews/green-distances.png) previews are browser captures with a simulated golfer. The [club picker](previews/club-picker.png) shows the starter set in the same browser. The [landing zone](previews/landing-club.png) uses a browser test bag with a 181-yard 7-iron. Older captures, including the [earlier pin sheet](previews/pin-card.png), show previous controls and terrain.
+
+## Public site
+
+The decorative landscape in `site/media/fairway.jpg` is the original [fairway illustration](../assets/fairway.jpg). The pennant is a local vector adaptation of the PinTheory icon. The three phone views are browser captures of guest Scout at Eagle Hills 1 on December 27, 2026. They retain demo and imagery credits. Use the Hole, Tee and Green cameras at 393 × 852 CSS pixels. Replace these captures when the UI changes. Only signed iPhone captures belong in the App Store listing.
+
+The self-hosted Playfair Display Medium file comes from the installed `@expo-google-fonts/playfair-display` package and includes the [SIL Open Font License](../site/media/OFL.txt). Body text uses system fonts. No third-party assets load at page view.

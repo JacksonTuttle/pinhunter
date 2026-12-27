@@ -1,3 +1,4 @@
+import { reviewFor } from './mapReview.ts';
 import { reviewKey } from './accuracy.ts';
 import {
   confirmHole,
@@ -23,9 +24,14 @@ export function accuracyEstimates(
   shots?: DemoShot[],
   measured?: GpsShot[],
 ) {
-  return measured?.length
+  const review = reviewFor(card, index);
+  if (review === 'scoreOnly') return [];
+  const suggestions = measured?.length
     ? gpsEstimates(measured, holesFor(card)[index]!.par)
     : shotEstimates(card, index, shots ?? []);
+  return review === 'manualFairway'
+    ? suggestions.filter((item) => item.field !== 'fairway')
+    : suggestions;
 }
 
 export function canAutoSave(score: Score, item: ShotEstimate) {

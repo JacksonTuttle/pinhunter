@@ -1,3 +1,4 @@
+import { reviewFor, reviewNote } from './mapReview';
 import { OutcomeTarget } from './OutcomeTarget';
 import { ScoreMark } from './ScoreMark';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -395,6 +396,7 @@ function ScoreFields({
   const reduceMotion = useReducedMotion();
   const { fontScale } = useWindowDimensions();
 
+  const limit = reviewFor(selected, index);
   const par = holesFor(selected)[index]!.par;
   const { virtual } = useGame();
   const review = useShotReview({
@@ -421,7 +423,12 @@ function ScoreFields({
         fieldsTop.current = e.nativeEvent.layout.y;
       }}
     >
-      {firstEntry && trackedScore(score, 1) && (
+      {limit && (
+        <Txt variant="caption" color={c.lightGold}>
+          {reviewNote(limit)}
+        </Txt>
+      )}
+      {limit !== 'scoreOnly' && firstEntry && trackedScore(score, 1) && (
         <View style={{ gap: space.xs }}>
           <Txt variant="caption" color={c.secondary}>
             On green in {score.gpsShots!.length} · GPS estimate

@@ -25,7 +25,7 @@ export function environment(profile, fixture) {
   if (fixture && settings.EXPO_PUBLIC_GOLF_ACCOUNTS) {
     Object.assign(settings, {
       EXPO_PUBLIC_GOLF_PROJECT:
-        profile === 'production' ? 'pinhunter-build-check' : 'pinhunter-beta-omaha',
+        profile === 'production' ? 'pintheory-golf' : 'pinhunter-beta-omaha',
       EXPO_PUBLIC_GOLF_APP_ID: '1:123456789:web:abc123',
       EXPO_PUBLIC_GOLF_API_KEY: 'offline-config-check',
       GOLF_GOOGLE_IOS_CLIENT_ID: '123456789-ios.apps.googleusercontent.com',

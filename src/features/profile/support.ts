@@ -8,7 +8,7 @@ export function helpSections(friends = false): readonly Section[] {
     ],
     [
       'How accurate are the yardages?',
-      'Tee yardages come from published scorecards. The map may show one approximate starting point for several tees. GPS gives estimates to mapped green edges and center. The course sets the daily pin. Check local markers and use Score only if distances look wrong.',
+      'Tee yardages come from published scorecards. The map may show one approximate starting point for several tees. GPS gives estimates to mapped green edges and center. The course sets the daily pin. Check local markers and use Score only if distances look wrong. Quarry Oaks 9 is score only while we check its tee. On River Wilds 10, enter the fairway result yourself.',
     ],
     [
       'How do I keep a round safe?',
@@ -105,6 +105,10 @@ export function privacySections(friends = false): readonly Section[] {
     [
       'Network requests',
       'Course forecasts use National Weather Service data. Map requests can use USGS imagery. They use course coordinates. External links such as Google Earth open another service. Providers receive ordinary network information such as your IP address and process requests under their own policies.',
+    ],
+    [
+      'Public website',
+      'GitHub Pages hosts the PinTheory information and support pages. GitHub logs visitor IP addresses for security. The site has no sign-in form, advertising or analytics. Use the app to manage your account.',
     ],
     [
       'Sharing and diagnostics',

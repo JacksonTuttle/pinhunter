@@ -5,7 +5,7 @@ export const sandbox = __DEV__ && process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'emu
 export const projectId = sandbox ? 'demo-pinhunter' : process.env.EXPO_PUBLIC_GOLF_PROJECT;
 export const apiKey = sandbox ? 'emulator-only' : process.env.EXPO_PUBLIC_GOLF_API_KEY;
 export const appId = sandbox ? 'demo-pinhunter' : process.env.EXPO_PUBLIC_GOLF_APP_ID;
-const live = process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'live';
+const live = process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'live' && projectId === 'pintheory-golf';
 export const beta =
   process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'beta' && projectId === 'pinhunter-beta-omaha';
 export const accountsEnabled = !!(sandbox || ((beta || live) && projectId && apiKey && appId));

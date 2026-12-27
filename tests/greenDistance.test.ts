@@ -129,6 +129,11 @@ test('all playable greens surround their mapped center from every approach', () 
   for (const card of cards)
     for (const hole of siteHoles(card)) {
       const fromTee = greenReading(hole, fixAt(hole, hole.tee), now);
+      if (card.version === 'quarry-oaks-2026' && hole === siteHoles(card)[8]) {
+        assert.equal(fromTee.status, 'unmapped');
+        assert.equal(greenReading(hole, fixAt(hole, hole.pin), now).status, 'unmapped');
+        continue;
+      }
       assert.equal(fromTee.status, 'ready');
       assert.ok(fromTee.front < fromTee.center && fromTee.center < fromTee.back);
       const onGreen = greenReading(hole, fixAt(hole, hole.pin), now);

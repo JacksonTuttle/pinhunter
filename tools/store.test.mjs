@@ -103,6 +103,7 @@ test('reject disabled accounts, preview resources, missing clients and internal 
   for (const [key, value, reason] of [
     ['EXPO_PUBLIC_GOLF_ACCOUNTS', 'off', 'require production accounts'],
     ['EXPO_PUBLIC_GOLF_PROJECT', 'pinhunter-beta-omaha', 'separate production Firebase'],
+    ['EXPO_PUBLIC_GOLF_PROJECT', 'unrelated-project', 'separate production Firebase'],
     ['EXPO_PUBLIC_GOLF_PROJECT', 'demo-pinhunter', 'separate production Firebase'],
     ['EXPO_PUBLIC_GOLF_API_KEY', '', 'separate production Firebase'],
     ['GOLF_APPLE_SIGN_IN', '0', 'both sign-in providers'],
