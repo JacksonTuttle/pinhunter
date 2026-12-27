@@ -17,7 +17,7 @@
 | testflight | Store signing, preview environment    | Email-only rehearsal on beta data. No social features or test tools                                    |
 | production | Store signing, production environment | Requires a separate approved project, email, native Apple and Google. No social features or test tools |
 
-The email-only rehearsal cannot verify production login. Keep Google-only beta golfers on the internal build until they have moved their game. Use a production-signed, store-distributable build through TestFlight to test the actual candidate. No profile submits automatically. Internal installation QR codes cannot distribute a store build.
+The [personal TestFlight workflow](IPHONE_PREVIEW.md#personal-testflight) targets the existing PinTheory record. The email-only rehearsal cannot verify production login. Keep Google-only beta golfers on the internal build until they have moved their game. Use a production-signed, store-distributable build through TestFlight to test the actual candidate. No profile submits automatically. Internal installation QR codes cannot distribute a store build.
 
 ## Before changing environments
 

@@ -4,6 +4,8 @@ PinTheory is the App Store name for the project previously called PinHunter. The
 
 ## Preparing version 1.0.0
 
+For a personal install through Apple, follow [Personal TestFlight](docs/IPHONE_PREVIEW.md#personal-testflight). Run `npm.cmd run ios:testflight:verify` to check the email-only build locally without using a cloud build or inviting testers.
+
 The [release checklist](docs/RELEASE.md) covers the App Store record, [English listing](store/en-US.json), provider setup and signed-device evidence. Run `npm.cmd run release:verify` for the local repository checks, native configuration matrix and a synthetic store export. This does not build, upload or activate a backend. Production service setup and distribution remain pending.
 
 **Moving from the private beta** · Before installing a store version, finish your round on a beta containing **Move my game**. Verify your account, wait for **Synced**, then open **Profile → Account settings → Move my game**. Keep the plain text private. In the new version sign in, verify, wait for sync and review the import. This copies missing personal scorecards, golfer profile and bag. Your login, photos, unfinished rounds, practice records and beta social data stay separate. See [transfer details](docs/ACCOUNTS.md#moving-from-the-private-beta).

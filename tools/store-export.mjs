@@ -2,9 +2,12 @@ import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { environment } from './store-env.mjs';
 const fixture = process.argv.includes('--fixture');
-const env = environment('production', fixture);
+const profile = process.argv.includes('--testflight') ? 'testflight' : 'production';
+const env = environment(profile, fixture);
 if (fixture)
-  console.log('Local export with test identifiers only. No provider access, signing or upload.');
+  console.log(
+    `Local ${profile} export with test identifiers only. No provider access, signing or upload.`,
+  );
 if (
   !fixture &&
   (env.EXPO_PUBLIC_GOLF_PROJECT === 'pinhunter-build-check' ||

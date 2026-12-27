@@ -1,5 +1,7 @@
 # PinTheory on your iPhone
 
+Use [Personal TestFlight](#personal-testflight) to install through Apple. The registered-device instructions below apply to direct Expo installs.
+
 The [internal preview](https://docs.expo.dev/tutorial/eas/internal-distribution-builds/) installs as **PinTheory** with the navy and gold flag. After installation you can leave the laptop at home. The [Expo project](https://expo.dev/accounts/jacksontuttle/projects/pinhunter) is linked. A local export is only a check of the app bundle. Installation requires a signed build for your registered phone.
 
 ## Before the first build
@@ -52,3 +54,14 @@ The owner has approved the following workflow after each completed change.
 3. Verify the build number, commit, internal distribution and install manifest. Show the owner the iOS installation QR with the private build page as a fallback. Keep signing material and install codes out of the repository. The owner can install over the existing beta to retain local game data.
 
 If no free build is available, report the pushed commit and explain that the installed version is unchanged. This workflow does not authorize distribution to other testers or submission to TestFlight or the App Store.
+
+## Personal TestFlight
+
+Install [TestFlight](https://apps.apple.com/us/app/testflight/id899247664) on the iPhone. Open **App Store Connect → Apps → PinTheory → TestFlight**. Click **+** beside **Internal Testing**, name the group **Personal**, leave **Enable automatic distribution** off and add only the owner’s App Store Connect account. Check that no other group receives builds automatically. [Apple’s internal testing guide](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/) covers group access and invitations.
+
+1. Check that the working tree matches the pushed commit. Run `npm.cmd run check` and `npm.cmd run ios:testflight:verify`. The local export uses test identifiers. Check the free iOS allowance with `npx.cmd --yes eas-cli@28.5.0 account:usage jacksontuttle`. Stop if no included build remains.
+2. For an approved personal build, run `npx.cmd --yes --package=eas-cli@28.5.0 eas env:exec preview "eas build --platform ios --profile testflight --wait"`. The preview environment supplies the public beta client settings during initial config evaluation. Keep sign-in in the official prompts. Stop for any payment, certificate revocation or unexpected team. Direct Expo betas use different signing and cannot be uploaded to TestFlight.
+3. Before uploading, verify the finished iOS build’s commit, `testflight` profile, store distribution and bundle `com.jacksontuttle.pinhunter`. Check **App Information → Apple ID** against `submit.testflight.ios.ascAppId` in `eas.json`. For an approved [upload to Apple](https://docs.expo.dev/submit/ios/), replace `BUILD_ID` with this exact EAS build ID and run `npx.cmd --yes eas-cli@28.5.0 submit --platform ios --profile testflight --id BUILD_ID --no-auto-testflight-setup --wait`. Keep credentials private.
+4. Wait for processing and resolve any compliance prompts with the owner. Under **Internal Testing → Personal**, add the matching build. Open the invitation on the iPhone, accept and tap **Install**. Leave **Add for Review** untouched. This test is for the owner alone.
+
+New golfers can create an account with email and password and verify their email in this build. It uses the private beta service. Existing golfers should read [Before changing environments](RELEASE.md#before-changing-environments) before replacing an installation. Production login and public App Review are separate release steps.

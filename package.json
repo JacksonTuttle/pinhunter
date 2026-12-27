@@ -18,6 +18,7 @@
     "release:check": "node --test tools/store.test.mjs",
     "release:verify": "npm run check && npm run release:check && node tools/store-export.mjs --fixture",
     "release:export": "node tools/store-export.mjs",
+    "ios:testflight:verify": "npm run release:check && node tools/store-export.mjs --testflight --fixture",
     "ios:verify": "expo export --platform ios --output-dir .expo/iphone-preview --dump-assetmap && node tools/verify-ios.mjs",
     "ios:register": "npx --yes eas-cli@28.5.0 device:create",
     "ios:preview": "npx --yes eas-cli@28.5.0 build --platform ios --profile preview",

@@ -54,6 +54,15 @@ test('release identity, distribution, version and feature flags agree', () => {
   assert.equal(profiles.preview.distribution, 'internal');
   assert.equal(profiles.beta.extends, 'preview');
 });
+test('personal TestFlight targets PinTheory without selecting any tester groups', () => {
+  const { ios } = jsonFile('eas.json').submit.testflight;
+  assert.equal(ios.ascAppId, '6852856142');
+  assert.equal(ios.groups, undefined);
+  assert.equal(profiles.testflight.environment, 'preview');
+  const env = environment('testflight', true);
+  assert.equal(env.GOLF_APPLE_SIGN_IN, '0');
+  assert.equal(env.GOLF_GOOGLE_SIGN_IN, '0');
+});
 for (const [name, apple, google] of [
   ['preview', false, false],
   ['beta', false, true],
