@@ -1,58 +1,50 @@
-# PinHunter release preparation
+# PinHunter 1.0 release
 
-## Winter internal build
+**Status on December 27, 2026** · Local release preparation. The app record, production services, public site, store upload and review request are still pending. The marketing version is 1.0.0. Expo assigns a separate build number. The newest signed beta can predate this work.
 
-The signed beta inherits both internal flags from preview. Virtual round requires both. TestFlight and production set both to zero. Verify the beta account configuration with the existing EAS preview environment. The app adds expo-video for local comparison, extends the photo picker purpose string and requests no recording permissions. Install over the previous internal build on a registered device and keep the installation link private. Complete device, account, media, data disclosure and field checks before requesting store distribution.
+## Start in App Store Connect
 
-Check the [pre-TestFlight audit](PRE_TESTFLIGHT_AUDIT.md) before approving the next distribution step.
+1. The owner reported no existing record. In [Apps](https://appstoreconnect.apple.com/apps), choose **+ → New App**. Select iOS, PinHunter, English (U.S.), the existing bundle **com.jacksontuttle.pinhunter** and proposed SKU **PINHUNTER001**. Confirm name and SKU availability, team access and the active agreements. Stop if the registered bundle is missing. Use Apple’s [new app instructions](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/).
+2. Use [the English listing](../store/en-US.json) for the title, subtitle, keywords, promotional copy, description and review notes. Proposed category is Sports and proposed initial price is free. Confirm territories, rights to bundled data and images, age rating, trader status where applicable and export compliance with the owner. Verify all App Store fields against [Apple’s version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/).
+3. Prepare a dedicated verified reviewer account with disposable game data on the actual service. Use the private App Review Information fields for the credentials and contact details. Never put them in Git, logs or the description. Ensure access works off-course, without inbox access, up to the end of review. Explain personal history and sync, guest scouting and optional location. Follow [App Review](https://developer.apple.com/app-store/review/guidelines/) sections 2.1, 4.8 and 5.1.1.
 
 ## Build profiles
 
-| EAS profile | Distribution                              | Private game                              | GPS Test |
-| ----------- | ----------------------------------------- | ----------------------------------------- | -------- |
-| preview     | Registered iPhone                         | Scouting only                             | On       |
-| beta        | Registered iPhone                         | Scouting, email or Google sign-in         | On       |
-| testflight  | Store signing with preview environment    | Scouting or email sign-in                 | Off      |
-| production  | Store signing with production environment | Scouting only pending production approval | Off      |
+| Profile    | Distribution                          | Account and device features                                                                            |
+| ---------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| preview    | Registered iPhone                     | Guest scouting, GPS Test and onboarding preview                                                        |
+| beta       | Registered iPhone                     | Private beta email and Google, opt-in Friends, testing tools and virtual play                          |
+| testflight | Store signing, preview environment    | Email-only rehearsal on beta data. No social features or test tools                                    |
+| production | Store signing, production environment | Requires a separate approved project, email, native Apple and Google. No social features or test tools |
 
-Only internal preview and beta builds enable **Preview onboarding** through `EXPO_PUBLIC_ONBOARDING_PREVIEW`. Both store profiles explicitly disable it.
+The email-only rehearsal cannot verify production login. Keep Google-only beta golfers on the internal build until they have moved their game. Use a production-signed, store-distributable build through TestFlight to test the actual candidate. No profile submits automatically. Internal installation QR codes cannot distribute a store build.
 
-All four profiles use release JavaScript. Simulated shots, local Friends, sample results and developer routes stay unavailable. Only `beta` enables [verified Friends](FRIENDS.md) and its leaderboard. TestFlight explicitly disables both Google and Friends. The Apple provider remains off in all four profiles. Before wider distribution verify account deletion with multiple clients, handle cleanup after older-client deletion, moderation, retention, usage limits and signed-device photo privacy. No profile automatically submits a build. An existing installation does not receive these changes without a new signed build.
+## Before changing environments
 
-The optional Apple beta export is for local verification. The checked-in profiles leave Apple disabled. The registered iPhone beta enables [Google](ACCOUNTS.md#google-on-iphone) separately. TestFlight explicitly disables this inherited option. Before enabling Google for the App Store, provide an equivalent privacy-preserving login under [Apple guideline 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services). Plan to configure and verify Sign in with Apple alongside Google, including revocation and deletion. Test upgrades for Google-only accounts before changing profiles.
+- Finish active rounds and confirm **Synced**. For an existing beta golfer, install an internal beta containing **Move my game** over the previous beta first. In **Profile → Account settings → Move my game**, export and privately retain the text before replacing that build. Older versions offer a separate round backup. See [account migration](ACCOUNTS.md#moving-from-the-private-beta). Deleting the beta, signing in with the same address or installing TestFlight will not transfer the archive.
+- With separate approval for production Firebase, configure the new project, restricted app identifiers, authentication providers, email delivery, Apple relay, Google callback, owner-only data rules, retention, cleanup and service limits. Check the [account setup](ACCOUNTS.md#apple-and-production-activation) and rehearse the [private rules](../firestore.private.rules) locally. Never deploy emulator rules. Test on two signed phones before expanding access.
+- Run `npm.cmd run accounts:private` with Node 24 and Java 25 available and ports 9099 and 8088 free. This runs the disposable Auth and Firestore tests against the private rules. Stop any other local Firebase emulators on those ports first.
+- Run `npm.cmd run release:verify`. It checks the repository, the store listing, all four native configurations, rejections of unsafe settings and an iOS export with synthetic public identifiers. No real account, signing or network access to Firebase is necessary. The local bundle is for inspection only. Run Expo Doctor after native or configuration changes.
+- Once approved production client values are available to the current process, run `npm.cmd run release:export` to inspect an export with those settings. It ignores dotenv files. Check the build’s actual Xcode and SDK versions against [Apple’s submission requirements](https://developer.apple.com/app-store/submitting/). Neither export starts a paid service or validates a provider login.
 
-## App Store listing draft
+## Privacy and support
 
-**Name**
+The app and [support](../site/index.html) and [privacy](../site/privacy.html) pages use shared copy. Regenerate with `node tools/support.mjs`. Confirm the support inbox is monitored. Review the policy against actual providers and retention settings. Obtain publication approval, publish the site and test public HTTPS links from outside the home network. Enter working links in App Store Connect. The app also exposes Help & privacy from Welcome.
 
-PinHunter
+Complete [App Privacy](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/) after checking the signed binary, native privacy manifests, SDK activity and service logs. Use this inventory when answering the questions.
 
-**Subtitle**
+| Flow                               | Check in the candidate                                                                                                                                                                                               |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Account and recovery               | Email or relay address, user and provider identifiers, name, verification and provider diagnostics. Test sign-out, reset, revocation and interrupted deletion.                                                       |
+| Personal sync                      | Owner-linked profile, bag, selected settings, scorecards including courses and dates, marked shot summaries and deleted IDs. Check fitness, user content and identifier categories, purposes, retention and linkage. |
+| GPS and map detail                 | Device fixes stay in memory. Inspect course-based map and forecast requests, network metadata and logged course choices for any location disclosures.                                                                |
+| Photos, video and optional exports | The profile thumbnail stays local. Swing clips are selected for comparison. Verify picker behavior and explicitly shared exports, mail and diagnostics.                                                              |
+| Third parties                      | Confirm Firebase, Apple, Google, imagery and weather practices, tracking answers, required-reason APIs and SDK signatures. No Friends in the store app.                                                              |
 
-Golf GPS & 3D course maps
+## Signed-device evidence and review
 
-**Description**
-
-Scout your next tee shot at 13 courses in the Omaha area. Explore a hole in 3D, tap a landing spot and see the distance left to the green. Switch to the overhead view whenever you need it.
-
-Play nine or eighteen. Get GPS yardages to the front, center and back of the mapped green. Record a shot, keep score and return to a previous hole without losing your place. Maps and scoring work offline.
-
-Review your scorecards, see where you tend to miss and track your estimated handicap as you build a scoring history. Course details and green slopes are approximate. The handicap estimate is unofficial.
-
-**Keywords**
-
-golf,scorecard,yardage,rangefinder,handicap,greens,putts,omaha,nebraska
-
-**Draft captures**
-
-[Scout](previews/store/scout.png) · [Green](previews/store/green.png) · [Round setup](previews/store/play.png) · [Home](previews/store/home.png) · [Guest entry](previews/store/welcome.png)
-
-These historical 1320 × 2868 browser captures predate the sign-in requirement for Home and Play. They show bundled Eagle Hills imagery and estimated geometry. Preserve attribution and approximation labels. Check [Apple’s screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) and replace with reviewed native captures from the selected submission build. Do not use private golfer data.
-
-## Reviewer path and outstanding work
-
-1. Choose Scout a course from Welcome, open Eagle Hills and tap the map. Confirm the tabs are absent. Use an account-enabled build to sign in and start a nine in Play. Decline location permission to verify scoring without GPS. Enable precise location outdoors on a supported course to verify measured distances. Check recovery in airplane mode and after force-quit. Check 3D performance, battery drain and readability in sunlight. Verify VoiceOver, larger Dynamic Type, reduced motion, contrast and keyboard handling on compact and large iPhones.
-2. Verify [the account beta](ACCOUNTS.md) on two signed phones. Verify email delivery, reset, Keychain persistence, sign-out, guest separation, restored cards, offline edits and [account deletion](https://developer.apple.com/support/offering-account-deletion-in-your-app/). Resolve interrupted deletion, revocation and stale device behavior before opening enrollment. No Apple provider is configured for the beta.
-3. Review the [support](../site/index.html) and [privacy](../site/privacy.html) drafts, retention policy, provider disclosures, age rating and [App Privacy](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/) responses against the exact binary and SDK behavior. Rebuild the pages with `node tools/support.mjs` after editing the shared source. Obtain publication approval and verify public HTTPS URLs before submission. No site is published.
-4. Run the checks in [Testing](TESTING.md), iOS export and Expo Doctor. Resolve the toolchain advisory tracked in [Backlog](BACKLOG.md). Review native privacy manifests, signing, app record and export compliance. Get explicit approval before building, uploading, inviting testers or submitting for review.
-5. Use [TestFlight feedback and crash reports](https://developer.apple.com/testflight/) once authorized. Confirm symbolication with a controlled internal test. The in-app retry screen handles render failures and user-initiated email. It cannot capture a native crash. No external crash SDK or automatic uploads were added.
+1. Run [the pre-TestFlight checks](PRE_TESTFLIGHT_AUDIT.md) and [device checklist](TESTING.md). Verify upgrade, fresh install, guest routes, account migration, real provider sign-in, cancellation, email delivery, account deletion and a stale second device. Recheck after restarting offline.
+2. Score 18 in airplane mode with interruptions, edits and low battery. Confirm a single finished card. Check VoiceOver, large type, reduced motion, outdoor contrast, keyboard reach and repeated 3D use. Record build, device and outcome without private identifiers.
+3. A park walk checks basic GPS recovery only. Complete a field round and compare front, center, back and marked shots to known references before relying on course accuracy. Review Quarry Oaks 9 and River Wilds 10 per [course notes](COURSE_DATA.md). Restrict unverified or unreliable coverage before release if field evidence is unavailable.
+4. Capture current native screenshots from a signed candidate with disposable data. Suggested portrait sequence is Eagle Hills Scout, overhead target, Score only, accuracy targets, finished card and Stats. Preserve credits and estimate labels. Verify [Apple screenshot dimensions](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/). Historical browser images are internal references only.
+5. Obtain approval for store upload and tester distribution. Use [TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/) to verify the candidate, review symbolicated crashes, then [select the tested build](https://developer.apple.com/help/app-store-connect/manage-builds/choose-a-build-to-submit/) and confirm the metadata. Wait for explicit submission approval before [sending it to App Review](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app/).

@@ -30,7 +30,10 @@
       "env": {
         "EXPO_PUBLIC_GPS_TEST": "0",
         "EXPO_PUBLIC_ONBOARDING_PREVIEW": "0",
-        "EXPO_PUBLIC_GOLF_ACCOUNTS": "off"
+        "EXPO_PUBLIC_GOLF_ACCOUNTS": "live",
+        "EXPO_PUBLIC_GOLF_FRIENDS": "0",
+        "GOLF_GOOGLE_SIGN_IN": "1",
+        "GOLF_APPLE_SIGN_IN": "1"
       }
     },
     "preview": {

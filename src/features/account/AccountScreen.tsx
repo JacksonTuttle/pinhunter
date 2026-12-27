@@ -15,6 +15,7 @@ import {
   sharedLogin,
   sandbox,
 } from '@/services/accounts';
+import { GameTransfer } from './GameTransfer';
 import { guestTransfer } from './guestTransfer';
 import type { Progress } from '@/services/progress';
 import { guestGame, useGame } from '@/services/GameProvider';
@@ -110,6 +111,7 @@ export default function AccountScreen() {
     return () => subscription.remove();
   }, [visible]);
   const [confirm, show] = useState<'erase' | 'logout' | 'import' | 'connect'>();
+  const [moveGame, setMoveGame] = useState(false);
   const [guestCopy, previewGuest] = useState<Progress>();
   const [includeDraft, setIncludeDraft] = useState(false);
   const transfer = guestCopy && guestTransfer(data, guestCopy, includeDraft);
@@ -339,6 +341,13 @@ export default function AccountScreen() {
                   )}
                 {sync.status === 'done' && (
                   <Link
+                    title="Move my game"
+                    disabled={blocked || sync.busy}
+                    press={() => setMoveGame(true)}
+                  />
+                )}
+                {sync.status === 'done' && (
+                  <Link
                     title="Copy guest rounds and setup"
                     disabled={blocked}
                     press={() =>
@@ -363,13 +372,17 @@ export default function AccountScreen() {
             )}
           </View>
           <View style={styles.line} />
-          {googleOptions && member.verified && member.password && !member.google && (
-            <Link
-              title="Connect Google"
-              disabled={blocked || sync.busy}
-              press={() => show('connect')}
-            />
-          )}
+          {googleOptions &&
+            member.verified &&
+            member.password &&
+            !member.google &&
+            !member.apple && (
+              <Link
+                title="Connect Google"
+                disabled={blocked || sync.busy}
+                press={() => show('connect')}
+              />
+            )}
           <Link title="Sign out" disabled={blocked || sync.busy} press={() => show('logout')} />
           <Link
             title="Delete account"
@@ -406,6 +419,9 @@ export default function AccountScreen() {
       <Link title="Privacy policy" disabled={busy} press={() => router.push('/help?policy=1')} />
       {!!notice && <Txt accessibilityLiveRegion="polite">{notice}</Txt>}
       {member && !confirm && warning}
+      {moveGame && member?.verified && (
+        <GameTransfer key={member.prefix} close={() => setMoveGame(false)} />
+      )}
       {confirm && member && (
         <Sheet
           title={
@@ -422,7 +438,11 @@ export default function AccountScreen() {
         >
           <Txt>
             {confirm === 'erase'
-              ? 'Permanently remove your login, cloud scores, Friends profile, connections, shared results and this account’s local saves, including any unfinished round. Guest data stays here.'
+              ? 'Permanently remove your login, cloud scores and this account’s local saves, including any unfinished round.' +
+                (sharedLogin
+                  ? ' Your Friends profile, connections and shared results will also be removed.'
+                  : '') +
+                ' Guest data stays here.'
               : confirm === 'logout'
                 ? 'Your profile and account rounds will be hidden until you sign back in. You can still scout courses.'
                 : confirm === 'connect'
@@ -457,7 +477,7 @@ export default function AccountScreen() {
             </Txt>
           )}
           {unavailable ? (
-            <Txt>Use an iPhone build with Google sign-in to confirm deletion.</Txt>
+            <Txt>Use the version with your original sign-in method to confirm deletion.</Txt>
           ) : (
             needsPassword && passwordField
           )}
@@ -523,11 +543,13 @@ function SignInForm({
       <Txt color={c.secondary}>
         {reset
           ? 'We’ll email you a link to choose a new password.'
-          : googleOptions
-            ? 'Sign in with Google or email to open your golfer profile.'
-            : create
-              ? 'Your account includes your golfer profile. Verify your email to sync your game.'
-              : 'Sign in to open your golfer profile, bag and saved rounds.'}
+          : login?.apple
+            ? 'Use the same sign-in method each time to open your golfer profile and saved rounds.'
+            : googleOptions
+              ? 'Sign in with Google or email to open your golfer profile.'
+              : create
+                ? 'Your account includes your golfer profile. Verify your email to sync your game.'
+                : 'Sign in to open your golfer profile, bag and saved rounds.'}
       </Txt>
       {googleOptions && !reset && <GoogleButton disabled={blocked} press={login?.google ?? noop} />}
       {login?.apple && !reset && (

@@ -32,7 +32,7 @@ export async function authenticateGoogle(auth: Auth, client: GoogleClient, actio
       !owner?.emailVerified ||
       !owner.email ||
       !owner.providerData.some((p) => p.providerId === 'password') ||
-      owner.providerData.some((p) => p.providerId === 'google.com')
+      owner.providerData.some((p) => p.providerId === 'google.com' || p.providerId === 'apple.com')
     )
       fail('google/changed');
     await reauthenticateWithCredential(

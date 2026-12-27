@@ -93,7 +93,7 @@ Keep **Plays like** below the original yardage. Pair the approximate carry with 
 
 For course search, use the sheet’s fixed header for the field and **Near me**. Keep the sheet at its expanded height through typing, clearing and empty results. Scroll only the results beneath the header. Use the native keyboard insets and allow one-tap selection with the keyboard open.
 
-Show playable courses by default. In search results, group playable courses first. Use **Coming soon · Map preview** in the secondary line for known previews and include it in the spoken description. Preserve the query on return. An empty search result should suggest trying another course or city.
+Show playable courses by default. In search results, group playable courses first. Use **Map only · Scout** in the secondary line for known previews and include it in the spoken description. Preserve the query on return. An empty search result should suggest trying another course or city.
 
 On Home, keep active play above location suggestions. Use the actual course aerial for the nearest playable course. Leave **Find nearest playable course** available without permission, and use the same line to refresh the estimated distance. Offer **Change course** below **Set up round** whenever there is no active round. Keep **Start round** for the final action on Play.
 

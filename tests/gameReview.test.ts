@@ -218,7 +218,8 @@ test('store profiles disable test tools and keep internal account features isola
     assert.equal(env.EXPO_PUBLIC_GPS_TEST, '0');
     assert.equal(env.EXPO_PUBLIC_ONBOARDING_PREVIEW, '0');
     assert.notEqual(env.EXPO_PUBLIC_GOLF_FRIENDS, '1');
-    assert.notEqual(env.GOLF_GOOGLE_SIGN_IN, '1');
-    assert.equal(env.EXPO_PUBLIC_GOLF_ACCOUNTS, entry === production ? 'off' : 'beta');
+    assert.equal(env.GOLF_GOOGLE_SIGN_IN, entry === production ? '1' : '0');
+    assert.equal(env.GOLF_APPLE_SIGN_IN === '1', entry === production);
+    assert.equal(env.EXPO_PUBLIC_GOLF_ACCOUNTS, entry === production ? 'live' : 'beta');
   }
 });

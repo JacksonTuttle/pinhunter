@@ -17,10 +17,10 @@ export const appleEnabled =
   Constants.expoConfig?.ios?.usesAppleSignIn === true;
 export const sharedLogin =
   accountsEnabled && (beta || sandbox) && process.env.EXPO_PUBLIC_GOLF_FRIENDS === '1';
-// Only an explicitly configured iPhone beta has the native SDK and callback.
+// Only a configured native beta or store binary can receive the OAuth callback.
 const google = Constants.expoConfig?.extra?.googleSignIn;
 export const googleOptions =
-  beta &&
+  (beta || (live && appleEnabled)) &&
   accountsEnabled &&
   Platform.OS === 'ios' &&
   Constants.executionEnvironment !== ExecutionEnvironment.StoreClient &&

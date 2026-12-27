@@ -156,7 +156,7 @@ export function CoursePicker({
               const Icon = site.card ? Flag : MapPin;
               const availability = site.card
                 ? (scoutOnly ? 'Scout · ' : 'Play · ') + venueLabel(site.card)
-                : 'Coming soon · Map preview';
+                : 'Map only · Scout';
               const subtitle = (site.city ? site.city + ' · ' : '') + availability;
               return (
                 <Tap

@@ -168,3 +168,9 @@ The active round owns tournament mode. The GPS screen uses the overhead view, th
 [Recovery](../src/services/recovery.ts) stages edits to the existing active scorecard alongside the ordered repository. It verifies the previous draft before replay. Saved scorecard actions use the guarded commit path. The private merge treats a deletion as a value distinct from a missing row. Bounded retries pause in the background, in the scorecard editor and during active play. Finishing can sync immediately while the summary is open.
 
 [Help copy](../src/features/profile/support.ts) is bundled for offline use and generates the static support site with `node tools/support.mjs`. The Expo Router error boundary offers a retry and a user-reviewed email that only prefills the app version, platform and problem category. No automatic error upload or third-party monitoring SDK is installed.
+
+## Store release boundary
+
+The production profile selects live accounts only with the registered iPhone identifier, a separate web app configuration and both native providers. The email rehearsal uses preview resources. The production profile cannot inherit beta features. [Local verification](RELEASE.md) uses synthetic identifiers with dotenv disabled, resolves profile inheritance and inspects the Expo config plugin results for all four profiles.
+
+[Game transfer](../src/features/account/gameCopy.ts) passes a restricted copy through existing archive validation and additive restore logic. The UI waits for a verified, synced account and previews a transfer before a repository commit. Normal sync handles the result. This code never enumerates other local accounts or changes Firebase identities.

@@ -1,5 +1,11 @@
 # Backlog
 
+## Version 1.0
+
+- [x] Stage the production profile, conditional native providers, portable game copy, store metadata, support pages and offline release checks.
+- [ ] Complete the [release checklist](RELEASE.md) with the owner. Verify app record, production providers and private rules, beta migration, deletion, account recovery, permission disclosures and working support and privacy URLs.
+- [ ] Confirm signed-device, field and accessibility results, then capture the real store candidate and obtain approval for TestFlight and submission.
+
 ## Reliability and refinement
 
 - [x] Save new rounds and discards before navigation. Retry transient score writes, show local save status and exercise interrupted 18-hole recovery.
@@ -35,7 +41,7 @@
 - [x] Keep failed saves recoverable in the active sheet. Confirm the final write before leaving review and reserve a scrollable recovery area for 3D failures.
 - [x] Offer a 14-club starter set, replacement picker and optional personal carries. Show direct front, center and back estimates before shot details.
 - [x] Add searchable Nebraska listings with optional foreground distance sorting and online previews.
-- [x] Limit browsing to playable courses. Keep known map previews available through search with **Coming soon** labels.
+- [x] Limit browsing to playable courses. Keep known map previews available through search with **Map only · Scout** labels.
 - [x] Show the nearest playable course on Home with permission, preserving resume and profile defaults. Add offline terrain and aerial scouting for all 143 listings, including two-point measurements on course overviews.
 - [ ] Complete missing hole routes and green outlines. Cross-check published tees and pars, then promote reviewed courses from preview to full scoring and GPS. Start with mapped Omaha-area courses. Confirm on-site alignment and audit the directory for missing and closed sites.
 - [x] Add 3D scouting and a separate in-round terrain view with 261 approximate playable routes. Keep demo shot coordinates out of GPS history.

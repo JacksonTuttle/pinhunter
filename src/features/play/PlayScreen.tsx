@@ -265,7 +265,7 @@ export function RoundSetup({ home, virtualStart }: { home: Card; virtualStart?: 
       >
         {!virtual && (mode === 'gps' || tournament || (!__DEV__ && !active)) && (
           <Txt variant="caption" color={c.secondary}>
-            Score only skips GPS. Regular play uses your location for distances.
+            GPS uses your location for estimated yardages. Score only skips GPS.
           </Txt>
         )}
         {failed && (

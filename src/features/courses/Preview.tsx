@@ -176,7 +176,7 @@ export function Preview({
       </Tap>
       <Txt variant="heading">{site.name}</Txt>
       <Txt variant="caption" color={c.secondary}>
-        GPS and scoring are coming soon. You can explore the map now.
+        Map only · GPS and scoring unavailable.
       </Txt>
       <Button icon={Orbit} label="Explore in 3D" onPress={() => scout(index)} />
       <Aerial

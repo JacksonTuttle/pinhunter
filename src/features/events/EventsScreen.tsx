@@ -257,7 +257,7 @@ function EventSchedule() {
           close={close}
         >
           <Txt variant="caption" color={c.secondary}>
-            Events and codes stay on this device. Online play is coming later.
+            Events and codes work on this device only.
           </Txt>
           {mode === 'create' ? (
             <>

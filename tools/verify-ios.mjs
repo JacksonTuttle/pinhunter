@@ -19,8 +19,7 @@ const config = JSON.parse(
 const entitlements = config._internal?.modResults?.ios?.entitlements;
 assert.ok(entitlements, 'Could not inspect iOS signing capabilities');
 const appleSignIn = entitlements['com.apple.developer.applesignin'];
-const expectsApple =
-  process.env.EXPO_PUBLIC_GOLF_ACCOUNTS === 'live' || process.env.GOLF_APPLE_SIGN_IN === '1';
+const expectsApple = process.env.GOLF_APPLE_SIGN_IN === '1';
 assert.equal(
   !!config.ios?.usesAppleSignIn,
   expectsApple,
@@ -37,9 +36,17 @@ console.log(
 
 const privacy = config._internal.modResults.ios.infoPlist;
 assert.match(privacy.NSPhotoLibraryUsageDescription, /profile on this device/);
+assert.match(privacy.NSLocationWhenInUseUsageDescription, /measure shots/);
+assert.equal(privacy.NSLocationAlwaysAndWhenInUseUsageDescription, undefined);
+assert.equal(privacy.NSLocationAlwaysUsageDescription, undefined);
+assert.ok(!privacy.UIBackgroundModes?.includes('location'));
+assert.equal(config.ios.bundleIdentifier, 'com.jacksontuttle.pinhunter');
+assert.equal(config.version, JSON.parse(readFileSync('package.json', 'utf8')).version);
 assert.equal(privacy.NSCameraUsageDescription, undefined);
 assert.equal(privacy.NSMicrophoneUsageDescription, undefined);
-console.log('Verified profile photo purpose with no camera or microphone permissions.');
+console.log(
+  'Verified foreground location and photo purposes with no camera or microphone permissions.',
+);
 
 const google = config.extra?.googleSignIn;
 const schemes = config._internal.modResults.ios.infoPlist.CFBundleURLTypes.flatMap(

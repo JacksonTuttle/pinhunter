@@ -1,12 +1,12 @@
 import { writeFileSync, readFileSync } from 'node:fs';
 import { format } from 'prettier';
-import { supportEmail, privacy, support } from '../src/features/profile/support.ts';
+import { supportEmail, privacySections, helpSections } from '../src/features/profile/support.ts';
 function escapeText(value) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 for (const [file, title, sections] of [
-  ['index.html', 'Help & support', support],
-  ['privacy.html', 'Privacy policy', privacy],
+  ['index.html', 'Help & support', helpSections()],
+  ['privacy.html', 'Privacy policy', privacySections()],
 ]) {
   const html = await format(
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeText(title)} · PinHunter</title><link rel="stylesheet" href="style.css"></head>

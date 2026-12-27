@@ -5,7 +5,8 @@ import { router } from 'expo-router';
 import { Button, Screen, Txt, styles } from '@/ui/components';
 import { colors } from '@/ui/theme';
 import type { problemKind } from '@/services/diagnostics';
-import { support, privacy, supportEmail } from './support';
+import { beta, sharedLogin } from '@/services/accounts';
+import { helpSections, privacySections, supportEmail } from './support';
 
 export function Contact({ issue }: { issue?: ReturnType<typeof problemKind> | 'Friends report' }) {
   const [failed, fail] = useState(false);
@@ -69,14 +70,16 @@ export function HelpScreen({
       {!policy && (
         <Button secondary label="Privacy policy" onPress={() => router.push('/help?policy=1')} />
       )}
-      {(policy ? privacy : support).map(([heading, text]) => (
-        <View key={heading} style={styles.group}>
-          <Txt accessibilityRole="header" variant="subheading">
-            {heading}
-          </Txt>
-          <Txt>{text}</Txt>
-        </View>
-      ))}
+      {(policy ? privacySections(beta || sharedLogin) : helpSections(sharedLogin)).map(
+        ([heading, text]) => (
+          <View key={heading} style={styles.group}>
+            <Txt accessibilityRole="header" variant="subheading">
+              {heading}
+            </Txt>
+            <Txt>{text}</Txt>
+          </View>
+        ),
+      )}
       <Contact />
     </Screen>
   );

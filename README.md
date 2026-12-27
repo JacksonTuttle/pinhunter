@@ -1,5 +1,11 @@
 # PinHunter
 
+## Preparing version 1.0.0
+
+The [release checklist](docs/RELEASE.md) covers the App Store record, [English listing](store/en-US.json), provider setup and signed-device evidence. Run `npm.cmd run release:verify` for the local repository checks, native configuration matrix and a synthetic store export. This does not build, upload or activate a backend. Production service setup and distribution remain pending.
+
+**Moving from the private beta** · Before installing a store version, finish your round on a beta containing **Move my game**. Verify your account, wait for **Synced**, then open **Profile → Account settings → Move my game**. Keep the plain text private. In the new version sign in, verify, wait for sync and review the import. This copies missing personal scorecards, golfer profile and bag. Your login, photos, unfinished rounds, practice records and beta social data stay separate. See [transfer details](docs/ACCOUNTS.md#moving-from-the-private-beta).
+
 ## Scout or sign in
 
 Guests can use **Scout a course** to find a course, explore holes and measure distances. Sign in or create an account for Home, Stats, Play, Events and Training. Default local previews without accounts support scouting only. Use the [local account emulator](docs/ACCOUNTS.md#local-verification) for full browser testing.

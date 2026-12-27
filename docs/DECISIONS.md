@@ -153,3 +153,7 @@ Use the native Google account picker with the existing Firebase JS client. Keep 
 ## December 24, 2026 · Verified Friends in the internal beta
 
 Reuse the signed-in beta identity for an optional public-to-members name and exact handle. Keep the private archive permissions unchanged. Keep social writes independent of the round save path. Require separate consent for activity, live score, handicap and completed results. Use the publication clock for fair comparison without revealing the round date. Ship a local thumbnail and initials to avoid uploading library data. The internal beta alone enables the new Friends client. Apple sign-in awaits owner configuration.
+
+## December 27, 2026 · Store account separation
+
+Use the private beta to rehearse updates, then test the production-signed binary with the approved production environment through TestFlight. The separate email-only profile cannot verify native login. Require Apple when providing Google on the store profile. Keep social features internal. Give verified golfers an explicit, previewed copy of eligible cards, profile and bag between projects. Matching email addresses cannot authorize an automatic account merge. Preserve the original archive and the existing round-only backup format.
