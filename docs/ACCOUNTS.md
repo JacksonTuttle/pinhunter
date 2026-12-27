@@ -33,7 +33,7 @@ For a new phone, finish any open round first and wait for **Synced**. On the oth
 
 ### Google on iPhone
 
-The existing Google consent screen can still show PinHunter. The local beta configuration proposes PinTheory. Verify the actual consent name and support contact separately before release. The iPhone app uses the existing bundle ID. The private game still uses the same Firebase JS app, one account per email and verified owner rules. A Google account verified by Firebase can sync directly. Google sign-in has no access to Gmail, Drive or contacts.
+The [beta Google sign-in configuration](../firebase.beta.json) uses **PinTheory** as the OAuth brand and the app’s support address. Verify the actual consent name and support contact separately before release. The iPhone app uses the existing bundle ID. The private game still uses the same Firebase JS app, one account per email and verified owner rules. A Google account verified by Firebase can sync directly. Google sign-in has no access to Gmail, Drive or contacts.
 
 - **Sign in with Google** starts an interactive sign-up or return. Only Firebase determines the owner ID. If Firebase requires the original login, sign in that way first. Never merge archives by comparing email strings.
 - **Profile → Account settings → Connect Google** is available for verified password accounts. Confirm the current password and select the matching Google email. The [Firebase link](https://firebase.google.com/docs/auth/web/account-linking) preserves the UID. Cancelling, selecting another email or choosing a credential already linked elsewhere must leave the original account intact.
@@ -43,7 +43,9 @@ The internal `beta` profile and the intended `production` profile opt into Googl
 
 ### Verification email and return
 
-The existing Firebase beta uses **PinHunter** as its sender name and `accounts@pinhunter-beta-omaha.firebaseapp.com` as the From address. The project rejected subject changes. The [built-in verification body](https://firebase.google.com/docs/auth/customize-auth-emails) is fixed. It uses a full clickable URL. Inbox placement and clickability in junk folders depend on the receiving service. No new domain, DNS, SMTP service or action handler was configured.
+The internal beta and personal TestFlight build share Firebase Authentication email settings. Verification, password reset, email change and second-factor notifications use **PinTheory** as the sender. Verification mail still comes from `accounts@pinhunter-beta-omaha.firebaseapp.com`. Keep the project ID, sender addresses and action URLs stable.
+
+The sender and the name in the message are separate settings. In **Authentication → Templates**, check each sender name. Firebase fills in `%APP_NAME%` in the [built-in emails](https://firebase.google.com/docs/auth/customize-auth-emails). Set the [public-facing name](https://support.google.com/firebase/answer/9137752) to **PinTheory** and check the [Google OAuth brand](https://firebase.google.com/docs/auth/faq-and-troubleshooting) when Google sign-in is enabled. Renaming the project for its members alone leaves the email subject unchanged. [Check fresh messages](TESTING.md#email-verification) after a change. These settings apply to new mail without an app update.
 
 After a fresh unverified sign-in the app shows **Check your email**. Returning to the foreground or restoring an unverified session checks the signed-in user once. A verified reload forces a fresh Firebase token before sync. There is no background polling. A failed send preserves the account and offers retry. The app limits repeat sends for one minute per session following a successful or throttled request. Firebase limits still apply.
 

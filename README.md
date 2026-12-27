@@ -58,7 +58,7 @@ New installations open **Welcome**. A short Eagle Hills flyover introduces the m
 
 On an internal iPhone beta built with [Google sign-in](docs/ACCOUNTS.md#google-on-iphone), the white **Sign in with Google** button appears on both Sign in and Create account. Already signed in with email? Go to **Profile → Account settings → Connect Google**. Confirm your PinTheory password and choose the matching Google account to keep the same rounds. Guests can still scout courses.
 
-For email sign-up, open your latest requested verification link and return to the app. It checks automatically. If the message landed in Junk, check that you requested it before moving it to your inbox. **Profile → Verify email** also lets you check manually, use a copied verification link or request another email.
+For email sign-up, open the latest verification email you requested from **PinTheory** and return to the app after following the link. It checks automatically. The [beta email address and verification links](docs/ACCOUNTS.md#verification-email-and-return) still use the `pinhunter-beta-omaha.firebaseapp.com` domain. If the message landed in Junk, check that you requested it before moving it to your inbox. **Profile → Verify email** also lets you check manually, use a copied verification link or request another email.
 
 In **Round history**, open a scorecard to **Exclude from stats**, include it again or confirm deletion. Exclusion keeps the card readable and removes it from personal results and handicap calculations. If saving fails, keep the app open, free space and use **Retry save**. A matching staged hole edit can survive interruption. Open **Profile → Help and privacy** for instructions and support.
 

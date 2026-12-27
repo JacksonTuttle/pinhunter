@@ -395,7 +395,9 @@ The December 21 browser checks used reduced motion and simulated positions at 37
 
 Use [loopback test accounts](ACCOUNTS.md#local-verification) only. Check new signup and restored sessions separately. A new unverified sign-in should open the verification screen once. Returning home must stay possible. A restored draft must not trigger a redirect. Disconnect while sending, retry, check the resend delay, then verify the email in another window. Return and expect **Email verified** and **Synced** when online and idle. Repeat with a copied verification link. Check that a wrong account, reset, duplicate, expired, rewritten or used link cannot verify the current account. Avoid logging or taking screenshots of real links.
 
-Check foreground return, password manager behavior, the keyboard, large text and the spam-folder path on a signed iPhone with a fresh disposable beta account. Verify sender name and inbox placement independently. The [email preview](previews/verification-email.png) uses a placeholder and is not sent by Firebase.
+Check foreground return, password manager behavior, the keyboard, large text and the spam-folder path on a signed iPhone with a fresh disposable beta account. The [email preview](previews/verification-email.png) uses a placeholder and is not sent by Firebase.
+
+For [beta email branding](ACCOUNTS.md#verification-email-and-return), check a newly delivered verification email and a password reset email in English. Inspect the newest message in each thread. Expect **PinTheory** as the sender and **Verify your email for PinTheory** or **Reset your password for PinTheory** as the subject. Check the app name in the body separately from the Firebase address and action URL, which retain the existing project ID. Record inbox placement separately. Keep private links and codes out of test evidence.
 
 ## Email beta and recovery regression
 
