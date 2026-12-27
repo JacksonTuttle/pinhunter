@@ -22,7 +22,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <View
       accessible
-      accessibilityLabel="PinHunter"
+      accessibilityLabel="PinTheory"
       style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
     >
       <Pin size={compact ? 21 : 27} color={c.lightGold} />
@@ -36,7 +36,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
           marginTop: -4,
         }}
       >
-        PinHunter
+        PinTheory
       </Txt>
     </View>
   );

@@ -93,7 +93,7 @@ export function GameTransfer({ close }: { close: () => void }) {
           <Txt variant="heading">Add to my account?</Txt>
           <Txt>{review.description}</Txt>
           <Txt>
-            Only import your own game. PinHunter will sync these additions. Existing details,
+            Only import your own game. PinTheory will sync these additions. Existing details,
             scorecards and deletions stay intact.
           </Txt>
           <Button label="Add to my game" disabled={!ready || busy} onPress={() => run(restore)} />

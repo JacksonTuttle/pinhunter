@@ -1,17 +1,19 @@
-# PinHunter design standard
+# PinTheory design standard
 
 Design for the moment a golfer looks down between shots. They should know which hole they are playing, how far they have to go and how to record a score with one hand. At home, help them understand their own game.
 
 Use this brand standard together with the [UI and native experience standards](docs/UI_UX_STANDARDS.md). [Design system](docs/DESIGN_SYSTEM.md) records the current implementation. [Current audit and implementation plan](docs/UI_UX_AUDIT.md) tracks the gaps. The audit is a proposal. It does not authorize a redesign.
 
-## What makes it PinHunter
+## What makes it PinTheory
+
+Use **PinTheory** with a capital P and T and no space in the wordmark, accessibility label, installed app name, shares and store listing. Keep the original navy and gold pennant icon. The profile placeholder uses PT when no golfer name or photo is available.
 
 - **The course gives the screen its identity.** Use the original pennant and Playfair wordmark together on Home. Prefer one full-width view of the selected course. Frame the route or green so the player can recognize it. Keep contrast behind text predictable. Use the original flag alone for Play and mapped targets. Keep its proportions, stroke and clear space.
 - **The numbers tell the story.** Contrast the serif course name with steady, tabular Inter numerals. On the course, give the most useful distance the largest type. Pair the planned carry with the approach remaining. Use the same reading order on the map, in the controls and in speech.
 - **Use the language of a scorecard.** Align hole numbers, scores and totals. Mint circles identify scores below par and gold squares identify scores above par. Double the outline for two or more strokes either way. Include the golf term or signed difference and a spoken result.
 - Use the illustrated golfer to identify a position or customize an appearance. The caddie bag opens estimates. Reserve photographs for course context or instruction. Credit mapped data. Keep fictional landscapes clearly illustrative and away from claims about a particular hole.
 
-The references inform decisions about hierarchy, focus during an activity, useful history, practice guidance and course context. Keep PinHunter’s own marks, type, layouts, colors and motion. Never import another product’s signature rings, logos or navigation treatment.
+The references inform decisions about hierarchy, focus during an activity, useful history, practice guidance and course context. Keep PinTheory’s own marks, type, layouts, colors and motion. Never import another product’s signature rings, logos or navigation treatment.
 
 ## One job per surface
 

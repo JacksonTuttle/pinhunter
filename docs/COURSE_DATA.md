@@ -1,4 +1,4 @@
-# PinHunter course data
+# PinTheory course data
 
 ## Short-game estimates
 

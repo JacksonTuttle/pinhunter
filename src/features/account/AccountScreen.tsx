@@ -34,12 +34,12 @@ function explain(error: unknown) {
     case 'auth/account-exists-with-different-credential':
       return 'Sign in with your original login. You can connect Google from Account settings.';
     case 'auth/credential-already-in-use':
-      return 'That Google account already has a PinHunter login. Your accounts are still separate.';
+      return 'That Google account already has a PinTheory login. Your accounts are still separate.';
     case 'auth/provider-already-linked':
       return 'Google is already connected. Sign out and sign in again to refresh your account.';
     case 'auth/user-mismatch':
     case 'google/mismatch':
-      return 'Choose the Google account that matches your PinHunter email.';
+      return 'Choose the Google account that matches your PinTheory email.';
     case 'google/changed':
       return 'Your sign-in changed. Open Account settings and try again.';
     case 'auth/operation-not-allowed':
@@ -446,7 +446,7 @@ export default function AccountScreen() {
               : confirm === 'logout'
                 ? 'Your profile and account rounds will be hidden until you sign back in. You can still scout courses.'
                 : confirm === 'connect'
-                  ? 'Enter your PinHunter password, then choose the Google account for ' +
+                  ? 'Enter your PinTheory password, then choose the Google account for ' +
                     member.email +
                     '. You can use either login to access the same rounds.'
                   : 'Copy only your own rounds and setup. Your current details and original guest save will stay intact.'}
@@ -473,7 +473,7 @@ export default function AccountScreen() {
           )}
           {confirm === 'erase' && googleErase && (
             <Txt>
-              Confirm with Google to disconnect PinHunter. Your Google account stays active.
+              Confirm with Google to disconnect PinTheory. Your Google account stays active.
             </Txt>
           )}
           {unavailable ? (

@@ -80,7 +80,7 @@ export function recap(round: Round, history: Round[]) {
   );
   const { fairwayMisses, greenMisses, gpsEstimates } = breakdown([round]);
   const message = [
-    'PinHunter · ' + courseFor(round.card).name,
+    'PinTheory · ' + courseFor(round.card).name,
     dateLabel(round.date) + ' · ' + roundLabel(round) + ' · ' + round.card!.tee + ' tees',
     total.strokes + ' strokes (' + relativeLabel(total.relative) + ') · ' + total.putts + ' putts',
     'Hole ' + best.hole + ' · ' + resultName(best.strokes, best.par),

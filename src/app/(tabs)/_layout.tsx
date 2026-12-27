@@ -80,7 +80,7 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: c.navy },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: member ? 'Home' : 'PinHunter' }} />
+      <Tabs.Screen name="index" options={{ title: member ? 'Home' : 'PinTheory' }} />
       <Tabs.Protected guard={!!member}>
         {memberTabs.map((name) => (
           <Tabs.Screen

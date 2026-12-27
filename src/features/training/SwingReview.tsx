@@ -136,7 +136,7 @@ export function SwingReview({ close }: { close: () => void }) {
   return (
     <Sheet title="Compare swings" close={close} busy={picking}>
       <Txt variant="caption" color={c.secondary}>
-        Choose short videos from Photos. PinHunter keeps them out of your journal and cloud account.
+        Choose short videos from Photos. PinTheory keeps them out of your journal and cloud account.
         Closing this view clears the selection.
       </Txt>
       <View style={[styles.row, { alignItems: 'flex-start' }]}>

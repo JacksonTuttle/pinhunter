@@ -12,11 +12,11 @@ export function helpSections(friends = false): readonly Section[] {
     ],
     [
       'How do I keep a round safe?',
-      'PinHunter saves as you play. If saving stops, keep the app open, free up storage and tap Retry save. After an interruption, resume from Home. Check the last hole before continuing.',
+      'PinTheory saves as you play. If saving stops, keep the app open, free up storage and tap Retry save. After an interruption, resume from Home. Check the last hole before continuing.',
     ],
     [
       'Can I play offline?',
-      'Bundled course maps and scoring work offline. For yardages, allow precise location while using PinHunter and wait for a clear signal outdoors. You can still enter scores without GPS. Maps, green slopes and adjusted distances are estimates.',
+      'Bundled course maps and scoring work offline. For yardages, allow precise location while using PinTheory and wait for a clear signal outdoors. You can still enter scores without GPS. Maps, green slopes and adjusted distances are estimates.',
     ],
     [
       'How do I move to a new iPhone?',
@@ -32,7 +32,7 @@ export function helpSections(friends = false): readonly Section[] {
     ],
     [
       'Can I use Google with my existing rounds?',
-      'If your build offers Google, sign in to your verified email account first. In Profile → Account settings, choose Connect Google. Confirm your PinHunter password and choose the matching Google email. Both logins open the same game.',
+      'If your build offers Google, sign in to your verified email account first. In Profile → Account settings, choose Connect Google. Confirm your PinTheory password and choose the matching Google email. Both logins open the same game.',
     ],
     ...(friends
       ? ([
@@ -48,7 +48,7 @@ export function helpSections(friends = false): readonly Section[] {
       : []),
     [
       'What if the verification email is missing?',
-      'Look for PinHunter in Spam or Junk. If you requested the message and recognize it, move it to your inbox. Open the newest link, then return to PinHunter. If the link won’t open, choose Verify email in Profile and use a copied link. Never share the link with anyone.',
+      'Check Spam or Junk for your verification email. If you requested the message and recognize it, move it to your inbox. Open the newest link, then return to PinTheory. If the link won’t open, choose Verify email in Profile and use a copied link. Never share the link with anyone.',
     ],
     [
       'What if I forget my password?',
@@ -67,19 +67,19 @@ export function privacySections(friends = false): readonly Section[] {
   return [
     [
       'Privacy policy · December 27, 2026',
-      'This policy covers the PinHunter app. You can use the support pages without signing in. Contact PinHunter using the email below to ask about your data or request help.',
+      'This policy covers the PinTheory app. You can use the support pages without signing in. Contact PinTheory using the email below to ask about your data or request help.',
     ],
     [
       'Your game',
-      'Guests can scout courses. Sign in or create an account for Play, Stats, Events and Training. Your golfer profile belongs to your account. PinHunter saves local copies of your game for offline use. The app keeps local recovery copies. Device backups may include these files.',
+      'Guests can scout courses. Sign in or create an account for Play, Stats, Events and Training. Your golfer profile belongs to your account. PinTheory saves local copies of your game for offline use. The app keeps local recovery copies. Device backups may include these files.',
     ],
     [
       'Location and shots',
-      'With permission, PinHunter uses your location while the app is open to find nearby courses, show yardages and measure shots. PinHunter does not save your GPS fixes, fix timestamps or route. A shot you mark can save its club, stroke number, distance, accuracy range and estimated result. You can turn off location in iPhone Settings.',
+      'With permission, PinTheory uses your location while the app is open to find nearby courses, show yardages and measure shots. PinTheory does not save your GPS fixes, fix timestamps or route. A shot you mark can save its club, stroke number, distance, accuracy range and estimated result. You can turn off location in iPhone Settings.',
     ],
     [
       'Your account',
-      'Firebase handles account registration, sign-in, verification and password reset. It processes your email, user ID and session. If you choose Apple or Google, that provider shares an identifier and permitted account information with Firebase. Apple can supply a relay address. PinHunter does not request access to your inbox or contacts.',
+      'Firebase handles account registration, sign-in, verification and password reset. It processes your email, user ID and session. If you choose Apple or Google, that provider shares an identifier and permitted account information with Firebase. Apple can supply a relay address. PinTheory does not request access to your inbox or contacts.',
     ],
     [
       'Private sync',
@@ -87,7 +87,7 @@ export function privacySections(friends = false): readonly Section[] {
     ],
     [
       'Photos and videos',
-      'A profile photo you choose stays on this device and may be included in device backups. Remove it in Profile. Swing comparison uses clips you select from your photo library. PinHunter does not upload your profile photo or swing videos. Your original clips stay in your library.',
+      'A profile photo you choose stays on this device and may be included in device backups. Remove it in Profile. Swing comparison uses clips you select from your photo library. PinTheory does not upload your profile photo or swing videos. Your original clips stay in your library.',
     ],
     ...(friends
       ? ([
@@ -108,11 +108,11 @@ export function privacySections(friends = false): readonly Section[] {
     ],
     [
       'Sharing and diagnostics',
-      'You decide whether to share a result, export a backup or contact support. A game export can include your name, bag and personal scorecards. Keep these plain text copies private. Anyone receiving a copy may keep it. PinHunter has no ads or advertising tracking. A support email contains what you choose to send. TestFlight testers may also share feedback and crash information through Apple.',
+      'You decide whether to share a result, export a backup or contact support. A game export can include your name, bag and personal scorecards. Keep these plain text copies private. Anyone receiving a copy may keep it. PinTheory has no ads or advertising tracking. A support email contains what you choose to send. TestFlight testers may also share feedback and crash information through Apple.',
     ],
     [
       'Retention and deletion',
-      'Your cloud game stays with your account until you remove the records or delete the account. PinHunter retains deleted card identifiers to prevent a stale device from restoring them. Signing out hides local game data and keeps it for your next sign-in. Profile → Account settings → Delete account removes the login, private archive and local saves for that account on this phone.' +
+      'Your cloud game stays with your account until you remove the records or delete the account. PinTheory retains deleted card identifiers to prevent a stale device from restoring them. Signing out hides local game data and keeps it for your next sign-in. Profile → Account settings → Delete account removes the login, private archive and local saves for that account on this phone.' +
         (friends
           ? ' Deletion also removes your Friends profile, posts and connections. Other members may retain your ID and username in their block lists.'
           : '') +

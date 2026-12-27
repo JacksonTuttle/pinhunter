@@ -103,7 +103,7 @@ export function ProfilePhoto({ name, prefix }: { name?: string; prefix: string }
             }}
           />
         ) : (
-          <Initials size={60} name={name || 'Pin Hunter'} />
+          <Initials size={60} name={name || 'Pin Theory'} />
         )}
         <View style={{ flex: 1 }}>
           <Tap disabled={busy} onPress={() => change()} style={{ justifyContent: 'center' }}>

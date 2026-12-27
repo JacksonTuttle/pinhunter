@@ -35,6 +35,7 @@ console.log(
 );
 
 const privacy = config._internal.modResults.ios.infoPlist;
+assert.equal(privacy.CFBundleDisplayName, 'PinTheory');
 assert.match(privacy.NSPhotoLibraryUsageDescription, /profile on this device/);
 assert.match(privacy.NSLocationWhenInUseUsageDescription, /measure shots/);
 assert.equal(privacy.NSLocationAlwaysAndWhenInUseUsageDescription, undefined);
@@ -52,7 +53,7 @@ const google = config.extra?.googleSignIn;
 const schemes = config._internal.modResults.ios.infoPlist.CFBundleURLTypes.flatMap(
   (t) => t.CFBundleURLSchemes,
 );
-assert.ok(schemes.includes('pinhunter'), 'Missing PinHunter links');
+assert.ok(schemes.includes('pinhunter'), 'Missing PinTheory links');
 const callbacks = schemes.filter((s) => s.startsWith('com.googleusercontent.apps.'));
 if (process.env.GOLF_GOOGLE_SIGN_IN === '1') {
   assert.equal(google?.iosClientId, process.env.GOLF_GOOGLE_IOS_CLIENT_ID);

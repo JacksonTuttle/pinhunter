@@ -31,6 +31,9 @@ function inspect(env, rejection) {
 test('release identity, distribution, version and feature flags agree', () => {
   const app = jsonFile('app.json').expo,
     lock = jsonFile('package-lock.json');
+  assert.equal(app.name, 'PinTheory');
+  assert.equal(app.slug, 'pinhunter');
+  assert.equal(app.scheme, 'pinhunter');
   assert.equal(app.ios.bundleIdentifier, 'com.jacksontuttle.pinhunter');
   assert.match(app.version, /^\d+\.\d+\.\d+$/);
   for (const other of [jsonFile('package.json'), lock, lock.packages['']])
@@ -61,6 +64,9 @@ for (const [name, apple, google] of [
     const env = environment(name, true);
     const config = inspect(env);
     const { infoPlist: plist, entitlements } = config._internal.modResults.ios;
+    assert.equal(plist.CFBundleDisplayName, 'PinTheory');
+    assert.match(plist.NSLocationWhenInUseUsageDescription, /PinTheory/);
+    assert.match(plist.NSPhotoLibraryUsageDescription, /PinTheory/);
     assert.equal(!!config.ios.usesAppleSignIn, apple);
     assert.deepEqual(
       entitlements['com.apple.developer.applesignin'],
@@ -103,6 +109,7 @@ test('App Store listing is consistent with the binary and fits the English field
   const app = jsonFile('app.json').expo;
   assert.equal(listing.bundleId, app.ios.bundleIdentifier);
   assert.equal(listing.name, app.name);
+  assert.equal(listing.sku, 'PINHUNTER001');
   assert.equal(listing.version, app.version);
   for (const [key, max] of Object.entries({
     name: 30,

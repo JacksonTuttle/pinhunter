@@ -3,7 +3,8 @@
 ## Version 1.0
 
 - [x] Stage the production profile, conditional native providers, portable game copy, store metadata, support pages and offline release checks.
-- [ ] Complete the [release checklist](RELEASE.md) with the owner. Verify app record, production providers and private rules, beta migration, deletion, account recovery, permission disclosures and working support and privacy URLs.
+- [x] Create the PinTheory iOS record in App Store Connect and align the app’s public name while retaining the original installation identifiers.
+- [ ] Complete the [release checklist](RELEASE.md) with the owner. Verify app metadata, external provider display names, production providers and private rules, beta migration, deletion, account recovery, permission disclosures and working support and privacy URLs.
 - [ ] Confirm signed-device, field and accessibility results, then capture the real store candidate and obtain approval for TestFlight and submission.
 
 ## Reliability and refinement

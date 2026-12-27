@@ -153,7 +153,7 @@ export function FriendsContent() {
         <View style={styles.group}>
           <Txt variant="heading">Play with friends</Txt>
           <Txt>
-            Use your verified PinHunter account to connect by username. You choose what to share.
+            Use your verified PinTheory account to connect by username. You choose what to share.
           </Txt>
           <Button
             label={owner ? 'Verify email' : 'Sign in or create account'}

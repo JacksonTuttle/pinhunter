@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "PinHunter",
+    "name": "PinTheory",
     "slug": "pinhunter",
     "version": "1.0.0",
     "scheme": "pinhunter",
@@ -22,7 +22,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "PinHunter uses your location to find nearby courses, show distances to the green and measure shots you choose to track.",
+          "locationWhenInUsePermission": "PinTheory uses your location to find nearby courses, show distances to the green and measure shots you choose to track.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
           "motionUsagePermission": false,
@@ -33,7 +33,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose a photo for your PinHunter profile on this device or select swing videos for private comparison.",
+          "photosPermission": "Choose a photo for your PinTheory profile on this device or select swing videos for private comparison.",
           "cameraPermission": false,
           "microphonePermission": false
         }

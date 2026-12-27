@@ -80,7 +80,7 @@ export function EmailVerification({
       }
       if (!(await refresh(value !== null)))
         setNote(
-          'Still waiting for confirmation. Open the newest email from PinHunter, then return here.',
+          'Still waiting for confirmation. Open your latest verification email, then return here.',
         );
     } catch (error) {
       setNote(verificationError(error));
@@ -109,7 +109,7 @@ export function EmailVerification({
           {issue}
         </Txt>
       )}
-      <Txt>Open the link in the PinHunter email, then come back. We’ll check automatically.</Txt>
+      <Txt>Open the verification link, then return to PinTheory. We’ll check automatically.</Txt>
       {link === null ? (
         <Button
           label={checking ? 'Checking…' : 'Check verification'}

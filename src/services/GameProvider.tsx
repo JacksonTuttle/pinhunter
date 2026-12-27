@@ -264,8 +264,8 @@ function Session({
     <View style={[styles.row, { flexWrap: 'wrap', paddingVertical: space.sm }]}>
       <Txt accessibilityRole="alert" color={colors.danger} style={{ flexBasis: 156, flexGrow: 1 }}>
         {saveFailure === 'Storage full'
-          ? 'Storage is full. Keep PinHunter open, free up space and retry.'
-          : 'Changes aren’t saved. Keep PinHunter open.'}
+          ? 'Storage is full. Keep PinTheory open, free up space and retry.'
+          : 'Changes aren’t saved. Keep PinTheory open.'}
       </Txt>
       <View style={{ flexGrow: 1 }}>
         <Button label="Retry save" secondary onPress={() => update((d) => ({ ...d }))} />

@@ -1,4 +1,4 @@
-# PinHunter roadmap
+# PinTheory roadmap
 
 ## Winter beta status
 
@@ -14,6 +14,6 @@ The updated guest experience is limited to course scouting. Sign in to access al
 | 6     | Custom tournaments and multiplayer          | Friends can compare shared scores. Multiplayer events still need invitations, teams, per-hole formats, handicap rules and live leaderboards. Validate 2v2v2v2 and Ryder Cup-style formats.                                                                                                                                                                                                                               |
 | 7     | AI caddie and predictive modeling           | Local hit-rate estimates, directional tracers and personal GPS distance ranges available. Calibration on measured shots, club modeling and backend AI remain.                                                                                                                                                                                                                                                            |
 | 8     | Round replays and training                  | Recaps and Stats suggest existing drills from measured results. Replays, highlights, instructional video and swing feedback remain.                                                                                                                                                                                                                                                                                      |
-| 9     | TestFlight and App Store release            | Internal iPhone preview installed. Version 1.0.0, portable game transfer, [listing and release checks](RELEASE.md) prepared locally. Production providers, App Store Connect setup, published URLs, device and course verification, distribution and review remain pending.                                                                                                                                              |
+| 9     | TestFlight and App Store release            | Internal iPhone preview installed. Version 1.0.0, portable game transfer, [listing and release checks](RELEASE.md) prepared locally. PinTheory record created in App Store Connect. Production providers, public URLs, device and course verification, distribution and review remain pending.                                                                                                                           |
 
 Keep solo scoring available if optional services fail. No release dates or subscriptions are assumed. See the [backlog](BACKLOG.md).

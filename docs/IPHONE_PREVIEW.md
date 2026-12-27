@@ -1,6 +1,6 @@
-# PinHunter on your iPhone
+# PinTheory on your iPhone
 
-The [internal preview](https://docs.expo.dev/tutorial/eas/internal-distribution-builds/) installs as **PinHunter** with the navy and gold flag. After installation you can leave the laptop at home. The [Expo project](https://expo.dev/accounts/jacksontuttle/projects/pinhunter) is linked. A local export is only a check of the app bundle. Installation requires a signed build for your registered phone.
+The [internal preview](https://docs.expo.dev/tutorial/eas/internal-distribution-builds/) installs as **PinTheory** with the navy and gold flag. After installation you can leave the laptop at home. The [Expo project](https://expo.dev/accounts/jacksontuttle/projects/pinhunter) is linked. A local export is only a check of the app bundle. Installation requires a signed build for your registered phone.
 
 ## Before the first build
 
@@ -12,13 +12,13 @@ The [internal preview](https://docs.expo.dev/tutorial/eas/internal-distribution-
 ## Build and install
 
 1. Run `npm.cmd run check` and `npm.cmd run ios:verify`. The second command exports the iOS bundle to `.expo/iphone-preview`, checks the course photos and fonts against the export manifest and inspects the native signing entitlements. The default internal preview must omit Sign in with Apple even with the Apple authentication package installed. Both commands work without Apple credentials.
-2. Run `npm.cmd run ios:preview` in an interactive terminal. This requests a cloud build using your Expo build allowance. Verify the Apple team, include your registered iPhone and let Expo manage the signing credentials for PinHunter. Pause if payment or revocation of an existing certificate is requested.
+2. Run `npm.cmd run ios:preview` in an interactive terminal. This requests a cloud build using your Expo build allowance. Verify the Apple team, include your registered iPhone and let Expo manage the signing credentials for PinTheory. Pause if payment or revocation of an existing certificate is requested.
 3. Open the completed build link on the registered iPhone and choose **Install**. Keep this link private. If iOS asks, follow [Expo’s Developer Mode instructions](https://docs.expo.dev/guides/ios-developer-mode/) under **Settings → Privacy & Security**, restart and confirm on the phone.
-4. Launch **PinHunter** while online for the first time. Follow the [offline checks](TESTING.md#standalone-iphone-preview) before relying on it for a round. Later changes require a new build. Install it over the existing preview to preserve local scores. Register new devices before building for them.
+4. Launch **PinTheory** while online for the first time. Follow the [offline checks](TESTING.md#standalone-iphone-preview) before relying on it for a round. Later changes require a new build. Install it over the existing preview to preserve local scores. Register new devices before building for them.
 
 ## Test GPS at a park
 
-1. Open **Home → profile icon → GPS Test → Start GPS**. Allow precise location while using PinHunter. Wait for the accuracy reading in an open area.
+1. Open **Home → profile icon → GPS Test → Start GPS**. Allow precise location while using PinTheory. Wait for the accuracy reading in an open area.
 2. At a landmark, tap **Set pin here**. Walk 50–100 yards away. **To pin** should increase.
 3. Tap **Mark start** and walk back. **From start** should increase as **To pin** decreases. The arrows use north at the top of the screen. Within GPS uncertainty, expect a dash and no arrow.
 4. Tap **Finish shot** to freeze the straight-line estimate. **Stop GPS** or Back clears the session. No scorecard or saved shot is created. The test works without a course or a connection to your computer.

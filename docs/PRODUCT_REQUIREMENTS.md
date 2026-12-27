@@ -48,6 +48,8 @@ Use Eagle Hills Golf Course in Papillion, Nebraska as the development identity. 
 
 ## Release experience
 
+- Use PinTheory for the public name. Preserve the installed iPhone bundle ID, Expo slug, existing links, account boundaries, saved rounds and export formats through the rename.
+
 - Production requires its own approved Firebase configuration with email, Apple and Google. Keep Friends, demo rounds and preview controls out of the store experience. Provide a private, user-initiated transfer for verified golfers moving from the internal beta. Review missing profile, bag and personal completed rounds before saving and never merge identities by email.
 
 - Development and internal testers can replay the current Welcome from Profile with blank, temporary details and a starter bag. Show account choices without collecting credentials, sending email or changing sessions. End before entering the real game. Keep saved preferences, existing rounds, GPS and the first-launch flag untouched. Store builds must block the route.

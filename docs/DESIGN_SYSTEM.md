@@ -1,5 +1,7 @@
 # Design system implementation reference
 
+The shared [Brand](../src/ui/Brand.tsx) pairs the original pennant with the PinTheory wordmark and exposes a single accessible name. Historic previews may show the previous name.
+
 ## Practice screens
 
 Use the same navy surfaces, champagne selection color and labeled touch targets as solo scoring. EntryField pairs a visible label with a native accessible text input. Keep team names and player initials alongside colors. A dispersion ring uses the aim line as the horizontal origin and median carry as the vertical origin. Include numeric equivalents. Use explicit simulation labels and provide a way back to the saved virtual game.

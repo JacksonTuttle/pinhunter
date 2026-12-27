@@ -1,4 +1,4 @@
-// Keep Metro's development bundle limited to icons used by PinHunter.
+// Keep Metro's development bundle limited to icons used by PinTheory.
 export type { LucideIcon } from 'lucide-react-native';
 export { default as ChartNoAxesColumn } from 'lucide-react-native/icons/chart-no-axes-column';
 export { default as House } from 'lucide-react-native/icons/house';

@@ -1,10 +1,10 @@
-# PinHunter 1.0 release
+# PinTheory 1.0 release
 
-**Status on December 27, 2026** · Local release preparation. The app record, production services, public site, store upload and review request are still pending. The marketing version is 1.0.0. Expo assigns a separate build number. The newest signed beta can predate this work.
+**Status on December 27, 2026** · The owner created PinTheory in App Store Connect. The record shows iOS 1.0 in **Prepare for Submission**. The project uses marketing version 1.0.0 and Expo assigns a separate build number. Confirm the version field against the processed build before review. Production services, public pages, upload and review are pending.
 
 ## Start in App Store Connect
 
-1. The owner reported no existing record. In [Apps](https://appstoreconnect.apple.com/apps), choose **+ → New App**. Select iOS, PinHunter, English (U.S.), the existing bundle **com.jacksontuttle.pinhunter** and proposed SKU **PINHUNTER001**. Confirm name and SKU availability, team access and the active agreements. Stop if the registered bundle is missing. Use Apple’s [new app instructions](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/).
+1. Open **[Apps](https://appstoreconnect.apple.com/apps) → PinTheory → General → App Information**. Verify the existing record matches the app’s bundle **com.jacksontuttle.pinhunter** and planned SKU **PINHUNTER001**. Keep the existing Expo slug and link scheme `pinhunter`. Confirm the subtitle and category and complete [Age Ratings](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating/) for the actual store features. Check team access and current agreements.
 2. Use [the English listing](../store/en-US.json) for the title, subtitle, keywords, promotional copy, description and review notes. Proposed category is Sports and proposed initial price is free. Confirm territories, rights to bundled data and images, age rating, trader status where applicable and export compliance with the owner. Verify all App Store fields against [Apple’s version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/).
 3. Prepare a dedicated verified reviewer account with disposable game data on the actual service. Use the private App Review Information fields for the credentials and contact details. Never put them in Git, logs or the description. Ensure access works off-course, without inbox access, up to the end of review. Explain personal history and sync, guest scouting and optional location. Follow [App Review](https://developer.apple.com/app-store/review/guidelines/) sections 2.1, 4.8 and 5.1.1.
 
@@ -20,6 +20,8 @@
 The email-only rehearsal cannot verify production login. Keep Google-only beta golfers on the internal build until they have moved their game. Use a production-signed, store-distributable build through TestFlight to test the actual candidate. No profile submits automatically. Internal installation QR codes cannot distribute a store build.
 
 ## Before changing environments
+
+- The public name is PinTheory. Older internal builds and historical screenshots can still show PinHunter. Check the actual Firebase sender, Google consent display and Apple service names before distributing. Updating local templates does not publish those changes. Verify the name and icon on the Home Screen, in permission prompts and on a shared scorecard.
 
 - Finish active rounds and confirm **Synced**. For an existing beta golfer, install an internal beta containing **Move my game** over the previous beta first. In **Profile → Account settings → Move my game**, export and privately retain the text before replacing that build. Older versions offer a separate round backup. See [account migration](ACCOUNTS.md#moving-from-the-private-beta). Deleting the beta, signing in with the same address or installing TestFlight will not transfer the archive.
 - With separate approval for production Firebase, configure the new project, restricted app identifiers, authentication providers, email delivery, Apple relay, Google callback, owner-only data rules, retention, cleanup and service limits. Check the [account setup](ACCOUNTS.md#apple-and-production-activation) and rehearse the [private rules](../firestore.private.rules) locally. Never deploy emulator rules. Test on two signed phones before expanding access.

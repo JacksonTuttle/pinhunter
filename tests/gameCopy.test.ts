@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { exportGame, parseGame, planGame } from '../src/features/account/gameCopy.ts';
-import { initialProgress } from '../src/services/progress.ts';
+import { parseBackup } from '../src/services/roundBackup.ts';
+import { recap } from '../src/features/play/recap.ts';
+import { createRepository, initialProgress } from '../src/services/progress.ts';
 import { archiveLimit, ArchiveFull, accountPrefix } from '../src/services/accountData.ts';
 import { startRound, finish } from '../src/features/play/golf.ts';
 import { defaultCard, holesFor } from '../src/features/play/yardages.ts';
@@ -94,4 +96,35 @@ test('store help describes transfer and deletion, with Friends disclosures scope
   assert.doesNotMatch(prod, /Friends|username|leaderboard/i);
   assert.match(JSON.stringify(privacySections(true)), /block list/);
   assert.match(JSON.stringify(helpSections(true)), /Leaderboard/);
+});
+
+test('PinTheory reopens a prior installation and reads both original export formats', async () => {
+  const prefix = accountPrefix('pinhunter-beta-omaha', 'golfer');
+  const originalKey = 'pinhunter:account:pinhunter-beta-omaha:golfer:pinhunter:progress:v1';
+  const disk = new Map([[originalKey, JSON.stringify(sample)]]);
+  const repo = createRepository({
+    getItem: async (key) => disk.get(prefix + key) ?? null,
+    setItem: async (key, value) => {
+      disk.set(prefix + key, value);
+    },
+  });
+  const restored = await repo.read();
+  assert.equal(restored.active?.id, 'in-progress');
+  assert.deepEqual(restored.bag, sample.bag);
+  assert.deepEqual(restored.profile, sample.profile);
+  assert.equal(restored.rounds.length, sample.rounds.length);
+  assert.match(recap(restored.rounds[0]!, restored.rounds)!.message, /^PinTheory · /);
+  await repo.write(restored);
+  assert.deepEqual([...disk.keys()], [originalKey]);
+  const oldGame = JSON.stringify({
+    format: 'pinhunter-game-v1',
+    game: { rounds: [first], profile: sample.profile },
+  });
+  assert.deepEqual(parseGame(oldGame).profile, sample.profile);
+  const oldBackup = JSON.stringify({
+    format: 'pinhunter-rounds-v1',
+    rounds: [first],
+    active: sample.active,
+  });
+  assert.equal(parseBackup(oldBackup).active?.id, 'in-progress');
 });

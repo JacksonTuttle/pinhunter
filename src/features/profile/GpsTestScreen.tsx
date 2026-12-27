@@ -15,7 +15,7 @@ const messages = {
   stale: 'Waiting for a fresh GPS reading…',
   weak: 'Low accuracy. Check Precise Location and try a clear view of the sky.',
   unavailable: 'Location unavailable. Check Location Services.',
-  denied: 'Allow location while using PinHunter in Settings, then retry.',
+  denied: 'Allow location while using PinTheory in Settings, then retry.',
 };
 
 export function GpsTestScreen() {

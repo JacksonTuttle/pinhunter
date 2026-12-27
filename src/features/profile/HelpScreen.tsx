@@ -13,7 +13,7 @@ export function Contact({ issue }: { issue?: ReturnType<typeof problemKind> | 'F
   const version = Constants.expoConfig?.version ?? 'unknown';
   const build = Constants.nativeBuildVersion;
   const details =
-    'PinHunter ' +
+    'PinTheory ' +
     version +
     (build ? ' (' + build + ')' : '') +
     ' · ' +

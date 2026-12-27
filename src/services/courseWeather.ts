@@ -86,7 +86,7 @@ export function createWeatherService(request: typeof fetch = fetch) {
       signal,
       headers: {
         Accept: 'application/geo+json',
-        'User-Agent': 'PinHunter (https://github.com/JacksonTuttle/pinhunter)',
+        'User-Agent': 'PinTheory (https://github.com/JacksonTuttle/pinhunter)',
       },
     });
     if (!response.ok) throw new Error('Forecast unavailable');

@@ -1,11 +1,11 @@
-Verify your PinHunter email
+Verify your PinTheory email
 
-Confirm your email to back up your rounds, clubs and preferences with PinHunter.
+Confirm your email to back up your rounds, clubs and preferences with PinTheory.
 
 {{verificationUrl}}
 
-Return to PinHunter after verifying. Your game will sync automatically.
+Return to PinTheory after verifying. Your game will sync automatically.
 
-If the link won’t open, copy the full link above. In PinHunter, choose Use a copied link.
+If the link won’t open, copy the full link above. In PinTheory, choose Use a copied link.
 
-Only use this link if you created a PinHunter account. Keep it private. If you didn’t sign up, ignore this email.
+Only use this link if you created a PinTheory account. Keep it private. If you didn’t sign up, ignore this email.

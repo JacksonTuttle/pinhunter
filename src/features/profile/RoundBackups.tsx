@@ -139,7 +139,7 @@ export default function RoundBackups() {
           </Txt>
           <Txt color={c.secondary}>
             {mode === 'import'
-              ? 'Paste the full text from PinHunter. Review what will be added before saving.'
+              ? 'Paste the full text from PinTheory. Review what will be added before saving.'
               : 'Select and copy all the text. Store it somewhere private.'}
           </Txt>
           <TextInput
@@ -174,7 +174,7 @@ export default function RoundBackups() {
                   fail('');
                 } catch {
                   fail(
-                    'This isn’t a complete PinHunter round backup. Check the text and try again.',
+                    'This isn’t a complete PinTheory round backup. Check the text and try again.',
                   );
                 }
               }}
@@ -229,7 +229,7 @@ export default function RoundBackups() {
           <View style={styles.group}>
             <Txt variant="heading">Keep a copy elsewhere</Txt>
             <Txt color={c.secondary}>
-              Deleting PinHunter can erase both local copies. Export your scorecards and active
+              Deleting PinTheory can erase both local copies. Export your scorecards and active
               round as private text. Includes test cards and shot summaries. No GPS positions,
               profile or bag settings.
             </Txt>

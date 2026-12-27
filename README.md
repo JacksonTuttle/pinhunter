@@ -1,4 +1,6 @@
-# PinHunter
+# PinTheory
+
+PinTheory is the App Store name for the project previously called PinHunter. The existing iOS bundle, Expo project, local data and backup identifiers stay the same. Keep the installed beta in place when upgrading. The [release checklist](docs/RELEASE.md) tracks the iOS record and outstanding checks.
 
 ## Preparing version 1.0.0
 
@@ -52,9 +54,9 @@ In development and internal iPhone builds, open **Profile → Testing → Previe
 
 New installations open **Welcome**. A short Eagle Hills flyover introduces the map. After sign-in, **First round guide** explains aiming, greens, shot tracking and scoring without starting a round. On Home, **Change course** works before location access and **Set up round** opens Play. Returning golfers keep their existing save. See [private accounts](docs/ACCOUNTS.md) for local testing of sign-in, verification, password recovery, account deletion and private sync. Guest builds stay local. The separate [account beta](docs/ACCOUNTS.md#private-email-beta) uses a dedicated Firebase project. See the [release checklist](docs/RELEASE.md) for account testing, store materials and distribution status.
 
-On an internal iPhone beta built with [Google sign-in](docs/ACCOUNTS.md#google-on-iphone), the white **Sign in with Google** button appears on both Sign in and Create account. Already signed in with email? Go to **Profile → Account settings → Connect Google**. Confirm your PinHunter password and choose the matching Google account to keep the same rounds. Guests can still scout courses.
+On an internal iPhone beta built with [Google sign-in](docs/ACCOUNTS.md#google-on-iphone), the white **Sign in with Google** button appears on both Sign in and Create account. Already signed in with email? Go to **Profile → Account settings → Connect Google**. Confirm your PinTheory password and choose the matching Google account to keep the same rounds. Guests can still scout courses.
 
-For email sign-up, open the verification link from **PinHunter** and return to the app. It checks automatically. If the message landed in Junk, check that you requested it before moving it to your inbox. **Profile → Verify email** also lets you check manually, use a copied verification link or request another email.
+For email sign-up, open your latest requested verification link and return to the app. It checks automatically. If the message landed in Junk, check that you requested it before moving it to your inbox. **Profile → Verify email** also lets you check manually, use a copied verification link or request another email.
 
 In **Round history**, open a scorecard to **Exclude from stats**, include it again or confirm deletion. Exclusion keeps the card readable and removes it from personal results and handicap calculations. If saving fails, keep the app open, free space and use **Retry save**. A matching staged hole edit can survive interruption. Open **Profile → Help and privacy** for instructions and support.
 
@@ -74,7 +76,7 @@ Filter by week, month or all time using when the score was shared. See [Friends]
 
 ### Standalone preview for the course
 
-Use the [iPhone preview guide](docs/IPHONE_PREVIEW.md) to register a phone, build a signed internal preview and install **PinHunter** on the Home Screen. Once installed, the preview runs without Expo Go, Metro or a laptop. Apple Developer Program membership is required for this distribution method. The preview starts with its own local save. Keep earlier rounds in their original installation.
+Use the [iPhone preview guide](docs/IPHONE_PREVIEW.md) to register a phone, build a signed internal preview and install **PinTheory** on the Home Screen. Once installed, the preview runs without Expo Go, Metro or a laptop. Apple Developer Program membership is required for this distribution method. The preview starts with its own local save. Keep earlier rounds in their original installation.
 
 ### Expo Go for development
 
@@ -159,15 +161,15 @@ These screenshots are browser previews. Distances depend on the mapped geometry.
 
 ## Plays like
 
-**Slope + wind** is on by default for practice and casual play. Tap **Plays like** in round setup to switch to **Slope** for offline elevation estimates or **Off** for unadjusted distances. PinHunter remembers your choice on this device across rounds and Scout visits. Setup and direct score entry don’t fetch weather.
+**Slope + wind** is on by default for practice and casual play. Tap **Plays like** in round setup to switch to **Slope** for offline elevation estimates or **Off** for unadjusted distances. PinTheory remembers your choice on this device across rounds and Scout visits. Setup and direct score entry don’t fetch weather.
 
 On the 3D map, the gold arrow shows which way the wind is blowing, relative to your view. The number is the full forecast speed in mph. Tap it for the hourly forecast. In calm conditions the map shows **Calm** without an arrow. Turn the camera to look around without changing your shot.
 
-Tap **Plays like** below the yardages in 2D or 3D play, a ready GPS view, the Scout ruler or a two-point course overview. Only the wind along the selected shot changes the estimate. PinHunter requests the [National Weather Service hourly forecast](https://www.weather.gov/documentation/services-web-api) using the public course center. Your GPS position, shot target, bag and scores stay on the device.
+Tap **Plays like** below the yardages in 2D or 3D play, a ready GPS view, the Scout ruler or a two-point course overview. Only the wind along the selected shot changes the estimate. PinTheory requests the [National Weather Service hourly forecast](https://www.weather.gov/documentation/services-web-api) using the public course center. Your GPS position, shot target, bag and scores stay on the device.
 
 The original yardage stays visible. The estimate describes the shot to the selected target. Open the green to check center separately. The club comparison uses the adjusted yardage. The weather breakdown shows slope and wind contributions, temperature and forecast time. Local wind may differ. If the forecast is unavailable, the app labels the slope-only result and offers **Retry forecast**.
 
-Use these estimates for practice and casual play. [Rule 4.3](https://www.randa.org/en/rog/the-rules-of-golf/rule-4) restricts elevation measurements and interpreted shot guidance during a round. Turning this option off does not certify every other PinHunter feature for competition.
+Use these estimates for practice and casual play. [Rule 4.3](https://www.randa.org/en/rog/the-rules-of-golf/rule-4) restricts elevation measurements and interpreted shot guidance during a round. Turning this option off does not certify every other PinTheory feature for competition.
 
 ## Check the distance to the green
 
@@ -188,7 +190,7 @@ In development and the [internal iPhone preview](docs/IPHONE_PREVIEW.md#test-gps
 3. If you forgot to track a shot, adjust the stroke number before saving the next one. Missing strokes have no measured distance. Include them in your score. In **Score → Accuracy**, confirm or correct fairway and green estimates. Skipped strokes and penalties can affect eligibility. When consecutive GPS shots end on the green, tap a putt count in **Score** to set both strokes and putts. Review the result or enter it manually. Raw positions stay in memory.
 4. Away from the course in development, choose **Start round → Yes, test mode**. Use **Demo shot** on the map. Test scores stay out of your personal stats automatically. You can still review simulated misses and club counts.
 
-**Stats → GPS distances** keeps the average of all saved GPS shots and adds a typical total and middle range after five usable personal shots with that club. Total distance includes roll. Compare it with your club carry while planning or choosing a club. PinHunter leaves your saved carries alone.
+**Stats → GPS distances** keeps the average of all saved GPS shots and adds a typical total and middle range after five usable personal shots with that club. Total distance includes roll. Compare it with your club carry while planning or choosing a club. PinTheory leaves your saved carries alone.
 
 The previews above use test accounts and simulated browser readings. No field measurements are shown.
 
@@ -203,7 +205,7 @@ To keep your rounds if you lose the phone or delete the app, choose **Export rou
 - Tap the hole number on the map or in score entry to jump anywhere in your selected nine or 18. The arrows under the hole number move one hole at a time and wrap at either end. These controls preserve drafts and saved shots. Finish a GPS shot before switching to keep its measurement.
 - The top right shows your score relative to par and how many holes you’ve scored. Tap it to see total strokes on the scorecard. Open holes show dashes. The preview above the scoring button includes the current hole once. Advancing from scoring confirms it and goes to the next open hole, circling back if needed.
 - For quick entry, choose **Play → Score only** after selecting your course, tees and length. It skips GPS, weather and the map. Close the sheet to see your scorecard. Return to Play to resume with the map. Use **Virtual round** for indoor practice. Score only saves a real round.
-- From the course, tap **Score**. Enable **Keep open** for consecutive holes. PinHunter remembers that choice and whether you expand hole stats on this device. **Saved** confirms the local write. Each new hole starts at par and two putts. If those are correct, tap **Next hole** once. A quick double-tap advances one hole. You can edit the next score immediately. Leave **Keep open** off to return to the course.
+- From the course, tap **Score**. Enable **Keep open** for consecutive holes. PinTheory remembers that choice and whether you expand hole stats on this device. **Saved** confirms the local write. Each new hole starts at par and two putts. If those are correct, tap **Next hole** once. A quick double-tap advances one hole. You can edit the next score immediately. Leave **Keep open** off to return to the course.
 - Swipe **Strokes** left for higher scores or right for lower scores, then tap a number to select it. Browsing leaves your score unchanged. Tap the selected score beside **Strokes** to bring it back into view. In [quick picks](docs/previews/score-marks.png), circles mean under par and squares mean over par. Two outlines mean two or more strokes from par. Strokes already include putts and penalty strokes. **All scores** shows the full 1–20 grid. Use **All putts** when you need more than four. Collapse **Accuracy** to hide the optional targets.
 - **Short game & penalties** opens on a green miss. You can also open it on any hole. Use **+** to log a chip, greenside bunker shot or penalty stroke. Tap the dash to record zero or tap a count to clear it. These details never add to your total. For example, enter **5 strokes** for a tee shot, a penalty, an approach and two putts, then log **1 penalty stroke**.
 - Check the map prompts when a tracked shot ends near water or just off the green. A short shot from greenside sand can suggest a bunker shot. Only your entries count in **Hole details** and **Stats**. Enter other penalties manually and check GIR yourself if a penalty changed when you reached the green.
@@ -216,7 +218,7 @@ In a development test round, move the ring to the landing and tap **Demo shot**.
 
 Open **Score → Accuracy** to [confirm individual results](docs/previews/quality/confirm-results.png) if they match your play. Fairway uses the tee shot on par 4s and 5s. A green in regulation (GIR) means reaching the green by shot 1 on a par 3, shot 2 on a par 4 or shot 3 on a par 5. Use manual entry for close calls, skipped shots or penalties. Saving a demo shot never changes scores or accuracy answers on its own.
 
-The first time you advance from **Score**, PinHunter saves clear fairway and GIR estimates for unanswered fields. Just browsing holes leaves your answers alone. On return, **Review accuracy** shows what still needs a check. Confirm, correct or clear each result, or keep playing and review it from the saved scorecard later. Stats includes pending GPS results and shows how many are estimates. Automatic demo results stay out of personal percentages. Training uses confirmed misses.
+The first time you advance from **Score**, PinTheory saves clear fairway and GIR estimates for unanswered fields. Just browsing holes leaves your answers alone. On return, **Review accuracy** shows what still needs a check. Confirm, correct or clear each result, or keep playing and review it from the saved scorecard later. Stats includes pending GPS results and shows how many are estimates. Automatic demo results stay out of personal percentages. Training uses confirmed misses.
 
 1. In **Score**, tap the bullseye for a hit. Tap an arrow for left, right, short (down) or long (up). Tap a saved estimate to confirm it. Tap a confirmed choice again to clear it. **Miss only** records a miss without a direction. On a par 3, only the green applies. Corrections are available from any local scorecard.
 2. After saving a round, open **Stats → Miss patterns**. Fairways and Greens show separate miss counts and the chart opens on a recorded direction when available. Each cell shows the count and share of all misses for that target. The center shows hits. The round filters apply. Automatic Demo shots have a separate labeled chart. When personal results are present, tap **Demo shot patterns** to see it. Earlier tracked shots with no accuracy answer can supply chart estimates. A manual correction or clear takes priority.
@@ -236,7 +238,7 @@ The caddie is an early statistical model based on self-reported results. It has 
 
 The demo estimate is fixed at 8.0. The demo bag includes a 290-yard driver and 185-yard 7-iron. Only development test shots use these as a fallback. Personal play and Scout start without carry estimates. Guest progress stays on this installation. Events, codes and RSVPs do not contact anyone. If the primary save is unreadable, retry or restore a validated local backup when offered. Restoration archives damaged data first. Clearing app storage can erase both copies.
 
-If saving fails, keep PinHunter open and use **Retry save** in the current sheet. A failed final save keeps the review open until you retry or return to play. If 3D fails, choose **View in 2D**. Score remains available.
+If saving fails, keep PinTheory open and use **Retry save** in the current sheet. A failed final save keeps the review open until you retry or return to play. If 3D fails, choose **View in 2D**. Score remains available.
 
 The 3D preview uses a [local terrain model](docs/COURSE_DATA.md) with approximate trees, roofs, routes and flags. The globe button opens an external Google Earth link to the selected hole. Target distances, simulated shot positions, ellipses and tracers use demo geometry. Automatic swing detection, multiplayer and cloud sync remain on the [roadmap](docs/ROADMAP.md).
 

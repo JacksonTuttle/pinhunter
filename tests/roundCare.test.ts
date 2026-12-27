@@ -213,7 +213,7 @@ test('beta deploy scope contains exactly the tested private archive rules', () =
       providers: {
         emailPassword: true,
         googleSignIn: {
-          oAuthBrandDisplayName: 'PinHunter',
+          oAuthBrandDisplayName: 'PinTheory',
           supportEmail: 'jacksontuttlemail@gmail.com',
           authorizedRedirectUris: ['https://pinhunter-beta-omaha.firebaseapp.com/__/auth/handler'],
         },

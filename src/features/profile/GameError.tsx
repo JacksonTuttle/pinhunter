@@ -19,7 +19,7 @@ export function GameError({ retry, error }: ErrorBoundaryProps) {
         ]}
       >
         <Txt variant="heading" accessibilityRole="alert">
-          PinHunter couldn’t open this screen
+          PinTheory couldn’t open this screen
         </Txt>
         <Txt>Try again, then check your last saved hole. Recent changes may be missing.</Txt>
         <Button

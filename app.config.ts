@@ -40,14 +40,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     (enabled || google) &&
     (!(beta || live) || config.ios?.bundleIdentifier !== 'com.jacksontuttle.pinhunter')
   )
-    throw Error('Native sign-in requires the PinHunter iPhone application');
+    throw Error('Native sign-in requires the PinTheory iPhone application');
   if (
     beta &&
     (process.env.EXPO_PUBLIC_GOLF_PROJECT !== 'pinhunter-beta-omaha' ||
       !process.env.EXPO_PUBLIC_GOLF_APP_ID ||
       !process.env.EXPO_PUBLIC_GOLF_API_KEY)
   )
-    throw Error('Missing or incorrect PinHunter beta configuration');
+    throw Error('Missing or incorrect PinTheory beta configuration');
   if (google) {
     const iosClientId = process.env.GOLF_GOOGLE_IOS_CLIENT_ID;
     const webClientId = process.env.GOLF_GOOGLE_WEB_CLIENT_ID;
@@ -62,7 +62,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       !validClient(webClientId) ||
       webClientId === iosClientId
     )
-      throw Error('Missing or incorrect PinHunter Google clients');
+      throw Error('Missing or incorrect PinTheory Google clients');
     config = {
       ...config,
       extra: { ...config.extra, googleSignIn: { iosClientId, webClientId } },
