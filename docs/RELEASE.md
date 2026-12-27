@@ -33,16 +33,18 @@ The [personal TestFlight workflow](IPHONE_PREVIEW.md#personal-testflight) target
 
 The shared support and privacy copy lives in [support.ts](../src/features/profile/support.ts). Regenerate with `node tools/support.mjs`. Confirm the support inbox is monitored and review policy wording against actual providers and retention settings. The app exposes Help & privacy from Welcome.
 
-| App Store Connect field | Public page                                                                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Marketing URL           | https://jacksontuttle.github.io/pinhunter/                                                                                                 |
-| Support URL             | https://jacksontuttle.github.io/pinhunter/support/                                                                                         |
-| Privacy Policy URL      | https://jacksontuttle.github.io/pinhunter/privacy/                                                                                         |
-| Additional help         | [Delete an account](https://jacksontuttle.github.io/pinhunter/delete-account/) · [Terms](https://jacksontuttle.github.io/pinhunter/terms/) |
+| App Store Connect field | Public page                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------- |
+| Marketing URL           | https://pintheory.app/                                                                             |
+| Support URL             | https://pintheory.app/support/                                                                     |
+| Privacy Policy URL      | https://pintheory.app/privacy/                                                                     |
+| Additional help         | [Delete an account](https://pintheory.app/delete-account/) · [Terms](https://pintheory.app/terms/) |
 
 GitHub Pages serves only the contents of `site/` at the root of `gh-pages`. Use an approved, reviewed main commit and push only its site tree, preserving Pages history and the configured custom domain on later updates. Verify all five URLs over HTTPS after each publication. Never publish credentials, sign-in forms, account handlers, private exports or App Review access on this site. Check [Pages usage limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) before adding commercial functionality.
 
-For the `pintheory.app` cutover, [configure the domain on GitHub first](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site). Point Cloudflare apex A records to the four listed Pages addresses, DNS only. Keep Firebase mail TXT and DKIM records. Wait for a valid certificate, enforce HTTPS and check every path before changing listing URLs. Firebase handles sign-in links on its own domain.
+GitHub Pages has the `pintheory.app` [custom domain](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site). Keep the Pages `CNAME` file. Point Cloudflare apex A records to the four listed Pages addresses, DNS only. Keep Firebase mail TXT and DKIM records. Wait for a valid certificate, enforce HTTPS and check every path before changing listing URLs. Firebase handles sign-in links on its own domain.
+
+Start with the [SDK and app disclosure worksheet](../store/app-privacy.md). The [Apple setup guide](APPLE_SIGN_IN.md) lists the production return URL and relay sender.
 
 Complete [App Privacy](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/) after checking the signed binary, native privacy manifests, SDK activity and service logs. Use this inventory when answering the questions.
 
@@ -53,6 +55,12 @@ Complete [App Privacy](https://developer.apple.com/help/app-store-connect/manage
 | GPS and map detail                 | Device fixes stay in memory. Inspect course-based map and forecast requests, network metadata and logged course choices for any location disclosures.                                                                |
 | Photos, video and optional exports | The profile thumbnail stays local. Swing clips are selected for comparison. Verify picker behavior and explicitly shared exports, mail and diagnostics.                                                              |
 | Third parties                      | Confirm Firebase, Apple, Google, imagery and weather practices, tracking answers, required-reason APIs and SDK signatures. No Friends in the store app.                                                              |
+
+## Inspect the signed package
+
+Save a trusted EAS iPhone build under the ignored `.expo` folder. From the same checkout used to build the app, replace the sample path, profile and build number in `npm.cmd run release:inspect -- .expo/candidate.ipa production 42`. Use `beta` for a registered phone, `testflight` for the email-only rehearsal and `production` for the intended store candidate. The command reads metadata in memory and makes no network requests. Verify the EAS commit separately.
+
+Check the permission list, app and SDK privacy manifests, collected types, purposes and required API reasons. Compare them to the current data flows, the privacy policy and Apple's questionnaire. The tool checks provisioning metadata, presence of signature resources and declared callbacks. Use Apple’s validation process for the signature, signed entitlements and upload eligibility. Complete real provider, network and device testing.
 
 ## Signed-device evidence and review
 

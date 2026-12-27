@@ -15,7 +15,8 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start --go",
-    "release:check": "node --test tools/store.test.mjs",
+    "release:check": "node --test tools/store.test.mjs tools/ios-archive.test.mjs",
+    "release:inspect": "node tools/ios-archive.mjs",
     "release:verify": "npm run check && npm run release:check && node tools/store-export.mjs --fixture",
     "release:export": "node tools/store-export.mjs",
     "ios:testflight:verify": "npm run release:check && node tools/store-export.mjs --testflight --fixture",
@@ -75,8 +76,11 @@
   "devDependencies": {
     "@types/node": "^24.0.0",
     "@types/react": "~19.3.0",
+    "adm-zip": "0.6.1",
+    "bplist-parser": "0.3.1",
     "eslint": "^9.39.0",
     "eslint-config-expo": "~58.0.4",
+    "plist": "3.1.1",
     "prettier": "^3.7.0",
     "typescript": "~6.0.3"
   }

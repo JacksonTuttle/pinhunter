@@ -8,7 +8,9 @@ For a personal install through Apple, follow [Personal TestFlight](docs/IPHONE_P
 
 The [release checklist](docs/RELEASE.md) covers the App Store record, [English listing](store/en-US.json), provider setup and signed-device evidence. Run `npm.cmd run release:verify` for the local repository checks, native configuration matrix and a synthetic store export. This does not build, upload or activate a backend. Production email, Google and private sync use the separate `pintheory-golf` Firebase project. Apple provider setup, device tests and distribution remain pending.
 
-The public [PinTheory website](https://jacksontuttle.github.io/pinhunter/) has course coverage, support, privacy, terms and account deletion instructions. Run `node tools/support.mjs` after changing shared copy or course coverage. Only the generated `site/` directory belongs on the Pages branch.
+The public [PinTheory website](https://pintheory.app/) has course coverage, support, privacy, terms and account deletion instructions. Run `node tools/support.mjs` after changing shared copy or course coverage. Publish the contents of `site/` on the Pages branch, including `CNAME`. Check the domain and HTTPS before using the links in App Store Connect.
+
+Use `npm.cmd run release:inspect -- .expo/candidate.ipa production 42` with the correct local IPA, profile and build number to review packaging, permissions and SDK privacy declarations. Read the [App Privacy worksheet](store/app-privacy.md) and the [Apple setup guide](docs/APPLE_SIGN_IN.md) before review.
 
 Quarry Oaks 9 uses the printed card and manual scoring while its tee is under review. River Wilds 10 needs manual fairway entry. See [course checks](docs/COURSE_DATA.md#map-review).
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { deleteApp, initializeApp } from 'firebase/app';
+import { deleteApp, FirebaseError, initializeApp } from 'firebase/app';
 import {
   connectAuthEmulator,
   createUserWithEmailAndPassword,
@@ -72,9 +72,22 @@ test(
     }
     await verify(user);
     const empty = { rounds: [] };
+    // No cloud save yet. An interrupted account check must not start a write or sign out.
+    const check = t.mock.method(user, 'reload', async () => {
+      throw new FirebaseError('auth/network-request-failed', 'Offline');
+    });
+    await assert.rejects(syncArchive(a.db, user.uid, empty, empty), {
+      code: 'auth/network-request-failed',
+    });
+    assert.equal((await getDoc(ref(a.db))).exists(), false);
+    assert.equal(a.auth.currentUser?.uid, user.uid);
+    check.mock.restore();
     const first = await syncArchive(a.db, user.uid, empty, { ...empty, profile: { name: 'One' } });
     await signInWithEmailAndPassword(b.auth, email, pwd);
+    const oldSession = t.mock.method(b.auth.currentUser, 'reload');
     const copy = await syncArchive(b.db, user.uid, empty, empty);
+    assert.equal(oldSession.mock.callCount(), 0);
+    oldSession.mock.restore();
     assert.deepEqual(first.profile, copy.profile);
     await syncArchive(a.db, user.uid, first, { ...first, profile: { name: 'First device' } });
     const changed = { ...copy, profile: { name: 'Second device' } };
@@ -132,9 +145,23 @@ test(
     const reset = pwd + 'reset';
     await confirmPasswordReset(a.auth, await actionCode(email, 'PASSWORD_RESET'), reset);
     const fresh = await signInWithEmailAndPassword(a.auth, email, reset);
+    // A second device still holds a valid-looking session and a local game.
+    await signInWithEmailAndPassword(b.auth, email, reset);
+    const stale = await syncArchive(b.db, user.uid, empty, empty);
     await deleteDoc(ref(a.db));
     assert.equal((await getDoc(ref(a.db))).exists(), false);
     await deleteUser(fresh.user);
+    await assert.rejects(syncArchive(b.db, user.uid, stale, phone), (e) => {
+      assert.ok(
+        ['auth/user-token-expired', 'auth/user-not-found', 'auth/invalid-user-token'].includes(
+          e.code,
+        ),
+        'Expected account invalidation, got ' + e.code,
+      );
+      return true;
+    });
+    assert.equal(b.auth.currentUser?.uid, undefined);
+    await assert.rejects(syncArchive(b.db, user.uid, empty, phone), /Account changed/);
     await assert.rejects(signInWithEmailAndPassword(a.auth, email, reset));
   },
 );

@@ -92,6 +92,9 @@ for (const [name, apple, google] of [
     for (const field of [
       'NSLocationAlwaysUsageDescription',
       'NSLocationAlwaysAndWhenInUseUsageDescription',
+      'NSFaceIDUsageDescription',
+      'NSUserTrackingUsageDescription',
+      'NSContactsUsageDescription',
       'NSCameraUsageDescription',
       'NSMicrophoneUsageDescription',
     ])

@@ -43,10 +43,13 @@ assert.equal(privacy.NSLocationAlwaysUsageDescription, undefined);
 assert.ok(!privacy.UIBackgroundModes?.includes('location'));
 assert.equal(config.ios.bundleIdentifier, 'com.jacksontuttle.pinhunter');
 assert.equal(config.version, JSON.parse(readFileSync('package.json', 'utf8')).version);
+assert.equal(privacy.NSFaceIDUsageDescription, undefined);
+assert.equal(privacy.NSUserTrackingUsageDescription, undefined);
+assert.equal(privacy.NSContactsUsageDescription, undefined);
 assert.equal(privacy.NSCameraUsageDescription, undefined);
 assert.equal(privacy.NSMicrophoneUsageDescription, undefined);
 console.log(
-  'Verified foreground location and photo purposes with no camera or microphone permissions.',
+  'Verified foreground location and photo purposes. No camera, microphone, contacts, Face ID or tracking prompt.',
 );
 
 const google = config.extra?.googleSignIn;

@@ -130,6 +130,8 @@ function article(slug, title, sections) {
   </article>`;
 }
 
+if (readFileSync('site/CNAME', 'utf8').trim() !== 'pintheory.app')
+  throw Error('Verify the GitHub Pages domain before publishing');
 const output = new Map();
 for (const [slug, title, sections] of pages) {
   const base = slug ? '../' : './';

@@ -79,7 +79,11 @@ export function privacySections(friends = false): readonly Section[] {
     ],
     [
       'Your account',
-      'Firebase handles account registration, sign-in, verification and password reset. It processes your email, user ID and session. If you choose Apple or Google, that provider shares an identifier and permitted account information with Firebase. Apple can supply a relay address. PinTheory does not request access to your inbox or contacts.',
+      'Firebase handles account registration, sign-in, verification and password reset. It processes your email, user ID, session and network information such as your IP address. If you choose Apple or Google, that provider shares an identifier and permitted account information with Firebase. Apple can supply a relay address. PinTheory does not request access to your inbox or contacts.',
+    ],
+    [
+      'Sign in with Google',
+      'If you choose Google, Google may use your account ID and estimate your general location from your IP address to help prevent fraud. Google’s iPhone sign-in software lists name, email, phone number and approximate location for sign-in features. It also lists account, device, usage and other data for app features or analytics. Google may link this information to you. PinTheory does not ask for your phone number or send Google your scorecards through sign-in.',
     ],
     [
       'Private sync',

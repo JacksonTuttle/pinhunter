@@ -93,6 +93,9 @@ test('store help describes transfer and deletion, with Friends disclosures scope
   assert.match(prod, /Move my game/);
   assert.match(prod, /Delete account/);
   assert.match(prod, /Apple or Google/);
+  assert.match(prod, /Sign in with Google/);
+  assert.match(prod, /general location from your IP address/);
+  assert.match(prod, /device, usage and other data/);
   assert.doesNotMatch(prod, /Friends|username|leaderboard/i);
   assert.match(JSON.stringify(privacySections(true)), /block list/);
   assert.match(JSON.stringify(helpSections(true)), /Leaderboard/);
